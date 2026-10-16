@@ -37,6 +37,23 @@ if(WARNINGS_AS_ERRORS)
     list(APPEND WARNINGS -Werror)
 endif()
 
+# cosas del pre-commit
+find_program(PRE_COMMIT_EXECUTABLE pre-commit)
+if(EXISTS "${CMAKE_SOURCE_DIR}/.git")
+    if(PRE_COMMIT_EXECUTABLE)
+        execute_process(
+                COMMAND ${PRE_COMMIT_EXECUTABLE} install
+                WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                RESULT_VARIABLE PRE_COMMIT_RESULT
+        )
+        if(NOT PRE_COMMIT_RESULT EQUAL 0)
+            message(WARNING "No se pudo instalar el pre-commit")
+        endif()
+    else()
+        message(WARNING "pre-commit NO esta instalado (pip install pre-commit): los commits no se van a chequear")
+    endif()
+endif()
+
 # glob_recurse se meete a carpetas y busca lo que cumpla con cierto nombre
 # configure_depends hace que cada vez que buildee se haga esta busqueda
 # todo esto se guarda en common_files,server_files y client_files
@@ -60,3 +77,4 @@ target_compile_options(server PRIVATE ${WARNINGS})
 add_executable(client ${CLIENT_FILES})
 target_link_libraries(client PRIVATE tp_common)
 target_compile_options(client PRIVATE ${WARNINGS})
+
