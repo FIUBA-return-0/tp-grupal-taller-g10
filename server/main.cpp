@@ -1,6 +1,6 @@
-#include "common/foo.h"
-
 #include <iostream>
+
+#include "common/foo.h"
 
 int main() {
     std::cout << foo(6);
