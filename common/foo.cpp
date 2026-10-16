@@ -1,5 +1,5 @@
 #include "common/foo.h"
 
-int foo(int x) {
+int foo(const int x) {
     return x + 5;
 }
