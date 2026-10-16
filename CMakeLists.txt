@@ -4,9 +4,9 @@ project(tp_final LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_EXTENSIONS ON)
 
-if(NOT CMAKE_BUILD_TYPE)
+if (NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Debug)
-endif()
+endif ()
 
 option(WARNINGS_AS_ERRORS "Warnings como errores" ON)
 
@@ -21,38 +21,39 @@ set(WARNINGS
         -Wpedantic
         -Wnull-dereference
         -Wformat=2
+        -Wno-format-nonliteral
         -Wimplicit-fallthrough
 )
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     list(APPEND WARNINGS
             -Wduplicated-cond
             -Wduplicated-branches
             -Wlogical-op
             -Wsuggest-override
     )
-endif()
+endif ()
 
-if(WARNINGS_AS_ERRORS)
+if (WARNINGS_AS_ERRORS)
     list(APPEND WARNINGS -Werror)
-endif()
+endif ()
 
 # cosas del pre-commit
 find_program(PRE_COMMIT_EXECUTABLE pre-commit)
-if(EXISTS "${CMAKE_SOURCE_DIR}/.git")
-    if(PRE_COMMIT_EXECUTABLE)
+if (EXISTS "${CMAKE_SOURCE_DIR}/.git")
+    if (PRE_COMMIT_EXECUTABLE)
         execute_process(
                 COMMAND ${PRE_COMMIT_EXECUTABLE} install
                 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
                 RESULT_VARIABLE PRE_COMMIT_RESULT
         )
-        if(NOT PRE_COMMIT_RESULT EQUAL 0)
+        if (NOT PRE_COMMIT_RESULT EQUAL 0)
             message(WARNING "No se pudo instalar el pre-commit")
-        endif()
-    else()
+        endif ()
+    else ()
         message(WARNING "pre-commit NO esta instalado (pip install pre-commit): los commits no se van a chequear")
-    endif()
-endif()
+    endif ()
+endif ()
 
 # glob_recurse se meete a carpetas y busca lo que cumpla con cierto nombre
 # configure_depends hace que cada vez que buildee se haga esta busqueda
