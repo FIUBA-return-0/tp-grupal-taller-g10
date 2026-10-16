@@ -1,5 +1,8 @@
+#include <iostream>
+
 #include "common/foo.h"
 
 int main() {
-    return foo(6);
+    std::cout << foo(6);
+    return 0;
 }
