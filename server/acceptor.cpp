@@ -1,0 +1,75 @@
+#include "acceptor.h"
+
+#include <string>
+#include <utility>
+
+#include <liberror.h>
+
+#include "server_printer.h"
+
+Acceptor::Acceptor(AcceptorProtocol&& protocol, GameMonitor& monitor):
+        protocol(std::move(protocol)), monitor(monitor) {}
+
+void Acceptor::run() {
+    while (should_keep_running()) {
+        try {
+            auto client = std::make_unique<ClientHandler>(protocol.accept_client(), monitor);
+            reap();
+            client->start();
+            clients.push_back(std::move(client));
+
+        } catch (const std::exception& error) {
+            if (should_keep_running()) {
+                ServerPrinter::show_acceptor_error("Error: " + std::string(error.what()));
+
+            } else {
+                ServerPrinter::show_acceptor_error("Error");
+            }
+            break;
+        }
+    }
+    clear();
+}
+
+
+void Acceptor::reap() {
+    const auto iterator = std::remove_if(clients.begin(), clients.end(), [](const auto& client) {
+        const bool is_alive = client->is_alive();
+
+        if (!is_alive) {
+            client->join();
+        }
+        return !is_alive;
+    });
+    clients.erase(iterator, clients.end());
+}
+
+
+void Acceptor::clear() {
+    for (auto& client: clients) {
+        try {
+            client->hard_kill();
+
+        } catch (const LibError& error) {
+            ServerPrinter::show_acceptor_error("Error: " + std::string(error.what()));
+
+        } catch (const std::runtime_error& error) {
+            ServerPrinter::show_acceptor_error("Error: " + std::string(error.what()));
+        }
+
+        client->join();
+    }
+    clients.clear();
+}
+
+
+void Acceptor::stop() {
+    Thread::stop();
+    protocol.stop_accepting();
+}
+
+
+Acceptor::~Acceptor() {
+    Acceptor::stop();
+    Thread::join();
+}

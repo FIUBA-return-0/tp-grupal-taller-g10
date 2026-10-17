@@ -1,9 +1,10 @@
 #include "protocol.h"
 
 #include <memory>
+#include <stdexcept>
 #include <utility>
 
-#include "moveCommand.h"
+#include "move_command.h"
 Protocol::Protocol(Socket skt): skt(std::move(skt)) {}
 
 void Protocol::send_msg(Command& msg) {

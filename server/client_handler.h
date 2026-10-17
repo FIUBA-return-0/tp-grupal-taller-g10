@@ -4,7 +4,7 @@
 
 #include "common/protocol.h"
 
-#include "gameMonitor.h"
+#include "game_monitor.h"
 #include "receiver.h"
 #include "sender.h"
 

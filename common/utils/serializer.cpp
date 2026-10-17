@@ -1,5 +1,7 @@
 #include "serializer.h"
 
+#include <cstring>
+
 #include <arpa/inet.h>
 
 void Serializer::serialize_uint16(uint16_t value, char* dst) {

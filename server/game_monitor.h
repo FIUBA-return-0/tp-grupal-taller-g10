@@ -2,6 +2,8 @@
 #define GAME_MONITOR_H
 #include <memory>
 
+#include "../common/command.h"
+
 
 class GameMonitor {
 public:
