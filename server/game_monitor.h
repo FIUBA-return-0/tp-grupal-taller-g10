@@ -26,6 +26,8 @@ public:
 
     std::tuple<std::shared_ptr<Queue<Command>>, std::shared_ptr<Queue<int>>> join_game(
             const uint16_t& game_id);
+
+    static int placeholder(const int i) { return i; }
 };
 
 #endif
