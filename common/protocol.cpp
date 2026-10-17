@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "commands/moveCommand.h"
+#include "commands/move_command.h"
 #include "utils/serializer.h"
 
 #include "executable.h"

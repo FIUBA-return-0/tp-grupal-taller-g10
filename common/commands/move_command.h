@@ -6,6 +6,7 @@
 #include "../parseable.h"
 #include "common/executable.h"
 #include "common/protocol.h"
+#include "server/game_monitor.h"
 
 class MoveCommand: public IExecutable {
 private:

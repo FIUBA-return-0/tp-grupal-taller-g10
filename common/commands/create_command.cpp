@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "common/protocol.h"
-#include "common/utils/bufferConstructor.h"
+#include "common/utils/buffer_constructor.h"
 CreateCommand::CreateCommand(std::string&& party_name, std::string&& player_name) {
     this->opcode = static_cast<uint8_t>(1);
     this->party_name = std::move(party_name);

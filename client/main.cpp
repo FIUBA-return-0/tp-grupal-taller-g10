@@ -4,10 +4,10 @@
 
 #include "common/commands/create_command.h"
 #include "common/commands/join_command.h"
-#include "common/commands/moveCommand.h"
+#include "common/commands/move_command.h"
 #include "common/libs/socket.h"
 #include "common/protocol.h"
-#include "common/utils/bufferConstructor.h"
+#include "common/utils/buffer_constructor.h"
 #include "common/utils/serializer.h"
 
 

@@ -1,10 +1,11 @@
-#include "moveCommand.h"
+#include "move_command.h"
 
 #include <memory>
 #include <vector>
 
-#include "../utils/bufferConstructor.h"
+#include "../utils/buffer_constructor.h"
 #include "common/protocol.h"
+#include "common/utils/buffer_constructor.h"
 MoveCommand::MoveCommand(const uint16_t party_id, const uint8_t player_id, const int offset_x,
                          const int offset_y) {
     this->opcode = 0;

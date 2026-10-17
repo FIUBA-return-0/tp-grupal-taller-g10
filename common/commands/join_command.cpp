@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "common/protocol.h"
-#include "common/utils/bufferConstructor.h"
+#include "common/utils/buffer_constructor.h"
 
 #include "utility"
 JoinCommand::JoinCommand(uint16_t party_id, uint8_t player_id, std::string&& player_name) {

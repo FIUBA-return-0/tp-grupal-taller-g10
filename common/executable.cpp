@@ -4,7 +4,7 @@
 
 #include "commands/create_command.h"
 #include "commands/join_command.h"
-#include "commands/moveCommand.h"
+#include "commands/move_command.h"
 
 std::unique_ptr<IExecutable> IExecutable::create(Protocol& protocol, uint8_t opcode) {
     switch (opcode) {
