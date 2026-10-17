@@ -1,30 +1,47 @@
 #include <exception>
+#include <iomanip>
 #include <iostream>
 
-#include "common/utils/bufferConstructor.h"
+#include "common/commands/create_command.h"
+#include "common/commands/join_command.h"
+#include "common/commands/move_command.h"
+#include "common/libs/socket.h"
+#include "common/protocol.h"
+#include "common/utils/buffer_constructor.h"
 #include "common/utils/serializer.h"
 
 
 int main() {
-    //  20 facundo => 0x01 14 66 61 63 75 6E 64 6F
+    Socket skt = Socket("127.0.0.1", "8080");
+    Protocol client_protocol = Protocol(std::move(skt));
+    auto comando1 = CreateCommand("partida1", "facundo");
+    auto comando2 = JoinCommand(7, 4, "gero");
+    auto comando0 = MoveCommand(7, 4, 1, 1);
 
-    uint8_t edad = 23;
-    uint8_t altura = 190;
-    std::string nombre = "facundo";
-    BufferConstructor buff(9);
-    buff.write_byte(edad);               // 0
-    buff.write_byte(altura);             // 1
-    buff.write_uint16(nombre.length());  // 2 3
-    buff.write_variable_byte(nombre);    // 4
+    // for (unsigned char c: comando1.parse()) {
+    //     if (std::isprint(c)) {
+    //         std::cout << c;
+    //     } else {
+    //         std::cout << "\\x" << std::hex << std::setw(2) << std::setfill('0')
+    //                   << static_cast<int>(c) << std::dec;
+    //     }
+    // };
 
-    auto tira = buff.get_buffer();
+    std::cout << " mandando create command \n";
+    client_protocol.send_req(comando1);
+    auto n = client_protocol.recv_res();
+    std::cout << "\\x" << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(n)
+              << std::dec << std::endl;
 
-    for (const char& t: tira) {
-        std::printf("0x%02X\n", t);
-    }
-    std::cout << "deserializando numeros" << std::endl;
-    auto largo_de_nombre = Serializer::deserialize_uint16(&tira[2]);
-    std::cout << largo_de_nombre;
-    auto aux = Serializer::deserialize_variable_char(&tira[4], largo_de_nombre);
-    std::cout << aux.data();
+    std::cout << " mandando join command \n";
+    client_protocol.send_req(comando2);
+    auto n2 = client_protocol.recv_res();
+    std::cout << "\\x" << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(n2)
+              << std::dec << std::endl;
+
+    std::cout << " mandando move command \n";
+    client_protocol.send_req(comando0);
+    auto n3 = client_protocol.recv_res();
+    std::cout << "\\x" << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(n3)
+              << std::dec << std::endl;
 }
