@@ -5,7 +5,7 @@
 #include "common/executable.h"
 #include "common/protocol.h"
 
-#include "gameMonitor.h"
+#include "game_monitor.h"
 #include "receiver.h"
 #include "sender.h"
 
@@ -21,7 +21,7 @@ private:
 
 
 public:
-    ClientHandler(GameMonitor& monitor, Socket peer);
+    ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
 
     void run() override;
     void hard_kill();

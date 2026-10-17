@@ -1,6 +1,7 @@
 #include "protocol.h"
 
 #include <memory>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
