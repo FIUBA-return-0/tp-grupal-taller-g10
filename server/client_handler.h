@@ -16,8 +16,8 @@ private:
     GameMonitor& game_monitor;
     Queue<std::shared_ptr<IExecutable>> receiver_queue;
     Queue<int> sender_queue;
-    Receiver* receiver;
-    Sender* sender;
+    std::optional<std::unique_ptr<Receiver>> receiver;
+    std::optional<std::unique_ptr<Sender>> sender;
 
 
 public:
