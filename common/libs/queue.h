@@ -245,32 +245,21 @@ private:
 
 
 template <typename T>
-class Queue<T*> {
-private:
-    Queue<void*> cola;
-
+class Queue<T*>: private Queue<void*> {
 public:
-    explicit Queue(const unsigned int max_size): cola(max_size) {}
+    explicit Queue(const unsigned int max_size): Queue<void*>(max_size) {}
 
 
-    bool try_push(T* const& val) { return cola.try_push(val); }
+    bool try_push(T* const& val) { return Queue<void*>::try_push(val); }
+    // cppcheck-suppress cstyleCast
+    bool try_pop(T*& val) { return Queue<void*>::try_pop((void*&)val); }
 
-    bool try_pop(T*& val) {
-        void* crudo = nullptr;
+    void push(T* const& val) { return Queue<void*>::push(val); }
 
-        if (!cola.try_pop(crudo)) {
-            return false;
-        }
-
-        val = static_cast<T*>(crudo);
-        return true;
-    }
-
-    void push(T* const& val) { cola.push(val); }
-
-    T* pop() { return static_cast<T*>(cola.pop()); }
-
-    void close() { cola.close(); }
+    // cppcheck-suppress duplInheritedMember
+    T* pop() { return (T*)Queue<void*>::pop(); }
+    // cppcheck-suppress duplInheritedMember
+    void close() { return Queue<void*>::close(); }
 
 private:
     Queue(const Queue&) = delete;

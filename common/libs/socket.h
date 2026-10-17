@@ -65,7 +65,8 @@ public:
      *
      * En caso de error los constructores lanzaran una excepción.
      * */
-    Socket(const char* hostname, const char* servname);
+    Socket(const char* hostname,
+           const char* servname);  // ! creo socket de cliente hostname:servname
 
     explicit Socket(const char* servname);
 
