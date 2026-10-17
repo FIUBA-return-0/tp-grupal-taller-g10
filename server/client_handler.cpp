@@ -13,7 +13,7 @@
 ClientHandler::ClientHandler(GameMonitor& monitor, Socket peer):
         protocol(Protocol(std::move(peer))),
         game_monitor(monitor),
-        receiver_queue(Queue<std::shared_ptr<Command>>(67)),
+        receiver_queue(Queue<std::shared_ptr<IExecutable>>(67)),
         sender_queue(Queue<int>(67)),
         receiver(new Receiver(protocol, receiver_queue)),
         sender(new Sender(protocol, sender_queue)) {}
@@ -22,8 +22,8 @@ void ClientHandler::run() {
     sender->start();
     receiver->start();
     while (should_keep_running()) {
-        auto req = receiver_queue.pop();
-        int response = game_monitor.process_command(req);
+        const auto req = receiver_queue.pop();
+        auto response = req->execute(game_monitor);
         sender_queue.try_push(response);
     }
 }

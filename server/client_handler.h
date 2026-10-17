@@ -2,6 +2,7 @@
 #define CLIENT_HANDLER_H
 #include <memory>
 
+#include "common/executable.h"
 #include "common/protocol.h"
 
 #include "gameMonitor.h"
@@ -13,7 +14,7 @@ class ClientHandler: public Thread {
 private:
     Protocol protocol;
     GameMonitor& game_monitor;
-    Queue<std::shared_ptr<Command>> receiver_queue;
+    Queue<std::shared_ptr<IExecutable>> receiver_queue;
     Queue<int> sender_queue;
     Receiver* receiver;
     Sender* sender;
