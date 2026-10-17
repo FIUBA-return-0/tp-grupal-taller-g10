@@ -10,8 +10,8 @@
 
 #include "common/libs/liberror.h"
 
-ClientHandler::ClientHandler(GameMonitor& monitor, Socket peer):
-        protocol(Protocol(std::move(peer))),
+ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
+        protocol(std::move(peer_protocol)),
         game_monitor(monitor),
         receiver_queue(Queue<std::shared_ptr<Command>>(67)),
         sender_queue(Queue<int>(67)),
