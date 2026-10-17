@@ -1,22 +1,28 @@
 #ifndef CLIENT_HANDLER_H
 #define CLIENT_HANDLER_H
+#include <memory>
 
-#include "../common/libs/queue.h"
-#include "../common/libs/thread.h"
+#include "common/protocol.h"
+
+#include "gameMonitor.h"
+#include "receiver.h"
+#include "sender.h"
+
 
 class ClientHandler: public Thread {
 private:
     Protocol protocol;
-    Sender* sender;
-    Receiver* receiver;
     GameMonitor& game_monitor;
-    Queue<void*> sender_queue;
-    Queue<void*> receiver_queue;
+    Queue<std::shared_ptr<Command>> receiver_queue;
+    Queue<int> sender_queue;
+    Receiver* receiver;
+    Sender* sender;
+
 
 public:
-    explicit ClientHandler(Monitor& monitor);
+    ClientHandler(GameMonitor& monitor, Socket peer);
 
-    virtual void run() override;
+    void run() override;
     void hard_kill();
 
     ClientHandler(const ClientHandler&) = delete;

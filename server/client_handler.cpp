@@ -5,13 +5,25 @@
 #include "sender.h"
 /* to do: create printer */
 #include <iostream>
+#include <memory>
+#include <utility>
+
+#include "common/libs/liberror.h"
+
+ClientHandler::ClientHandler(GameMonitor& monitor, Socket peer):
+        protocol(Protocol(std::move(peer))),
+        game_monitor(monitor),
+        receiver_queue(Queue<std::shared_ptr<Command>>(67)),
+        sender_queue(Queue<int>(67)),
+        receiver(new Receiver(protocol, receiver_queue)),
+        sender(new Sender(protocol, sender_queue)) {}
 
 void ClientHandler::run() {
-    sender = new Sender(protocol, sender_queue);
-    receiver = new Receiver(protocol, receiver_queue);
+    sender->start();
+    receiver->start();
     while (should_keep_running()) {
-        void* request = receiver_queue.pop();
-        void* response = game_monitor.process_command(request);
+        auto req = receiver_queue.pop();
+        int response = game_monitor.process_command(req);
         sender_queue.try_push(response);
     }
 }
@@ -20,11 +32,11 @@ void ClientHandler::hard_kill() {
     stop();
     sender->stop();
     receiver->stop();
-    try {
-        protocol.close_connecion();
-    } catch (const LibError&) {
-        std::cerr << CLOSED_CONNECTION;
-    }
+    // try {
+    //     protocol.close_connection();
+    // } catch (const LibError&) {
+    //     std::cerr << CLOSED_CONNECTION;
+    // }
     sender->join();
     receiver->join();
 }
