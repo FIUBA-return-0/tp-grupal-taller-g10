@@ -5,6 +5,7 @@
 
 #include <liberror.h>
 
+#include "constants.h"
 #include "server_printer.h"
 
 Acceptor::Acceptor(AcceptorProtocol&& protocol, GameMonitor& monitor):
@@ -20,10 +21,10 @@ void Acceptor::run() {
 
         } catch (const std::exception& error) {
             if (should_keep_running()) {
-                ServerPrinter::show_acceptor_error("Error: " + std::string(error.what()));
+                ServerPrinter::show_acceptor_error(UNEXPECTED_ERROR + std::string(error.what()));
 
             } else {
-                ServerPrinter::show_acceptor_error("Error");
+                ServerPrinter::show_acceptor_error(ACCEPTOR_SHUTDOWN);
             }
             break;
         }
@@ -51,10 +52,10 @@ void Acceptor::clear() {
             client->hard_kill();
 
         } catch (const LibError& error) {
-            ServerPrinter::show_acceptor_error("Error: " + std::string(error.what()));
+            ServerPrinter::show_acceptor_error(CLOSING_CLIENT_ERROR + std::string(error.what()));
 
         } catch (const std::runtime_error& error) {
-            ServerPrinter::show_acceptor_error("Error: " + std::string(error.what()));
+            ServerPrinter::show_acceptor_error(CLOSING_CLIENT_ERROR + std::string(error.what()));
         }
 
         client->join();

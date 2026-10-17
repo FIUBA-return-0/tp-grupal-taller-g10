@@ -20,7 +20,7 @@ private:
 
 
 public:
-    ClientHandler(GameMonitor& monitor, Socket peer);
+    ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
 
     void run() override;
     void hard_kill();
