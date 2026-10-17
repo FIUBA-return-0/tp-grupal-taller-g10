@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include <memory>
-#include <tuple>s
+#include <tuple>
 #include <unordered_map>
 
 #include "../common/command.h"
