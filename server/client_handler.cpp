@@ -19,12 +19,32 @@ ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         sender(new Sender(protocol, sender_queue)) {}
 
 void ClientHandler::run() {
-    sender->start();
-    receiver->start();
     while (should_keep_running()) {
-        const auto req = receiver_queue.pop();
-        // auto response = req->execute(game_monitor);
-        sender_queue.try_push(game_monitor.placeholder(1));
+        auto req = protocol.recv_req();
+        uint8_t opcode = req->get_opcode();
+
+        if (opcode != 1 && opcode != 2) {
+            // despeus ver si cortamos o volvemos a pedir;
+            throw std::runtime_error("mandaste cualquier ocsa pa");
+        }
+
+        auto q_req = Queue<std::shared_ptr<IExecutable>>();
+        auto q_res = Queue<int>();
+
+        if (opcode == 1) {
+            q_req, q_res = game_monitor.create_party();
+        }
+
+        if (opcode == 2) {
+            q_req, q_res = game_monitor.join_player();
+        }
+        // cppcheck-suppress unusedScopedObject
+        Receiver(q_req);
+        // cppcheck-suppress unusedScopedObject
+        Sender(q_res);
+        sender->start();
+        receiver->start();
+        condition_variable.wait();
     }
 }
 
