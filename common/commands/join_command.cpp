@@ -38,4 +38,5 @@ std::unique_ptr<JoinCommand> JoinCommand::from_protocol(Protocol& protocol) {
     return std::make_unique<JoinCommand>(party_id, player_id, std::move(player_name));
 }
 int JoinCommand::execute() { return CommandHandler::handle_join(party_id, player_id); }
+
 uint8_t JoinCommand::get_opcode() { return opcode; }
