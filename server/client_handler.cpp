@@ -23,8 +23,8 @@ void ClientHandler::run() {
     receiver->start();
     while (should_keep_running()) {
         const auto req = receiver_queue.pop();
-        auto response = req->execute(game_monitor);
-        sender_queue.try_push(response);
+        // auto response = req->execute(game_monitor);
+        sender_queue.try_push(game_monitor.placeholder(1));
     }
 }
 

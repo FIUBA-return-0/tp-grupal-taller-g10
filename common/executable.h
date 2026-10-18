@@ -12,7 +12,7 @@ class IExecutable: public IParseable {
 public:
     ~IExecutable() override = default;
     static std::unique_ptr<IExecutable> create(Protocol& protocol, uint8_t opcode);
-    virtual int execute(GameMonitor& gm) = 0;
+    // virtual int execute(GameMonitor& gm) = 0;
 };
 
 #endif

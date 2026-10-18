@@ -16,7 +16,7 @@ public:
     JoinCommand(uint16_t party_id, uint8_t player_id, std::string&& player_name);
     std::vector<char> parse() override;
     static std::unique_ptr<JoinCommand> from_protocol(Protocol& protocol);
-    int execute(GameMonitor& game_monitor) override;
+    // int execute(GameMonitor& game_monitor) override;
     ~JoinCommand() override = default;
 };
 

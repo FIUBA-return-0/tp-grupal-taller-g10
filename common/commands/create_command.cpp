@@ -34,4 +34,4 @@ std::unique_ptr<CreateCommand> CreateCommand::from_protocol(Protocol& protocol) 
 
     return std::make_unique<CreateCommand>(std::move(party_name), std::move(player_name));
 }
-int CreateCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(1); }
+// int CreateCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(1); }

@@ -35,5 +35,5 @@ std::unique_ptr<MoveCommand> MoveCommand::from_protocol(Protocol& proto) {
 }
 
 
-int MoveCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(0); }
+// int MoveCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(0); }
 // int MoveCommand::execute() { return 1; }

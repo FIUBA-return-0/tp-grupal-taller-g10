@@ -36,4 +36,4 @@ std::unique_ptr<JoinCommand> JoinCommand::from_protocol(Protocol& protocol) {
 
     return std::make_unique<JoinCommand>(party_id, player_id, std::move(player_name));
 }
-int JoinCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(2); }
+// int JoinCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(2); }

@@ -17,7 +17,7 @@ public:
     CreateCommand(std::string&& party_name, std::string&& player_name);
     std::vector<char> parse() override;
     static std::unique_ptr<CreateCommand> from_protocol(Protocol& protocol);
-    int execute(GameMonitor& game_monitor) override;
+    // int execute(GameMonitor& game_monitor) override;
     ~CreateCommand() override = default;
 };
 
