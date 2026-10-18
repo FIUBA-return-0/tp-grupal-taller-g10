@@ -11,10 +11,7 @@
 #include "common/libs/liberror.h"
 
 ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
-        protocol(std::move(peer_protocol)),
-        game_monitor(monitor),
-        receiver_queue(Queue<std::shared_ptr<IExecutable>>(67)),
-        sender_queue(Queue<int>(67)) {}
+        protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
 
 /*
 * clientHandler::start(){
@@ -40,35 +37,43 @@ void ClientHandler::run() {
             throw std::runtime_error("mandaste cualquier ocsa pa");
         }
 
-        auto q_req = Queue<std::shared_ptr<IExecutable>>();
-        auto q_res = Queue<int>();
+        QueuePair queues;
 
         if (opcode == 1) {
-            q_req, q_res = game_monitor.create_party();
+            queues = game_monitor.create_party();
+        } else if (opcode == 2) {
+            queues = game_monitor.join_player();
         }
 
-        if (opcode == 2) {
-            q_req, q_res = game_monitor.join_player();
+        // cppcheck-suppress unusedScopedObject
+        Receiver(protocol, queues.first);
+        // cppcheck-suppress unusedScopedObject
+        Sender(protocol, queues.second);
+        sender.value()->start();
+        receiver.value()->start();
+        std::unique_lock<std::mutex> lck(mutex);
+        while (!woken) {
+            cv.wait(lck);
         }
-        // cppcheck-suppress unusedScopedObject
-        Receiver(q_req);
-        // cppcheck-suppress unusedScopedObject
-        Sender(q_res);
-        sender->start();
-        receiver->start();
-        condition_variable.wait();
+        woken = false;
+        sender.value()->stop();
+        receiver.value()->stop();
+        receiver.value()->join();
+        sender.value()->join();
+        receiver.reset();
+        sender.reset();
     }
 }
 
 void ClientHandler::hard_kill() {
     stop();
-    sender->stop();
-    receiver->stop();
+    sender.value()->stop();
+    receiver.value()->stop();
     // try {
     //     protocol.close_connection();
     // } catch (const LibError&) {
     //     std::cerr << CLOSED_CONNECTION;
     // }
-    sender->join();
-    receiver->join();
+    sender.value()->join();
+    receiver.value()->join();
 }

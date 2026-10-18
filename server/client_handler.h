@@ -1,6 +1,7 @@
 #ifndef CLIENT_HANDLER_H
 #define CLIENT_HANDLER_H
 #include <memory>
+#include <optional>
 
 #include "common/executable.h"
 #include "common/protocol.h"
@@ -14,10 +15,11 @@ class ClientHandler: public Thread {
 private:
     Protocol protocol;
     GameMonitor& game_monitor;
-    Queue<std::shared_ptr<IExecutable>> receiver_queue;
-    Queue<int> sender_queue;
     std::optional<std::unique_ptr<Receiver>> receiver;
     std::optional<std::unique_ptr<Sender>> sender;
+    std::mutex mutex;
+    std::condition_variable cv;
+    bool woken;
 
 
 public:
