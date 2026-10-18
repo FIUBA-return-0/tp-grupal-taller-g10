@@ -18,10 +18,13 @@ private:
 
 public:
     explicit MoveCommand(uint16_t party_id, uint8_t player_id, int offset_x, int offset_y);
+    ~MoveCommand() override = default;
+
     std::vector<char> parse() override;
     static std::unique_ptr<MoveCommand> from_protocol(Protocol& proto);
-    // int execute(GameMonitor& game_monitor) override;
-    ~MoveCommand() override = default;
+
+    uint8_t get_opcode() override;
+    int execute() override;
 };
 
 #endif

@@ -6,6 +6,7 @@
 #include "../utils/buffer_constructor.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
+#include "server/command_handler.h"
 MoveCommand::MoveCommand(const uint16_t party_id, const uint8_t player_id, const int offset_x,
                          const int offset_y) {
     this->opcode = 0;
@@ -33,7 +34,6 @@ std::unique_ptr<MoveCommand> MoveCommand::from_protocol(Protocol& proto) {
 
     return std::make_unique<MoveCommand>(party_id, player_id, offset_x, offset_y);
 }
+int MoveCommand::execute() { return CommandHandler::handle_move(player_id, offset_x, offset_y); }
 
-
-// int MoveCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(0); }
-// int MoveCommand::execute() { return 1; }
+uint8_t MoveCommand::get_opcode() { return opcode; }

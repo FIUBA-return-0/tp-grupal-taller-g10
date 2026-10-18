@@ -6,6 +6,7 @@
 
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
+#include "server/command_handler.h"
 
 #include "utility"
 JoinCommand::JoinCommand(uint16_t party_id, uint8_t player_id, std::string&& player_name) {
@@ -36,4 +37,5 @@ std::unique_ptr<JoinCommand> JoinCommand::from_protocol(Protocol& protocol) {
 
     return std::make_unique<JoinCommand>(party_id, player_id, std::move(player_name));
 }
-// int JoinCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(2); }
+int JoinCommand::execute() { return CommandHandler::handle_join(party_id, player_id); }
+uint8_t JoinCommand::get_opcode() { return opcode; }

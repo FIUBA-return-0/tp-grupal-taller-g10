@@ -6,6 +6,7 @@
 #include "libs/socket.h"
 
 #include "executable.h"
+
 class Protocol {
 private:
     Socket skt;
