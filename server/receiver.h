@@ -8,17 +8,19 @@
 #include "common/executable.h"
 #include "common/protocol.h"
 
+using RecvQueue = Queue<std::shared_ptr<IExecutable>>;
+
 class Receiver: public Thread {
 private:
     Protocol& protocol;
-    Queue<std::shared_ptr<IExecutable>>& receiver_queue;
+    std::shared_ptr<RecvQueue>& receiver_queue;
 
 public:
-    explicit Receiver(Protocol& protocol, Queue<std::shared_ptr<IExecutable>>& receiver_queue);
+    explicit Receiver(Protocol& protocol, std::shared_ptr<RecvQueue>& receiver_queue);
     void run() override;
 
     Receiver(const Receiver&) = delete;
-    // Receiver& operator=(const Receiver&) = delete;
+    Receiver& operator=(const Receiver&) = delete;
 
     Receiver(Receiver&& other) = delete;
     Receiver& operator=(Receiver&& other) = delete;

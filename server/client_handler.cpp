@@ -1,5 +1,7 @@
 #include "client_handler.h"
 
+#include <string>
+
 #include "constants.h"
 #include "receiver.h"
 #include "sender.h"
@@ -11,53 +13,70 @@
 #include "common/libs/liberror.h"
 
 ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
-        protocol(std::move(peer_protocol)),
-        game_monitor(monitor),
-        receiver_queue(Queue<std::shared_ptr<IExecutable>>(67)),
-        sender_queue(Queue<int>(67)),
-        receiver(new Receiver(protocol, receiver_queue)),
-        sender(new Sender(protocol, sender_queue)) {}
+        protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
+
+/*
+* clientHandler::start(){
+    Command = proto.recv()
+    if (comando == join || comando == create){
+        Queue  q_req,q_res =partyMonitor.create()
+        Receiver(q_req)
+        recv->start()
+        Sender(q_res)
+        sender->start()
+        wait()
+    }
+
+ */
 
 void ClientHandler::run() {
-    game_monitor.placeholder(1);
-    // while (should_keep_running()) {
-    //     auto req = protocol.recv_req();
-    //     uint8_t opcode = req->get_opcode();
-    //
-    //     if (opcode != 1 && opcode != 2) {
-    //         // despeus ver si cortamos o volvemos a pedir;
-    //         throw std::runtime_error("mandaste cualquier ocsa pa");
-    //     }
-    //
-    //     auto q_req = Queue<std::shared_ptr<IExecutable>>();
-    //     auto q_res = Queue<int>();
-    //
-    //     if (opcode == 1) {
-    //         q_req, q_res = game_monitor.create_party();
-    //     }
-    //
-    //     if (opcode == 2) {
-    //         q_req, q_res = game_monitor.join_player();
-    //     }
-    //     // cppcheck-suppress unusedScopedObject
-    //     Receiver(q_req);
-    //     // cppcheck-suppress unusedScopedObject
-    //     Sender(q_res);
-    //     sender->start();
-    //     receiver->start();
-    //     condition_variable.wait();
-    // }
+    while (should_keep_running()) {
+        auto req = protocol.recv_req();
+        uint8_t opcode = req->get_opcode();
+
+        if (opcode != 1 && opcode != 2) {
+            // despeus ver si cortamos o volvemos a pedir;
+            throw std::runtime_error("mandaste cualquier ocsa pa");
+        }
+        std::string username = req->get_username();
+        QueuePair queues;
+
+        if (opcode == 1) {
+            queues = game_monitor.create_party(username);
+        } else if (opcode == 2) {
+            queues = game_monitor.join_player(username);
+        }
+
+        // cppcheck-suppress unusedScopedObject
+        Receiver(protocol, queues.first);
+        // cppcheck-suppress unusedScopedObject
+        Sender(protocol, queues.second);
+        sender.value()->start();
+        receiver.value()->start();
+        std::unique_lock<std::mutex> lck(mutex);
+        while (!woken) {
+            cv.wait(lck);
+        }
+        woken = false;
+        restart_sender_receiver();
+    }
 }
 
 void ClientHandler::hard_kill() {
     stop();
-    sender->stop();
-    receiver->stop();
+    restart_sender_receiver();
     // try {
     //     protocol.close_connection();
     // } catch (const LibError&) {
     //     std::cerr << CLOSED_CONNECTION;
     // }
-    sender->join();
-    receiver->join();
+}
+
+void ClientHandler::restart_sender_receiver() {
+    sender.value()->stop();
+    receiver.value()->stop();
+    receiver.value()->join();
+    sender.value()->join();
+    receiver.reset();
+    sender.reset();
 }
