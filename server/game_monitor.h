@@ -1,8 +1,9 @@
-// game_monitor.h
 #ifndef GAME_MONITOR_H
 #define GAME_MONITOR_H
 
 #include <memory>
+#include <string>
+#include <unordered_map>
 #include <utility>
 
 #include "../common/executable.h"
@@ -14,8 +15,18 @@ using QueuePair = std::pair<std::shared_ptr<RecvQueue>, std::shared_ptr<SendQueu
 
 class GameMonitor {
 public:
-    QueuePair create_party();
-    QueuePair join_player();
+    GameMonitor();
+    QueuePair create_party(const std::string& username);
+    QueuePair join_player(const std::string& username, int party_id);
+
+private:
+    std::mutex lock;
+    int parties_id;
+    std::unordered_map<int, std::shared_ptr<Party>> parties;
+    std::unordered_map<std::string, std::shared_ptr<SendQueue>> queues;
+    QueuePair join_player_locked(const std::string& username, int party_id);
+    GameMonitor(const GameMonitor&) = delete;
+    GameMonitor& operator=(const GameMonitor&) = delete;
 };
 
 #endif

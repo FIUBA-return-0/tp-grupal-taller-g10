@@ -21,6 +21,8 @@ private:
     std::condition_variable cv;
     bool woken;
 
+    void restart_sender_receiver();
+
 
 public:
     ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);

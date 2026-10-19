@@ -1,5 +1,7 @@
 #include "client_handler.h"
 
+#include <string>
+
 #include "constants.h"
 #include "receiver.h"
 #include "sender.h"
@@ -36,13 +38,13 @@ void ClientHandler::run() {
             // despeus ver si cortamos o volvemos a pedir;
             throw std::runtime_error("mandaste cualquier ocsa pa");
         }
-
+        std::string username = req->get_username();
         QueuePair queues;
 
         if (opcode == 1) {
-            queues = game_monitor.create_party();
+            queues = game_monitor.create_party(username);
         } else if (opcode == 2) {
-            queues = game_monitor.join_player();
+            queues = game_monitor.join_player(username);
         }
 
         // cppcheck-suppress unusedScopedObject
@@ -56,24 +58,25 @@ void ClientHandler::run() {
             cv.wait(lck);
         }
         woken = false;
-        sender.value()->stop();
-        receiver.value()->stop();
-        receiver.value()->join();
-        sender.value()->join();
-        receiver.reset();
-        sender.reset();
+        restart_sender_receiver();
     }
 }
 
 void ClientHandler::hard_kill() {
     stop();
-    sender.value()->stop();
-    receiver.value()->stop();
+    restart_sender_receiver();
     // try {
     //     protocol.close_connection();
     // } catch (const LibError&) {
     //     std::cerr << CLOSED_CONNECTION;
     // }
-    sender.value()->join();
+}
+
+void ClientHandler::restart_sender_receiver() {
+    sender.value()->stop();
+    receiver.value()->stop();
     receiver.value()->join();
+    sender.value()->join();
+    receiver.reset();
+    sender.reset();
 }
