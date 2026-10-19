@@ -1,28 +1,29 @@
 #ifndef CLIENT_WINDOW_H
 #define CLIENT_WINDOW_H
 
-#include <cinttypes>
+#include <cstdint>
 #include <string>
 
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
+#include <SDL.h>
+#include <SDL2pp/SDL2pp.hh>
 
 class Window {
 private:
-    SDL_Window* window;
-    SDL_Renderer* renderer;
-    std::string title;
-    uint16_t width;
-    uint16_t height;
+    // renderer necesita primero la ventana -> el orden importa
+
+    SDL2pp::Window window;
+    SDL2pp::Renderer renderer;
 
 public:
-    Window(const std::string& title, uint16_t width, uint16_t height);
-
-    void init();
-    void present();
-
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
+
+    Window(const std::string& title, int width, int height);
+
+    void present();
+    void clear();
+
+    SDL2pp::Renderer& getRenderer();
 };
 
-#endif  //  CLIENT_WINDOW_H
+#endif

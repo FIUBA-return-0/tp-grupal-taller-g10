@@ -1,11 +1,16 @@
 #include "window.h"
 
-Window::Window(const std::string& title, uint16_t width, uint16_t height):
-        title(title), width(width), height(height), window(nullptr), renderer(nullptr) {}
+// comentario: SDL_RENDERER_ACCELERATED es para que el renderer use la GPU
 
-void Window::init() {
-    this->window = SDL_CreateWindow(title.c_str(), width, height, 0);
-    this->renderer = SDL_CreateRenderer(window, title.c_str());
-}
+Window::Window(const std::string& title, int width, int height):
+        window(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height,
+               SDL_WINDOW_RESIZABLE),
+        renderer(window, -1, SDL_RENDERER_ACCELERATED) {}
 
-void Window::present() { SDL_RenderPresent(renderer); }
+
+void Window::clear() { renderer.Clear(); }
+
+void Window::present() { renderer.Present(); }
+
+// todo: pasarle el renderer a las texturas...
+SDL2pp::Renderer& Window::getRenderer() { return renderer; }

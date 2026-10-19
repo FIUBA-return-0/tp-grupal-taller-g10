@@ -1,17 +1,16 @@
 #ifndef CLIENT_APPLICATION_H
 #define CLIENT_APPLICATION_H
 
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
+#include <SDL2pp/SDL2pp.hh>
 
 #include "input_manager.h"
 #include "window.h"
 
 class Application {
 private:
-    InputManager input_manager;
+    SDL2pp::SDL sdl;
     Window window;
-    bool should_keep_running;
+    InputManager input_manager;
 
 public:
     Application();
