@@ -31,34 +31,36 @@ ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
 
 void ClientHandler::run() {
     while (should_keep_running()) {
-        auto req = protocol.recv_req();
-        uint8_t opcode = req->get_opcode();
-
-        if (opcode != 1 && opcode != 2) {
-            // despeus ver si cortamos o volvemos a pedir;
-            throw std::runtime_error("mandaste cualquier ocsa pa");
-        }
-        std::string username = req->get_username();
-        QueuePair queues;
-
-        if (opcode == 1) {
-            queues = game_monitor.create_party(username);
-        } else if (opcode == 2) {
-            queues = game_monitor.join_player(username);
-        }
-
-        // cppcheck-suppress unusedScopedObject
-        Receiver(protocol, queues.first);
-        // cppcheck-suppress unusedScopedObject
-        Sender(protocol, queues.second);
-        sender.value()->start();
-        receiver.value()->start();
-        std::unique_lock<std::mutex> lck(mutex);
-        while (!woken) {
-            cv.wait(lck);
-        }
-        woken = false;
-        restart_sender_receiver();
+        game_monitor.placeholder(woken);
+        // auto req = protocol.recv_req();
+        // uint8_t opcode = req->get_opcode();
+        //
+        // if (opcode != 1 && opcode != 2) {
+        //     // despeus ver si cortamos o volvemos a pedir;
+        //     throw std::runtime_error("mandaste cualquier ocsa pa");
+        // }
+        // // std::string username = req->get_username();
+        // // QueuePair queues;
+        // //
+        // // //! esto hay que hacerle un double-dispatch.
+        // // if (opcode == 1) {
+        // //     queues = game_monitor.create_party(username);
+        // // } else if (opcode == 2) {
+        // //     queues = game_monitor.join_player(username);
+        // // }
+        //
+        //
+        // receiver = std::make_unique<Receiver>(protocol, queues.first);
+        //
+        // sender = std::make_unique<Sender>(protocol, queues.second);
+        // sender.value()->start();
+        // receiver.value()->start();
+        // std::unique_lock<std::mutex> lck(mutex);
+        // while (!woken) {
+        //     cv.wait(lck);
+        // }
+        // woken = false;
+        // restart_sender_receiver();
     }
 }
 
