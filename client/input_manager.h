@@ -1,20 +1,20 @@
 #ifndef CLIENT_INPUT_MANAGER_H
 #define CLIENT_INPUT_MANAGER_H
 
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
+#include <SDL.h>
+
 
 class InputManager {
 private:
-    const bool* keyboard_state;
+    const uint8_t* keyboard_state;
     bool should_keep_running;
 
 public:
     InputManager();
 
     void updateStates();
-    bool isPressed(SDL_Scancode key);
-    bool shouldKeepRunning();
+    bool isPressed(SDL_Scancode key) const;
+    bool shouldKeepRunning() const;
 };
 
-#endif  //  CLIENT_INPUT_MANAGER_H
+#endif
