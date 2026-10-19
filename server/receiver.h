@@ -8,7 +8,7 @@
 #include "common/executable.h"
 #include "common/protocol.h"
 
-using RecvQueue = Queue<std::shared_ptr<IExecutable>>;
+using RecvQueue = Queue<std::shared_ptr<IParseable>>;
 
 class Receiver: public Thread {
 private:
