@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "common/executable.h"
+
 class JoinCommand: public IExecutable {
 private:
     uint8_t opcode;
