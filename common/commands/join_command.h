@@ -17,6 +17,7 @@ public:
     std::vector<char> parse() override;
     static std::unique_ptr<JoinCommand> from_protocol(Protocol& protocol);
     int execute(GameMonitor& game_monitor) override;
+    uint8_t get_opcode() override;
     ~JoinCommand() override = default;
 };
 

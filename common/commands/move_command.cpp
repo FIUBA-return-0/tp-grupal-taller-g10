@@ -33,6 +33,7 @@ std::unique_ptr<MoveCommand> MoveCommand::from_protocol(Protocol& proto) {
 
     return std::make_unique<MoveCommand>(party_id, player_id, offset_x, offset_y);
 }
+uint8_t MoveCommand::get_opcode() { return opcode; }
 
 
 int MoveCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(0); }
