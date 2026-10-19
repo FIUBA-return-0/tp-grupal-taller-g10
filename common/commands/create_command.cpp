@@ -5,8 +5,10 @@
 #include <utility>
 #include <vector>
 
+#include "client/command_parser.h"
 #include "common/protocol.h"
-#include "common/utils/buffer_constructor.h"
+#include "server/command_handler.h"
+
 CreateCommand::CreateCommand(std::string&& party_name, std::string&& player_name) {
     this->opcode = static_cast<uint8_t>(1);
     this->party_name = std::move(party_name);
@@ -14,13 +16,7 @@ CreateCommand::CreateCommand(std::string&& party_name, std::string&& player_name
 }
 
 std::vector<char> CreateCommand::parse() {
-    auto buff = BufferConstructor(5);
-    buff.write_byte(opcode);
-    buff.write_uint16(player_name.size());
-    buff.write_variable_byte(player_name);
-    buff.write_uint16(party_name.size());
-    buff.write_variable_byte(party_name);
-    return buff.get_buffer();
+    return CommandParser::parse_create(opcode, party_name, player_name);
 }
 
 std::unique_ptr<CreateCommand> CreateCommand::from_protocol(Protocol& protocol) {
@@ -34,5 +30,6 @@ std::unique_ptr<CreateCommand> CreateCommand::from_protocol(Protocol& protocol) 
 
     return std::make_unique<CreateCommand>(std::move(party_name), std::move(player_name));
 }
-int CreateCommand::execute(GameMonitor& game_monitor) { return game_monitor.placeholder(1); }
+int CreateCommand::execute() { return CommandHandler::handle_create(party_name); }
+
 uint8_t CreateCommand::get_opcode() { return opcode; }

@@ -6,6 +6,8 @@
 #include "commands/join_command.h"
 #include "commands/move_command.h"
 
+#include "protocol.h"
+
 std::unique_ptr<IExecutable> IExecutable::create(Protocol& protocol, uint8_t opcode) {
     switch (opcode) {
         case 0:
