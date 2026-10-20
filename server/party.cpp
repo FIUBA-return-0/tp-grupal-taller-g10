@@ -30,7 +30,12 @@ void Party::run() {
         // * aca empezamos a procesar eventos
         const auto req = recv_queue->pop();
         const auto opcode = req->get_opcode();
-        // auto response = req->execute();
+
+        // ! llamar al handler que corresponde
+
+        try {
+            CommandHandler::handle_command(req);
+        } catch (...) {}
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
@@ -57,7 +62,7 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t rest = FRAMERATE - (t2 - t1);  // el tiempo que deberia descamsar
 
     if (rest < 0) {  // si no tengo que descansar ( me tomo mas tiempo de lo que ocupa un frame )
-        const int64_t over = -rest;  // lo que me pase
+        const int64_t over = -rest;  // lo que me pase  5
         const int64_t lost =
                 over -
                 over % FRAMERATE;  // tmb es lo que me pase pero es util si me pase mas de unframe
@@ -77,4 +82,15 @@ void Party::add_player(const std::string& username, std::shared_ptr<Queue<int>> 
 
 int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
+}
+void Party::move(const MoveRequest& move) {
+    Player p = get_player(move.username);
+    map.move_player(p, move.offset_x, move.offset_y);
+}
+
+Player Party::get_player(const std::string& username) {
+    auto it = senders.find(username);
+    auto [_, p] = it->second;
+
+    return p;
 }
