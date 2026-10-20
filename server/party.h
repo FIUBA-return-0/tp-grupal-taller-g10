@@ -17,7 +17,7 @@ using SenderQueue = Queue<int>;
 class Party: public Thread {
 private:
     std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
-    std::shared_ptr<Queue<CommandDTO>> recv_queue;
+    std::shared_ptr<Queue<std::shared_ptr<CommandDTO>>> recv_queue;
     bool is_collective(uint8_t opcode);
 
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
@@ -25,8 +25,8 @@ private:
     int64_t now();
 
 public:
-    Party(std::shared_ptr<Queue<CommandDTO>> recv_queue, std::shared_ptr<SenderQueue> starter_queue,
-          const std::string& player_name);
+    Party(std::shared_ptr<Queue<std::shared_ptr<CommandDTO>>> recv_queue,
+          std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name);
     void add_player(const std::string& username, std::shared_ptr<Queue<int>> user_queue);
 
     void run() override;

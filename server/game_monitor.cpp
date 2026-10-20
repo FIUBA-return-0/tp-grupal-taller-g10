@@ -10,8 +10,8 @@ QueuePair GameMonitor::create_party(const std::string& username, const std::stri
      *guardo la partida con la queuePair en el diccionario
      */
 
-    auto recv_queue = std::make_shared<Queue<CommandDTO>>();  // cliente ->servidor
-    auto player_queue = std::make_shared<Queue<int>>();       // servidor -> cliente
+    auto recv_queue = std::make_shared<Queue<std::shared_ptr<CommandDTO>>>();  // cliente ->servidor
+    auto player_queue = std::make_shared<Queue<int>>();  // servidor -> cliente
 
     auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
 

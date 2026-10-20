@@ -13,10 +13,11 @@
 class Receiver: public Thread {
 private:
     ServerProtocol& protocol;
-    std::shared_ptr<Queue<CommandDTO>>& receiver_queue;
+    std::shared_ptr<Queue<std::shared_ptr<CommandDTO>>>& receiver_queue;
 
 public:
-    explicit Receiver(ServerProtocol& protocol, std::shared_ptr<Queue<CommandDTO>>& receiver_queue);
+    explicit Receiver(ServerProtocol& protocol,
+                      std::shared_ptr<Queue<std::shared_ptr<CommandDTO>>>& receiver_queue);
     void run() override;
 
     Receiver(const Receiver&) = delete;

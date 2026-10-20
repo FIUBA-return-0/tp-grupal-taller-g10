@@ -10,7 +10,7 @@ class ServerProtocol: public Protocol {
 public:
     explicit ServerProtocol(Socket skt);
 
-    CommandDTO recv_req();
+    std::shared_ptr<CommandDTO> recv_req();
     void send_res(uint8_t msg);
 };
 

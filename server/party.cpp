@@ -18,7 +18,7 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<Queue<CommandDTO>> recv_queue,
+Party::Party(std::shared_ptr<Queue<std::shared_ptr<CommandDTO>>> recv_queue,
              std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name):
         recv_queue(recv_queue) {
 
@@ -36,18 +36,26 @@ void Party::run() {
         int response = 0;
         uint8_t opcode = 0;
 
-        if (std::holds_alternative<MoveDTO>(req)) {
-            const auto& move = std::get<MoveDTO>(req);
-            opcode = 0;
-            response = CommandHandler::handle_move(move.player_id, move.offset_x, move.offset_y);
-        } else if (std::holds_alternative<CreateDTO>(req)) {
-            const auto& create = std::get<CreateDTO>(req);
-            opcode = 1;
-            response = CommandHandler::handle_create(create.party_name);
-        } else if (std::holds_alternative<JoinDTO>(req)) {
-            const auto& join = std::get<JoinDTO>(req);
-            opcode = 2;
-            response = CommandHandler::handle_join(join.party_id, join.player_id);
+        switch (req->get_type()) {
+            case CommandType::MOVE: {
+                const auto& move = static_cast<const MoveDTO&>(*req);
+                opcode = 0;
+                response =
+                        CommandHandler::handle_move(move.player_id, move.offset_x, move.offset_y);
+                break;
+            }
+            case CommandType::CREATE: {
+                const auto& create = static_cast<const CreateDTO&>(*req);
+                opcode = 1;
+                response = CommandHandler::handle_create(create.party_name);
+                break;
+            }
+            case CommandType::JOIN: {
+                const auto& join = static_cast<const JoinDTO&>(*req);
+                opcode = 2;
+                response = CommandHandler::handle_join(join.party_id, join.player_id);
+                break;
+            }
         }
 
         if (is_collective(opcode)) {

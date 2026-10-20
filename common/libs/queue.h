@@ -79,7 +79,7 @@ public:
         return true;
     }
 
-    void push(T const& val) {
+    void push(T val) {
         std::unique_lock<std::mutex> lck(mtx);
 
         if (closed) {
@@ -112,7 +112,7 @@ public:
             is_not_full.notify_all();
         }
 
-        T const val = q.front();
+        T val = q.front();
         q.pop();
 
         return val;
