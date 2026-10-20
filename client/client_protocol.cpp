@@ -97,5 +97,5 @@ ServerResponse ClientProtocol::receive_join_game() {
 ServerResponse ClientProtocol::receive_move() {
     uint8_t x = receive_uint8();
     uint8_t y = receive_uint8();
-    return MoveResponse{x, y};
+    return MoveResponse{static_cast<int8_t>(x), static_cast<int8_t>(y)};
 }

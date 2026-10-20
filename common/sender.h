@@ -3,20 +3,18 @@
 
 #include <memory>
 
-#include "../common/libs/queue.h"
-#include "../common/libs/thread.h"
+#include "libs/queue.h"
+#include "libs/thread.h"
 
-#include "server_protocol.h"
-
-using SendQueue = Queue<int>;
-
+template <typename T, typename P>
 class Sender: public Thread {
 private:
-    ServerProtocol& protocol;
-    std::shared_ptr<SendQueue>& sender_queue;
+    P& protocol;
+    std::shared_ptr<Queue<T>>& sender_queue;
 
 public:
-    explicit Sender(ServerProtocol& protocol, std::shared_ptr<SendQueue>& sender_queue);
+    explicit Sender(P& protocol, std::shared_ptr<Queue<T>>& sender_queue):
+            protocol(protocol), sender_queue(sender_queue) {}
 
     void run() override;
 

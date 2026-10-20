@@ -5,17 +5,17 @@
 #include <variant>
 
 struct CreateResponse {
-    uint8_t status;
-    uint16_t party_id;
+    uint8_t status{0};
+    uint16_t party_id{0};
 };
 
 struct JoinResponse {
-    uint8_t status;
+    uint8_t status{0};
 };
 
 struct MoveResponse {
-    int8_t x;
-    int8_t y;
+    int8_t x{0};
+    int8_t y{0};
 };
 
 using ServerResponse = std::variant<CreateResponse, JoinResponse, MoveResponse>;

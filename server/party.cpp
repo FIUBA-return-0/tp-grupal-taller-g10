@@ -8,8 +8,9 @@
 
 #include <unistd.h>
 
+#include "common/receiver.h"
+
 #include "command_handler.h"
-#include "receiver.h"
 
 // TODO pasar a constante
 const auto collectives = std::unordered_map<uint8_t, bool>({{0, false}});
@@ -18,7 +19,7 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<Queue<std::shared_ptr<CommandDTO>>> recv_queue,
+Party::Party(std::shared_ptr<Queue<ClientRequest>> recv_queue,
              std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name):
         recv_queue(recv_queue) {
 
@@ -30,40 +31,32 @@ void Party::run() {
     int64_t tick = 0;
 
     while (should_keep_running() && !senders.empty()) {
-        // * aca empezamos a procesar eventos
         const auto req = recv_queue->pop();
 
         int response = 0;
         uint8_t opcode = 0;
 
-        switch (req->get_type()) {
-            case CommandType::MOVE: {
-                const auto& move = static_cast<const MoveDTO&>(*req);
-                opcode = 0;
-                response =
-                        CommandHandler::handle_move(move.player_id, move.offset_x, move.offset_y);
-                break;
-            }
-            case CommandType::CREATE: {
-                const auto& create = static_cast<const CreateDTO&>(*req);
-                opcode = 1;
-                response = CommandHandler::handle_create(create.party_name);
-                break;
-            }
-            case CommandType::JOIN: {
-                const auto& join = static_cast<const JoinDTO&>(*req);
-                opcode = 2;
-                response = CommandHandler::handle_join(join.party_id, join.player_id);
-                break;
-            }
-        }
+        std::visit(
+                [&](auto&& cmd) {
+                    using T = std::decay_t<decltype(cmd)>;
+                    if constexpr (std::is_same_v<T, MoveCmd>) {
+                        opcode = 0;
+                        response = CommandHandler::handle_move(cmd.player_id, cmd.offset_x,
+                                                               cmd.offset_y);
+                    } else if constexpr (std::is_same_v<T, CreateCmd>) {
+                        opcode = 1;
+                        response = CommandHandler::handle_create(cmd.party_name);
+                    } else if constexpr (std::is_same_v<T, JoinCmd>) {
+                        opcode = 2;
+                        response = CommandHandler::handle_join(cmd.party_id, cmd.player_id);
+                    }
+                },
+                req);
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
         }
 
-        // Por ahora enviamos la respuesta a todos o al que corresponda
-        // Segun el codigo original estaba comentado, pero voy a dejar la estructura
         for (auto& [name, queue]: senders) {
             queue->try_push(response);
         }
