@@ -1,32 +1,45 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
-#include <memory>
-#include <vector>
 
-#include "libs/socket.h"
+#include <cstdint>
+#include <string>
+#include <utility>
+
+#include "../common/libs/socket.h"
+
+enum class Opcode : uint8_t { CREATE, JOIN, MOVE };
 
 class Protocol {
-protected:
-    Socket skt;
 
 public:
-    explicit Protocol(Socket skt);
-    virtual ~Protocol() = default;
-
-    uint8_t read_byte();
-    uint16_t read_uint16();
-    std::vector<char> read_variable_len(size_t len);
-
-    void send_byte(uint8_t byte);
-    void send_bytes(const std::vector<char>& bytes);
-
-    Socket& get_socket();
-
-    Protocol(const Protocol&) = delete;
-    Protocol& operator=(const Protocol&) = delete;
+    Protocol(const Protocol& other) = delete;
+    Protocol& operator=(const Protocol& other) = delete;
 
     Protocol(Protocol&& other) = default;
     Protocol& operator=(Protocol&& other) = default;
+
+    virtual ~Protocol() = default;
+
+    explicit Protocol(Socket&& socket);
+
+protected:
+    Socket skt;
+
+    uint8_t receive_uint8();
+
+    uint16_t receive_uint16();
+
+    std::string receive_string(uint16_t len);
+
+    Opcode receive_opcode();
+
+    void send_uint8(uint8_t value);
+
+    void send_uint16(uint16_t value);
+
+    void send_string(const std::string& string);
+
+    void send_opcode(Opcode opcode);
 };
 
 #endif
