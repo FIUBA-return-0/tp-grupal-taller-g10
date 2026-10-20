@@ -2,6 +2,8 @@
 #define PARTY_H
 
 #include <memory>
+#include <string>
+#include <unordered_map>
 
 #include "../common/executable.h"
 #include "../common/libs/queue.h"
@@ -9,14 +11,23 @@
 
 #include "command_handler.h"
 
+
+using SenderQueue = Queue<int>;
+
 class Party: public Thread {
 private:
-    Queue<int>& sender_queue;
-    Queue<std::shared_ptr<IExecutable>>& recv_queue;
-    CommandHandler command_handler;
+    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
+    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> recv_queue;
+    bool is_collective(uint8_t opcode);
+
+    void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
+
+    int64_t now();
 
 public:
-    Party();
+    Party(std::shared_ptr<Queue<std::shared_ptr<IParseable>>> recv_queue,
+          std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name);
+    void add_player(const std::string& username, std::shared_ptr<Queue<int>> user_queue);
 
     void run() override;
 
