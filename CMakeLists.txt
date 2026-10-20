@@ -9,6 +9,7 @@ if (NOT CMAKE_BUILD_TYPE)
 endif ()
 
 option(WARNINGS_AS_ERRORS "Warnings como errores" ON)
+option(WITH_SDL "Compilar con soporte para SDL (cliente gráfico)" ON)
 
 set(WARNINGS
         -Wall
@@ -75,9 +76,11 @@ target_link_libraries(server PRIVATE tp_common)
 target_compile_options(server PRIVATE ${WARNINGS})
 
 # igual que servidor pero para cliente
-add_executable(client ${CLIENT_FILES})
-target_link_libraries(client PRIVATE tp_common)
-target_compile_options(client PRIVATE ${WARNINGS})
-
-find_package(SDL2pp REQUIRED)
-target_link_libraries(client PRIVATE SDL2pp::SDL2pp)
+if (WITH_SDL)
+    find_package(SDL2pp REQUIRED)
+    add_executable(client ${CLIENT_FILES})
+    target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
+    target_compile_options(client PRIVATE ${WARNINGS})
+else ()
+    message(STATUS "Saltando la compilación del cliente (SDL desactivado)")
+endif ()

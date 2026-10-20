@@ -1,6 +1,3 @@
-//
-// Created by bernardo on 19/10/26.
-//
 
 #ifndef COMMAND_PARSER_H
 #define COMMAND_PARSER_H

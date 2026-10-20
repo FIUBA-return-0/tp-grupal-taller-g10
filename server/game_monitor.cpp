@@ -1,37 +1,66 @@
 #include "game_monitor.h"
 
-GameMonitor::GameMonitor(): parties_id(0) {}
 
-QueuePair GameMonitor::create_party(const std::string& username) {
-    auto recv_queue = std::make_shared<RecvQueue>();
-    Party new_party = std::make_shared<Party(recv_queue)>;
+QueuePair GameMonitor::create_party(const std::string& username, const std::string& party_name) {
+    /*
+     *que hago cuando creo una party?
+     *creo la cola de Parseables por la que el cliente le manda al servidor
+     *creo una cola de int ( en un futuro parseables ) por la que el servidor le manda al cliente
+     *tomo el lock
+     *guardo la partida con la queuePair en el diccionario
+     */
+
+    auto recv_queue = std::make_shared<Queue<std::shared_ptr<IParseable>>>();  // cliente ->servidor
+    auto player_queue = std::make_shared<Queue<int>>();  // servidor -> cliente
+
+    auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
+
     new_party->start();
+
     std::lock_guard<std::mutex> mutex(lock);
-    auto [it, inserted] = parties.try_emplace(parties_id, new_party);
+
+
+    auto [it, inserted] = parties.try_emplace(party_name, new_party);
+
     if (!inserted) {
         throw std::invalid_argument("couldnt create the party");
     }
-    auto player_queues = join_player_locked(username, parties_id);
-    parties_id++;
-    return player_queues;
+
+    return join_player_locked(username, party_name, player_queue);
 }
 
-QueuePair GameMonitor::join_player(const std::string& username, int party_id) {
+QueuePair GameMonitor::join_player(const std::string& username, const std::string& party_name) {
     std::lock_guard<std::mutex> guard(lock);
-    return join_player_locked(username, party_id);
+    return join_player_locked(username, party_name, nullptr);
 }
 
-QueuePair GameMonitor::join_player_locked(const std::string& username, int party_id) {
-    auto party_it = parties.find(party_id);
-    if (party_it == parties.end()) {
-        throw std::invalid_argument("party not found");
+QueuePair GameMonitor::join_player_locked(const std::string& username,
+                                          const std::string& party_name,
+                                          std::optional<std::shared_ptr<Queue<int>>> player_queue) {
+    /*
+     * que hago cuando joineo a alguien a una partida?
+     * busco la cola [cliente->servidor] de esa partida en queues
+     * si no me pasasron la player_queue ( puede ser porque vine de create_party) la creo
+     * [servidor->cliente] devuelvo las dos colas, la creada para el cliente y para el servidor
+     */
+
+    const auto party_it = queues.find(party_name);
+
+    if (party_it == queues.end()) {
+        throw std::invalid_argument("This party has no players connected");
     }
 
-    auto player_queue = std::make_shared<SendQueue>();
-    auto [it, inserted] = queues.try_emplace(username, player_queue);
-    if (!inserted) {
-        throw std::invalid_argument("couldnt join the player");
+    if (!player_queue) {
+        player_queue = std::make_shared<Queue<int>>();
     }
 
-    return {party_it->second.recv_queue, player_queue};
+    const auto it = parties.find(party_name);
+
+    if (it == parties.end()) {
+        throw std::invalid_argument("The party does not exist");
+    }
+
+    it->second->add_player(username, player_queue.value());
+
+    return QueuePair{party_it->second, player_queue.value()};
 }

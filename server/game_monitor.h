@@ -11,15 +11,14 @@
 
 #include "party.h"
 
-using RecvQueue = Queue<std::shared_ptr<IExecutable>>;
-using SendQueue = Queue<int>;
-using QueuePair = std::pair<std::shared_ptr<RecvQueue>, std::shared_ptr<SendQueue>>;
+using QueuePair =
+        std::pair<std::shared_ptr<Queue<std::shared_ptr<IParseable>>>, std::shared_ptr<Queue<int>>>;
 
 class GameMonitor {
 public:
-    GameMonitor();
-    QueuePair create_party(const std::string& username);
-    QueuePair join_player(const std::string& username, int party_id);
+    GameMonitor() = default;
+    QueuePair create_party(const std::string& username, const std::string& party_name);
+    QueuePair join_player(const std::string& username, const std::string& party_name);
 
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;
@@ -33,10 +32,12 @@ public:
 
 private:
     std::mutex lock;
-    int parties_id;
-    std::unordered_map<int, std::shared_ptr<Party>> parties;
-    std::unordered_map<std::string, std::shared_ptr<SendQueue>> queues;
-    QueuePair join_player_locked(const std::string& username, int party_id);
+    std::unordered_map<std::string, std::shared_ptr<Party>>
+            parties;  // para que lo necesito si tengo lo de abajo
+    std::unordered_map<std::string, std::shared_ptr<Queue<std::shared_ptr<IParseable>>>>
+            queues;   // no entiendo para que esta esto
+    QueuePair join_player_locked(const std::string& username, const std::string& party_name,
+                                 std::optional<std::shared_ptr<Queue<int>>> player_queue);
 };
 
 #endif
