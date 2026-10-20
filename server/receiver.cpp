@@ -3,8 +3,11 @@
 #include <memory>
 
 #include "common/executable.h"
-Receiver::Receiver(Protocol& protocol, std::shared_ptr<RecvQueue>& receiver_queue):
+
+Receiver::Receiver(Protocol& protocol,
+                   std::shared_ptr<Queue<std::shared_ptr<IParseable>>>& receiver_queue):
         protocol(protocol), receiver_queue(receiver_queue) {}
+
 
 void Receiver::run() {
     while (should_keep_running()) {

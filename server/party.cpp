@@ -71,6 +71,10 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     tick += 1;
 }
 
+void Party::add_player(const std::string& username, std::shared_ptr<Queue<int>> user_queue) {
+    senders.try_emplace(username, user_queue);
+}
+
 int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }

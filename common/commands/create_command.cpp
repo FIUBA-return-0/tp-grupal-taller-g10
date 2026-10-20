@@ -5,7 +5,7 @@
 #include <utility>
 #include <vector>
 
-#include "client/command_parser.h"
+#include "../utils/command_parser.h"
 #include "common/protocol.h"
 #include "server/command_handler.h"
 

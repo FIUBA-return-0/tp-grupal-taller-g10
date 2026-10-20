@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "../utils/buffer_constructor.h"
-#include "client/command_parser.h"
+#include "../utils/command_parser.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
 #include "server/command_handler.h"
@@ -28,6 +28,7 @@ std::unique_ptr<MoveCommand> MoveCommand::from_protocol(Protocol& proto) {
 
     return std::make_unique<MoveCommand>(party_id, player_id, offset_x, offset_y);
 }
+
 int MoveCommand::execute() { return CommandHandler::handle_move(player_id, offset_x, offset_y); }
 
 uint8_t MoveCommand::get_opcode() { return opcode; }
