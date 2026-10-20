@@ -3,20 +3,20 @@
 
 #include <memory>
 
+#include "../common/command_dto.h"
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
-#include "common/executable.h"
-#include "common/protocol.h"
+
+#include "server_protocol.h"
 
 
 class Receiver: public Thread {
 private:
-    Protocol& protocol;
-    std::shared_ptr<Queue<std::shared_ptr<IParseable>>>& receiver_queue;
+    ServerProtocol& protocol;
+    std::shared_ptr<Queue<CommandDTO>>& receiver_queue;
 
 public:
-    explicit Receiver(Protocol& protocol,
-                      std::shared_ptr<Queue<std::shared_ptr<IParseable>>>& receiver_queue);
+    explicit Receiver(ServerProtocol& protocol, std::shared_ptr<Queue<CommandDTO>>& receiver_queue);
     void run() override;
 
     Receiver(const Receiver&) = delete;

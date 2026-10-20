@@ -4,10 +4,13 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <variant>
 
 #include <unistd.h>
 
+#include "command_handler.h"
 #include "receiver.h"
+
 // TODO pasar a constante
 const auto collectives = std::unordered_map<uint8_t, bool>({{0, false}});
 constexpr int64_t FRAMERATE = 1000000 / 60;
@@ -15,7 +18,7 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<Queue<std::shared_ptr<IParseable>>> recv_queue,
+Party::Party(std::shared_ptr<Queue<CommandDTO>> recv_queue,
              std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name):
         recv_queue(recv_queue) {
 
@@ -29,19 +32,33 @@ void Party::run() {
     while (should_keep_running() && !senders.empty()) {
         // * aca empezamos a procesar eventos
         const auto req = recv_queue->pop();
-        const auto opcode = req->get_opcode();
-        // auto response = req->execute();
+
+        int response = 0;
+        uint8_t opcode = 0;
+
+        if (std::holds_alternative<MoveDTO>(req)) {
+            const auto& move = std::get<MoveDTO>(req);
+            opcode = 0;
+            response = CommandHandler::handle_move(move.player_id, move.offset_x, move.offset_y);
+        } else if (std::holds_alternative<CreateDTO>(req)) {
+            const auto& create = std::get<CreateDTO>(req);
+            opcode = 1;
+            response = CommandHandler::handle_create(create.party_name);
+        } else if (std::holds_alternative<JoinDTO>(req)) {
+            const auto& join = std::get<JoinDTO>(req);
+            opcode = 2;
+            response = CommandHandler::handle_join(join.party_id, join.player_id);
+        }
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
         }
 
-        // auto sender = req->get_sender();
-        // auto it = senders.find(sender);
-
-
-        // it->second->try_push(response);
-        //* eventos ya procesados
+        // Por ahora enviamos la respuesta a todos o al que corresponda
+        // Segun el codigo original estaba comentado, pero voy a dejar la estructura
+        for (auto& [name, queue]: senders) {
+            queue->try_push(response);
+        }
 
         sleep_and_calc_next_it(t1, tick);
     }

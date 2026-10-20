@@ -12,7 +12,7 @@
 
 #include "common/libs/liberror.h"
 
-ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
+ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
 
 /*

@@ -1,6 +1,6 @@
 #include "sender.h"
 
-Sender::Sender(Protocol& protocol, std::shared_ptr<SendQueue>& sender_queue):
+Sender::Sender(ServerProtocol& protocol, std::shared_ptr<SendQueue>& sender_queue):
         protocol(protocol), sender_queue(sender_queue) {}
 
 void Sender::run() {

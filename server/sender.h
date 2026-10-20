@@ -5,17 +5,18 @@
 
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
-#include "common/protocol.h"
+
+#include "server_protocol.h"
 
 using SendQueue = Queue<int>;
 
 class Sender: public Thread {
 private:
-    Protocol& protocol;
+    ServerProtocol& protocol;
     std::shared_ptr<SendQueue>& sender_queue;
 
 public:
-    explicit Sender(Protocol& protocol, std::shared_ptr<SendQueue>& sender_queue);
+    explicit Sender(ServerProtocol& protocol, std::shared_ptr<SendQueue>& sender_queue);
 
     void run() override;
 

@@ -5,22 +5,28 @@
 
 #include "libs/socket.h"
 
-#include "executable.h"
-
 class Protocol {
-private:
+protected:
     Socket skt;
 
 public:
     explicit Protocol(Socket skt);
-    void send_req(IParseable& msg);
-    void send_res(int msg);
-    std::shared_ptr<IExecutable> recv_req();
-    uint8_t recv_res();
+    virtual ~Protocol() = default;
+
     uint8_t read_byte();
     uint16_t read_uint16();
     std::vector<char> read_variable_len(size_t len);
-    // int recv_res();
+
+    void send_byte(uint8_t byte);
+    void send_bytes(const std::vector<char>& bytes);
+
+    Socket& get_socket();
+
+    Protocol(const Protocol&) = delete;
+    Protocol& operator=(const Protocol&) = delete;
+
+    Protocol(Protocol&& other) = default;
+    Protocol& operator=(Protocol&& other) = default;
 };
 
 #endif
