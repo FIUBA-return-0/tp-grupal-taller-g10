@@ -5,18 +5,18 @@
 #include <string>
 #include <variant>
 
-struct CreateCmd {
+struct CreateRequest {
     std::string party_name{0};
     std::string player_name{0};
 };
 
-struct JoinCmd {
+struct JoinRequest {
     uint16_t party_id{0};
     uint8_t player_id{0};
     std::string player_name{0};
 };
 
-struct MoveCmd {
+struct MoveRequest {
     uint16_t party_id{0};
     uint8_t player_id{0};
 
@@ -25,6 +25,6 @@ struct MoveCmd {
     int8_t offset_y{0};
 };
 
-using ClientRequest = std::variant<CreateCmd, JoinCmd, MoveCmd>;
+using Request = std::variant<CreateRequest, JoinRequest, MoveRequest>;
 
 #endif

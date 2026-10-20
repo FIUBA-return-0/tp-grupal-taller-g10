@@ -7,16 +7,16 @@
 ClientProtocol::ClientProtocol(Socket&& socket): Protocol(std::move(socket)) {}
 
 
-void ClientProtocol::send_request(const ClientRequest& request) {
+void ClientProtocol::send_request(const Request& request) {
     std::visit(
             [this](const auto& cmd) {
                 using T = std::decay_t<decltype(cmd)>;
 
-                if constexpr (std::is_same_v<T, CreateCmd>) {
+                if constexpr (std::is_same_v<T, CreateRequest>) {
                     send_create_game(cmd);
-                } else if constexpr (std::is_same_v<T, JoinCmd>) {
+                } else if constexpr (std::is_same_v<T, JoinRequest>) {
                     send_join_game(cmd);
-                } else if constexpr (std::is_same_v<T, MoveCmd>) {
+                } else if constexpr (std::is_same_v<T, MoveRequest>) {
                     send_move(cmd);
                 } else {
                     throw std::invalid_argument("Invalid Command");
@@ -26,7 +26,7 @@ void ClientProtocol::send_request(const ClientRequest& request) {
 }
 
 
-ServerResponse ClientProtocol::receive_response() {
+Response ClientProtocol::receive_response() {
     const Opcode opcode = receive_opcode();
 
     switch (opcode) {
@@ -45,7 +45,7 @@ ServerResponse ClientProtocol::receive_response() {
 // requests del cliente al servidor
 
 // CREATE: <opcode> <party_name_len> <party_name> <player_name_len> <player_name>
-void ClientProtocol::send_create_game(const CreateCmd& request) {
+void ClientProtocol::send_create_game(const CreateRequest& request) {
     send_opcode(Opcode::CREATE);
 
     send_uint16(static_cast<uint16_t>(request.party_name.size()));
@@ -57,7 +57,7 @@ void ClientProtocol::send_create_game(const CreateCmd& request) {
 
 
 // JOIN: <opcode> <party_id> <player_id> <player_name_len> <player_name>
-void ClientProtocol::send_join_game(const JoinCmd& request) {
+void ClientProtocol::send_join_game(const JoinRequest& request) {
     send_opcode(Opcode::JOIN);
 
     send_uint16(request.party_id);
@@ -69,7 +69,7 @@ void ClientProtocol::send_join_game(const JoinCmd& request) {
 
 
 // MOVE: <opcode> <party_id> <player_id> <offset_x> <offset_y>
-void ClientProtocol::send_move(const MoveCmd& request) {
+void ClientProtocol::send_move(const MoveRequest& request) {
     send_opcode(Opcode::MOVE);
 
     send_uint16(request.party_id);
@@ -81,20 +81,20 @@ void ClientProtocol::send_move(const MoveCmd& request) {
 
 // responses del servidor al cliente
 
-ServerResponse ClientProtocol::receive_create_game() {
+Response ClientProtocol::receive_create_game() {
     uint8_t status = receive_uint8();
     uint16_t party_id = receive_uint16();
     return CreateResponse{status, party_id};
 }
 
 
-ServerResponse ClientProtocol::receive_join_game() {
+Response ClientProtocol::receive_join_game() {
     uint8_t status = receive_uint8();
     return JoinResponse{status};
 }
 
 
-ServerResponse ClientProtocol::receive_move() {
+Response ClientProtocol::receive_move() {
     uint8_t x = receive_uint8();
     uint8_t y = receive_uint8();
     return MoveResponse{static_cast<int8_t>(x), static_cast<int8_t>(y)};

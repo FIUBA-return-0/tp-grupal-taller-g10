@@ -19,8 +19,8 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<Queue<ClientRequest>> recv_queue,
-             std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name):
+Party::Party(std::shared_ptr<Queue<Request>> recv_queue, std::shared_ptr<SenderQueue> starter_queue,
+             const std::string& player_name):
         recv_queue(recv_queue) {
 
     senders.try_emplace(player_name, starter_queue);
@@ -39,14 +39,14 @@ void Party::run() {
         std::visit(
                 [&](auto&& cmd) {
                     using T = std::decay_t<decltype(cmd)>;
-                    if constexpr (std::is_same_v<T, MoveCmd>) {
+                    if constexpr (std::is_same_v<T, MoveRequest>) {
                         opcode = 0;
                         response = CommandHandler::handle_move(cmd.player_id, cmd.offset_x,
                                                                cmd.offset_y);
-                    } else if constexpr (std::is_same_v<T, CreateCmd>) {
+                    } else if constexpr (std::is_same_v<T, CreateRequest>) {
                         opcode = 1;
                         response = CommandHandler::handle_create(cmd.party_name);
-                    } else if constexpr (std::is_same_v<T, JoinCmd>) {
+                    } else if constexpr (std::is_same_v<T, JoinRequest>) {
                         opcode = 2;
                         response = CommandHandler::handle_join(cmd.party_id, cmd.player_id);
                     }

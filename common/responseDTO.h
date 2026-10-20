@@ -18,6 +18,6 @@ struct MoveResponse {
     int8_t y{0};
 };
 
-using ServerResponse = std::variant<CreateResponse, JoinResponse, MoveResponse>;
+using Response = std::variant<CreateResponse, JoinResponse, MoveResponse>;
 
 #endif

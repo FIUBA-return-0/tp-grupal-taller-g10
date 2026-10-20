@@ -14,8 +14,8 @@ class ClientHandler: public Thread {
 private:
     ServerProtocol protocol;
     GameMonitor& game_monitor;
-    std::optional<std::unique_ptr<Receiver<ClientRequest, ServerProtocol>>> receiver;
-    std::optional<std::unique_ptr<Sender<ServerResponse, ServerProtocol>>> sender;
+    std::optional<std::unique_ptr<Receiver<Request, ServerProtocol>>> receiver;
+    std::optional<std::unique_ptr<Sender<Response, ServerProtocol>>> sender;
     std::mutex mutex;
     std::condition_variable cv;
     bool woken;

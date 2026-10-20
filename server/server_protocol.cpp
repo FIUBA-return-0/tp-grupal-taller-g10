@@ -4,7 +4,7 @@
 
 ServerProtocol::ServerProtocol(Socket skt): Protocol(std::move(skt)) {}
 
-void ServerProtocol::send_res(const ServerResponse& res) {
+void ServerProtocol::send_res(const Response& res) {
     std::visit(
             [this](auto&& dto) {
                 using T = std::decay_t<decltype(dto)>;
@@ -19,6 +19,22 @@ void ServerProtocol::send_res(const ServerResponse& res) {
                 }
             },
             res);
+}
+
+Request ServerProtocol::recv_req() {
+    auto opcode = receive_opcode();
+
+    switch (opcode) {
+        case Opcode::CREATE:
+            return recv_create();
+
+        case Opcode::MOVE:
+            return recv_move();
+        case Opcode::JOIN:
+            return recv_join();
+        default:
+            throw std::invalid_argument("Invalid Command");
+    }
 }
 
 
@@ -36,4 +52,31 @@ void ServerProtocol::send_create(const CreateResponse& res) {
 void ServerProtocol::send_join(const JoinResponse& res) {
     send_opcode(Opcode::JOIN);
     send_uint8(res.status);
+}
+
+Request ServerProtocol::recv_create() {
+    auto party_name_len = receive_uint16();
+    auto party_name = receive_string(party_name_len);
+    auto player_name_len = receive_uint16();
+    auto player_name = receive_string(player_name_len);
+
+    return CreateRequest(party_name, player_name);
+}
+
+Request ServerProtocol::recv_move() {
+    auto party_id = receive_uint16();
+    auto player_id = receive_uint8();
+    auto offset_x = receive_uint8();
+    auto offset_y = receive_uint8();
+
+    return MoveRequest(party_id, player_id, offset_x, offset_y);
+}
+
+Request ServerProtocol::recv_join() {
+    auto party_id = receive_uint16();
+    auto player_id = receive_uint8();
+    auto player_name_len = receive_uint16();
+    auto player_name = receive_string(player_name_len);
+
+    return JoinRequest(party_id, player_id, player_name);
 }

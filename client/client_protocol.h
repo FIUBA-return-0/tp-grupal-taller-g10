@@ -16,18 +16,18 @@ public:
 
     explicit ClientProtocol(Socket&& socket);
 
-    void send_request(const ClientRequest& request);
+    void send_request(const Request& request);
 
-    ServerResponse receive_response();
+    Response receive_response();
 
 private:
-    void send_create_game(const CreateCmd& request);
-    void send_join_game(const JoinCmd& request);
-    void send_move(const MoveCmd& request);
+    void send_create_game(const CreateRequest& request);
+    void send_join_game(const JoinRequest& request);
+    void send_move(const MoveRequest& request);
 
-    ServerResponse receive_create_game();
-    ServerResponse receive_join_game();
-    ServerResponse receive_move();
+    Response receive_create_game();
+    Response receive_join_game();
+    Response receive_move();
 };
 
 #endif
