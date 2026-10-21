@@ -6,6 +6,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "sprites/sprite_cache.h"
+
 #include "game_state.h"
 #include "input_manager.h"
 #include "player_view.h"
@@ -15,6 +17,7 @@ class Application {
 private:
     SDL2pp::SDL sdl;
     Window window;
+    SpriteCache sprites;
     InputManager input_manager;
 
     GameState game_state;
@@ -22,7 +25,6 @@ private:
 
     uint32_t last_ticks;
 
-    // cppcheck-suppress unusedPrivateFunction
     void updateViews();
 
 public:

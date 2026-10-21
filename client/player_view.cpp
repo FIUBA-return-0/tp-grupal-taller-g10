@@ -1,8 +1,9 @@
 #include "player_view.h"
 
-PlayerView::PlayerView(uint32_t id): id(id) {
-    current_x = current_y = 0;
-    target_x = target_y = 0;
+PlayerView::PlayerView(uint32_t id, SpriteType sprite_type, const PlayerDTO& dto):
+        id(id), sprite_type(sprite_type) {
+    target_x = current_x = dto.x;
+    target_y = current_y = dto.y;
 }
 
 void PlayerView::updateFromDTO(const PlayerDTO& dto) {
@@ -12,19 +13,25 @@ void PlayerView::updateFromDTO(const PlayerDTO& dto) {
     this->target_y = dto.y;
 }
 
-void PlayerView::update(float delta_time) {
+void PlayerView::update(float delta_time, SpriteCache& sprites) {
     this->current_x += (this->target_x - this->current_x) * 0.2f;
     this->current_y += (this->target_y - this->current_y) * 0.2f;
 
     animation_timer += delta_time;
     if (animation_timer >= 0.1f) {
-        current_frame = (current_frame + 1) % 4;
+        const Sprite& sprite = sprites.get(this->sprite_type);
+        current_frame = (current_frame + 1) % sprite.getFrameCount();
         animation_timer = 0.0f;
     }
 }
 
-void PlayerView::render(SDL2pp::Renderer& renderer) {
-    renderer.SetDrawColor(0, 255, 0, 255);
-    SDL2pp::Rect rect(static_cast<int>(current_x), static_cast<int>(current_y), 32, 32);
-    renderer.FillRect(rect);
+void PlayerView::render(SDL2pp::Renderer& renderer, SpriteCache& sprites) {
+    Sprite& sprite = sprites.get(this->sprite_type);
+    SDL2pp::Texture& tex = sprite.getTexture();
+
+    SDL2pp::Rect src(current_frame * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
+    SDL2pp::Rect dst(std::lround(current_x), std::lround(current_y), sprite.getFrameW(),
+                     sprite.getFrameH());
+
+    renderer.Copy(tex, src, dst);
 }

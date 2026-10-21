@@ -13,7 +13,7 @@ public:
 
     explicit GameState(uint32_t my_id);
 
-    const std::unordered_map<uint32_t, PlayerDTO>& getPlayers();
+    const std::unordered_map<uint32_t, PlayerDTO>& getPlayers() const;
 };
 
 #endif

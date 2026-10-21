@@ -6,6 +6,9 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "sprites/sprite_cache.h"
+#include "sprites/sprite_type.h"
+
 #include "player_dto.h"
 
 class PlayerView {
@@ -14,14 +17,16 @@ private:
     float current_x, current_y;
     float target_x, target_y;
 
-    int current_frame = 0;
+    SpriteType sprite_type;
+
+    uint8_t current_frame = 0;
     float animation_timer = 0.0f;
 
 public:
-    explicit PlayerView(uint32_t id);
+    PlayerView(uint32_t id, SpriteType sprite_type, const PlayerDTO& dto);
     void updateFromDTO(const PlayerDTO& dto);
-    void update(float delta_time);
-    void render(SDL2pp::Renderer& renderer);
+    void update(float delta_time, SpriteCache& sprites);
+    void render(SDL2pp::Renderer& renderer, SpriteCache& sprites);
 };
 
 #endif
