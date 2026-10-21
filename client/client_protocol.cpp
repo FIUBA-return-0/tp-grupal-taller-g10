@@ -51,8 +51,8 @@ void ClientProtocol::send_create_game(const CreateRequest& request) {
     send_uint16(static_cast<uint16_t>(request.party_name.size()));
     send_string(request.party_name);
 
-    send_uint16(static_cast<uint16_t>(request.player_name.size()));
-    send_string(request.player_name);
+    send_uint16(static_cast<uint16_t>(request.username.size()));
+    send_string(request.username);
 }
 
 

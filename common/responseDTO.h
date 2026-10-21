@@ -6,7 +6,6 @@
 
 struct CreateResponse {
     uint8_t status{0};
-    uint16_t party_id{0};
 };
 
 struct JoinResponse {
