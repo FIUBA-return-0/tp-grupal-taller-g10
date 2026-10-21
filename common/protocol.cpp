@@ -1,59 +1,82 @@
 #include "protocol.h"
 
-#include <memory>
 #include <stdexcept>
 #include <utility>
-#include <vector>
 
-#include "commands/move_command.h"
-#include "utils/serializer.h"
+#include <netinet/in.h>
 
-#include "executable.h"
-Protocol::Protocol(Socket skt): skt(std::move(skt)) {}
+Protocol::Protocol(Socket&& socket): skt(std::move(socket)) {}
 
-void Protocol::send_req(IParseable& msg) {
-    const auto aux = msg.parse();
-    if (const int s = skt.sendall(msg.parse().data(), aux.size()); s == 0) {
-        throw std::runtime_error("Error: Message not sent");
+
+uint8_t Protocol::receive_uint8() {
+    uint8_t value = 0;
+    const int received = skt.recvall(&value, sizeof(value));
+
+    if (received == 0) {
+        throw std::runtime_error("Error al recibir 1 byte, socket cerrado.");
     }
-}
-void Protocol::send_res(const int msg) {
-    const char aux = static_cast<char>(msg);
-    if (const int s = skt.sendall(&aux, sizeof(char)); s == 0) {
-        throw std::runtime_error("Error: Message not sent");
-    }
+
+    return value;
 }
 
-std::shared_ptr<IExecutable> Protocol::recv_req() {
-    uint8_t opcode;
-    if (const int s = skt.recvall(&opcode, sizeof(uint8_t)); s == 0) {
-        throw std::runtime_error("Error:Message not sent");
+
+uint16_t Protocol::receive_uint16() {
+    uint16_t value = 0;
+    const int received = skt.recvall(&value, sizeof(value));
+
+    if (received == 0) {
+        throw std::runtime_error("Error al recibir 2 bytes, socket cerrado.");
     }
-    return IExecutable::create(*this, opcode);
+
+    return ntohs(value);
 }
 
-uint8_t Protocol::recv_res() { return read_byte(); }
 
-uint8_t Protocol::read_byte() {
-    char aux;
-    if (const int s = skt.recvall(&aux, sizeof(uint8_t)); s == 0) {
-        throw std::runtime_error("mal ahi");
+std::string Protocol::receive_string(uint16_t len) {
+    std::string text(len, '\0');
+    const int received = skt.recvall(text.data(), len);
+
+    if (received != len) {
+        throw std::runtime_error("Error al recibir un string, socket cerrado.");
     }
-    return static_cast<uint8_t>(aux);
+
+    return text;
 }
 
-uint16_t Protocol::read_uint16() {
-    char aux;
-    if (const int s = skt.recvall(&aux, sizeof(uint16_t)); s == 0) {
-        throw std::runtime_error("mal ahi");
+
+Opcode Protocol::receive_opcode() { return static_cast<Opcode>(receive_uint8()); }
+
+
+void Protocol::send_uint8(uint8_t value) {
+    const int sent = skt.sendall(&value, sizeof(value));
+
+    if (sent == 0) {
+        throw std::runtime_error("Error al enviar 1 byte, socket cerrado.");
     }
-    return Serializer::deserialize_uint16(&aux);
 }
 
-std::vector<char> Protocol::read_variable_len(size_t len) {
-    std::vector<char> res(len);
-    for (size_t i = 0; i < len; ++i) {
-        res[i] = read_byte();
+
+void Protocol::send_uint16(uint16_t value) {
+    const uint16_t net = htons(value);
+    const int sent = skt.sendall(&net, sizeof(net));
+
+    if (sent == 0) {
+        throw std::runtime_error("Error al enviar 2 bytes, socket cerrado.");
     }
-    return res;
 }
+
+
+void Protocol::send_string(const std::string& text) {
+    if (text.empty()) {
+        return;
+    }
+
+    const int sent = skt.sendall(text.data(), text.size());
+
+    if (sent == 0) {
+        throw std::runtime_error("Error al enviar un string, socket cerrado.");
+    }
+}
+
+
+void Protocol::send_opcode(Opcode opcode) { send_uint8(static_cast<uint8_t>(opcode)); }

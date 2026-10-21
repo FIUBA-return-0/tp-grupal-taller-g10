@@ -6,13 +6,14 @@
 #include <unordered_map>
 #include <utility>
 
-#include "../common/executable.h"
 #include "../common/libs/queue.h"
+#include "common/receiver.h"
+#include "common/requestDTO.h"
+#include "common/sender.h"
 
 #include "party.h"
 
-using QueuePair =
-        std::pair<std::shared_ptr<Queue<std::shared_ptr<IParseable>>>, std::shared_ptr<Queue<int>>>;
+using QueuePair = std::pair<std::shared_ptr<Queue<Request>>, std::shared_ptr<Queue<int>>>;
 
 class GameMonitor {
 public:
@@ -34,7 +35,7 @@ private:
     std::mutex lock;
     std::unordered_map<std::string, std::shared_ptr<Party>>
             parties;  // para que lo necesito si tengo lo de abajo
-    std::unordered_map<std::string, std::shared_ptr<Queue<std::shared_ptr<IParseable>>>>
+    std::unordered_map<std::string, std::shared_ptr<Queue<Request>>>
             queues;   // no entiendo para que esta esto
     QueuePair join_player_locked(const std::string& username, const std::string& party_name,
                                  std::optional<std::shared_ptr<Queue<int>>> player_queue);

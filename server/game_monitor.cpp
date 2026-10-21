@@ -10,8 +10,8 @@ QueuePair GameMonitor::create_party(const std::string& username, const std::stri
      *guardo la partida con la queuePair en el diccionario
      */
 
-    auto recv_queue = std::make_shared<Queue<std::shared_ptr<IParseable>>>();  // cliente ->servidor
-    auto player_queue = std::make_shared<Queue<int>>();  // servidor -> cliente
+    auto recv_queue = std::make_shared<Queue<Request>>();  // cliente ->servidor
+    auto player_queue = std::make_shared<Queue<int>>();    // servidor -> cliente
 
     auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
 
@@ -21,6 +21,7 @@ QueuePair GameMonitor::create_party(const std::string& username, const std::stri
 
 
     auto [it, inserted] = parties.try_emplace(party_name, new_party);
+    queues.try_emplace(party_name, recv_queue);
 
     if (!inserted) {
         throw std::invalid_argument("couldnt create the party");

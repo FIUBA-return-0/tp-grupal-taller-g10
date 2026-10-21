@@ -6,9 +6,11 @@
 #include <tuple>
 #include <unordered_map>
 
-#include "../common/executable.h"
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
+#include "common/receiver.h"
+#include "common/requestDTO.h"
+#include "common/sender.h"
 
 #include "command_handler.h"
 #include "map.h"
@@ -28,9 +30,8 @@ private:
     Player get_player(const std::string& username);
 
 public:
-    Party(std::shared_ptr<Queue<std::shared_ptr<IParseable>>> recv_queue,
-          std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name);
-
+    Party(std::shared_ptr<Queue<Request>> recv_queue, std::shared_ptr<SenderQueue> starter_queue,
+          const std::string& player_name);
     void add_player(const std::string& username, std::shared_ptr<Queue<int>> user_queue);
 
     void run() override;
