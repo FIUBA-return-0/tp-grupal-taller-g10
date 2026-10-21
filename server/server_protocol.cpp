@@ -1,5 +1,6 @@
 #include "server_protocol.h"
 
+#include <string>
 #include <utility>
 
 ServerProtocol::ServerProtocol(Socket skt): Protocol(std::move(skt)) {}
@@ -53,28 +54,30 @@ void ServerProtocol::send_join(const JoinResponse& res) {
 }
 
 Request ServerProtocol::recv_create() {
+    const auto username_len = receive_uint16();
+    const auto username = receive_string(username_len);
     const auto party_name_len = receive_uint16();
     const auto party_name = receive_string(party_name_len);
-    const auto player_name_len = receive_uint16();
-    const auto player_name = receive_string(player_name_len);
 
-    return CreateRequest(party_name, player_name);
+    return CreateRequest(party_name, username);
 }
 
 Request ServerProtocol::recv_move() {
-    const auto party_id = receive_uint16();
-    const auto player_id = receive_uint8();
+
+    const uint16_t username_len = receive_uint16();
+    const std::string username = receive_string(username_len);
     const auto offset_x = receive_uint8();
     const auto offset_y = receive_uint8();
 
-    return MoveRequest(party_id, player_id, offset_x, offset_y);
+    return MoveRequest(username, offset_x, offset_y);
 }
 
 Request ServerProtocol::recv_join() {
-    const auto party_id = receive_uint16();
-    const auto player_id = receive_uint8();
-    const auto player_name_len = receive_uint16();
+    const auto username_len = receive_uint16();
+    std::string username = receive_string(username_len);
+    const auto party_name_len = receive_uint16();
+    std::string party_name = receive_string(party_name_len);
 
-    const auto player_name = receive_string(player_name_len);
-    return JoinRequest(party_id, player_id, player_name);
+
+    return JoinRequest(std::move(party_name), std::move(username));
 }
