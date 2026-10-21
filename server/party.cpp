@@ -36,22 +36,8 @@ void Party::run() {
         int response = 0;
         uint8_t opcode = 0;
 
-        std::visit(
-                [&](auto&& cmd) {
-                    using T = std::decay_t<decltype(cmd)>;
-                    if constexpr (std::is_same_v<T, MoveRequest>) {
-                        opcode = 0;
-                        response = CommandHandler::handle_move(cmd.player_id, cmd.offset_x,
-                                                               cmd.offset_y);
-                    } else if constexpr (std::is_same_v<T, CreateRequest>) {
-                        opcode = 1;
-                        response = CommandHandler::handle_create(cmd.party_name);
-                    } else if constexpr (std::is_same_v<T, JoinRequest>) {
-                        opcode = 2;
-                        response = CommandHandler::handle_join(cmd.party_id, cmd.player_id);
-                    }
-                },
-                req);
+        response = CommandHandler::handle_command(req);
+
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
