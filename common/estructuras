@@ -1,0 +1,71 @@
+### structs
+
+MoveRequest{
+    std::string username;
+    int8_t offset_x;
+    int8_t offset_y;
+}
+
+MoveResponse{
+    int8_t new_pos_x;
+    int8_t new_pos_y;
+}
+
+---
+
+CreateRequest{
+    std::string party_name;
+    std::string player_name;
+}
+
+CreateResponse{
+    uint8_t status;
+}
+
+---
+
+JoinRequest{
+    std::string party_name;
+    std::string player_name;
+}
+
+JoinResponse{
+    uint8_t status;
+}
+
+
+### mensajes
+
+> MoveRequest
+
+        <opcode> <username_len> <username > <offset_x> <offset_y>
+            1           2           n           1           1       =5 + n => largo del username
+
+> MoveResponse
+
+        <opcode> <status>
+            1       1       =2
+
+>JoinRequest:
+
+        <opcode> <username_len> <username> <party_name_len> <party_name>
+            1          2            n               2           n           = 5 + 2n
+
+> JoinResponse
+
+        <opcode> <status>
+            1       1       = 2
+
+> CreateRequest :
+
+        <opcode> <username_len> <username> <party_name_len> <party_name>
+            1          2            n               2           n           = 5 + 2n
+
+> CreateResponse:
+
+        <opcode> <status>
+            1       1       =2
+
+
+
+> CreateResponse

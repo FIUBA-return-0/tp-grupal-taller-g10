@@ -25,13 +25,13 @@ public:
 protected:
     Socket skt;
 
-    uint8_t receive_uint8();
+    uint8_t recv_uint8();
 
-    uint16_t receive_uint16();
+    uint16_t recv_uint16();
 
-    std::string receive_string(uint16_t len);
+    std::string recv_string(uint16_t len);
 
-    Opcode receive_opcode();
+    Opcode recv_opcode();
 
     void send_uint8(uint8_t value);
 

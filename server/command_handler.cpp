@@ -2,19 +2,27 @@
 
 #include <string>
 
+#include "common/responseDTO.h"
+
 #include "party.h"
 
-int CommandHandler::handle_move(const MoveRequest&, Party& party) { party.move(MoveRequest) }
-
-int CommandHandler::handle_join(uint16_t party_id, uint8_t player_id) {
-    return party_id + player_id;
+Response CommandHandler::handle_move(const MoveRequest& req, Party& party) {
+    auto [x, y] = party.move(req);
+    return MoveResponse(x, y);
 }
 
-int CommandHandler::handle_create(const std::string& party_name) { return party_name.size(); }
 
+//! necedito complitar esto, no me da la cabea
+Response CommandHandler::handle_command(const Request& req, Party& party) {
+    return std::visit(
+            [&party](const auto& dto) -> Response {
+                using T = std::decay_t<decltype(dto)>;
 
-int CommandHandler::handle_command(const ClientRequest& req, Party& party) {
-    if (auto val = std::get_if<&MoveRequest>()) {
-        return handle_move(val, party);
-    }
+                if constexpr (std::is_same_v<T, MoveRequest>) {
+                    return handle_move(dto, party);
+                } else {
+                    throw std::invalid_argument("invalid arguments");
+                }
+            },
+            req);
 }
