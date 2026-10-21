@@ -6,6 +6,7 @@
 #include <utility>
 #include <variant>
 
+#include <sys/socket.h>
 #include <unistd.h>
 
 #include "common/receiver.h"
@@ -19,11 +20,10 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<Queue<std::shared_ptr<Request>>> recv_queue,
-             std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name):
+Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
+             const std::string& player_name):
         recv_queue(recv_queue) {
-
-    senders.try_emplace(player_name, starter_queue);
+    senders.try_emplace(player_name, starter_player);
 }
 
 void Party::run() {
@@ -33,18 +33,18 @@ void Party::run() {
     while (should_keep_running() && !senders.empty()) {
         const auto req = recv_queue->pop();
 
-        int response = 0;
         uint8_t opcode = 0;
 
-        response = CommandHandler::handle_command(req);
+        Response response = CommandHandler::handle_command(*req, *this);
 
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
         }
 
-        for (auto& [name, queue]: senders) {
-            queue->try_push(response);
+        auto resp_ptr = std::make_shared<Response>(response);
+        for (auto& [name, pair]: senders) {
+            pair.first->try_push(resp_ptr);
         }
 
         sleep_and_calc_next_it(t1, tick);
@@ -75,21 +75,19 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     tick += 1;
 }
 
-void Party::add_player(const std::string& username, std::shared_ptr<Queue<int>> user_queue) {
-    senders.try_emplace(username, user_queue);
+void Party::add_player(const std::string& username, std::shared_ptr<SenderQueue> user_queue) {
+    senders.try_emplace(username, PlayerPair(user_queue, Player()));
 }
 
 int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
-void Party::move(const MoveRequest& move) {
+position_t Party::move(const MoveRequest& move) {
     Player p = get_player(move.username);
-    map.move_player(p, move.offset_x, move.offset_y);
+    return map.move_player(p, move.offset_x, move.offset_y);
 }
 
 Player Party::get_player(const std::string& username) {
     auto it = senders.find(username);
-    auto [_, p] = it->second;
-
-    return p;
+    return it->second.second;
 }
