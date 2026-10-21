@@ -4,10 +4,14 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <variant>
 
 #include <unistd.h>
 
-#include "receiver.h"
+#include "common/receiver.h"
+
+#include "command_handler.h"
+
 // TODO pasar a constante
 const auto collectives = std::unordered_map<uint8_t, bool>({{0, false}});
 constexpr int64_t FRAMERATE = 1000000 / 60;
@@ -15,8 +19,8 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<Queue<std::shared_ptr<IParseable>>> recv_queue,
-             std::shared_ptr<SenderQueue> starter_queue, const std::string& player_name):
+Party::Party(std::shared_ptr<Queue<Request>> recv_queue, std::shared_ptr<SenderQueue> starter_queue,
+             const std::string& player_name):
         recv_queue(recv_queue) {
 
     senders.try_emplace(player_name, starter_queue);
@@ -27,21 +31,35 @@ void Party::run() {
     int64_t tick = 0;
 
     while (should_keep_running() && !senders.empty()) {
-        // * aca empezamos a procesar eventos
         const auto req = recv_queue->pop();
-        const auto opcode = req->get_opcode();
-        // auto response = req->execute();
+
+        int response = 0;
+        uint8_t opcode = 0;
+
+        std::visit(
+                [&](auto&& cmd) {
+                    using T = std::decay_t<decltype(cmd)>;
+                    if constexpr (std::is_same_v<T, MoveRequest>) {
+                        opcode = 0;
+                        response = CommandHandler::handle_move(cmd.player_id, cmd.offset_x,
+                                                               cmd.offset_y);
+                    } else if constexpr (std::is_same_v<T, CreateRequest>) {
+                        opcode = 1;
+                        response = CommandHandler::handle_create(cmd.party_name);
+                    } else if constexpr (std::is_same_v<T, JoinRequest>) {
+                        opcode = 2;
+                        response = CommandHandler::handle_join(cmd.party_id, cmd.player_id);
+                    }
+                },
+                req);
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
         }
 
-        // auto sender = req->get_sender();
-        // auto it = senders.find(sender);
-
-
-        // it->second->try_push(response);
-        //* eventos ya procesados
+        for (auto& [name, queue]: senders) {
+            queue->try_push(response);
+        }
 
         sleep_and_calc_next_it(t1, tick);
     }

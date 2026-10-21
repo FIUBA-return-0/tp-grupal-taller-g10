@@ -2,9 +2,10 @@
 
 #include <string>
 
+#include "common/receiver.h"
+#include "common/sender.h"
+
 #include "constants.h"
-#include "receiver.h"
-#include "sender.h"
 /* to do: create printer */
 #include <iostream>
 #include <memory>
@@ -12,7 +13,7 @@
 
 #include "common/libs/liberror.h"
 
-ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
+ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
 
 /*
@@ -50,9 +51,11 @@ void ClientHandler::run() {
         // // }
         //
         //
-        // receiver = std::make_unique<Receiver>(protocol, queues.first);
+        // receiver = std::make_unique<Receiver<ClientRequest, ServerProtocol>>(protocol,
+        // queues.first);
         //
-        // sender = std::make_unique<Sender>(protocol, queues.second);
+        // sender = std::make_unique<Sender<ServerResponse, ServerProtocol>>(protocol,
+        // queues.second);
         // sender.value()->start();
         // receiver.value()->start();
         // std::unique_lock<std::mutex> lck(mutex);

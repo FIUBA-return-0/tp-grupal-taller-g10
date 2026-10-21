@@ -3,20 +3,19 @@
 #include <memory>
 #include <optional>
 
-#include "common/executable.h"
-#include "common/protocol.h"
+#include "common/receiver.h"
+#include "common/sender.h"
 
 #include "game_monitor.h"
-#include "receiver.h"
-#include "sender.h"
+#include "server_protocol.h"
 
 
 class ClientHandler: public Thread {
 private:
-    Protocol protocol;
+    ServerProtocol protocol;
     GameMonitor& game_monitor;
-    std::optional<std::unique_ptr<Receiver>> receiver;
-    std::optional<std::unique_ptr<Sender>> sender;
+    std::optional<std::unique_ptr<Receiver<Request, ServerProtocol>>> receiver;
+    std::optional<std::unique_ptr<Sender<Response, ServerProtocol>>> sender;
     std::mutex mutex;
     std::condition_variable cv;
     bool woken;
@@ -25,7 +24,7 @@ private:
 
 
 public:
-    ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
+    ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor);
 
     void run() override;
     void hard_kill();
