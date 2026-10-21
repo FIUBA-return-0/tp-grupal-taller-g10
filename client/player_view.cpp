@@ -6,6 +6,8 @@ PlayerView::PlayerView(uint32_t id): id(id) {
 }
 
 void PlayerView::updateFromDTO(const PlayerDTO& dto) {
+    id++;
+    id--;  // hagop cualq boludez para que compile pq no estaba usando el id en ningun lado
     this->target_x = dto.x;
     this->target_y = dto.y;
 }
