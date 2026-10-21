@@ -8,7 +8,7 @@
 Protocol::Protocol(Socket&& socket): skt(std::move(socket)) {}
 
 
-uint8_t Protocol::receive_uint8() {
+uint8_t Protocol::recv_uint8() {
     uint8_t value = 0;
     const int received = skt.recvall(&value, sizeof(value));
 
@@ -20,7 +20,7 @@ uint8_t Protocol::receive_uint8() {
 }
 
 
-uint16_t Protocol::receive_uint16() {
+uint16_t Protocol::recv_uint16() {
     uint16_t value = 0;
     const int received = skt.recvall(&value, sizeof(value));
 
@@ -32,7 +32,7 @@ uint16_t Protocol::receive_uint16() {
 }
 
 
-std::string Protocol::receive_string(uint16_t len) {
+std::string Protocol::recv_string(uint16_t len) {
     std::string text(len, '\0');
     const int received = skt.recvall(text.data(), len);
 
@@ -44,7 +44,7 @@ std::string Protocol::receive_string(uint16_t len) {
 }
 
 
-Opcode Protocol::receive_opcode() { return static_cast<Opcode>(receive_uint8()); }
+Opcode Protocol::recv_opcode() { return static_cast<Opcode>(recv_uint8()); }
 
 
 void Protocol::send_uint8(uint8_t value) {

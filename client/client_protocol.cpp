@@ -27,7 +27,7 @@ void ClientProtocol::send_request(const Request& request) {
 
 
 Response ClientProtocol::receive_response() {
-    const Opcode opcode = receive_opcode();
+    const Opcode opcode = recv_opcode();
 
     switch (opcode) {
         case Opcode::CREATE:
@@ -44,36 +44,36 @@ Response ClientProtocol::receive_response() {
 
 // requests del cliente al servidor
 
-// CREATE: <opcode> <party_name_len> <party_name> <player_name_len> <player_name>
+// CREATE: <opcode> <username_len> <username> <party_name_len> <party_name>
 void ClientProtocol::send_create_game(const CreateRequest& request) {
     send_opcode(Opcode::CREATE);
 
-    send_uint16(static_cast<uint16_t>(request.party_name.size()));
-    send_string(request.party_name);
-
     send_uint16(static_cast<uint16_t>(request.username.size()));
     send_string(request.username);
+
+    send_uint16(static_cast<uint16_t>(request.party_name.size()));
+    send_string(request.party_name);
 }
 
 
-// JOIN: <opcode> <party_id> <player_id> <player_name_len> <player_name>
+// JOIN: <opcode> <username_len> <username> <party_name_len> <party_name>
 void ClientProtocol::send_join_game(const JoinRequest& request) {
     send_opcode(Opcode::JOIN);
 
-    send_uint16(request.party_id);
-    send_uint8(request.player_id);
+    send_uint16(request.username.size());
+    send_string(request.username);
 
-    send_uint16(static_cast<uint16_t>(request.player_name.size()));
-    send_string(request.player_name);
+    send_uint16(static_cast<uint16_t>(request.party_name.size()));
+    send_string(request.party_name);
 }
 
 
-// MOVE: <opcode> <party_id> <player_id> <offset_x> <offset_y>
+// MOVE: <opcode> <username_len> <username > <offset_x> <offset_y>
 void ClientProtocol::send_move(const MoveRequest& request) {
     send_opcode(Opcode::MOVE);
 
-    send_uint16(request.party_id);
-    send_uint8(request.player_id);
+    send_uint16(request.username.size());
+    send_string(request.username);
     send_uint8(request.offset_x);
     send_uint8(request.offset_y);
 }
@@ -82,20 +82,20 @@ void ClientProtocol::send_move(const MoveRequest& request) {
 // responses del servidor al cliente
 
 Response ClientProtocol::receive_create_game() {
-    uint8_t status = receive_uint8();
-    uint16_t party_id = receive_uint16();
-    return CreateResponse{status, party_id};
+    uint8_t status = recv_uint8();
+
+    return CreateResponse{status};
 }
 
 
 Response ClientProtocol::receive_join_game() {
-    uint8_t status = receive_uint8();
+    uint8_t status = recv_uint8();
     return JoinResponse{status};
 }
 
 
 Response ClientProtocol::receive_move() {
-    uint8_t x = receive_uint8();
-    uint8_t y = receive_uint8();
+    uint8_t x = recv_uint8();
+    uint8_t y = recv_uint8();
     return MoveResponse{static_cast<int8_t>(x), static_cast<int8_t>(y)};
 }

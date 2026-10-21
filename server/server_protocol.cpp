@@ -24,7 +24,7 @@ void ServerProtocol::send_res(const Response& res) {
 
 Request ServerProtocol::recv_req() {
 
-    switch (receive_opcode()) {
+    switch (recv_opcode()) {
         case Opcode::CREATE:
             return recv_create();
         case Opcode::MOVE:
@@ -54,29 +54,29 @@ void ServerProtocol::send_join(const JoinResponse& res) {
 }
 
 Request ServerProtocol::recv_create() {
-    const auto username_len = receive_uint16();
-    const auto username = receive_string(username_len);
-    const auto party_name_len = receive_uint16();
-    const auto party_name = receive_string(party_name_len);
+    const auto username_len = recv_uint16();
+    const auto username = recv_string(username_len);
+    const auto party_name_len = recv_uint16();
+    const auto party_name = recv_string(party_name_len);
 
     return CreateRequest(party_name, username);
 }
 
 Request ServerProtocol::recv_move() {
 
-    const uint16_t username_len = receive_uint16();
-    const std::string username = receive_string(username_len);
-    const auto offset_x = receive_uint8();
-    const auto offset_y = receive_uint8();
+    const uint16_t username_len = recv_uint16();
+    const std::string username = recv_string(username_len);
+    const auto offset_x = recv_uint8();
+    const auto offset_y = recv_uint8();
 
     return MoveRequest(username, offset_x, offset_y);
 }
 
 Request ServerProtocol::recv_join() {
-    const auto username_len = receive_uint16();
-    std::string username = receive_string(username_len);
-    const auto party_name_len = receive_uint16();
-    std::string party_name = receive_string(party_name_len);
+    const auto username_len = recv_uint16();
+    std::string username = recv_string(username_len);
+    const auto party_name_len = recv_uint16();
+    std::string party_name = recv_string(party_name_len);
 
 
     return JoinRequest(std::move(party_name), std::move(username));

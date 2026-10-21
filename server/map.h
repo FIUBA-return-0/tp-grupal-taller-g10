@@ -16,7 +16,7 @@ private:
 public:
     Map();
 
-    void move_player(Player& player, int offset_x, int offset_y);
+    position_t move_player(Player& player, int offset_x, int offset_y);
 };
 
 #endif

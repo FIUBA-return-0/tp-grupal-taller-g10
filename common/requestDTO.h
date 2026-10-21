@@ -12,11 +12,11 @@ struct CreateRequest {
 
 struct JoinRequest {
     std::string party_name{0};
-    std::string player_name{0};
+    std::string username{0};
 };
 
 struct MoveRequest {
-    std::string party_name{0};
+    std::string username{0};
 
     // todo tipo direccion/coordenada algo asi para definir direcciones
     int8_t offset_x{0};
