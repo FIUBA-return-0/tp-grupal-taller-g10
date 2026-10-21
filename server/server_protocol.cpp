@@ -22,12 +22,10 @@ void ServerProtocol::send_res(const Response& res) {
 }
 
 Request ServerProtocol::recv_req() {
-    auto opcode = receive_opcode();
 
-    switch (opcode) {
+    switch (receive_opcode()) {
         case Opcode::CREATE:
             return recv_create();
-
         case Opcode::MOVE:
             return recv_move();
         case Opcode::JOIN:
@@ -55,28 +53,28 @@ void ServerProtocol::send_join(const JoinResponse& res) {
 }
 
 Request ServerProtocol::recv_create() {
-    auto party_name_len = receive_uint16();
-    auto party_name = receive_string(party_name_len);
-    auto player_name_len = receive_uint16();
-    auto player_name = receive_string(player_name_len);
+    const auto party_name_len = receive_uint16();
+    const auto party_name = receive_string(party_name_len);
+    const auto player_name_len = receive_uint16();
+    const auto player_name = receive_string(player_name_len);
 
     return CreateRequest(party_name, player_name);
 }
 
 Request ServerProtocol::recv_move() {
-    auto party_id = receive_uint16();
-    auto player_id = receive_uint8();
-    auto offset_x = receive_uint8();
-    auto offset_y = receive_uint8();
+    const auto party_id = receive_uint16();
+    const auto player_id = receive_uint8();
+    const auto offset_x = receive_uint8();
+    const auto offset_y = receive_uint8();
 
     return MoveRequest(party_id, player_id, offset_x, offset_y);
 }
 
 Request ServerProtocol::recv_join() {
-    auto party_id = receive_uint16();
-    auto player_id = receive_uint8();
-    auto player_name_len = receive_uint16();
-    auto player_name = receive_string(player_name_len);
+    const auto party_id = receive_uint16();
+    const auto player_id = receive_uint8();
+    const auto player_name_len = receive_uint16();
 
+    const auto player_name = receive_string(player_name_len);
     return JoinRequest(party_id, player_id, player_name);
 }
