@@ -11,7 +11,7 @@ struct CreateRequest {
 };
 
 struct JoinRequest {
-    uint16_t party_name{0};
+    std::string party_name{0};
     std::string player_name{0};
 };
 

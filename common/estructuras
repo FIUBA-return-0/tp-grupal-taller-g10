@@ -56,9 +56,16 @@ JoinResponse{
         <opcode> <status>
             1       1       = 2
 
-CreateRequest :
+> CreateRequest :
+
+        <opcode> <username_len> <username> <party_name_len> <party_name>
+            1          2            n               2           n           = 5 + 2n
+
+> CreateResponse:
 
         <opcode> <status>
             1       1       =2
 
 
+
+> CreateResponse
