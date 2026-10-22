@@ -10,7 +10,6 @@ ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monito
 
 void ClientHandler::run() {
     while (should_keep_running()) {
-        game_monitor.placeholder(woken);
         auto req = protocol.recv_msg();
         if (!std::holds_alternative<JoinRequest>(req) &&
             !std::holds_alternative<CreateRequest>(req)) {

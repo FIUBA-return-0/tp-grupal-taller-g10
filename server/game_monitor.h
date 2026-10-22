@@ -25,13 +25,6 @@ public:
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;
 
-    // cppcheck-suppress functionStatic
-    void placeholder(bool w) {
-        if (w) {
-            return;
-        }
-    }
-
 private:
     std::mutex lock;
     std::unordered_map<std::string, std::shared_ptr<Party>>

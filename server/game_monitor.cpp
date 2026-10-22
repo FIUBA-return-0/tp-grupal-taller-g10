@@ -67,5 +67,9 @@ QueuePair GameMonitor::join_player_locked(
     }
 
     it->second->add_player(username, player_queue.value());
+
+    auto res = std::make_shared<Response>(JoinResponse{0});
+    player_queue.value()->push(res);
+
     return QueuePair{party_it->second, player_queue.value()};
 }
