@@ -15,6 +15,7 @@ public:
     explicit GameState(const std::string& my_username);
 
     const std::unordered_map<std::string, PlayerDTO>& getPlayers() const;
+    void updatePlayer(const PlayerDTO& dto);
 };
 
 #endif

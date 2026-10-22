@@ -12,6 +12,27 @@ void PlayerView::updateFromDTO(const PlayerDTO& dto) {
 }
 
 void PlayerView::update(float delta_time, SpriteCache& sprites) {
+    const float dx = (this->target_x - this->current_x);
+    const float dy = (this->target_y - this->current_y);
+
+    SpriteType new_sprite = SpriteType::PLAYER_INMOBILE;
+
+    // en caso de que queden pixeles por recorrer en el eje x o y.
+    if (std::abs(dx) >= 0.5f || std::abs(dy) >= 0.5f) {
+        if (std::abs(dx) >= std::abs(dy)) {
+            new_sprite = dx > 0 ? SpriteType::PLAYER_RIGHT : SpriteType::PLAYER_LEFT;
+        } else {
+            new_sprite = dy > 0 ? SpriteType::PLAYER_DOWN : SpriteType::PLAYER_UP;
+        }
+    }
+
+    // en caso de que cambio la direccion con respecto al ult frame
+    if (this->sprite_type != new_sprite) {
+        this->sprite_type = new_sprite;
+        this->current_frame = 0;
+        this->animation_timer = 0.0f;
+    }
+
     this->current_x += (this->target_x - this->current_x) * 0.2f;
     this->current_y += (this->target_y - this->current_y) * 0.2f;
 

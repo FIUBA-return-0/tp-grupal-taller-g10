@@ -1,5 +1,6 @@
 #include "game_monitor.h"
 
+#include <memory>
 
 QueuePair GameMonitor::create_party(const std::string& username, const std::string& party_name) {
     /*
@@ -10,31 +11,31 @@ QueuePair GameMonitor::create_party(const std::string& username, const std::stri
      *guardo la partida con la queuePair en el diccionario
      */
     auto new_player = Player();
-    auto recv_queue = std::make_shared<RecvQueue>();      // cliente ->servidor
+    auto recv_queue = std::make_shared<RecvQueue>();      // cliente -> servidor
     auto player_queue = std::make_shared<SenderQueue>();  // servidor -> cliente
 
     auto pair = PlayerPair(player_queue, new_player);
-
     auto new_party = std::make_shared<Party>(recv_queue, pair, username);
 
-    new_party->start();
-
-    std::lock_guard<std::mutex> mutex(lock);
-
+    std::lock_guard<std::mutex> guard(lock);
 
     auto [it, inserted] = parties.try_emplace(party_name, new_party);
-    queues.try_emplace(party_name, recv_queue);
-
     if (!inserted) {
         throw std::invalid_argument("couldnt create the party");
     }
+    queues.try_emplace(party_name, recv_queue);
+
+    new_party->start();
+
+    auto res = std::make_shared<Response>(CreateResponse{0});
+    player_queue->push(res);
 
     return join_player_locked(username, party_name, player_queue);
 }
 
 QueuePair GameMonitor::join_player(const std::string& username, const std::string& party_name) {
     std::lock_guard<std::mutex> guard(lock);
-    return join_player_locked(username, party_name, nullptr);
+    return join_player_locked(username, party_name, std::nullopt);
 }
 
 QueuePair GameMonitor::join_player_locked(
@@ -64,6 +65,9 @@ QueuePair GameMonitor::join_player_locked(
     }
 
     it->second->add_player(username, player_queue.value());
+
+    auto res = std::make_shared<Response>(JoinResponse{0});
+    player_queue.value()->push(res);
 
     return QueuePair{party_it->second, player_queue.value()};
 }

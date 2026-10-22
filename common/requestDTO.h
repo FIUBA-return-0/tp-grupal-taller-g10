@@ -16,7 +16,7 @@ struct JoinRequest {
 };
 
 struct MoveRequest {
-    std::string username{0};
+    std::string username{""};
 
     // todo tipo direccion/coordenada algo asi para definir direcciones
     int8_t offset_x{0};

@@ -1,11 +1,12 @@
 #include "server_protocol.h"
 
+#include <stdexcept>
 #include <string>
 #include <utility>
 
 ServerProtocol::ServerProtocol(Socket skt): Protocol(std::move(skt)) {}
 
-void ServerProtocol::send_res(const Response& res) {
+void ServerProtocol::send_msg(const Response& res) {
     std::visit(
             [this](auto&& dto) {
                 using T = std::decay_t<decltype(dto)>;
@@ -22,7 +23,7 @@ void ServerProtocol::send_res(const Response& res) {
             res);
 }
 
-Request ServerProtocol::recv_req() {
+Request ServerProtocol::recv_msg() {
 
     switch (recv_opcode()) {
         case Opcode::CREATE:
@@ -39,6 +40,8 @@ Request ServerProtocol::recv_req() {
 
 void ServerProtocol::send_move(const MoveResponse& res) {
     send_opcode(Opcode::MOVE);
+    send_uint16(res.username.size());
+    send_string(res.username);
     send_uint8(res.x);
     send_uint8(res.y);
 }

@@ -8,9 +8,7 @@
 #include <utility>
 
 #include "../common/libs/queue.h"
-#include "common/receiver.h"
 #include "common/requestDTO.h"
-#include "common/sender.h"
 
 #include "party.h"
 
@@ -26,13 +24,6 @@ public:
 
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;
-
-    // cppcheck-suppress functionStatic
-    void placeholder(bool w) {
-        if (w) {
-            return;
-        }
-    }
 
 private:
     std::mutex lock;

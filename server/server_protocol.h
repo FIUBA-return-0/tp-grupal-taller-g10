@@ -19,9 +19,9 @@ private:
 
 public:
     explicit ServerProtocol(Socket skt);
-    Request recv_req();
+    Request recv_msg();
 
-    void send_res(const Response& res);
+    void send_msg(const Response& res);
 };
 
 #endif

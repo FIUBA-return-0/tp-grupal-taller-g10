@@ -1,6 +1,7 @@
 #include "move_left_command.h"
 
-// void MoveLeftCommand::execute(ClientProtocol& protocol) {
-//     // TODO envia al server el comando
-//     protocol.send_request(nullptr);
-// }
+void MoveLeftCommand::execute(std::string username,
+                              std::shared_ptr<Queue<std::shared_ptr<Request>>>& requests) {
+    auto req = MoveRequest{username, -1, 0};
+    requests.get()->try_push(std::make_shared<Request>(req));
+}
