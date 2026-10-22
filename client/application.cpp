@@ -73,7 +73,11 @@ void Application::run() {
 
         input_manager.updateStates();
 
-        input_handler.executeCommands(input_manager, requests, game_state.my_username);
+        // tiempo que paso desde el ultimo frame, en segundos
+        float delta_time = (frame_start - last_ticks) / 1000.0f;
+        last_ticks = frame_start;
+
+        input_handler.executeCommands(input_manager, requests, game_state.my_username, delta_time);
 
         std::shared_ptr<Response> response;
         while (responses->try_pop(response)) {
@@ -82,9 +86,6 @@ void Application::run() {
 
         updateViews();
 
-        // tiempo que paso desde el ultimo frame, en segundos
-        float delta_time = (frame_start - last_ticks) / 1000.0f;
-        last_ticks = frame_start;
 
         window.clear();
 
