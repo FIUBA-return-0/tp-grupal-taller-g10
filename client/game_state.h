@@ -1,0 +1,20 @@
+#ifndef GAME_STATE_H
+#define GAME_STATE_H
+
+#include <cstdint>
+#include <string>
+#include <unordered_map>
+
+#include "player_dto.h"
+
+class GameState {
+public:
+    std::unordered_map<std::string, PlayerDTO> players;
+    std::string my_username;
+
+    explicit GameState(const std::string& my_username);
+
+    const std::unordered_map<std::string, PlayerDTO>& getPlayers() const;
+};
+
+#endif

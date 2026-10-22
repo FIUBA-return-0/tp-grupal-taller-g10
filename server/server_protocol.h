@@ -1,5 +1,7 @@
 #ifndef SERVER_PROTOCOL_H
 #define SERVER_PROTOCOL_H
+#include <stdexcept>
+
 #include "common/protocol.h"
 #include "common/requestDTO.h"
 #include "common/responseDTO.h"

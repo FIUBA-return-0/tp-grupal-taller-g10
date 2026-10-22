@@ -8,7 +8,10 @@ Window::Window(const std::string& title, int width, int height):
         renderer(window, -1, SDL_RENDERER_ACCELERATED) {}
 
 
-void Window::clear() { renderer.Clear(); }
+void Window::clear() {
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+}
 
 void Window::present() { renderer.Present(); }
 
