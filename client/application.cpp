@@ -1,10 +1,21 @@
 #include "application.h"
 
 Application::Application():
-        sdl(SDL_INIT_VIDEO), window("Stardew Valley", 800, 600), game_state("1") {
-    // iniciar hanlders de comandos
+        sdl(SDL_INIT_VIDEO),
+        window("Stardew Valley", 800, 600),
+        game_state("1"),
+        protocol(Socket("localhost", "8080")),
+        responses(std::make_shared<Queue<Response>>()),
+        requests(std::make_shared<Queue<Request>>()),
+        receiver(protocol, responses),
+        sender(protocol, requests) {
 
-    sprites.load(this->window.getRenderer(), SpriteType::PLAYER, "sprites/player.png", 50, 50, 3);
+    input_handler.registerCommand(SDL_SCANCODE_A, std::make_unique<MoveLeftCommand>());
+    input_handler.registerCommand(SDL_SCANCODE_D, std::make_unique<MoveRightCommand>());
+    input_handler.registerCommand(SDL_SCANCODE_W, std::make_unique<MoveUpCommand>());
+    input_handler.registerCommand(SDL_SCANCODE_S, std::make_unique<MoveDownCommand>());
+
+    sprites.load(this->window.getRenderer(), SpriteType::PLAYER, "sprites/player.png", 50, 50, 2);
 
     player_views.emplace("1", PlayerView("1", SpriteType::PLAYER, {"1", 1, 1}));
     last_ticks = SDL_GetTicks();
@@ -31,8 +42,10 @@ void Application::run() {
 
         input_manager.updateStates();
 
-        // manejar comandos
+        input_handler.executeCommands(input_manager, requests, game_state.my_username);
+
         // traer data from server
+        // auto response = responses.get()->try_pop();
         updateViews();
 
         // tiempo que paso desde el ultimo frame, en segundos

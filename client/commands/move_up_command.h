@@ -1,0 +1,16 @@
+#ifndef MOVE_UP_COMMAND_H
+#define MOVE_UP_COMMAND_H
+
+#include <memory>
+#include <string>
+
+#include "../../common/requestDTO.h"
+#include "../client_protocol.h"
+#include "../command.h"
+
+class MoveUpCommand: public Command {
+public:
+    void execute(std::string username, std::shared_ptr<Queue<Request>>& requests) override;
+};
+
+#endif

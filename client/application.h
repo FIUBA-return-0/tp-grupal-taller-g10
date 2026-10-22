@@ -2,14 +2,25 @@
 #define CLIENT_APPLICATION_H
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <unordered_map>
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../common/receiver.h"
+#include "../common/requestDTO.h"
+#include "../common/responseDTO.h"
+#include "../common/sender.h"
+#include "commands/move_down_command.h"
+#include "commands/move_left_command.h"
+#include "commands/move_right_command.h"
+#include "commands/move_up_command.h"
 #include "sprites/sprite_cache.h"
 
+#include "client_protocol.h"
 #include "game_state.h"
+#include "input_handler.h"
 #include "input_manager.h"
 #include "player_view.h"
 #include "window.h"
@@ -20,8 +31,17 @@ private:
     Window window;
     SpriteCache sprites;
     InputManager input_manager;
+    InputHandler input_handler;
 
     GameState game_state;
+    ClientProtocol protocol;
+
+    std::shared_ptr<Queue<Response>> responses;
+    std::shared_ptr<Queue<Request>> requests;
+
+    Receiver<Response, ClientProtocol> receiver;
+    Sender<Request, ClientProtocol> sender;
+
     std::unordered_map<std::string, PlayerView> player_views;
 
     uint32_t last_ticks;
