@@ -2,9 +2,10 @@
 #define PLAYER_DTO_H
 
 #include <cstdint>
+#include <string>
 
 struct PlayerDTO {
-    uint32_t id;  // TODO size?
+    std::string username;
     uint16_t x, y;
 };
 

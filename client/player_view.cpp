@@ -1,14 +1,12 @@
 #include "player_view.h"
 
-PlayerView::PlayerView(uint32_t id, SpriteType sprite_type, const PlayerDTO& dto):
-        id(id), sprite_type(sprite_type) {
+PlayerView::PlayerView(std::string username, SpriteType sprite_type, const PlayerDTO& dto):
+        username(username), sprite_type(sprite_type) {
     target_x = current_x = dto.x;
     target_y = current_y = dto.y;
 }
 
 void PlayerView::updateFromDTO(const PlayerDTO& dto) {
-    id++;
-    id--;  // hagop cualq boludez para que compile pq no estaba usando el id en ningun lado
     this->target_x = dto.x;
     this->target_y = dto.y;
 }
@@ -35,3 +33,5 @@ void PlayerView::render(SDL2pp::Renderer& renderer, SpriteCache& sprites) {
 
     renderer.Copy(tex, src, dst);
 }
+
+const std::string& PlayerView::getUsername() const { return this->username; }

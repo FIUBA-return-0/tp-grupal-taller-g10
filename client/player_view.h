@@ -2,6 +2,7 @@
 #define PLAYER_VIEW_H
 
 #include <cstdint>
+#include <string>
 
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
@@ -13,7 +14,7 @@
 
 class PlayerView {
 private:
-    uint32_t id;
+    std::string username;
     float current_x, current_y;
     float target_x, target_y;
 
@@ -23,10 +24,11 @@ private:
     float animation_timer = 0.0f;
 
 public:
-    PlayerView(uint32_t id, SpriteType sprite_type, const PlayerDTO& dto);
+    PlayerView(std::string username, SpriteType sprite_type, const PlayerDTO& dto);
     void updateFromDTO(const PlayerDTO& dto);
     void update(float delta_time, SpriteCache& sprites);
     void render(SDL2pp::Renderer& renderer, SpriteCache& sprites);
+    const std::string& getUsername() const;
 };
 
 #endif

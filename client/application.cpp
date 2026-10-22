@@ -1,11 +1,12 @@
 #include "application.h"
 
-Application::Application(): sdl(SDL_INIT_VIDEO), window("Stardew Valley", 800, 600), game_state(1) {
+Application::Application():
+        sdl(SDL_INIT_VIDEO), window("Stardew Valley", 800, 600), game_state("1") {
     // iniciar hanlders de comandos
 
     sprites.load(this->window.getRenderer(), SpriteType::PLAYER, "sprites/player.png", 50, 50, 3);
 
-    player_views.emplace(1, PlayerView(1, SpriteType::PLAYER, {1, 1, 1}));
+    player_views.emplace("1", PlayerView("1", SpriteType::PLAYER, {"1", 1, 1}));
     last_ticks = SDL_GetTicks();
 }
 
@@ -42,9 +43,9 @@ void Application::run() {
 
         for (auto& [id, view]: player_views) {
             // harcodeado!
-            view.updateFromDTO({1, 500, 100});
+            view.updateFromDTO({"1", 500, 100});
             if (input_manager.isPressed(SDL_SCANCODE_A)) {
-                player_views.at(1).updateFromDTO({1, 80, 100});
+                player_views.at("1").updateFromDTO({"1", 80, 100});
             }
 
             view.update(delta_time, sprites);

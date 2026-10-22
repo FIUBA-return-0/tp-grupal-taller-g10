@@ -2,6 +2,7 @@
 #define CLIENT_APPLICATION_H
 
 #include <cstdint>
+#include <string>
 #include <unordered_map>
 
 #include <SDL2pp/SDL2pp.hh>
@@ -21,7 +22,7 @@ private:
     InputManager input_manager;
 
     GameState game_state;
-    std::unordered_map<uint32_t, PlayerView> player_views;
+    std::unordered_map<std::string, PlayerView> player_views;
 
     uint32_t last_ticks;
 

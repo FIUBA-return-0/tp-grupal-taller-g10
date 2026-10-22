@@ -1,7 +1,7 @@
 #include "game_state.h"
 
-GameState::GameState(uint32_t my_id): my_id(my_id) {}
+GameState::GameState(const std::string& my_username): my_username(my_username) {}
 
-const std::unordered_map<uint32_t, PlayerDTO>& GameState::getPlayers() const {
+const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const {
     return this->players;
 }
