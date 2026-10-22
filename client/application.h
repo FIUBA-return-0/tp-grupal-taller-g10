@@ -36,8 +36,8 @@ private:
     GameState game_state;
     ClientProtocol protocol;
 
-    std::shared_ptr<Queue<Response>> responses;
-    std::shared_ptr<Queue<Request>> requests;
+    std::shared_ptr<Queue<std::shared_ptr<Response>>> responses;
+    std::shared_ptr<Queue<std::shared_ptr<Request>>> requests;
 
     Receiver<Response, ClientProtocol> receiver;
     Sender<Request, ClientProtocol> sender;

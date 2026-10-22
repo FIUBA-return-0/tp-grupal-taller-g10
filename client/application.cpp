@@ -5,8 +5,8 @@ Application::Application():
         window("Stardew Valley", 800, 600),
         game_state("1"),
         protocol(Socket("localhost", "8080")),
-        responses(std::make_shared<Queue<Response>>()),
-        requests(std::make_shared<Queue<Request>>()),
+        responses(std::make_shared<Queue<std::shared_ptr<Response>>>()),
+        requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
         receiver(protocol, responses),
         sender(protocol, requests) {
 

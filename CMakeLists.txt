@@ -75,12 +75,17 @@ add_executable(server ${SERVER_FILES})
 target_link_libraries(server PRIVATE tp_common)
 target_compile_options(server PRIVATE ${WARNINGS})
 
-# igual que servidor pero para cliente
 if (WITH_SDL)
     find_package(SDL2pp REQUIRED)
     add_executable(client ${CLIENT_FILES})
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
+
+    # copia los assets al lado del binario despues de cada build
+    add_custom_command(TARGET client POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                ${CMAKE_SOURCE_DIR}/client/sprites
+                $<TARGET_FILE_DIR:client>/sprites)
 else ()
     message(STATUS "Saltando la compilación del cliente (SDL desactivado)")
 endif ()

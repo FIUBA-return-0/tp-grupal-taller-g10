@@ -21,7 +21,7 @@ public:
     void run() override {
         while (should_keep_running()) {
             try {
-                auto message = protocol.recv_req();
+                auto message = protocol.recv_msg();
                 receiver_queue->try_push(std::make_shared<T>(std::move(message)));
             } catch (const std::exception& e) {
                 break;

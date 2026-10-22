@@ -5,7 +5,7 @@ void InputHandler::registerCommand(SDL_Scancode scancode, std::unique_ptr<Comman
 }
 
 void InputHandler::executeCommands(const InputManager& input_manager,
-                                   std::shared_ptr<Queue<Request>>& requests,
+                                   std::shared_ptr<Queue<std::shared_ptr<Request>>>& requests,
                                    std::string username) {
     for (const auto& [scancode, command]: registered_commands) {
         if (input_manager.isPressed(scancode) && command) {

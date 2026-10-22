@@ -10,7 +10,8 @@
 
 class MoveUpCommand: public Command {
 public:
-    void execute(std::string username, std::shared_ptr<Queue<Request>>& requests) override;
+    void execute(std::string username,
+                 std::shared_ptr<Queue<std::shared_ptr<Request>>>& requests) override;
 };
 
 #endif

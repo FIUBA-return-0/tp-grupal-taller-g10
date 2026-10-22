@@ -7,7 +7,7 @@
 ClientProtocol::ClientProtocol(Socket&& socket): Protocol(std::move(socket)) {}
 
 
-void ClientProtocol::send_request(const Request& request) {
+void ClientProtocol::send_msg(const Request& request) {
     std::visit(
             [this](const auto& cmd) {
                 using T = std::decay_t<decltype(cmd)>;
@@ -26,7 +26,7 @@ void ClientProtocol::send_request(const Request& request) {
 }
 
 
-Response ClientProtocol::receive_response() {
+Response ClientProtocol::recv_msg() {
     const Opcode opcode = recv_opcode();
 
     switch (opcode) {

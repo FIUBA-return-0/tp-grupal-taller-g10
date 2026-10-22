@@ -7,7 +7,7 @@
 #include <mutex>
 #include <queue>
 #include <stdexcept>
-
+// cppcheck-suppress-begin duplInheritedMember
 struct ClosedQueue: public std::runtime_error {
     ClosedQueue(): std::runtime_error("The queue is closed") {}
 };
@@ -265,5 +265,6 @@ private:
     Queue(const Queue&) = delete;
     Queue& operator=(const Queue&) = delete;
 };
+// cppcheck-suppress-end duplInheritedMember
 
 #endif

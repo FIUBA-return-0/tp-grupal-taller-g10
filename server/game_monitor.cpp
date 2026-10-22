@@ -1,5 +1,6 @@
 #include "game_monitor.h"
 
+#include <memory>
 
 QueuePair GameMonitor::create_party(const std::string& username, const std::string& party_name) {
     /*
@@ -28,6 +29,8 @@ QueuePair GameMonitor::create_party(const std::string& username, const std::stri
     if (!inserted) {
         throw std::invalid_argument("couldnt create the party");
     }
+    auto res = std::make_shared<Response>(CreateResponse{0});
+    player_queue->push(res);
 
     return join_player_locked(username, party_name, player_queue);
 }
@@ -64,6 +67,5 @@ QueuePair GameMonitor::join_player_locked(
     }
 
     it->second->add_player(username, player_queue.value());
-
     return QueuePair{party_it->second, player_queue.value()};
 }

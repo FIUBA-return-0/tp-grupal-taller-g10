@@ -16,9 +16,9 @@ public:
 
     explicit ClientProtocol(Socket&& socket);
 
-    void send_request(const Request& request);
+    void send_msg(const Request& request);
 
-    Response receive_response();
+    Response recv_msg();
 
 private:
     void send_create_game(const CreateRequest& request);

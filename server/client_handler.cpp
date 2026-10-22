@@ -3,9 +3,6 @@
 #include <memory>
 #include <utility>
 
-#include "../common/receiver.h"
-#include "../common/sender.h"
-
 
 ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
@@ -14,8 +11,7 @@ ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monito
 void ClientHandler::run() {
     while (should_keep_running()) {
         game_monitor.placeholder(woken);
-        auto req = protocol.recv_req();
-
+        auto req = protocol.recv_msg();
         if (!std::holds_alternative<JoinRequest>(req) &&
             !std::holds_alternative<CreateRequest>(req)) {
             throw std::invalid_argument("Invalid command");

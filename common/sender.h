@@ -21,7 +21,7 @@ public:
         while (should_keep_running()) {
             try {
                 const auto response = sender_queue->pop();
-                protocol.send_res(*response);
+                protocol.send_msg(*response);
             } catch (const std::exception& e) {
                 break;
             }

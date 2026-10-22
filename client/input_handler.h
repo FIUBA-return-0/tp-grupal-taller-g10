@@ -22,7 +22,8 @@ private:
 public:
     void registerCommand(SDL_Scancode scancode, std::unique_ptr<Command> command);
     void executeCommands(const InputManager& input_manager,
-                         std::shared_ptr<Queue<Request>>& requests, std::string username);
+                         std::shared_ptr<Queue<std::shared_ptr<Request>>>& requests,
+                         std::string username);
 };
 
 #endif
