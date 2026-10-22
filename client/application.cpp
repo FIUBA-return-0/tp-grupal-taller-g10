@@ -15,9 +15,16 @@ Application::Application(const std::string& username, const bool create_party):
     input_handler.registerCommand(SDL_SCANCODE_W, std::make_unique<MoveUpCommand>());
     input_handler.registerCommand(SDL_SCANCODE_S, std::make_unique<MoveDownCommand>());
 
-    sprites.load(this->window.getRenderer(), SpriteType::PLAYER, "sprites/player.png", 50, 50, 2);
+    auto& renderer = this->window.getRenderer();
 
-    player_views.emplace(username, PlayerView(username, SpriteType::PLAYER, {username, 1, 1}));
+    sprites.load(renderer, SpriteType::PLAYER_INMOBILE, "sprites/player_INMOBILE.png", 28, 56, 1);
+    sprites.load(renderer, SpriteType::PLAYER_DOWN, "sprites/player_DOWN.png", 32, 56, 4);
+    sprites.load(renderer, SpriteType::PLAYER_UP, "sprites/player_UP.png", 28, 56, 4);
+    sprites.load(renderer, SpriteType::PLAYER_LEFT, "sprites/player_LEFT.png", 30, 56, 4);
+    sprites.load(renderer, SpriteType::PLAYER_RIGHT, "sprites/player_RIGHT.png", 30, 54, 4);
+
+    player_views.emplace(username,
+                         PlayerView(username, SpriteType::PLAYER_INMOBILE, {username, 1, 1}));
     last_ticks = SDL_GetTicks();
 
     receiver.start();
@@ -37,7 +44,8 @@ void Application::updateViews() {
         auto it = player_views.find(id);
 
         if (it == player_views.end()) {
-            player_views.emplace(id, PlayerView(id, SpriteType::PLAYER, {id, dto.x, dto.y}));
+            player_views.emplace(id,
+                                 PlayerView(id, SpriteType::PLAYER_INMOBILE, {id, dto.x, dto.y}));
         } else {
             it->second.updateFromDTO(dto);
         }
