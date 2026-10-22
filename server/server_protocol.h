@@ -6,6 +6,7 @@
 #include "common/requestDTO.h"
 #include "common/responseDTO.h"
 
+
 class ServerProtocol: public Protocol {
 private:
     void send_move(const MoveResponse& res);
@@ -14,13 +15,13 @@ private:
 
     Request recv_move();
     Request recv_join();
-    Request recv_req();
+    Request recv_create();
 
 public:
     explicit ServerProtocol(Socket skt);
+    Request recv_req();
 
     void send_res(const Response& res);
-    Request recv_create();
 };
 
 #endif
