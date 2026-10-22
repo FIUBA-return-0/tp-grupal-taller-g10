@@ -1,7 +1,6 @@
 #ifndef RESPONSE_DTO_H
 #define RESPONSE_DTO_H
 
-#include <cstdint>
 #include <variant>
 
 struct CreateResponse {

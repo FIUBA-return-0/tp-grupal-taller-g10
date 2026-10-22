@@ -5,8 +5,8 @@
 #include <string>
 
 struct PlayerDTO {
-    std::string username;
-    uint16_t x, y;
+    std::string username{0};
+    uint16_t x{0}, y{0};
 };
 
 #endif
