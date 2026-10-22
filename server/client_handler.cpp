@@ -1,34 +1,15 @@
 #include "client_handler.h"
 
-#include <string>
-
-#include "common/receiver.h"
-#include "common/sender.h"
-
-#include "constants.h"
-/* to do: create printer */
-#include <iostream>
 #include <memory>
 #include <utility>
 
-#include "common/libs/liberror.h"
+#include "../common/receiver.h"
+#include "../common/sender.h"
+
 
 ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
 
-/*
-* clientHandler::start(){
-    Command = proto.recv()
-    if (comando == join || comando == create){
-        Queue  q_req,q_res =partyMonitor.create()
-        Receiver(q_req)
-        recv->start()
-        Sender(q_res)
-        sender->start()
-        wait()
-    }
-
- */
 
 void ClientHandler::run() {
     while (should_keep_running()) {
@@ -51,10 +32,9 @@ void ClientHandler::run() {
 
 
         receiver = std::make_unique<Receiver<Request, ServerProtocol>>(protocol, queues.first);
-
         sender = std::make_unique<Sender<Response, ServerProtocol>>(protocol, queues.second);
-        sender.value()->start();
-        receiver.value()->start();
+        sender->start();
+        receiver->start();
         std::unique_lock<std::mutex> lck(mutex);
         while (!woken) {
             cv.wait(lck);
@@ -75,10 +55,10 @@ void ClientHandler::hard_kill() {
 }
 
 void ClientHandler::restart_sender_receiver() {
-    sender.value()->stop();
-    receiver.value()->stop();
-    receiver.value()->join();
-    sender.value()->join();
+    sender->stop();
+    receiver->stop();
+    receiver->join();
+    sender->join();
     receiver.reset();
     sender.reset();
 }

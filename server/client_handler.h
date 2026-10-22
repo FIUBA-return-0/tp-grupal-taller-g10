@@ -3,8 +3,8 @@
 #include <memory>
 #include <optional>
 
-#include "common/receiver.h"
-#include "common/sender.h"
+#include "../common/receiver.h"
+#include "../common/sender.h"
 
 #include "game_monitor.h"
 #include "server_protocol.h"
@@ -14,8 +14,8 @@ class ClientHandler: public Thread {
 private:
     ServerProtocol protocol;
     GameMonitor& game_monitor;
-    std::optional<std::unique_ptr<Receiver<Request, ServerProtocol>>> receiver;
-    std::optional<std::unique_ptr<Sender<Response, ServerProtocol>>> sender;
+    std::unique_ptr<Receiver<Request, ServerProtocol>> receiver;
+    std::unique_ptr<Sender<Response, ServerProtocol>> sender;
     std::mutex mutex;
     std::condition_variable cv;
     bool woken;
