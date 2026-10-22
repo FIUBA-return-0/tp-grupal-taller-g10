@@ -40,6 +40,8 @@ Request ServerProtocol::recv_msg() {
 
 void ServerProtocol::send_move(const MoveResponse& res) {
     send_opcode(Opcode::MOVE);
+    send_uint16(res.username.size());
+    send_string(res.username);
     send_uint8(res.x);
     send_uint8(res.y);
 }

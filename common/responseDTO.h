@@ -1,6 +1,7 @@
 #ifndef RESPONSE_DTO_H
 #define RESPONSE_DTO_H
 
+#include <string>
 #include <variant>
 
 struct CreateResponse {
@@ -12,6 +13,7 @@ struct JoinResponse {
 };
 
 struct MoveResponse {
+    std::string username;
     int8_t x{0};
     int8_t y{0};
 };

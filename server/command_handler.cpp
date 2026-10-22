@@ -1,14 +1,16 @@
 #include "command_handler.h"
 
+#include <stdexcept>
 #include <string>
+#include <variant>
 
 #include "common/responseDTO.h"
 
 #include "party.h"
 
 Response CommandHandler::handle_move(const MoveRequest& req, Party& party) {
-    auto [x, y] = party.move(req);
-    return MoveResponse(x, y);
+    const auto pos = party.move(req);
+    return MoveResponse{req.username, static_cast<int8_t>(pos.x), static_cast<int8_t>(pos.y)};
 }
 
 

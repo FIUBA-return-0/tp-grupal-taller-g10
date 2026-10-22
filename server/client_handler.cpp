@@ -19,7 +19,7 @@ void ClientHandler::run() {
         QueuePair queues;
 
         if (auto join_req = std::get_if<JoinRequest>(&req)) {
-            queues = game_monitor.create_party(join_req->username, join_req->party_name);
+            queues = game_monitor.join_player(join_req->username, join_req->party_name);
         }
         if (auto create_req = std::get_if<CreateRequest>(&req)) {
             queues = game_monitor.create_party(create_req->username, create_req->party_name);

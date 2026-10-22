@@ -30,7 +30,7 @@ private:
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
     Map map;
     int64_t now();
-    Player get_player(const std::string& username);
+    Player& get_player(const std::string& username);
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,

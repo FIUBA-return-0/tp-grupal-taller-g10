@@ -1,6 +1,7 @@
 #include "client_protocol.h"
 
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <variant>
 
@@ -95,7 +96,9 @@ Response ClientProtocol::receive_join_game() {
 
 
 Response ClientProtocol::receive_move() {
+    uint16_t user_len = recv_uint16();
+    std::string username = recv_string(user_len);
     uint8_t x = recv_uint8();
     uint8_t y = recv_uint8();
-    return MoveResponse{static_cast<int8_t>(x), static_cast<int8_t>(y)};
+    return MoveResponse{username, static_cast<int8_t>(x), static_cast<int8_t>(y)};
 }

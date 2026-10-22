@@ -1,16 +1,22 @@
 #include <iostream>
+#include <string>
 
 #include "../common/libs/socket.h"
 
 #include "application.h"
 #include "client_protocol.h"
 
-int main() {
-    Application application;
-
+int main(int argc, char* argv[]) {
+    if (argc != 3) {
+        std::cerr << "Uso: ./client <usuario> <create|join>" << std::endl;
+        return 1;
+    }
+    Application application(argv[1], std::string(argv[2]) == "create");
     application.run();
+    return 0;
+}
 
-    /*Socket skt = Socket("localhost", "8080");
+/*Socket skt = Socket("localhost", "8080");
     ClientProtocol protocol = ClientProtocol(std::move(skt));
     CreateRequest req = CreateRequest{"hola", "gero"};
     protocol.send_request(req);
@@ -20,7 +26,3 @@ int main() {
     } else {
         std::cerr << "Respuesta inesperada" << std::endl;
     }*/
-
-
-    return 0;
-}

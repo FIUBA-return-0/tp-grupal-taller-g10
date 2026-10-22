@@ -83,11 +83,11 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 position_t Party::move(const MoveRequest& move) {
-    Player p = get_player(move.username);
+    Player& p = get_player(move.username);
     return map.move_player(p, move.offset_x, move.offset_y);
 }
 
-Player Party::get_player(const std::string& username) {
+Player& Party::get_player(const std::string& username) {
     auto it = senders.find(username);
     return it->second.second;
 }
