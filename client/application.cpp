@@ -1,10 +1,11 @@
 #include "application.h"
 
-Application::Application(const std::string& username, const bool create_party):
+Application::Application(const std::string& username, bool create_party,
+                         const std::string& hostname, const std::string& servname):
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", 500, 500),
         game_state(username),
-        protocol(Socket("localhost", "8080")),
+        protocol(Socket(hostname.c_str(), servname.c_str())),
         responses(std::make_shared<Queue<std::shared_ptr<Response>>>()),
         requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
         receiver(protocol, responses),

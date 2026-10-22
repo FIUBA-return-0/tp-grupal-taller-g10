@@ -50,7 +50,8 @@ private:
     void handleResponse(GameState& game_state, const Response& response);
 
 public:
-    Application(const std::string& username, bool create_party);
+    Application(const std::string& username, bool create_party, const std::string& hostname,
+                const std::string& servname);
 
     void run();
 };
