@@ -47,9 +47,10 @@ private:
     uint32_t last_ticks;
 
     void updateViews();
+    void handleResponse(GameState& game_state, const Response& response);
 
 public:
-    Application();
+    Application(const std::string& username, bool create_party);
 
     void run();
 };

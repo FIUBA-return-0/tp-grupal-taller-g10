@@ -1,9 +1,9 @@
 #include "application.h"
 
-Application::Application():
+Application::Application(const std::string& username, const bool create_party):
         sdl(SDL_INIT_VIDEO),
-        window("Stardew Valley", 800, 600),
-        game_state("1"),
+        window("Stardew Valley", 500, 500),
+        game_state(username),
         protocol(Socket("localhost", "8080")),
         responses(std::make_shared<Queue<std::shared_ptr<Response>>>()),
         requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
@@ -17,8 +17,19 @@ Application::Application():
 
     sprites.load(this->window.getRenderer(), SpriteType::PLAYER, "sprites/player.png", 50, 50, 2);
 
-    player_views.emplace("1", PlayerView("1", SpriteType::PLAYER, {"1", 1, 1}));
+    player_views.emplace(username, PlayerView(username, SpriteType::PLAYER, {username, 1, 1}));
     last_ticks = SDL_GetTicks();
+
+    receiver.start();
+    sender.start();
+
+    // TODO harcodeado
+    if (create_party) {
+        std::cout << "create" << std::endl;
+        requests->push(std::make_shared<Request>(CreateRequest{"hola", username}));
+    } else {
+        requests->push(std::make_shared<Request>(JoinRequest{"hola", username}));
+    }
 }
 
 void Application::updateViews() {
@@ -33,6 +44,17 @@ void Application::updateViews() {
     }
 }
 
+void Application::handleResponse(GameState& game_state, const Response& response) {
+    constexpr int CELL_SIZE = 50;
+
+    if (const auto* move = std::get_if<MoveResponse>(&response)) {
+        const PlayerDTO dto{move->username, static_cast<uint16_t>(move->x * CELL_SIZE),
+                            static_cast<uint16_t>(move->y * CELL_SIZE)};
+
+        game_state.updatePlayer(dto);
+    }
+}
+
 void Application::run() {
     const uint8_t TARGET_FPS = 60;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
@@ -44,8 +66,11 @@ void Application::run() {
 
         input_handler.executeCommands(input_manager, requests, game_state.my_username);
 
-        // traer data from server
-        // auto response = responses.get()->try_pop();
+        std::shared_ptr<Response> response;
+        while (responses->try_pop(response)) {
+            handleResponse(game_state, *response);
+        }
+
         updateViews();
 
         // tiempo que paso desde el ultimo frame, en segundos
@@ -55,12 +80,6 @@ void Application::run() {
         window.clear();
 
         for (auto& [id, view]: player_views) {
-            // harcodeado!
-            view.updateFromDTO({"1", 500, 100});
-            if (input_manager.isPressed(SDL_SCANCODE_A)) {
-                player_views.at("1").updateFromDTO({"1", 80, 100});
-            }
-
             view.update(delta_time, sprites);
             view.render(window.getRenderer(), sprites);
         }
