@@ -8,9 +8,10 @@ ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monito
         protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
 
 
-void ClientHandler::run() {
+void ClientHandler::run() {  //! no hilo
     while (should_keep_running()) {
         auto req = protocol.recv_msg();
+
         if (!std::holds_alternative<JoinRequest>(req) &&
             !std::holds_alternative<CreateRequest>(req)) {
             throw std::invalid_argument("Invalid command");

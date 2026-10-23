@@ -31,6 +31,7 @@ void Party::run() {
     int64_t tick = 0;
 
     while (should_keep_running() && !senders.empty()) {
+        //* cambiar a trypop
         const auto req = recv_queue->pop();
 
         uint8_t opcode = 0;
@@ -75,8 +76,18 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     tick += 1;
 }
 
-void Party::add_player(const std::string& username, std::shared_ptr<SenderQueue> user_queue) {
-    senders.try_emplace(username, PlayerPair(user_queue, Player()));
+// se cambia de add_player a connect para que seea mas fescriptivo y se entienda que devuelve una
+// forma de comunicarse con la partida ( la cola C->S )
+std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
+                                          const std::shared_ptr<SenderQueue>& user_queue) {
+    /* const ref por clion, la unica parte donde se copia ( aumenta el contador en uno )
+     * es cuando creo el PlayerPair.
+     */
+    auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
+    if (!inserted) {
+        throw std::invalid_argument("Could not connect playher to party");
+    }
+    return recv_queue;
 }
 
 int64_t Party::now() {
