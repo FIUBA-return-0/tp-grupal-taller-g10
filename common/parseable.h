@@ -3,6 +3,7 @@
 #include <vector>
 
 class IParseable {
+public:
     virtual ~IParseable() = default;
     virtual std::vector<char> parse();
 };
