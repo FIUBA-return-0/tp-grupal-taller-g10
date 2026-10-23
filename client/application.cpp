@@ -52,7 +52,7 @@ void Application::updateViews() {
         }
     }
 }
-
+// cppcheck-suppress shadowMember
 void Application::handleResponse(GameState& game_state, const Response& response) {
     constexpr int CELL_SIZE = 50;
 
