@@ -7,10 +7,9 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "sprites/sprite_cache.h"
-#include "sprites/sprite_type.h"
-
-#include "player_dto.h"
+#include "../core/player_dto.h"
+#include "../render/sprite_type.h"
+#include "../render/texture_manager.h"
 
 class PlayerView {
 private:
@@ -26,8 +25,8 @@ private:
 public:
     PlayerView(std::string username, SpriteType sprite_type, const PlayerDTO& dto);
     void updateFromDTO(const PlayerDTO& dto);
-    void update(float delta_time, SpriteCache& sprites);
-    void render(SDL2pp::Renderer& renderer, SpriteCache& sprites);
+    void update(float delta_time, TextureManager& sprites);
+    void render(SDL2pp::Renderer& renderer, TextureManager& sprites);
     const std::string& getUsername() const;
 };
 

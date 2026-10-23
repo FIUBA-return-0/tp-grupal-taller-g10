@@ -4,9 +4,9 @@
 #include <memory>
 #include <string>
 
-#include "../../common/requestDTO.h"
-#include "../client_protocol.h"
-#include "../command.h"
+#include "client/input/command.h"
+#include "client/network/client_protocol.h"
+#include "common/requestDTO.h"
 
 class MoveRightCommand: public Command {
 public:
