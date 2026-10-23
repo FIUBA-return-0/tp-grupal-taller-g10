@@ -9,8 +9,8 @@
 
 #include <SDL.h>
 
-#include "../common/libs/queue.h"
-#include "../common/requestDTO.h"
+#include "common/libs/queue.h"
+#include "common/requestDTO.h"
 
 #include "command.h"
 #include "input_manager.h"

@@ -84,8 +84,8 @@ if (WITH_SDL)
     # copia los assets al lado del binario despues de cada build
     add_custom_command(TARGET client POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-                ${CMAKE_SOURCE_DIR}/client/sprites
-                $<TARGET_FILE_DIR:client>/sprites)
+                ${CMAKE_SOURCE_DIR}/client/assets
+                $<TARGET_FILE_DIR:client>/assets)
 else ()
     message(STATUS "Saltando la compilación del cliente (SDL desactivado)")
 endif ()
