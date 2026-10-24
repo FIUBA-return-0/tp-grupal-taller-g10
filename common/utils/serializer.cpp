@@ -14,7 +14,3 @@ uint16_t Serializer::deserialize_uint16(const char* src) {
     std::memcpy(&network_value, src, sizeof(uint16_t));
     return ntohs(network_value);
 }
-
-std::vector<char> Serializer::deserialize_variable_char(const char* src, size_t len) {
-    return std::vector<char>(src, src + len);
-}
