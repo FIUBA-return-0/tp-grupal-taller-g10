@@ -10,11 +10,8 @@ public:
     explicit BufferConstructor(size_t sz = 0);
 
     void write_byte(int8_t value);
-
-    void write_int16(int16_t value);
-
+    void write_uint16(int16_t value);
     void write_string(const std::string& value);
-    void write_bytes(const std::vector<char>& values);
 
     std::vector<char> get_buffer();
 
