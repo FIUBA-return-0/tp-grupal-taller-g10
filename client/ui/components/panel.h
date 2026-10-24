@@ -1,5 +1,5 @@
-#ifndef PANEL_H
-#define PANEL_h
+#ifndef COMPONENT_PANEL_H
+#define COMPONENT_PANEL_H
 
 #include <memory>
 #include <utility>
@@ -19,6 +19,5 @@ public:
 
     void handleEvent(const SDL_Event& event) override;
 };
-
 
 #endif

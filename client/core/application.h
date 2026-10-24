@@ -17,9 +17,9 @@
 #include "../network/client_protocol.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
+#include "../ui/screens/i_screen.h"
+#include "../ui/screens/main_menu.h"
 #include "common/receiver.h"
-#include "common/requestDTO.h"
-#include "common/responseDTO.h"
 #include "common/sender.h"
 
 #include "game_state.h"

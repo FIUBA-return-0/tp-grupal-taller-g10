@@ -67,11 +67,12 @@ void Application::handleResponse(GameState& game_state, const Response& response
 void Application::run() {
     const uint8_t TARGET_FPS = 60;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
+    auto main_menu = std::make_unique<MainMenu>();
 
     while (input_manager.shouldKeepRunning()) {
         const uint32_t frame_start = SDL_GetTicks();
 
-        input_manager.updateStates();
+        input_manager.updateStates(*main_menu);
 
         // tiempo que paso desde el ultimo frame, en segundos
         float delta_time = (frame_start - last_ticks) / 1000.0f;
@@ -86,13 +87,14 @@ void Application::run() {
 
         updateViews();
 
-
         window.clear();
 
         for (auto& [id, view]: player_views) {
             view.update(delta_time, sprites);
             view.render(window.getRenderer(), sprites);
         }
+
+        main_menu.get()->draw(window.getRenderer());
 
         window.present();
 

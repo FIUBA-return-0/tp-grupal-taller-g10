@@ -5,10 +5,12 @@
 InputManager::InputManager():
         keyboard_state(SDL_GetKeyboardState(nullptr)), should_keep_running(true) {}
 
-void InputManager::updateStates() {
+void InputManager::updateStates(IScreen& actual_screen) {
     SDL_Event event;
 
     while (SDL_PollEvent(&event)) {
+        actual_screen.handleEvent(event);
+
         if (event.type == SDL_QUIT) {
             should_keep_running = false;
         }

@@ -12,4 +12,4 @@ void Label::draw(SDL2pp::Renderer& renderer) {
 }
 
 
-void Label::handleEvent(const SDL_Event& event) {}
+void Label::handleEvent(const SDL_Event&) {}
