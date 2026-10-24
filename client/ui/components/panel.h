@@ -1,0 +1,24 @@
+#ifndef PANEL_H
+#define PANEL_h
+
+#include <memory>
+#include <utility>
+#include <vector>
+
+#include "ui_component.h"
+
+class Panel: public UIComponent {
+
+private:
+    std::vector<std::unique_ptr<UIComponent>> children;
+
+public:
+    void addComponent(std::unique_ptr<UIComponent> component);
+
+    void draw(SDL2pp::Renderer& renderer) override;
+
+    void handleEvent(const SDL_Event& event) override;
+};
+
+
+#endif
