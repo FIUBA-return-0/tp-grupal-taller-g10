@@ -4,38 +4,38 @@
 #include <utility>
 
 
-ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor):
+ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
 
 
 void ClientHandler::run() {
     while (should_keep_running()) {
-        auto req = protocol.recv_msg();
-        if (!std::holds_alternative<JoinRequest>(req) &&
-            !std::holds_alternative<CreateRequest>(req)) {
-            throw std::invalid_argument("Invalid command");
-        }
-
-        QueuePair queues;
-
-        if (auto join_req = std::get_if<JoinRequest>(&req)) {
-            queues = game_monitor.join_player(join_req->username, join_req->party_name);
-        }
-        if (auto create_req = std::get_if<CreateRequest>(&req)) {
-            queues = game_monitor.create_party(create_req->username, create_req->party_name);
-        }
-
-
-        receiver = std::make_unique<Receiver<Request, ServerProtocol>>(protocol, queues.first);
-        sender = std::make_unique<Sender<Response, ServerProtocol>>(protocol, queues.second);
-        sender->start();
-        receiver->start();
-        std::unique_lock<std::mutex> lck(mutex);
-        while (!woken) {
-            cv.wait(lck);
-        }
-        woken = false;
-        restart_sender_receiver();
+        // auto req = protocol.recv();
+        // if (!std::holds_alternative<JoinRequest>(req) &&
+        //     !std::holds_alternative<CreateRequest>(req)) {
+        //     throw std::invalid_argument("Invalid command");
+        // }
+        //
+        // QueuePair queues;
+        //
+        // if (auto join_req = std::get_if<JoinRequest>(&req)) {
+        //     queues = game_monitor.join_player(join_req->username, join_req->party_name);
+        // }
+        // if (auto create_req = std::get_if<CreateRequest>(&req)) {
+        //     queues = game_monitor.create_party(create_req->username, create_req->party_name);
+        // }
+        //
+        //
+        // receiver = std::make_unique<Receiver<Request, ServerProtocol>>(protocol, queues.first);
+        // sender = std::make_unique<Sender<Response, ServerProtocol>>(protocol, queues.second);
+        // sender->start();
+        // receiver->start();
+        // std::unique_lock<std::mutex> lck(mutex);
+        // while (!woken) {
+        //     cv.wait(lck);
+        // }
+        // woken = false;
+        // restart_sender_receiver();
     }
 }
 
@@ -54,6 +54,4 @@ void ClientHandler::restart_sender_receiver() {
     receiver->stop();
     receiver->join();
     sender->join();
-    receiver.reset();
-    sender.reset();
 }

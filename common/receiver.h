@@ -8,26 +8,18 @@
 #include "libs/queue.h"
 #include "libs/thread.h"
 
-template <typename T, typename P>
+#include "protocol.h"
+
 class Receiver: public Thread {
 private:
-    P& protocol;
-    std::shared_ptr<Queue<std::shared_ptr<T>>> receiver_queue;
+    Protocol& protocol;
+    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue;
 
 public:
-    explicit Receiver(P& protocol, std::shared_ptr<Queue<std::shared_ptr<T>>> receiver_queue):
-            protocol(protocol), receiver_queue(receiver_queue) {}
+    explicit Receiver(Protocol& protocol,
+                      std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue);
 
-    void run() override {
-        while (should_keep_running()) {
-            try {
-                auto message = protocol.recv_msg();
-                receiver_queue->try_push(std::make_shared<T>(std::move(message)));
-            } catch (const std::exception& e) {
-                break;
-            }
-        }
-    }
+    void run() override;
 
     Receiver(const Receiver&) = delete;
     Receiver& operator=(const Receiver&) = delete;
