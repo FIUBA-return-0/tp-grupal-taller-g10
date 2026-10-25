@@ -1,9 +1,11 @@
 #include "create_request.h"
 
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
 
 CreateRequest::CreateRequest(std::string& party_name, std::string& username) {
@@ -19,4 +21,11 @@ std::vector<char> CreateRequest::parse() {
     buff.write_uint16(party_name.size());
     buff.write_string(party_name);
     return buff.get_buffer();
+}
+std::shared_ptr<IParseable> CreateRequest::from_protocol(Protocol& protocol) {
+
+    auto player_name = protocol.recv_string();
+    auto party_name = protocol.recv_string();
+
+    return std::make_shared<CreateRequest>(party_name, player_name);
 }

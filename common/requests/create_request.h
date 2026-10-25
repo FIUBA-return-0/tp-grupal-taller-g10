@@ -1,10 +1,11 @@
 #ifndef CREATE_REQUEST_H
 #define CREATE_REQUEST_H
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "common/parseable.h"
-
+#include "common/protocol.h"
 // aka createRequestDTO
 //? de la mano con lo de abajo, evaluar si no conviene que sea struct en lugar de la clase, cosas de
 // semantica i guess
@@ -16,5 +17,6 @@ public:
     std::string username;
     CreateRequest(std::string& party_name, std::string& username);
     std::vector<char> parse() override;
+    static std::shared_ptr<IParseable> from_protocol(Protocol& protocol);
 };
 #endif
