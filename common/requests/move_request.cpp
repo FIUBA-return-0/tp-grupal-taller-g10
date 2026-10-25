@@ -24,9 +24,9 @@ std::vector<char> MoveRequest::parse() {
 }
 
 std::shared_ptr<MoveRequest> MoveRequest::from_protocol(Protocol& proto) {
-    auto username = proto.recv_string();
-    auto offset_x = proto.recv_int16();
-    auto offset_y = proto.recv_int16();
+    auto username = proto.read_string();
+    auto offset_x = proto.read_int16();
+    auto offset_y = proto.read_int16();
 
     return std::make_shared<MoveRequest>(username, offset_x, offset_y);
 }

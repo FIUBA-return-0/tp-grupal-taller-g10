@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "libs/liberror.h"
+#include "utils/command_parser.h"
 #include "utils/serializer.h"
 
 Protocol::Protocol(Socket skt): skt(std::move(skt)) {}
@@ -15,6 +16,11 @@ void Protocol::send(IParseable& msg) {
         throw std::runtime_error("Error: message not sent");
     }
 }
+std::shared_ptr<IParseable> Protocol::recv() {
+    const uint8_t opcode = read_byte();
+    return CommandParser::from_protocol(opcode, *this);
+}
+
 
 char Protocol::read_byte() {
     char aux;
@@ -23,7 +29,7 @@ char Protocol::read_byte() {
     }
     return aux;
 }
-int16_t Protocol::recv_int16() {
+int16_t Protocol::read_int16() {
     char aux[2];
     if (const int s = skt.recvall(&aux, sizeof(uint16_t)); s == 0) {
         throw std::runtime_error("Error reading from socket");
@@ -31,7 +37,7 @@ int16_t Protocol::recv_int16() {
     return Serializer::deserialize_int16(aux);
 }
 
-std::string Protocol::recv_string() {
+std::string Protocol::read_string() {
     std::string res;
     try {
         uint16_t len;

@@ -18,8 +18,8 @@ public:
     std::shared_ptr<IParseable> recv();
 
     char read_byte();
-    int16_t recv_int16();
-    std::string recv_string();
+    int16_t read_int16();
+    std::string read_string();
 };
 
 #endif

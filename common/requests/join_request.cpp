@@ -24,8 +24,8 @@ std::vector<char> JoinRequest::parse() {
 }
 
 std::shared_ptr<JoinRequest> JoinRequest::from_protocol(Protocol& protocol) {
-    auto party_name = protocol.recv_string();
-    auto username = protocol.recv_string();
+    auto party_name = protocol.read_string();
+    auto username = protocol.read_string();
 
 
     return std::make_shared<JoinRequest>(party_name, username);

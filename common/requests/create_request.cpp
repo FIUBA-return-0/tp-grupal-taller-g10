@@ -24,8 +24,8 @@ std::vector<char> CreateRequest::parse() {
 }
 std::shared_ptr<IParseable> CreateRequest::from_protocol(Protocol& protocol) {
 
-    auto player_name = protocol.recv_string();
-    auto party_name = protocol.recv_string();
+    auto player_name = protocol.read_string();
+    auto party_name = protocol.read_string();
 
     return std::make_shared<CreateRequest>(party_name, player_name);
 }
