@@ -8,7 +8,6 @@
 #include "ui_component.h"
 
 class Panel: public UIComponent {
-
 private:
     std::vector<std::unique_ptr<UIComponent>> children;
 
@@ -17,7 +16,7 @@ public:
 
     void draw(SDL2pp::Renderer& renderer) override;
 
-    void handleEvent(const SDL_Event& event) override;
+    bool handleEvent(const SDL_Event& event) override;
 };
 
 #endif

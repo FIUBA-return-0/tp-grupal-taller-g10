@@ -1,11 +1,11 @@
-#include "input_manager.h"
+#include "event_pumper.h"
 
 // comentario: usamos SDL2 pq SDL2pp no tiene wrappers para eventos ni estado del teclado
 
-InputManager::InputManager():
+EventPumper::EventPumper():
         keyboard_state(SDL_GetKeyboardState(nullptr)), should_keep_running(true) {}
 
-void InputManager::updateStates(IScreen& actual_screen) {
+void EventPumper::pumpEvents(Screen& actual_screen) {
     SDL_Event event;
 
     while (SDL_PollEvent(&event)) {
@@ -17,6 +17,6 @@ void InputManager::updateStates(IScreen& actual_screen) {
     }
 }
 
-bool InputManager::isPressed(SDL_Scancode key) const { return keyboard_state[key] != 0; }
+bool EventPumper::isPressed(SDL_Scancode key) const { return keyboard_state[key] != 0; }
 
-bool InputManager::shouldKeepRunning() const { return should_keep_running; }
+bool EventPumper::shouldKeepRunning() const { return should_keep_running; }

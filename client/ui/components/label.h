@@ -15,8 +15,6 @@ public:
     Label(int x, int y, int width, int height, SDL2pp::Texture& text_texture);
 
     void draw(SDL2pp::Renderer& renderer) override;
-
-    void handleEvent(const SDL_Event&) override;
 };
 
 #endif

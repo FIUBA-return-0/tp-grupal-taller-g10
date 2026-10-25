@@ -17,7 +17,7 @@ public:
 
     void draw(SDL2pp::Renderer& renderer) override;
 
-    void handleEvent(const SDL_Event& event) override;
+    bool handleEvent(const SDL_Event& event) override;
 };
 
 #endif

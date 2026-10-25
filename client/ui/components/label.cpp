@@ -10,6 +10,3 @@ void Label::draw(SDL2pp::Renderer& renderer) {
     // copia la textura en la pantalla
     renderer.Copy(text_texture, SDL2pp::NullOpt, rect);
 }
-
-
-void Label::handleEvent(const SDL_Event&) {}

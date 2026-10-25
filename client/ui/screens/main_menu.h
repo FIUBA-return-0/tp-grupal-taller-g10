@@ -8,18 +8,11 @@
 #include "../components/button.h"
 #include "../components/panel.h"
 
-#include "i_screen.h"
+#include "screen.h"
 
-class MainMenu: public IScreen {
-private:
-    std::vector<std::unique_ptr<Panel>> panels;
-
+class MainMenu: public Screen {
 public:
     MainMenu();
-
-    void addPanel(std::unique_ptr<Panel> panel) override;
-    void draw(SDL2pp::Renderer& renderer) override;
-    void handleEvent(const SDL_Event& event) override;
 };
 
 #endif

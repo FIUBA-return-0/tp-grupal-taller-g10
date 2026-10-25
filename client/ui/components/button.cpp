@@ -17,12 +17,14 @@ void Button::draw(SDL2pp::Renderer& renderer) {
 }
 
 
-void Button::handleEvent(const SDL_Event& event) {
+bool Button::handleEvent(const SDL_Event& event) {
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
         if (isMouseOver(event.button.x, event.button.y)) {
             on_click();
+            return true;
         }
     }
+    return false;
 }
 
 

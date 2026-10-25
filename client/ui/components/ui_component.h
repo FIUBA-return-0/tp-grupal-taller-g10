@@ -6,13 +6,13 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-class UIComponent {
+#include "../../input/i_event_handler.h"
+
+class UIComponent: public IEventHandler {
 public:
     virtual void draw(SDL2pp::Renderer& renderer) = 0;
 
-    virtual void handleEvent(const SDL_Event& event) = 0;
-
-    virtual ~UIComponent() = default;
+    bool handleEvent(const SDL_Event&) override { return false; }
 };
 
 #endif

@@ -10,12 +10,6 @@ Application::Application(const std::string& username, bool create_party,
         requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
         receiver(protocol, responses),
         sender(protocol, requests) {
-
-    input_handler.registerCommand(SDL_SCANCODE_A, std::make_unique<MoveLeftCommand>());
-    input_handler.registerCommand(SDL_SCANCODE_D, std::make_unique<MoveRightCommand>());
-    input_handler.registerCommand(SDL_SCANCODE_W, std::make_unique<MoveUpCommand>());
-    input_handler.registerCommand(SDL_SCANCODE_S, std::make_unique<MoveDownCommand>());
-
     auto& renderer = this->window.getRenderer();
 
     sprites.load(renderer, SpriteType::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56, 1);
@@ -69,16 +63,14 @@ void Application::run() {
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
     auto main_menu = std::make_unique<MainMenu>();
 
-    while (input_manager.shouldKeepRunning()) {
+    while (event_pumper.shouldKeepRunning()) {
         const uint32_t frame_start = SDL_GetTicks();
 
-        input_manager.updateStates(*main_menu);
+        event_pumper.pumpEvents(*main_menu);
 
         // tiempo que paso desde el ultimo frame, en segundos
         float delta_time = (frame_start - last_ticks) / 1000.0f;
         last_ticks = frame_start;
-
-        input_handler.executeCommands(input_manager, requests, game_state.my_username, delta_time);
 
         std::shared_ptr<Response> response;
         while (responses->try_pop(response)) {
