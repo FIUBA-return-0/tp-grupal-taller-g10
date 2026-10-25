@@ -14,7 +14,7 @@ public:
     uint8_t opcode;
     std::string party_name;
     std::string username;
+    CreateRequest(std::string& party_name, std::string& username);
     std::vector<char> parse() override;
-    CreateRequest(const std::string& party_name, const std::string& username);
 };
 #endif

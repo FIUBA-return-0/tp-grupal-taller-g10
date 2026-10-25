@@ -17,7 +17,7 @@ std::vector<char> MoveRequest::parse() {
     buff.write_byte(opcode);
     buff.write_uint16(username.size());
     buff.write_string(username);
-    buff.write_int16(offset_x);
-    buff.write_int16(offset_y);
+    buff.write_uint16(offset_x);
+    buff.write_uint16(offset_y);
     return buff.get_buffer();
 }

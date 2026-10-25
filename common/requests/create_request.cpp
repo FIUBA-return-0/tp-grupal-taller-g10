@@ -1,11 +1,12 @@
 #include "create_request.h"
 
-#include <stri>
+#include <string>
 #include <utility>
 #include <vector>
 
-#include "common/utils/buffer_constructor.h" ng
-CreateRequest::CreateRequest(const std::string& party_name, const std::string& username) {
+#include "common/utils/buffer_constructor.h"
+
+CreateRequest::CreateRequest(std::string& party_name, std::string& username) {
     this->opcode = 1;
     this->party_name = std::move(party_name);
     this->username = std::move(username);
