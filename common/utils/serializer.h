@@ -6,7 +6,7 @@
 
 class Serializer {
 public:
-    static void serialize_uint16(int16_t value, char* dst);
+    static void serialize_int16(int16_t value, char* dst);
     static int16_t deserialize_int16(const char* src);
 };
 

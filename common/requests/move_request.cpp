@@ -6,9 +6,8 @@
 
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
-MoveRequest::MoveRequest(std::string& username, const int16_t offset_x, const int16_t offset_y) {
-    this->opcode = 3;  // O el numero que corresponda a MOVE en tu enum
-    this->username = std::move(username);
+MoveRequest::MoveRequest(std::string username, const int16_t offset_x, const int16_t offset_y):
+        opcode(0), username(std::move(username)) {
     this->offset_x = offset_x;
     this->offset_y = offset_y;
 }
@@ -16,10 +15,10 @@ MoveRequest::MoveRequest(std::string& username, const int16_t offset_x, const in
 std::vector<char> MoveRequest::parse() {
     auto buff = BufferConstructor(7);
     buff.write_byte(opcode);
-    buff.write_uint16(username.size());
+    buff.write_int16(username.size());
     buff.write_string(username);
-    buff.write_uint16(offset_x);
-    buff.write_uint16(offset_y);
+    buff.write_int16(offset_x);
+    buff.write_int16(offset_y);
     return buff.get_buffer();
 }
 
@@ -28,5 +27,5 @@ std::shared_ptr<MoveRequest> MoveRequest::from_protocol(Protocol& proto) {
     auto offset_x = proto.read_int16();
     auto offset_y = proto.read_int16();
 
-    return std::make_shared<MoveRequest>(username, offset_x, offset_y);
+    return std::make_shared<MoveRequest>(std::move(username), offset_x, offset_y);
 }

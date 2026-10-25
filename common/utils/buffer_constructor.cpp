@@ -20,9 +20,9 @@ void BufferConstructor::write_byte(const int8_t value) {
 }
 
 
-void BufferConstructor::write_uint16(const int16_t value) {
+void BufferConstructor::write_int16(const int16_t value) {
     char aux[2];
-    Serializer::serialize_uint16(value, aux);
+    Serializer::serialize_int16(value, aux);
     buffer.insert(buffer.end(), aux, aux + 2);
 }
 

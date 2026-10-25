@@ -15,7 +15,7 @@ public:
     uint8_t opcode;
     std::string party_name;
     std::string username;
-    CreateRequest(std::string& party_name, std::string& username);
+    CreateRequest(std::string party_name, std::string username);
     std::vector<char> parse() override;
     static std::shared_ptr<IParseable> from_protocol(Protocol& protocol);
 };

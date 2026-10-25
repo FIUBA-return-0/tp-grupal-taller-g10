@@ -14,7 +14,7 @@ public:
     std::string party_name;
     std::string username;
 
-    JoinRequest(std::string& party_name, std::string& username);
+    JoinRequest(std::string party_name, std::string username);
     std::vector<char> parse() override;
     static std::shared_ptr<JoinRequest> from_protocol(Protocol& protocol);
 };

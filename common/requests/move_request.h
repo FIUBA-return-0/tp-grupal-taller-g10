@@ -15,7 +15,7 @@ public:
     int16_t offset_x;
     int16_t offset_y;
 
-    MoveRequest(std::string& username, int16_t offset_x, int16_t offset_y);
+    MoveRequest(std::string username, int16_t offset_x, int16_t offset_y);
     std::vector<char> parse() override;
     static std::shared_ptr<MoveRequest> from_protocol(Protocol& proto);
 };
