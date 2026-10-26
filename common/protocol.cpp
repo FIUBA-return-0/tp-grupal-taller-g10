@@ -39,21 +39,11 @@ int16_t Protocol::read_int16() {
 }
 
 std::string Protocol::read_string() {
-    std::string res;
-    try {
-        uint16_t len;
-        char net_len[2];
-        skt.recvall(&net_len, sizeof(len));
-        len = Serializer::deserialize_int16(net_len);
+    const auto len = static_cast<uint16_t>(read_int16());
 
-        if (len > 0) {
-            res.resize(len);
-            skt.recvall(res.data(), len);
-        }
-    } catch (const LibError& _) {
-        throw std::runtime_error("Error reading message from socket");
-    } catch (const std::exception& e) {
-        throw std::runtime_error(e.what());
+    std::string res(len, '\0');
+    if (len > 0 && skt.recvall(res.data(), len) == 0) {
+        throw std::runtime_error("Error reading from socket");
     }
     return res;
 }
