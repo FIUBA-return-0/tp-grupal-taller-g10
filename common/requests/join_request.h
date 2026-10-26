@@ -6,16 +6,18 @@
 #include <string>
 #include <vector>
 
+#include "common/messages/party_message.h"
 #include "common/parseable.h"
 #include "common/protocol.h"
-class JoinRequest: public IParseable {
-public:
-    uint8_t opcode;
-    std::string party_name;
-    std::string username;
 
+#include "request.h"
+class JoinRequest: public PartyMessage, public IRequest {
+
+public:
     JoinRequest(std::string party_name, std::string username);
-    std::vector<char> parse() override;
+
+    void visit(IRequestVisitor& visitor) const override;
+
     static std::shared_ptr<JoinRequest> from_protocol(Protocol& protocol);
 };
 

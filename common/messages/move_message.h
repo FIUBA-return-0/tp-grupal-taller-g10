@@ -3,8 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "common/opcodes.h"
-#include "common/parseable.h" g
+#include "common/parseable.h"
 class MoveMessage: public IParseable {
 protected:
     int16_t x;

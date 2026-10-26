@@ -3,23 +3,15 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <vector>
 
+#include "common/messages/party_message.h"
 #include "common/protocol.h"
-#include "common/utils/buffer_constructor.h"
 
 CreateRequest::CreateRequest(std::string party_name, std::string username):
-        opcode(1), party_name(std::move(party_name)), username(std::move(username)) {}
+        PartyMessage(std::move(username), std::move(party_name), Opcode::CREATE) {}
 
-std::vector<char> CreateRequest::parse() {
-    auto buff = BufferConstructor(5);
-    buff.write_byte(opcode);
-    buff.write_int16(username.size());
-    buff.write_string(username);
-    buff.write_int16(party_name.size());
-    buff.write_string(party_name);
-    return buff.get_buffer();
-}
+void CreateRequest::visit(IRequestVisitor& visitor) const { visitor.accept(*this); }
+
 
 std::shared_ptr<IParseable> CreateRequest::from_protocol(Protocol& protocol) {
 

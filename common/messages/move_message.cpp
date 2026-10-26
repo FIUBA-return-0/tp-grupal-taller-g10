@@ -4,6 +4,7 @@
 #include <utility>
 #include <vector>
 
+#include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
 MoveMessage::MoveMessage(std::string username, const int16_t x, const int16_t y):
