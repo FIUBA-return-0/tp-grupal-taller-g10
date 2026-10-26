@@ -6,6 +6,7 @@
 
 #include "common/messages/party_message.h"
 #include "common/protocol.h"
+#include "server/request_visitor.h"
 
 CreateRequest::CreateRequest(std::string party_name, std::string username):
         PartyMessage(std::move(username), std::move(party_name), Opcode::CREATE) {}

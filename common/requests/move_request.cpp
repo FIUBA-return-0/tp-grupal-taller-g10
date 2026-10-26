@@ -23,4 +23,4 @@ std::shared_ptr<MoveRequest> MoveRequest::fromProtocol(Protocol& proto) {
 
     return std::make_shared<MoveRequest>(std::move(username), offset_x, offset_y);
 }
-void MoveRequest::accept(RequestVisitor& visitor) const { visitor.accept(*this); }
+void MoveRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }

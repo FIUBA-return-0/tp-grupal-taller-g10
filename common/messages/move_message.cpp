@@ -24,4 +24,4 @@ std::vector<char> MoveMessage::parse() {
     return buff.getBuffer();
 }
 
-const std::string& MoveMessage::getUsername() { return username; }
+const std::string& MoveMessage::getUsername() const { return username; }

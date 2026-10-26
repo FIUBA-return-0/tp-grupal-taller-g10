@@ -9,6 +9,8 @@
 #include "common/protocol.h"
 
 #include "request.h"
+
+
 class MoveRequest: public IRequest, public MoveMessage {
 public:
     int16_t offsetX() const;

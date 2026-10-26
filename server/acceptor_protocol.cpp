@@ -6,6 +6,7 @@
 
 #include "common/libs/liberror.h"
 #include "common/protocol.h"
+#include "common/utils/request_parser.h"
 
 #include "constants.h"
 #include "server_printer.h"
@@ -14,7 +15,7 @@ AcceptorProtocol::AcceptorProtocol(Socket&& socket): acceptor(std::move(socket))
 
 Protocol AcceptorProtocol::accept_client() {
     Socket peer = acceptor.accept();
-    return Protocol(std::move(peer));
+    return Protocol(std::move(peer), RequestParser::fromProtocol);
 }
 
 void AcceptorProtocol::stop_accepting() {

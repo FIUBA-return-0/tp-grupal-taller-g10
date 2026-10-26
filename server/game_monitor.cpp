@@ -2,18 +2,19 @@
 
 #include <memory>
 
-std::shared_ptr<RecvQueue> GameMonitor::create_party(const std::string& username,
-                                                     const std::string& party_name,
-                                                     std::shared_ptr<SenderQueue> player_queue) {
+#include "common/queues_types.h"
+
+std::shared_ptr<RecvQueue> GameMonitor::create_party(
+        const std::string& username, const std::string& party_name,
+        const std::shared_ptr<SenderQueue>& player_queue) {
     /*
      *que hago cuando creo una party?
      *ahora creo el jugador, la cola que va a usar para comunicarse con el servidor y nada mas
-     *despues lo meto en el diccionario y
+     *despues lo meto en el diccionario
      */
-    auto new_player = Player();
     auto recv_queue = std::make_shared<RecvQueue>();  // cliente -> servidor
 
-    auto pair = PlayerPair(player_queue, new_player);
+    auto pair = PlayerPair(player_queue, Player());
     auto new_party = std::make_shared<Party>(recv_queue, pair, username);
 
     std::lock_guard<std::mutex> guard(lock);

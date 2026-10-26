@@ -1,6 +1,7 @@
 #ifndef REQUEST_H
 #define REQUEST_H
-#include "../../server/request_visitor.h"
+
+class RequestVisitor;
 
 class IRequest {
 public:

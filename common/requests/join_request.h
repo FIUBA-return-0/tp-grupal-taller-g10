@@ -11,6 +11,8 @@
 #include "common/protocol.h"
 
 #include "request.h"
+
+
 class JoinRequest: public PartyMessage, public IRequest {
 
 public:

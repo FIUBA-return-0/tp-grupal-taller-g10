@@ -14,11 +14,8 @@ class ClientHandler: public Thread {
 private:
     Protocol protocol;
     GameMonitor& game_monitor;
-    std::unique_ptr<Receiver<Request, Protocol>> receiver;
-    std::unique_ptr<Sender<Response, Protocol>> sender;
-    std::mutex mutex;
-    std::condition_variable cv;
-    bool woken;
+    std::unique_ptr<Receiver> receiver;
+    std::unique_ptr<Sender> sender;
 
     void restart_sender_receiver();
 

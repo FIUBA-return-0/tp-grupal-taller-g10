@@ -3,26 +3,26 @@
 
 #include <memory>
 #include <string>
-#include <tuple>
 #include <unordered_map>
 #include <utility>
 
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
-#include "common/receiver.h"
-#include "common/requestDTO.h"
-#include "common/sender.h"
+#include "common/parseable.h"
+#include "common/queues_types.h"
+#include "common/requests/move_request.h"
+#include "common/requests/request.h"
 
-#include "command_handler.h"
 #include "map.h"
 
 
-using SenderQueue = Queue<std::shared_ptr<Response>>;
-using RecvQueue = Queue<std::shared_ptr<Request>>;
+class PartyVisitor;
+
 using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;
 
 class Party: public Thread {
 private:
+    std::unique_ptr<PartyVisitor> party_visitor;
     std::unordered_map<std::string, PlayerPair> senders;
     std::shared_ptr<RecvQueue> recv_queue;
     bool is_collective(uint8_t opcode);
@@ -39,7 +39,7 @@ public:
     std::shared_ptr<RecvQueue> connect(const std::string& username,
                                        const std::shared_ptr<SenderQueue>& user_queue);
     position_t move(const MoveRequest& move);
-
+    ~Party() override;
     void run() override;
 
     Party(const Party&) = delete;

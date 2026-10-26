@@ -4,8 +4,6 @@
 #include <memory>
 #include <string>
 
-#include "../../common/requestDTO.h"
-#include "../client_protocol.h"
 #include "../command.h"
 
 class MoveDownCommand: public Command {

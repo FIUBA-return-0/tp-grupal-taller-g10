@@ -10,8 +10,11 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/move_request.h"
+#include "common/requests/request.h"
 
-#include "command_handler.h"
+#include "party_visitor.h"
+
 
 // TODO pasar a constante
 const auto collectives = std::unordered_map<uint8_t, bool>({{0, false}});
@@ -22,32 +25,24 @@ using std::chrono::steady_clock;
 
 Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
              const std::string& player_name):
-        recv_queue(recv_queue) {
+        party_visitor(std::make_unique<PartyVisitor>(*this)), recv_queue(recv_queue) {
     senders.try_emplace(player_name, starter_player);
 }
 
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
-
     while (should_keep_running() && !senders.empty()) {
         //* cambiar a trypop
-        const auto req = recv_queue->pop();
+        const auto msg = recv_queue->pop();
 
         uint8_t opcode = 0;
-
-        Response response = CommandHandler::handle_command(*req, *this);
-
+        if (const auto req = std::dynamic_pointer_cast<IRequest>(msg))
+            req->accept(*party_visitor);
 
         if (is_collective(opcode)) {
             //? buscar a quien le mando
         }
-
-        auto resp_ptr = std::make_shared<Response>(response);
-        for (auto& [name, pair]: senders) {
-            pair.first->try_push(resp_ptr);
-        }
-
         sleep_and_calc_next_it(t1, tick);
     }
 }
@@ -94,9 +89,10 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 position_t Party::move(const MoveRequest& move) {
-    Player& p = get_player(move.username);
-    return map.move_player(p, move.offset_x, move.offset_y);
+    Player& p = get_player(move.getUsername());
+    return map.move_player(p, move.offsetX(), move.offsetY());
 }
+Party::~Party() = default;
 
 Player& Party::get_player(const std::string& username) {
     auto it = senders.find(username);

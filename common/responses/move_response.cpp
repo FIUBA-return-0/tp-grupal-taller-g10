@@ -7,7 +7,7 @@ MoveResponse::MoveResponse(std::string username, const int16_t pos_x, const int1
 
 std::shared_ptr<MoveResponse> MoveResponse::fromProtocol(Protocol& protocol) {
 
-    auto username = protocol.read_string();
+    auto username = protocol.readString();
     const int16_t pos_x = protocol.readInt16();
     const int16_t pos_y = protocol.readInt16();
     return std::make_shared<MoveResponse>(std::move(username), pos_x, pos_y);
