@@ -12,10 +12,10 @@ const std::string& PartyMessage::getPartyName() const { return party_name; }
 
 std::vector<char> PartyMessage::parse() {
     auto buff = BufferConstructor(5);
-    buff.write_byte(op);
-    buff.write_int16(username.size());
-    buff.write_string(username);
-    buff.write_int16(party_name.size());
-    buff.write_string(party_name);
-    return buff.get_buffer();
+    buff.writeByte(op);
+    buff.writeInt16(username.size());
+    buff.writeString(username);
+    buff.writeInt16(party_name.size());
+    buff.writeString(party_name);
+    return buff.getBuffer();
 }

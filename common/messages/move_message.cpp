@@ -15,11 +15,13 @@ MoveMessage::MoveMessage(std::string username, const int16_t x, const int16_t y)
 
 std::vector<char> MoveMessage::parse() {
     auto buff = BufferConstructor(7);
-    buff.write_byte(Opcode::MOVE);
-    buff.write_int16(username.size());
-    buff.write_string(username);
-    buff.write_int16(x);
-    buff.write_int16(y);
+    buff.writeByte(Opcode::MOVE);
+    buff.writeInt16(username.size());
+    buff.writeString(username);
+    buff.writeInt16(x);
+    buff.writeInt16(y);
 
-    return buff.get_buffer();
+    return buff.getBuffer();
 }
+
+const std::string& MoveMessage::getUsername() { return username; }

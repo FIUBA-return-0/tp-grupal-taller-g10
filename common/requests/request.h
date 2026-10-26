@@ -5,7 +5,7 @@
 class IRequest {
 public:
     virtual ~IRequest() = default;
-    virtual void visit(IRequestVisitor& visitor) const = 0;
+    virtual void accept(IRequestVisitor& visitor) const = 0;
 };
 
 #endif

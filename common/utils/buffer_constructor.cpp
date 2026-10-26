@@ -15,19 +15,19 @@ BufferConstructor::BufferConstructor(const size_t sz) {
     }
 }
 
-void BufferConstructor::write_byte(const int8_t value) {
+void BufferConstructor::writeByte(const int8_t value) {
     buffer.push_back(static_cast<char>(value));
 }
 
 
-void BufferConstructor::write_int16(const int16_t value) {
+void BufferConstructor::writeInt16(const int16_t value) {
     char aux[2];
-    Serializer::serialize_int16(value, aux);
+    Serializer::serializeInt16(value, aux);
     buffer.insert(buffer.end(), aux, aux + 2);
 }
 
-void BufferConstructor::write_string(const std::string& value) {
+void BufferConstructor::writeString(const std::string& value) {
     buffer.insert(buffer.end(), value.begin(), value.end());
 }
 
-std::vector<char> BufferConstructor::get_buffer() { return std::move(buffer); }
+std::vector<char> BufferConstructor::getBuffer() { return std::move(buffer); }

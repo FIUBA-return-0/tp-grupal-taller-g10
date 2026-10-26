@@ -11,12 +11,12 @@
 JoinRequest::JoinRequest(std::string party_name, std::string username):
         PartyMessage(std::move(username), std::move(party_name), Opcode::JOIN) {}
 
-void JoinRequest::visit(IRequestVisitor& visitor) const { visitor.accept(*this); }
+void JoinRequest::accept(IRequestVisitor& visitor) const { visitor.accept(*this); }
 
 
-std::shared_ptr<JoinRequest> JoinRequest::from_protocol(Protocol& protocol) {
-    auto username = protocol.read_string();
-    auto party_name = protocol.read_string();
+std::shared_ptr<JoinRequest> JoinRequest::fromProtocol(Protocol& protocol) {
+    auto username = protocol.readString();
+    auto party_name = protocol.readString();
 
 
     return std::make_shared<JoinRequest>(std::move(party_name), std::move(username));

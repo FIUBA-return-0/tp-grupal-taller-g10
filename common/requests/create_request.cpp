@@ -10,13 +10,13 @@
 CreateRequest::CreateRequest(std::string party_name, std::string username):
         PartyMessage(std::move(username), std::move(party_name), Opcode::CREATE) {}
 
-void CreateRequest::visit(IRequestVisitor& visitor) const { visitor.accept(*this); }
+void CreateRequest::accept(IRequestVisitor& visitor) const { visitor.visit(*this); }
 
 
-std::shared_ptr<IParseable> CreateRequest::from_protocol(Protocol& protocol) {
+std::shared_ptr<CreateRequest> CreateRequest::fromProtocol(Protocol& protocol) {
 
-    auto player_name = protocol.read_string();
-    auto party_name = protocol.read_string();
+    auto player_name = protocol.readString();
+    auto party_name = protocol.readString();
 
     return std::make_shared<CreateRequest>(std::move(party_name), std::move(player_name));
 }

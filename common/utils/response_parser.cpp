@@ -1,0 +1,19 @@
+#include "response_parser.h"
+
+#include "common/opcodes.h"
+#include "common/responses/move_response.h"
+#include "common/responses/status_response.h"
+
+std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
+    const auto op = static_cast<Opcode>(opcode);
+    switch (op) {
+        case Opcode::MOVE:
+            return MoveResponse::fromProtocol(protocol);
+        case Opcode::CREATE:
+        case Opcode::JOIN:
+            // ambos responden al mismo formto, el opcode decide
+            return StatusResponse::fromProtocol(protocol, op);
+        default:
+            throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
+    }
+}

@@ -13,6 +13,7 @@ protected:
 public:
     MoveMessage(std::string username, int16_t x, int16_t y);
     std::vector<char> parse() override;
+    const std::string& getUsername();
 };
 
 #endif

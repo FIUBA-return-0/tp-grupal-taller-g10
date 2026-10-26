@@ -12,7 +12,7 @@
 class CreateRequest: public IRequest, public PartyMessage {
 public:
     CreateRequest(std::string party_name, std::string username);
-    void visit(IRequestVisitor& visitor) const override;
-    static std::shared_ptr<IParseable> from_protocol(Protocol& protocol);
+    void accept(IRequestVisitor& visitor) const override;
+    static std::shared_ptr<CreateRequest> fromProtocol(Protocol& protocol);
 };
 #endif
