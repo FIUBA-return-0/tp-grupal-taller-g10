@@ -6,21 +6,16 @@
 
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
-MoveRequest::MoveRequest(std::string username, const int16_t offset_x, const int16_t offset_y):
-        opcode(0), username(std::move(username)) {
-    this->offset_x = offset_x;
-    this->offset_y = offset_y;
-}
 
-std::vector<char> MoveRequest::parse() {
-    auto buff = BufferConstructor(7);
-    buff.write_byte(opcode);
-    buff.write_int16(username.size());
-    buff.write_string(username);
-    buff.write_int16(offset_x);
-    buff.write_int16(offset_y);
-    return buff.get_buffer();
-}
+#include "request_visitor.h"
+
+MoveRequest::MoveRequest(std::string username, int16_t offset_x, int16_t offset_y):
+        MoveMessage(std::move(username), offset_x, offset_y) {}
+
+
+int16_t MoveRequest::offset_x() const { return x; }
+
+int16_t MoveRequest::offset_y() const { return y; }
 
 std::shared_ptr<MoveRequest> MoveRequest::from_protocol(Protocol& proto) {
     auto username = proto.read_string();
@@ -29,3 +24,4 @@ std::shared_ptr<MoveRequest> MoveRequest::from_protocol(Protocol& proto) {
 
     return std::make_shared<MoveRequest>(std::move(username), offset_x, offset_y);
 }
+void MoveRequest::visit(IRequestVisitor& visitor) const { visitor.accept(*this); }

@@ -20,6 +20,7 @@ std::vector<char> CreateRequest::parse() {
     buff.write_string(party_name);
     return buff.get_buffer();
 }
+
 std::shared_ptr<IParseable> CreateRequest::from_protocol(Protocol& protocol) {
 
     auto player_name = protocol.read_string();
