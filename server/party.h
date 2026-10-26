@@ -36,7 +36,8 @@ public:
     Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
           const std::string& player_name);
 
-    void add_player(const std::string& username, std::shared_ptr<SenderQueue> user_queue);
+    std::shared_ptr<RecvQueue> connect(const std::string& username,
+                                       const std::shared_ptr<SenderQueue>& user_queue);
     position_t move(const MoveRequest& move);
 
     void run() override;

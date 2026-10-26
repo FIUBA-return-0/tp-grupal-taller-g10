@@ -65,7 +65,7 @@ void Application::handleResponse(GameState& game_state, const Response& response
 }
 
 void Application::run() {
-    const uint8_t TARGET_FPS = 60;
+    const uint8_t TARGET_FPS = 120;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
 
     while (input_manager.shouldKeepRunning()) {
