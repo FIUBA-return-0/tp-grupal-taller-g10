@@ -11,7 +11,7 @@
 JoinRequest::JoinRequest(std::string party_name, std::string username):
         PartyMessage(std::move(username), std::move(party_name), Opcode::JOIN) {}
 
-void JoinRequest::accept(IRequestVisitor& visitor) const { visitor.accept(*this); }
+void JoinRequest::accept(RequestVisitor& visitor) const { visitor.accept(*this); }
 
 
 std::shared_ptr<JoinRequest> JoinRequest::fromProtocol(Protocol& protocol) {

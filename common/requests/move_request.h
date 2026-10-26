@@ -16,7 +16,7 @@ public:
     MoveRequest(std::string username, int16_t offset_x, int16_t offset_y);
 
 
-    void accept(IRequestVisitor& visitor) const override;
+    void accept(RequestVisitor& visitor) const override;
     static std::shared_ptr<MoveRequest> fromProtocol(Protocol& proto);
 };
 

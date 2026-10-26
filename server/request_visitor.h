@@ -7,9 +7,9 @@ class JoinRequest;
 class CreateRequest;
 
 
-class IRequestVisitor {
+class RequestVisitor {
 public:
-    virtual ~IRequestVisitor() = default;
+    virtual ~RequestVisitor() = default;
     virtual void visit(const CreateRequest& request) = 0;
     virtual void visit(const JoinRequest& request) = 0;
     virtual void visit(const MoveRequest& request) = 0;

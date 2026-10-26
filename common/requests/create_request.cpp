@@ -10,7 +10,7 @@
 CreateRequest::CreateRequest(std::string party_name, std::string username):
         PartyMessage(std::move(username), std::move(party_name), Opcode::CREATE) {}
 
-void CreateRequest::accept(IRequestVisitor& visitor) const { visitor.visit(*this); }
+void CreateRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
 
 
 std::shared_ptr<CreateRequest> CreateRequest::fromProtocol(Protocol& protocol) {
