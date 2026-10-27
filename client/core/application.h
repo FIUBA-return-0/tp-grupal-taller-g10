@@ -27,10 +27,9 @@
 
 class Application {
 private:
-    Context ctx;
-
     SDL2pp::SDL sdl;
     Window window;
+    Context ctx;
     EventPumper event_pumper;
 
     GameState game_state;

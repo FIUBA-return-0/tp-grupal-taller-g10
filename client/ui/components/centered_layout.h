@@ -9,20 +9,14 @@
 #include "../../input/i_event_handler.h"
 #include "../../ui/i_renderable.h"
 
-#include "ui_component.h"
+#include "panel.h"
 
-class CenteredLayout: public UIComponent {
-private:
-    std::vector<std::unique_ptr<UIComponent>> components;
-
-    void updateLayout();
+class CenteredLayout: public Panel {
+protected:
+    void updateLayout() override;
 
 public:
     CenteredLayout(int x, int y, int width, int height);
-    void addComponent(std::unique_ptr<UIComponent> component);
-
-    void draw(SDL2pp::Renderer& renderer) override;
-    bool handleEvent(const SDL_Event& event) override;
 };
 
 #endif

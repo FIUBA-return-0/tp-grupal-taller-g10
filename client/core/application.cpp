@@ -14,18 +14,21 @@ Application::Application(const std::string& username, bool create_party,
 
     auto& renderer = this->window.getRenderer();
 
-    ctx.textures.load(renderer, TextureID::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56,
-                      1);
+    ctx.textures.load(renderer, TextureID::PLAYER_STATIC, "assets/player_INMOBILE.png");
     ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
-    ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png", 74, 58, 1);
-    ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu.png", 800, 600,
-                      1);
+
+    ctx.textures.load(renderer, TextureID::MENU_BACKGROUND, "assets/main_menu.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/button_new.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/button_load.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
+
 
     player_views.emplace(username,
-                         PlayerView(username, TextureID::PLAYER_INMOBILE, {username, 1, 1}));
+                         PlayerView(username, TextureID::PLAYER_STATIC, {username, 1, 1}));
     last_ticks = SDL_GetTicks();
 
     receiver.start();
@@ -45,8 +48,7 @@ void Application::updateViews() {
         auto it = player_views.find(id);
 
         if (it == player_views.end()) {
-            player_views.emplace(id,
-                                 PlayerView(id, TextureID::PLAYER_INMOBILE, {id, dto.x, dto.y}));
+            player_views.emplace(id, PlayerView(id, TextureID::PLAYER_STATIC, {id, dto.x, dto.y}));
         } else {
             it->second.updateFromDTO(dto);
         }
