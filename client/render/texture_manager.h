@@ -1,16 +1,15 @@
-#ifndef SPRITE_CACHE_H
-#define SPRITE_CACHE_H
+#ifndef TEXTURE_MANAGER_H
+#define TEXTURE_MANAGER_H
 
 #include <string>
 #include <unordered_map>
 
-#include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
 #include "sprite.h"
 #include "sprite_type.h"
 
-class SpriteCache {
+class TextureManager {
 private:
     std::unordered_map<SpriteType, Sprite> sprites;
 

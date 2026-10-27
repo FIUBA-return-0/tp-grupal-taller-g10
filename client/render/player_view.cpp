@@ -11,7 +11,7 @@ void PlayerView::updateFromDTO(const PlayerDTO& dto) {
     this->target_y = dto.y;
 }
 
-void PlayerView::update(float delta_time, SpriteCache& sprites) {
+void PlayerView::update(float delta_time, TextureManager& sprites) {
     const float dx = (this->target_x - this->current_x);
     const float dy = (this->target_y - this->current_y);
 
@@ -44,7 +44,7 @@ void PlayerView::update(float delta_time, SpriteCache& sprites) {
     }
 }
 
-void PlayerView::render(SDL2pp::Renderer& renderer, SpriteCache& sprites) {
+void PlayerView::render(SDL2pp::Renderer& renderer, TextureManager& sprites) {
     Sprite& sprite = sprites.get(this->sprite_type);
     SDL2pp::Texture& tex = sprite.getTexture();
 

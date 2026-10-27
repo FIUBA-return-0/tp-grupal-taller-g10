@@ -5,10 +5,9 @@
 #include <queue>
 #include <string>
 
-#include "../common/libs/queue.h"
-#include "../common/requestDTO.h"
-
-#include "client_protocol.h"
+#include "../network/client_protocol.h"
+#include "common/libs/queue.h"
+#include "common/requestDTO.h"
 
 class Command {
 public:

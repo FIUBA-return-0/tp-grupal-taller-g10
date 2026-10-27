@@ -18,11 +18,11 @@ Application::Application(const std::string& username, bool create_party,
 
     auto& renderer = this->window.getRenderer();
 
-    sprites.load(renderer, SpriteType::PLAYER_INMOBILE, "sprites/player_INMOBILE.png", 28, 56, 1);
-    sprites.load(renderer, SpriteType::PLAYER_DOWN, "sprites/player_DOWN.png", 32, 56, 4);
-    sprites.load(renderer, SpriteType::PLAYER_UP, "sprites/player_UP.png", 28, 56, 4);
-    sprites.load(renderer, SpriteType::PLAYER_LEFT, "sprites/player_LEFT.png", 30, 56, 4);
-    sprites.load(renderer, SpriteType::PLAYER_RIGHT, "sprites/player_RIGHT.png", 30, 54, 4);
+    sprites.load(renderer, SpriteType::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56, 1);
+    sprites.load(renderer, SpriteType::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
+    sprites.load(renderer, SpriteType::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
+    sprites.load(renderer, SpriteType::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
+    sprites.load(renderer, SpriteType::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
 
     player_views.emplace(username,
                          PlayerView(username, SpriteType::PLAYER_INMOBILE, {username, 1, 1}));
