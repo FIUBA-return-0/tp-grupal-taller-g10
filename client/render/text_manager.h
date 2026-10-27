@@ -1,0 +1,28 @@
+#ifndef TEXT_MANAGER_H
+#define TEXT_MANAGER_H
+
+#include <string>
+#include <unordered_map>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "text_style.h"
+
+class TextManager {
+
+private:
+    std::unordered_map<FontID, SDL2pp::Font> fonts;
+    std::unordered_map<std::string, SDL2pp::Texture> cache;
+
+    static std::string toKey(FontID id, const SDL2pp::Color& color, const std::string& text);
+
+public:
+    TextManager() = default;
+
+    void loadFont(FontID id, const std::string& path, int size);
+
+    SDL2pp::Texture& getText(SDL2pp::Renderer& renderer, FontID id, const SDL2pp::Color& color,
+                             const std::string& text);
+};
+
+#endif

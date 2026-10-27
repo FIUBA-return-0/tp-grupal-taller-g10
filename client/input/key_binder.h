@@ -13,20 +13,14 @@
 #include "common/requestDTO.h"
 
 #include "command.h"
-#include "input_manager.h"
+#include "i_event_handler.h"
 
-class InputHandler {
+class KeyBinder: public IEventHandler {
 private:
     std::unordered_map<SDL_Scancode, std::unique_ptr<Command>> registered_commands;
-    float ignore_time;
 
 public:
-    InputHandler();
-
     void registerCommand(SDL_Scancode scancode, std::unique_ptr<Command> command);
-    void executeCommands(const InputManager& input_manager,
-                         std::shared_ptr<Queue<std::shared_ptr<Request>>>& requests,
-                         std::string username, float delta_time);
 };
 
 #endif
