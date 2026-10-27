@@ -5,14 +5,18 @@
 #include <utility>
 #include <vector>
 
+#include "../../core/context.h"
 #include "../components/button.h"
 #include "../components/panel.h"
 
 #include "screen.h"
 
 class MainMenu: public Screen {
+private:
+    void exitGame();
+
 public:
-    MainMenu();
+    explicit MainMenu(Context& ctx);
 };
 
 #endif

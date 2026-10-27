@@ -21,14 +21,16 @@
 #include "common/receiver.h"
 #include "common/sender.h"
 
+#include "context.h"
 #include "game_state.h"
 #include "window.h"
 
 class Application {
 private:
+    Context ctx;
+
     SDL2pp::SDL sdl;
     Window window;
-    TextureManager sprites;
     EventPumper event_pumper;
 
     GameState game_state;
@@ -36,6 +38,7 @@ private:
 
     std::shared_ptr<Queue<std::shared_ptr<Response>>> responses;
     std::shared_ptr<Queue<std::shared_ptr<Request>>> requests;
+
 
     Receiver<Response, ClientProtocol> receiver;
     Sender<Request, ClientProtocol> sender;

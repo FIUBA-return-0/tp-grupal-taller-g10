@@ -5,19 +5,18 @@
 
 #include <SDL.h>
 
+#include "../core/context.h"
 #include "../ui/screens/screen.h"
 
 class EventPumper {
 private:
     const uint8_t* keyboard_state;
-    bool should_keep_running;
 
 public:
     EventPumper();
 
-    void pumpEvents(Screen& actual_screen);
+    void pumpEvents(Context& ctx, Screen& actual_screen);
     bool isPressed(SDL_Scancode key) const;
-    bool shouldKeepRunning() const;
 };
 
 #endif

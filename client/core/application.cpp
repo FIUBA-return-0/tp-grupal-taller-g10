@@ -10,13 +10,17 @@ Application::Application(const std::string& username, bool create_party,
         requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
         receiver(protocol, responses),
         sender(protocol, requests) {
+    ctx.should_keep_running = true;
+
     auto& renderer = this->window.getRenderer();
 
-    sprites.load(renderer, TextureID::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56, 1);
-    sprites.load(renderer, TextureID::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
-    sprites.load(renderer, TextureID::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
-    sprites.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
-    sprites.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56,
+                      1);
+    ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
+    ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png", 74, 58, 1);
 
     player_views.emplace(username,
                          PlayerView(username, TextureID::PLAYER_INMOBILE, {username, 1, 1}));
@@ -61,12 +65,13 @@ void Application::handleResponse(GameState& game_state, const Response& response
 void Application::run() {
     const uint8_t TARGET_FPS = 60;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
-    auto main_menu = std::make_unique<MainMenu>();
 
-    while (event_pumper.shouldKeepRunning()) {
+    auto main_menu = std::make_unique<MainMenu>(ctx);
+
+    while (ctx.should_keep_running) {
         const uint32_t frame_start = SDL_GetTicks();
 
-        event_pumper.pumpEvents(*main_menu);
+        event_pumper.pumpEvents(ctx, *main_menu);
 
         // tiempo que paso desde el ultimo frame, en segundos
         float delta_time = (frame_start - last_ticks) / 1000.0f;
@@ -82,11 +87,11 @@ void Application::run() {
         window.clear();
 
         for (auto& [id, view]: player_views) {
-            view.update(delta_time, sprites);
-            view.render(window.getRenderer(), sprites);
+            view.update(delta_time, ctx.textures);
+            view.render(window.getRenderer(), ctx.textures);
         }
 
-        main_menu.get()->draw(window.getRenderer());
+        main_menu->draw(window.getRenderer());
 
         window.present();
 
