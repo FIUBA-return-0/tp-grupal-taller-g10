@@ -1,7 +1,7 @@
 #ifndef BUTTON_H
 #define BUTTON_H
 
-#include "../../render/sprite_type.h"
+#include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 
 #include "ui_component.h"
@@ -13,7 +13,7 @@ private:
     int width, height;
 
     TextureManager& sprites_texture;
-    SpriteType sprite_type;
+    TextureID texture_id;
     bool is_hovered = false;
 
     std::function<void()> on_click;
@@ -21,7 +21,7 @@ private:
     bool isMouseOver(int pos_mouse_x, int pos_mouse_y);
 
 public:
-    Button(int x, int y, int width, int height, TextureManager& sprites, SpriteType sprite_type,
+    Button(int x, int y, int width, int height, TextureManager& sprites, TextureID sprite_type,
            std::function<void()> on_click);
 
     void draw(SDL2pp::Renderer& renderer) override;

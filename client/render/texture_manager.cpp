@@ -2,25 +2,24 @@
 
 #include <utility>
 
-void TextureManager::load(SDL2pp::Renderer& renderer, SpriteType sprite_type,
-                          const std::string& path, uint16_t frame_w, uint16_t frame_h,
-                          uint16_t frame_count) {
-    if (sprites.contains(sprite_type)) {  //! la imagen ya estaba cargada, no leemos del disco
+void TextureManager::load(SDL2pp::Renderer& renderer, TextureID texture_id, const std::string& path,
+                          uint16_t frame_w, uint16_t frame_h, uint16_t frame_count) {
+    if (sprites.contains(texture_id)) {  //! la imagen ya estaba cargada, no leemos del disco
         return;
     }
-    sprites.emplace(sprite_type,
+    sprites.emplace(texture_id,
                     Sprite(SDL2pp::Texture(renderer, path), frame_w, frame_h, frame_count));
 }
 
-void TextureManager::load(SDL2pp::Renderer& renderer, SpriteType sprite_type,
+void TextureManager::load(SDL2pp::Renderer& renderer, TextureID texture_id,
                           const std::string& path) {
-    if (sprites.contains(sprite_type)) {
+    if (sprites.contains(texture_id)) {
         return;
     }
     SDL2pp::Texture texture(renderer, path);
     const uint16_t w = static_cast<uint16_t>(texture.GetWidth());
     const uint16_t h = static_cast<uint16_t>(texture.GetHeight());
-    sprites.emplace(sprite_type, Sprite(std::move(texture), w, h, 1));
+    sprites.emplace(texture_id, Sprite(std::move(texture), w, h, 1));
 }
 
-Sprite& TextureManager::get(SpriteType sprite_type) { return this->sprites.at(sprite_type); }
+Sprite& TextureManager::get(TextureID texture_id) { return this->sprites.at(texture_id); }

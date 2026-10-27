@@ -2,19 +2,19 @@
 
 #include <utility>
 
-Button::Button(int x, int y, int width, int height, TextureManager& sprites, SpriteType sprite_type,
+Button::Button(int x, int y, int width, int height, TextureManager& sprites, TextureID texture_id,
                std::function<void()> on_click):
         x(x),
         y(y),
         width(width),
         height(height),
         sprites_texture(sprites),
-        sprite_type(sprite_type),
+        texture_id(texture_id),
         on_click(std::move(on_click)) {}
 
 
 void Button::draw(SDL2pp::Renderer& renderer) {
-    SDL2pp::Texture& texture = sprites_texture.get(sprite_type).getTexture();
+    SDL2pp::Texture& texture = sprites_texture.get(texture_id).getTexture();
 
     if (is_hovered) {
         texture.SetColorMod(200, 200, 200);

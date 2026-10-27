@@ -12,14 +12,14 @@ Application::Application(const std::string& username, bool create_party,
         sender(protocol, requests) {
     auto& renderer = this->window.getRenderer();
 
-    sprites.load(renderer, SpriteType::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56, 1);
-    sprites.load(renderer, SpriteType::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
-    sprites.load(renderer, SpriteType::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
-    sprites.load(renderer, SpriteType::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
-    sprites.load(renderer, SpriteType::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
+    sprites.load(renderer, TextureID::PLAYER_INMOBILE, "assets/player_INMOBILE.png", 28, 56, 1);
+    sprites.load(renderer, TextureID::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
+    sprites.load(renderer, TextureID::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
+    sprites.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
+    sprites.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
 
     player_views.emplace(username,
-                         PlayerView(username, SpriteType::PLAYER_INMOBILE, {username, 1, 1}));
+                         PlayerView(username, TextureID::PLAYER_INMOBILE, {username, 1, 1}));
     last_ticks = SDL_GetTicks();
 
     receiver.start();
@@ -40,7 +40,7 @@ void Application::updateViews() {
 
         if (it == player_views.end()) {
             player_views.emplace(id,
-                                 PlayerView(id, SpriteType::PLAYER_INMOBILE, {id, dto.x, dto.y}));
+                                 PlayerView(id, TextureID::PLAYER_INMOBILE, {id, dto.x, dto.y}));
         } else {
             it->second.updateFromDTO(dto);
         }

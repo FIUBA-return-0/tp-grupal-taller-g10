@@ -7,20 +7,20 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "sprite.h"
-#include "sprite_type.h"
+#include "texture_id.h"
 
 class TextureManager {
 private:
-    std::unordered_map<SpriteType, Sprite> sprites;
+    std::unordered_map<TextureID, Sprite> sprites;
 
 public:
-    void load(SDL2pp::Renderer& renderer, SpriteType sprite_type, const std::string& path,
+    void load(SDL2pp::Renderer& renderer, TextureID texture_id, const std::string& path,
               uint16_t frame_w, uint16_t frame_h, uint16_t frame_count);
 
     // el frame es la imagen entera
-    void load(SDL2pp::Renderer& renderer, SpriteType sprite_type, const std::string& path);
+    void load(SDL2pp::Renderer& renderer, TextureID texture_id, const std::string& path);
 
-    Sprite& get(SpriteType sprite_type);
+    Sprite& get(TextureID texture_id);
 };
 
 #endif

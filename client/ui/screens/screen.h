@@ -7,8 +7,9 @@
 
 #include "../../input/i_event_handler.h"
 #include "../components/panel.h"
+#include "../i_renderable.h"
 
-class Screen: public IEventHandler {
+class Screen: public IEventHandler, public IRenderable {
 private:
     std::vector<std::unique_ptr<Panel>> panels;
 
@@ -17,7 +18,7 @@ protected:
 
 public:
     virtual bool handleEvent(const SDL_Event& event) override;
-    virtual void draw(SDL2pp::Renderer& renderer);
+    virtual void draw(SDL2pp::Renderer& renderer) override;
 
     void addPanel(std::unique_ptr<Panel> panel);
 
