@@ -12,14 +12,13 @@
 #include "../input/commands/move_left_command.h"
 #include "../input/commands/move_right_command.h"
 #include "../input/commands/move_up_command.h"
-#include "../input/input_handler.h"
-#include "../input/input_manager.h"
+#include "../input/event_pumper.h"
 #include "../network/client_protocol.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
+#include "../ui/screens/main_menu.h"
+#include "../ui/screens/screen.h"
 #include "common/receiver.h"
-#include "common/requestDTO.h"
-#include "common/responseDTO.h"
 #include "common/sender.h"
 
 #include "game_state.h"
@@ -30,8 +29,7 @@ private:
     SDL2pp::SDL sdl;
     Window window;
     TextureManager sprites;
-    InputManager input_manager;
-    InputHandler input_handler;
+    EventPumper event_pumper;
 
     GameState game_state;
     ClientProtocol protocol;

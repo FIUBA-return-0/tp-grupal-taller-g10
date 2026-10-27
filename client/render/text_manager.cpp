@@ -1,0 +1,29 @@
+#include "text_manager.h"
+
+#include <string>
+
+void TextManager::loadFont(FontID id, const std::string& path, int size) {
+    fonts.try_emplace(id, path, size);
+}
+
+
+SDL2pp::Texture& TextManager::getText(SDL2pp::Renderer& renderer, FontID id,
+                                      const SDL2pp::Color& color, const std::string& text) {
+    const std::string key = toKey(id, color, text);
+
+    auto it = cache.find(key);
+
+    if (it == cache.end()) {
+        SDL2pp::Surface surface = fonts.at(id).RenderText_Blended(text, color);
+        auto result = cache.try_emplace(key, SDL2pp::Texture(renderer, surface));
+        it = result.first;
+    }
+    return it->second;
+}
+
+
+std::string TextManager::toKey(FontID id, const SDL2pp::Color& color, const std::string& text) {
+    return std::to_string(static_cast<int>(id)) + "|" + std::to_string(color.r) + "|" +
+           std::to_string(color.g) + "|" + std::to_string(color.b) + "|" + std::to_string(color.a) +
+           "|" + text;
+}
