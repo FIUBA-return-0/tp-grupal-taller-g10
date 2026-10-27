@@ -12,6 +12,8 @@ private:
     std::vector<std::unique_ptr<UIComponent>> children;
 
 public:
+    Panel(int x, int y, int width, int height);
+
     void addComponent(std::unique_ptr<UIComponent> component);
 
     void draw(SDL2pp::Renderer& renderer) override;

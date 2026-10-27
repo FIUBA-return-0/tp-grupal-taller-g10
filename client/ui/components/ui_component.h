@@ -5,8 +5,18 @@
 #include "../../ui/i_renderable.h"
 
 class UIComponent: public IEventHandler, public IRenderable {
+protected:
+    int x, y, width, height;
+
 public:
+    int getX() const;
+    int getY() const;
+    int getWidth() const;
+    int getHeight() const;
+    void setPosition(int x, int y);
     bool handleEvent(const SDL_Event&) override { return false; }
+
+    UIComponent(int x, int y, int width, int height);
 };
 
 #endif

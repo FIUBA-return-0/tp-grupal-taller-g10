@@ -1,5 +1,7 @@
 #include "panel.h"
 
+Panel::Panel(int x, int y, int width, int height): UIComponent(x, y, width, height) {}
+
 void Panel::addComponent(std::unique_ptr<UIComponent> component) {
     children.push_back(std::move(component));
 }

@@ -7,6 +7,8 @@
 
 #include "../../core/context.h"
 #include "../components/button.h"
+#include "../components/centered_layout.h"
+#include "../components/image.h"
 #include "../components/panel.h"
 
 #include "screen.h"

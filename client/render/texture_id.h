@@ -7,7 +7,8 @@ enum class TextureID {
     PLAYER_DOWN,
     PLAYER_LEFT,
     PLAYER_RIGHT,
-    BUTTON_EXIT
+    BUTTON_EXIT,
+    MAIN_MENU_BACKGROUND
 };
 
 #endif

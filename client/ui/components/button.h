@@ -9,9 +9,6 @@
 
 class Button: public UIComponent {
 private:
-    int x, y;
-    int width, height;
-
     TextureManager& sprites_texture;
     TextureID texture_id;
     bool is_hovered = false;

@@ -4,10 +4,7 @@
 
 Button::Button(int x, int y, int width, int height, TextureManager& sprites, TextureID texture_id,
                std::function<void()> on_click):
-        x(x),
-        y(y),
-        width(width),
-        height(height),
+        UIComponent(x, y, width, height),
         sprites_texture(sprites),
         texture_id(texture_id),
         on_click(std::move(on_click)) {}

@@ -3,7 +3,7 @@
 Application::Application(const std::string& username, bool create_party,
                          const std::string& hostname, const std::string& servname):
         sdl(SDL_INIT_VIDEO),
-        window("Stardew Valley", 500, 500),
+        window("Stardew Valley", 800, 600),
         game_state(username),
         protocol(Socket(hostname.c_str(), servname.c_str())),
         responses(std::make_shared<Queue<std::shared_ptr<Response>>>()),
@@ -21,6 +21,8 @@ Application::Application(const std::string& username, bool create_party,
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png", 74, 58, 1);
+    ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu.png", 800, 600,
+                      1);
 
     player_views.emplace(username,
                          PlayerView(username, TextureID::PLAYER_INMOBILE, {username, 1, 1}));
