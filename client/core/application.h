@@ -8,30 +8,28 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../common/receiver.h"
-#include "../common/requestDTO.h"
-#include "../common/responseDTO.h"
-#include "../common/sender.h"
-#include "commands/move_down_command.h"
-#include "commands/move_left_command.h"
-#include "commands/move_right_command.h"
-#include "commands/move_up_command.h"
-#include "sprites/sprite_cache.h"
+#include "../input/commands/move_down_command.h"
+#include "../input/commands/move_left_command.h"
+#include "../input/commands/move_right_command.h"
+#include "../input/commands/move_up_command.h"
+#include "../input/event_pumper.h"
+#include "../network/client_protocol.h"
+#include "../render/player_view.h"
+#include "../render/texture_manager.h"
+#include "../ui/screens/main_menu.h"
+#include "../ui/screens/screen.h"
+#include "common/receiver.h"
+#include "common/sender.h"
 
-#include "client_protocol.h"
 #include "game_state.h"
-#include "input_handler.h"
-#include "input_manager.h"
-#include "player_view.h"
 #include "window.h"
 
 class Application {
 private:
     SDL2pp::SDL sdl;
     Window window;
-    SpriteCache sprites;
-    InputManager input_manager;
-    InputHandler input_handler;
+    TextureManager sprites;
+    EventPumper event_pumper;
 
     GameState game_state;
     ClientProtocol protocol;
