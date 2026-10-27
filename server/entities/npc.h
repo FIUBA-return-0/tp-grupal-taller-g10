@@ -15,7 +15,7 @@ public:
 
     const Catalog& getCatalog() const;
 
-    int sellProduct(const std::string& product, int balance) const;
+    int sellProduct(const std::string& product, int balance, size_t ammount) const;
 
     bool buyProduct(const std::string& product) const;
 

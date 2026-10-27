@@ -11,7 +11,8 @@ const std::string& NonPlayableCharacter::getName() const { return attributes.nam
 
 const Catalog& NonPlayableCharacter::getCatalog() const { return attributes.catalog; }
 
-int NonPlayableCharacter::sellProduct(const std::string& product, int balance) const {
+int NonPlayableCharacter::sellProduct(const std::string& product, int balance,
+                                      size_t ammount) const {
     std::string sell_command = "vender";
     if (!hasCommand(sell_command)) {
         throw std::runtime_error("no existe el comando para vender en este NPC");
@@ -20,7 +21,7 @@ int NonPlayableCharacter::sellProduct(const std::string& product, int balance) c
         throw std::runtime_error(attributes.name + " no vende: " + product);
     }
 
-    int price = attributes.catalog.sellPriceOf(product);
+    int price = attributes.catalog.sellPriceOf(product) * ammount;
     if (balance < price) {
         throw std::runtime_error("saldo insuficiente para " + product + " (precio " +
                                  std::to_string(price) + ", saldo " + std::to_string(balance) +
