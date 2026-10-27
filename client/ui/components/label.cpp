@@ -1,12 +1,16 @@
 #include "label.h"
 
-Label::Label(int x, int y, int width, int height, SDL2pp::Texture& text_texture):
-        x(x), y(y), width(width), height(height), text_texture(text_texture) {}
+#include <string>
+#include <utility>
+
+Label::Label(int x, int y, std::string text, const TextStyle& style, TextManager& texts):
+        x(x), y(y), text(std::move(text)), style(style), text_texture(texts) {}
 
 
 void Label::draw(SDL2pp::Renderer& renderer) {
-    SDL2pp::Rect rect(x, y, width, height);
-
-    // copia la textura en la pantalla
-    renderer.Copy(text_texture, SDL2pp::NullOpt, rect);
+    if (!text.empty()) {
+        SDL2pp::Texture& texture = text_texture.getText(renderer, style.font, style.color, text);
+        SDL2pp::Rect rect(x, y, texture.GetWidth(), texture.GetHeight());
+        renderer.Copy(texture, SDL2pp::NullOpt, rect);
+    }
 }
