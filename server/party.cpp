@@ -10,8 +10,12 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/move_request.h"
+#include "common/requests/request.h"
+#include "common/responses/player_status_response.h"
 
 #include "command_handler.h"
+#include "party_visitor.h"
 
 // TODO pasar a constante
 const auto collectives = std::unordered_map<uint8_t, bool>({{0, false}});
@@ -47,6 +51,15 @@ void Party::run() {
             pair.first->try_push(resp_ptr);
         }
 
+        for (auto [username, player_pair]: senders) {
+            auto player = player_pair.second;
+            auto hp_energy_response =
+                    PlayerStatusResponse(std::move(username), player.getHP(), player.getEnergy());
+            for (auto [sender_username, sender_player_pair]: senders) {
+                auto queue = sender_player_pair.first;
+                queue->push(std::make_shared<PlayerStatusResponse>(hp_energy_response));
+            }
+        }
         sleep_and_calc_next_it(t1, tick);
     }
 }
