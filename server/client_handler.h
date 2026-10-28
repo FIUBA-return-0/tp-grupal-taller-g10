@@ -6,25 +6,26 @@
 #include "../common/receiver.h"
 #include "../common/sender.h"
 #include "common/protocol.h"
+#include "states/state.h"
 
 #include "game_monitor.h"
 
 
-class ClientHandler: public Thread {
+class ClientHandler {
 private:
-    Protocol protocol;
+    //    Protocol protocol;
     GameMonitor& game_monitor;
     std::unique_ptr<Receiver> receiver;
     std::unique_ptr<Sender> sender;
 
-    void restart_sender_receiver();
-
+    std::unique_ptr<State> state;
+    std::mutex mutex;
 
 public:
     ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
+    void launch() const;
+    void handle(std::shared_ptr<IRequest> req);
 
-    void run() override;
-    void hard_kill();
 
     ClientHandler(const ClientHandler&) = delete;
     ClientHandler& operator=(const ClientHandler&) = delete;

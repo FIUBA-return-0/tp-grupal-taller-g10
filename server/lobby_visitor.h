@@ -4,7 +4,7 @@
 #include <memory>
 
 #include "common/queues_types.h"
-#include "common/requests/join_request.h">
+#include "common/requests/join_request.h"
 // #include "game_monitor.h"
 #include "request_visitor.h"
 
