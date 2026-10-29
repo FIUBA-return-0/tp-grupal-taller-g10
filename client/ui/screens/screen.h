@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../core/context.h"
 #include "../../input/i_event_handler.h"
 #include "../components/panel.h"
 #include "../i_renderable.h"
@@ -14,7 +15,8 @@ private:
     std::vector<std::unique_ptr<Panel>> panels;
 
 protected:
-    Screen() = default;
+    Context& ctx;
+    explicit Screen(Context& ctx): ctx(ctx) {}
 
 public:
     virtual bool handleEvent(const SDL_Event& event) override;

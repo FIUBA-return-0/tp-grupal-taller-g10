@@ -8,10 +8,15 @@
 #include "ui_component.h"
 
 class Panel: public UIComponent {
-private:
+protected:
     std::vector<std::unique_ptr<UIComponent>> children;
 
+    // decide como posicionar los componentes
+    virtual void updateLayout();
+
 public:
+    Panel(int x, int y, int width, int height);
+
     void addComponent(std::unique_ptr<UIComponent> component);
 
     void draw(SDL2pp::Renderer& renderer) override;

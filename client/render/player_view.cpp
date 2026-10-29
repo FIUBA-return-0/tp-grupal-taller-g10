@@ -15,7 +15,7 @@ void PlayerView::update(float delta_time, TextureManager& sprites) {
     const float dx = (this->target_x - this->current_x);
     const float dy = (this->target_y - this->current_y);
 
-    TextureID new_sprite = TextureID::PLAYER_INMOBILE;
+    TextureID new_sprite = TextureID::PLAYER_STATIC;
 
     // en caso de que queden pixeles por recorrer en el eje x o y.
     if (std::abs(dx) >= 0.5f || std::abs(dy) >= 0.5f) {

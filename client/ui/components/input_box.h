@@ -1,0 +1,53 @@
+#ifndef INPUT_BOX_H
+#define INPUT_BOX_H
+
+#include <algorithm>
+#include <string>
+#include <utility>
+
+#include "../../render/text_manager.h"
+#include "../../render/texture_manager.h"
+
+#include "ui_component.h"
+
+class InputBox: public UIComponent {
+private:
+    TextureManager& textures;
+    TextManager& text_texture;
+    TextureID frame_id;
+    TextStyle style;
+
+    std::size_t max_length;
+    std::string text;
+    bool focused = false;
+
+    std::function<void(const std::string&)> on_submit;
+
+    void handleTextInput(const SDL_Event& event);
+
+    void handleKeyDown(SDL_Keycode key);
+
+    void eraseLastChar();  // backspace
+
+    int drawText(SDL2pp::Renderer& renderer);
+
+    void drawCursor(SDL2pp::Renderer& renderer, int text_width);
+
+public:
+    InputBox(int x, int y, int width, int height, std::size_t max_length, TextureManager& textures,
+             TextureID frame_id, TextManager& texts, const TextStyle& style,
+             std::function<void(const std::string&)> on_submit);
+
+    const std::string& getText() const;
+
+    void clear();  // pensado para el chat despues de enviar un mensaje
+
+    void setFocus(bool value);
+
+    bool handleEvent(const SDL_Event& event) override;
+
+    void draw(SDL2pp::Renderer& renderer) override;
+};
+
+
+#endif

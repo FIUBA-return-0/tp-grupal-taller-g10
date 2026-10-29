@@ -10,7 +10,6 @@
 class Label: public UIComponent {
 
 private:
-    int x, y;
     std::string text;
     TextStyle style;
 

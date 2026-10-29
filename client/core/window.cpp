@@ -1,11 +1,13 @@
 #include "window.h"
 
-// comentario: SDL_RENDERER_ACCELERATED es para que el renderer use la GPU
+#include "../ui/constants.h"
 
 Window::Window(const std::string& title, int width, int height):
         window(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height,
                SDL_WINDOW_RESIZABLE),
-        renderer(window, -1, SDL_RENDERER_ACCELERATED) {}
+        renderer(window, -1, SDL_RENDERER_ACCELERATED) {
+    renderer.SetLogicalSize(UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+}
 
 
 void Window::clear() {

@@ -10,7 +10,9 @@
 
 #include "../../common/parseable.h"
 #include "../../common/protocol.h"
+#include "../../common/receiver.h"
 #include "../../common/requests/request.h"
+#include "../../common/sender.h"
 #include "../input/commands/move_down_command.h"
 #include "../input/commands/move_left_command.h"
 #include "../input/commands/move_right_command.h"
@@ -20,9 +22,8 @@
 #include "../render/texture_manager.h"
 #include "../ui/screens/main_menu.h"
 #include "../ui/screens/screen.h"
-#include "common/receiver.h"
-#include "common/sender.h"
 
+#include "context.h"
 #include "game_state.h"
 #include "window.h"
 
@@ -30,7 +31,7 @@ class Application {
 private:
     SDL2pp::SDL sdl;
     Window window;
-    TextureManager sprites;
+    Context ctx;
     EventPumper event_pumper;
 
     GameState game_state;
@@ -48,6 +49,10 @@ private:
 
     void updateViews();
     void handleResponse(GameState& game_state, const IParseable& response);
+
+    bool in_game = false;
+
+    void createParty();
 
 public:
     Application(const std::string& username, bool create_party, const std::string& hostname,
