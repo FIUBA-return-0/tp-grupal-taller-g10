@@ -6,14 +6,22 @@
 
 class UIComponent: public IEventHandler, public IRenderable {
 protected:
-    int x, y, width, height;
+    int x, y;
+    int width, height;
 
 public:
     int getX() const;
+
     int getY() const;
+
     int getWidth() const;
+
     int getHeight() const;
+
     void setPosition(int x, int y);
+
+    bool isMouseOver(int pos_mouse_x, int pos_mouse_y);
+
     bool handleEvent(const SDL_Event&) override { return false; }
 
     UIComponent(int x, int y, int width, int height);

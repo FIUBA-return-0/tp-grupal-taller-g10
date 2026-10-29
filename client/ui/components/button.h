@@ -6,7 +6,6 @@
 
 #include "ui_component.h"
 
-
 class Button: public UIComponent {
 private:
     TextureManager& sprites_texture;
@@ -14,8 +13,6 @@ private:
     bool is_hovered = false;
 
     std::function<void()> on_click;
-
-    bool isMouseOver(int pos_mouse_x, int pos_mouse_y);
 
 public:
     Button(int x, int y, int width, int height, TextureManager& sprites, TextureID sprite_type,

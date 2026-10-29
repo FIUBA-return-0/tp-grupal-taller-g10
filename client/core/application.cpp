@@ -21,6 +21,7 @@ Application::Application(const std::string& username, bool create_party,
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
 
     ctx.textures.load(renderer, TextureID::MENU_BACKGROUND, "assets/main_menu.png");
+    ctx.textures.load(renderer, TextureID::INPUT_BOX, "assets/input_box.png");
     ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/button_new.png");
     ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/button_load.png");
     ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");

@@ -2,7 +2,6 @@
 
 CenteredLayout::CenteredLayout(int x, int y, int width, int height): Panel(x, y, width, height) {}
 
-
 void CenteredLayout::updateLayout() {
     if (children.empty())
         return;
