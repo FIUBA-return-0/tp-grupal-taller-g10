@@ -1,12 +1,17 @@
 #ifndef CONFIG_PARSER_H
 #define CONFIG_PARSER_H
 
+#include <map>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 #include <toml++/toml.hpp>
 
 #include "../common/configuration_structs.h"
+#include "entities/npc_utils/npc_attributes.h"
 
 class ConfigParser {
 public:
@@ -26,11 +31,17 @@ private:
         }
         return *value;
     }
-
     DayVelocity parseDayVelocity(const std::string& s) const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
     Enemy parseEnemy(const std::string& s) const;
+    std::vector<std::string> parseStringArray(const std::string& path) const;
+    std::optional<int> optionalInt(const std::string& path) const;
+    std::map<NPCType, NPCConfig> parseNPCs() const;
+    NPCConfig parseNPC(const std::string& id) const;
+    ItemConfig parseItem(const std::string& path) const;
+    NPCType parseNPCType(const std::string& s) const;
+    Category parseCategory(const std::string& s) const;
 };
 
 #endif
