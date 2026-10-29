@@ -12,11 +12,9 @@
 #include "panel.h"
 
 class CenteredLayout: public Panel {
-protected:
-    void updateLayout() override;
-
 public:
     CenteredLayout(int x, int y, int width, int height);
+    void updateLayout() override;
 };
 
 #endif

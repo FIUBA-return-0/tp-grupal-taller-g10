@@ -16,7 +16,7 @@
 #include "../network/client_protocol.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
-#include "../ui/screens/main_menu.h"
+#include "../ui/screens/config_screen.h"
 #include "../ui/screens/screen.h"
 #include "common/receiver.h"
 #include "common/sender.h"

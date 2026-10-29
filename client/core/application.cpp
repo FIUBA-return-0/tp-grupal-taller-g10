@@ -21,12 +21,19 @@ Application::Application(const std::string& username, bool create_party,
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
 
     ctx.textures.load(renderer, TextureID::MENU_BACKGROUND, "assets/main_menu.png");
+    ctx.textures.load(renderer, TextureID::CONFIG_BACKGROUND, "assets/config_screen.png");
     ctx.textures.load(renderer, TextureID::INPUT_BOX, "assets/input_box.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CONNECT, "assets/button_connect.png");
     ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/button_new.png");
     ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/button_load.png");
     ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
 
+    if (TTF_Init() == -1) {
+        throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
+    }
+
+    ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 24);
 
     player_views.emplace(username,
                          PlayerView(username, TextureID::PLAYER_STATIC, {username, 1, 1}));
@@ -71,7 +78,7 @@ void Application::run() {
     const uint8_t TARGET_FPS = 60;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
 
-    auto main_menu = std::make_unique<MainMenu>(ctx);
+    auto main_menu = std::make_unique<ConfigScreen>(ctx);
 
     while (ctx.should_keep_running) {
         const uint32_t frame_start = SDL_GetTicks();
