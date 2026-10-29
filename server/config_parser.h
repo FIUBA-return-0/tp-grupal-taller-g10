@@ -31,6 +31,14 @@ private:
         }
         return *value;
     }
+    template <typename T>
+    T requireInRange(const std::string& path, T min_excl, T max_excl) const {
+        const T value = require<T>(path);
+        if (value <= min_excl || value >= max_excl) {
+            throw std::runtime_error("'" + path + "' fuera de rango en config.toml");
+        }
+        return value;
+    }
     DayVelocity parseDayVelocity(const std::string& s) const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;

@@ -10,7 +10,7 @@ ConfigParser::ConfigParser(const std::string& path): tbl(toml::parse_file(path))
 
 DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     const std::unordered_map<std::string, DayVelocity> names = {
-            {"low", DayVelocity::slow},
+            {"slow", DayVelocity::slow},
             {"medium", DayVelocity::medium},
             {"fast", DayVelocity::fast},
     };
@@ -72,7 +72,6 @@ NPCConfig ConfigParser::parseNPC(const std::string& id) const {
     std::vector<ItemConfig> items;
     const auto products = parseStringArray(base + ".products");
 
-    std::vector<ItemConfig> items;
     items.reserve(products.size());
     std::transform(
             products.begin(), products.end(), std::back_inserter(items),
@@ -124,9 +123,11 @@ Category ConfigParser::parseCategory(const std::string& s) const {
 
 PlayerConfig ConfigParser::parsePlayerConfig() const {
     PlayerConfig cfg;
-    cfg.default_energy = require<float>("global_config.player.default_energy");
-    cfg.default_hp = require<float>("global_config.player.default_hp");
-    cfg.default_weapon_dmg = require<float>("global_config.player.default_weapon_dmg");
+    cfg.default_energy =
+            requireInRange<float>("global_config.player.default_energy", 0.0f, 1000.0f);
+    cfg.default_hp = requireInRange<float>("global_config.player.default_hp", 0.0f, 1000.0f);
+    cfg.default_weapon_dmg =
+            requireInRange<float>("global_config.player.weapon_damage", 0.0f, 200.0f);
     return cfg;
 }
 
@@ -136,8 +137,10 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     for (const auto& name: parseStringArray("global_config.enemies.enemies")) {
         Enemy enemy = parseEnemy(name);
         cfg.enemies.push_back(enemy);
-        cfg.enemies_hp[enemy] = require<float>("global_config.enemies.hp." + name);
-        cfg.enemies_dmg[enemy] = require<float>("global_config.enemies.damage." + name);
+        cfg.enemies_hp[enemy] =
+                requireInRange<float>("global_config.enemies.enemies_hp." + name, 0.0f, 700.0f);
+        cfg.enemies_dmg[enemy] =
+                requireInRange<float>("global_config.enemies.enemies_damage." + name, 0.0f, 150.0f);
     }
     return cfg;
 }
