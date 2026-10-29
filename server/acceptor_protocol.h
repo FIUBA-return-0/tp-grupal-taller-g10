@@ -2,8 +2,8 @@
 #define ACCEPTOR_PROTOCOL_H
 
 #include "../common/libs/socket.h"
+#include "common/protocol.h"
 
-#include "server_protocol.h"
 
 class AcceptorProtocol {
 private:
@@ -18,7 +18,7 @@ public:
 
     explicit AcceptorProtocol(Socket&& socket);
 
-    ServerProtocol accept_client();
+    Protocol accept_client();
 
     void stop_accepting();
 };

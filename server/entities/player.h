@@ -1,12 +1,20 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#include "types_temp.h"
+#include <cstdint>
 
+#include "types_temp.h"
 
 class Player {
 public:
+    Player();
     position_t position;
+    uint16_t getHP();
+    uint16_t getEnergy();
+
+private:
+    uint16_t current_hp;
+    uint16_t current_energy;
 };
 
 #endif

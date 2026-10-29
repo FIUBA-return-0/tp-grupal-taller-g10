@@ -8,7 +8,8 @@ Application::Application(const std::string& username, bool create_party,
         responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
         requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
         receiver(protocol, responses, nullptr),
-        sender(protocol, requests) {
+        sender(protocol, requests),
+        ctx(requests) {
     ctx.should_keep_running = true;
 
     auto& renderer = this->window.getRenderer();
@@ -41,21 +42,21 @@ Application::Application(const std::string& username, bool create_party,
 
     // TODO harcodeado
     if (create_party) {
-        requests->push(std::make_shared<JoinRequest>("hola", username));
-        in_game = true;
+        requests->push(std::make_shared<CreateRequest>("hola", username));
+        // in_game = true;
     }
 }
 
 void Application::createParty() {
-    if (in_game) {
-        return;
-    }
-    requests->push(std::make_shared<CreateRequest>("hola", game_state.my_username));
-    in_game = true;
+    // if (in_game) {
+    //     return;
+    // }
+    requests->push(std::make_shared<CreateRequest>("hola", "facu"));
+    // in_game = true;
 }
 
 void Application::run() {
-    const uint8_t TARGET_FPS = 60;
+    const uint8_t TARGET_FPS = 10;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
 
     // auto main_menu = std::make_unique<ConfigScreen>(ctx);
@@ -76,7 +77,7 @@ void Application::run() {
         window.clear();
 
         if (is_game_screen) {
-            std::shared_ptr<Response> response;
+            std::shared_ptr<IParseable> response;
             while (responses->try_pop(response)) {
                 game_screen->handleResponse(*response);
             }

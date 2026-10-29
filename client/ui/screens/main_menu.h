@@ -17,6 +17,8 @@
 
 class MainMenu: public Screen {
 private:
+    std::function<void()> on_new_game;
+
     void newGame();
     void loadGame();
     void coop();
@@ -25,7 +27,7 @@ private:
     std::unique_ptr<Button> makeButton(TextureID texture, std::function<void()> on_click);
 
 public:
-    explicit MainMenu(Context& ctx);
+    MainMenu(Context& ctx, std::function<void()> on_new_game);
 };
 
 #endif

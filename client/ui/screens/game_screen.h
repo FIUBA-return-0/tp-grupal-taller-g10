@@ -6,14 +6,16 @@
 #include <unordered_map>
 #include <utility>
 
-#include "../../common/parseable.h"
-#include "../../common/protocol.h"
-#include "../../common/receiver.h"
-#include "../../common/requests/request.h"
-#include "../../common/sender.h"
+#include "../../../common/parseable.h"
+#include "../../../common/protocol.h"
+#include "../../../common/receiver.h"
+#include "../../../common/requests/move_request.h"
+#include "../../../common/requests/request.h"
+#include "../../../common/responses/move_response.h"
+#include "../../../common/responses/player_status_response.h"
+#include "../../../common/sender.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
-#include "../../network/client_protocol.h"
 #include "../../render/player_view.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
@@ -37,7 +39,7 @@ public:
     explicit GameScreen(Context& ctx);
 
     void updateViews();
-    void handleResponse(const Response& response, const IParseable& response);
+    void handleResponse(const IParseable& response);
     void update(float delta_time, SDL2pp::Renderer& renderer);
 
     bool handleEvent(const SDL_Event& event) override;

@@ -3,7 +3,6 @@
 
 #include "common/libs/socket.h"
 #include "core/application.h"
-#include "network/client_protocol.h"
 
 int main(int argc, char* argv[]) {
     if (argc != 5) {

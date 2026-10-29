@@ -4,14 +4,14 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/requests/request.h"
 #include "client/input/command.h"
-#include "client/network/client_protocol.h"
-#include "common/requestDTO.h"
+
 
 class MoveUpCommand: public Command {
 public:
     void execute(std::string username,
-                 std::shared_ptr<Queue<std::shared_ptr<Request>>>& requests) override;
+                 std::shared_ptr<Queue<std::shared_ptr<IRequest>>>& requests) override;
 };
 
 #endif

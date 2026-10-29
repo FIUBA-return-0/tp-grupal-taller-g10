@@ -1,0 +1,21 @@
+#ifndef PARTY_VISITOR_H
+#define PARTY_VISITOR_H
+#include <memory>
+
+#include "party.h"
+#include "request_visitor.h"
+
+class Party;
+
+class PartyVisitor: public RequestVisitor {
+private:
+    Party& party;
+
+public:
+    explicit PartyVisitor(Party& party);
+    void visit(const CreateRequest& request) override;
+    void visit(const JoinRequest& request) override;
+    void visit(const MoveRequest& request) override;
+};
+
+#endif

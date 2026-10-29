@@ -1,0 +1,35 @@
+[global_config]
+day_velocity = "slow"
+
+[global_config.player]
+default_energy = 100
+default_hp = 100
+weapon_damage = 10
+
+[global_config.enemies]
+enemies = ["skeleton", "orc", "vampire", "skull"]
+enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
+enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }
+
+[global_config.npcs]
+npcs = ["marnie"]
+
+[global_config.npcs.marnie]
+name = "Marnie"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
+products = ["chicken", "cow"]
+
+[global_config.npcs.marnie.catalog.chicken]
+category = "Animal"
+name = "chicken"
+buy_price = 800
+sell_price = 400
+
+[global_config.npcs.marnie.catalog.cow]
+category = "Animal"
+name = "cow"
+buy_price = 1500
+sell_price = 750
+
+[party_config]
+max_players = 4

@@ -1,0 +1,30 @@
+#include "receiver.h"
+
+#include <utility>
+
+#include "requests/request.h"
+#include "server/client_handler.h"
+
+Receiver::Receiver(Protocol& protocol,
+                   std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue,
+                   std::function<void(std::shared_ptr<IParseable>)> handler):
+        protocol(protocol),
+        receiver_queue(std::move(receiver_queue)),
+        handler(std::move(handler)) {}
+
+void Receiver::run() {
+    while (should_keep_running()) {
+        try {
+            std::shared_ptr<IParseable> msg = protocol.recv();
+
+            if (handler) {
+                handler(std::move(msg));
+            } else {
+                receiver_queue->try_push(std::move(msg));
+            }
+        } catch (const std::exception& e) {
+            std::cerr << "Receiver terminó: " << e.what() << std::endl;
+            break;
+        }
+    }
+}

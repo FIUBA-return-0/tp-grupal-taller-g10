@@ -29,6 +29,7 @@ public:
     void update(float delta_time, TextureManager& sprites);
     void render(SDL2pp::Renderer& renderer, TextureManager& sprites);
     const std::string& getUsername() const;
+    void renderStatusBar(SDL2pp::Renderer& renderer, TextureManager& sprites, int hp, int energy);
 };
 
 #endif

@@ -10,7 +10,6 @@
 #include <SDL.h>
 
 #include "common/libs/queue.h"
-#include "common/requestDTO.h"
 
 #include "command.h"
 #include "i_event_handler.h"

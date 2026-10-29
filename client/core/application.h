@@ -17,7 +17,6 @@
 #include "../../common/responses/player_status_response.h"
 #include "../../common/utils/response_parser.h"
 #include "../input/event_pumper.h"
-#include "../network/client_protocol.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
 #include "../ui/screens/config_screen.h"
@@ -33,16 +32,17 @@ class Application {
 private:
     SDL2pp::SDL sdl;
     Window window;
-    Context ctx;
     EventPumper event_pumper;
 
-    ClientProtocol protocol;
+    Protocol protocol;
 
-    std::shared_ptr<Queue<std::shared_ptr<Response>>> responses;
-    std::shared_ptr<Queue<std::shared_ptr<Request>>> requests;
+    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
+    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
 
-    Receiver<Response, ClientProtocol> receiver;
-    Sender<Request, ClientProtocol> sender;
+    Receiver receiver;
+    Sender sender;
+
+    Context ctx;
 
     uint32_t last_ticks;
 
