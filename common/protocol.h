@@ -30,6 +30,7 @@ public:
     void send(IParseable& msg);
     std::shared_ptr<IParseable> recv();
 
+    void shutdown();
     char readByte();
     int16_t readInt16();
     std::string readString();

@@ -1,7 +1,14 @@
 #include "party_state.h"
 
 #include <memory>
-PartyState::PartyState(Party& party): visitor(PartyVisitor(party)) {}
+#include <utility>
+
+PartyState::PartyState(std::shared_ptr<RecvQueue> party_queue):
+        party_queue(std::move(party_queue)) {}
 
 
-void PartyState::handleRequest(std::shared_ptr<IRequest> req) { req->accept(visitor); }
+std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) {
+    if (auto msg = std::dynamic_pointer_cast<IParseable>(req))
+        party_queue->push(msg);
+    return nullptr;
+}

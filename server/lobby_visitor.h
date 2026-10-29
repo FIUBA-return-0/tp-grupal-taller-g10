@@ -13,12 +13,15 @@ class GameMonitor;
 class LobbyVisitor: public RequestVisitor {
 private:
     GameMonitor& game_monitor;
+    std::shared_ptr<SenderQueue> sender_queue;
+    std::shared_ptr<RecvQueue> party_queue;
 
 public:
-    explicit LobbyVisitor(GameMonitor& game_monitor);
-    std::shared_ptr<RecvQueue> visit(const CreateRequest& request) override;
-    std::shared_ptr<RecvQueue> visit(const JoinRequest& request) override;
-    position_t visit(const MoveRequest& request) override;
+    LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue);
+    std::shared_ptr<RecvQueue> getParty();
+    void visit(const CreateRequest& request) override;
+    void visit(const JoinRequest& request) override;
+    void visit(const MoveRequest& request) override;
 };
 
 #endif

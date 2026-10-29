@@ -7,9 +7,12 @@
 #include "state.h"
 
 class LobbyState: public State {
+private:
     LobbyVisitor visitor;
+
+public:
     explicit LobbyState(GameMonitor& game_monitor);
-    void handleRequest(std::shared_ptr<IRequest> req) override;
+    std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;
 };
 
 #endif

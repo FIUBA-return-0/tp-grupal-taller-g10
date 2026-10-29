@@ -11,9 +11,9 @@ class CreateRequest;
 
 class RequestVisitor {
 public:
-    virtual std::shared_ptr<RecvQueue> visit(const CreateRequest& request) = 0;
-    virtual std::shared_ptr<RecvQueue> visit(const JoinRequest& request) = 0;
-    virtual position_t visit(const MoveRequest& request) = 0;
+    virtual void visit(const CreateRequest& request) = 0;
+    virtual void visit(const JoinRequest& request) = 0;
+    virtual void visit(const MoveRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

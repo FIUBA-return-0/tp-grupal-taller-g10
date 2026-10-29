@@ -13,17 +13,19 @@
 
 class ClientHandler {
 private:
-    //    Protocol protocol;
+    Protocol protocol;
     GameMonitor& game_monitor;
+    std::shared_ptr<SenderQueue> sender_queue;  // server -> cliente
     std::unique_ptr<Receiver> receiver;
     std::unique_ptr<Sender> sender;
 
     std::unique_ptr<State> state;
-    std::mutex mutex;
 
 public:
     ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
     void launch() const;
+
+    void hardKill();
     void handle(std::shared_ptr<IRequest> req);
 
 

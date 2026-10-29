@@ -24,6 +24,7 @@ std::shared_ptr<IParseable> Protocol::recv() {
 
     return parser(opcode, *this);
 }
+void Protocol::shutdown() { skt.shutdown(2); }
 
 
 char Protocol::readByte() {
