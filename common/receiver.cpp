@@ -7,20 +7,20 @@
 
 Receiver::Receiver(Protocol& protocol,
                    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue,
-                   ClientHandler* client_handler):
+                   std::function<void(std::shared_ptr<IParseable>)> handler):
         protocol(protocol),
         receiver_queue(std::move(receiver_queue)),
-        client_handler(client_handler) {}
+        handler(std::move(handler)) {}
 
 void Receiver::run() {
     while (should_keep_running()) {
         try {
             std::shared_ptr<IParseable> msg = protocol.recv();
-            if (client_handler) {
-                auto req = std::dynamic_pointer_cast<IRequest>(msg);
-                client_handler->handle(req);
+
+            if (handler) {
+                handler(std::move(msg));
             } else {
-                receiver_queue->try_push(msg);
+                receiver_queue->try_push(std::move(msg));
             }
         } catch (const std::exception& e) {
             break;

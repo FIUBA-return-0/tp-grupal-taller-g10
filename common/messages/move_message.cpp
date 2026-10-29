@@ -7,10 +7,11 @@
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-MoveMessage::MoveMessage(std::string username, const int16_t x, const int16_t y):
+MoveMessage::MoveMessage(std::string username, const int16_t x, const int16_t y, int opcode):
         username(std::move(username)) {
     this->x = x;
     this->y = y;
+    this->opcode = opcode;
 }
 
 std::vector<char> MoveMessage::parse() {

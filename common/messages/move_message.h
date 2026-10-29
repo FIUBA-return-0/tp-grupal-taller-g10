@@ -11,7 +11,7 @@ protected:
     std::string username;
 
 public:
-    MoveMessage(std::string username, int16_t x, int16_t y);
+    MoveMessage(std::string username, int16_t x, int16_t y, int opcode);
     std::vector<char> parse() override;
     const std::string& getUsername() const;
 };

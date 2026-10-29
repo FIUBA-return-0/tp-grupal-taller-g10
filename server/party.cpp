@@ -12,6 +12,7 @@
 #include "common/receiver.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
+#include "common/responses/move_response.h"
 
 #include "party_visitor.h"
 
@@ -37,12 +38,16 @@ void Party::run() {
         const auto msg = recv_queue->pop();
 
         uint8_t opcode = 0;
-        if (const auto req = std::dynamic_pointer_cast<IRequest>(msg))
-            // try catch
-            req->accept(*party_visitor);
+        if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
+            try {
+                req->accept(*party_visitor);
+            } catch (const std::exception&) {
+                // request inválida para este estado: se ignora
+            }
+        }
 
         if (is_collective(opcode)) {
-            //? buscar a quien le mando
+            // Buscar a quién se lo mando
         }
         sleep_and_calc_next_it(t1, tick);
     }
@@ -92,7 +97,18 @@ int64_t Party::now() {
 }
 position_t Party::move(const MoveRequest& move) {
     Player& p = get_player(move.getUsername());
-    return map.move_player(p, move.offsetX(), move.offsetY());
+    const position_t pos = map.move_player(p, move.offsetX(), move.offsetY());
+
+    // MOVE es colectivo: todos los jugadores de la party ven el movimiento
+    for (auto& [name, pair]: senders) {
+        try {
+            pair.first->try_push(std::make_shared<MoveResponse>(
+                    move.getUsername(), static_cast<int16_t>(pos.x), static_cast<int16_t>(pos.y)));
+        } catch (const ClosedQueue&) {
+            // ese jugador se desconectó
+        }
+    }
+    return pos;
 }
 Party::~Party() = default;
 

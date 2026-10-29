@@ -24,7 +24,8 @@ private:
 public:
     ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
     void launch() const;
-
+    bool is_alive() const;
+    void join();
     void hardKill();
     void handle(std::shared_ptr<IRequest> req);
 

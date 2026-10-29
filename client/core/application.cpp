@@ -1,14 +1,20 @@
 #include "application.h"
 
+#include "../../common/opcodes.h"
+#include "../../common/requests/create_request.h"
+#include "../../common/requests/join_request.h"
+#include "../../common/responses/move_response.h"
+#include "../../common/utils/response_parser.h"
+
 Application::Application(const std::string& username, bool create_party,
                          const std::string& hostname, const std::string& servname):
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", 500, 500),
         game_state(username),
-        protocol(Socket(hostname.c_str(), servname.c_str())),
-        responses(std::make_shared<Queue<std::shared_ptr<Response>>>()),
-        requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
-        receiver(protocol, responses),
+        protocol(Socket(hostname.c_str(), servname.c_str()), ResponseParser::fromProtocol),
+        responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
+        requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
+        receiver(protocol, responses, nullptr),
         sender(protocol, requests) {
     auto& renderer = this->window.getRenderer();
 
@@ -28,9 +34,9 @@ Application::Application(const std::string& username, bool create_party,
     // TODO harcodeado
     if (create_party) {
         std::cout << "create" << std::endl;
-        requests->push(std::make_shared<Request>(CreateRequest{"hola", username}));
+        requests->push(std::make_shared<CreateRequest>(CreateRequest{"hola", username}));
     } else {
-        requests->push(std::make_shared<Request>(JoinRequest{"hola", username}));
+        requests->push(std::make_shared<JoinRequest>(JoinRequest{"hola", username}));
     }
 }
 
@@ -47,12 +53,14 @@ void Application::updateViews() {
     }
 }
 // cppcheck-suppress shadowMember
-void Application::handleResponse(GameState& game_state, const Response& response) {
-    constexpr int CELL_SIZE = 50;
+void Application::handleResponse(GameState& game_state, const IParseable& response) {
+    int opcode = response.getOpcode();
 
-    if (const auto* move = std::get_if<MoveResponse>(&response)) {
-        const PlayerDTO dto{move->username, static_cast<uint16_t>(move->x * CELL_SIZE),
-                            static_cast<uint16_t>(move->y * CELL_SIZE)};
+    if (opcode == Opcode::MOVE) {
+        auto move = dynamic_cast<const MoveResponse*>(&response);
+        constexpr int CELL_SIZE = 50;
+        const PlayerDTO dto{move->getUsername(), static_cast<uint16_t>(move->posX() * CELL_SIZE),
+                            static_cast<uint16_t>(move->posY() * CELL_SIZE)};
 
         game_state.updatePlayer(dto);
     }
@@ -72,7 +80,7 @@ void Application::run() {
         float delta_time = (frame_start - last_ticks) / 1000.0f;
         last_ticks = frame_start;
 
-        std::shared_ptr<Response> response;
+        std::shared_ptr<IParseable> response;
         while (responses->try_pop(response)) {
             handleResponse(game_state, *response);
         }

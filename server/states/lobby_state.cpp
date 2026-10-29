@@ -5,8 +5,8 @@
 
 #include "party_state.h"
 
-LobbyState::LobbyState(GameMonitor& game_monitor): visitor(LobbyVisitor(game_monitor)) {}
-
+LobbyState::LobbyState(GameMonitor& monitor, std::shared_ptr<SenderQueue> sender_queue):
+        visitor(monitor, std::move(sender_queue)) {}
 std::unique_ptr<State> LobbyState::handleRequest(std::shared_ptr<IRequest> req) {
     req->accept(visitor);
 

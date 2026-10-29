@@ -17,7 +17,7 @@ void Acceptor::run() {
         try {
             auto client = std::make_unique<ClientHandler>(protocol.accept_client(), monitor);
             reap();
-            client->start();
+            client->launch();
             clients.push_back(std::move(client));
 
         } catch (const std::exception& error) {
@@ -50,7 +50,7 @@ void Acceptor::reap() {
 void Acceptor::clear() {
     for (auto& client: clients) {
         try {
-            client->hard_kill();
+            client->hardKill();
 
         } catch (const LibError& error) {
             ServerPrinter::show_acceptor_error(CLOSING_CLIENT_ERROR + std::string(error.what()));

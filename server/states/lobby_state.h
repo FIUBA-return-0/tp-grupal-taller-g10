@@ -11,7 +11,7 @@ private:
     LobbyVisitor visitor;
 
 public:
-    explicit LobbyState(GameMonitor& game_monitor);
+    explicit LobbyState(GameMonitor& monitor, std::shared_ptr<SenderQueue> sender_queue);
     std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;
 };
 

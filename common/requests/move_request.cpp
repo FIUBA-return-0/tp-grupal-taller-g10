@@ -5,11 +5,12 @@
 #include <vector>
 
 #include "../../server/request_visitor.h"
+#include "../opcodes.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
 
 MoveRequest::MoveRequest(std::string username, int16_t offset_x, int16_t offset_y):
-        MoveMessage(std::move(username), offset_x, offset_y) {}
+        MoveMessage(std::move(username), offset_x, offset_y, Opcode::MOVE) {}
 
 
 int16_t MoveRequest::offsetX() const { return x; }

@@ -2,8 +2,10 @@
 
 #include <memory>
 
+#include "../opcodes.h"
+
 MoveResponse::MoveResponse(std::string username, const int16_t pos_x, const int16_t pos_y):
-        MoveMessage(std::move(username), pos_x, pos_y) {}
+        MoveMessage(std::move(username), pos_x, pos_y, Opcode::MOVE) {}
 
 std::shared_ptr<MoveResponse> MoveResponse::fromProtocol(Protocol& protocol) {
 
@@ -16,3 +18,5 @@ std::shared_ptr<MoveResponse> MoveResponse::fromProtocol(Protocol& protocol) {
 int16_t MoveResponse::posX() const { return x; }
 
 int16_t MoveResponse::posY() const { return y; }
+
+std::string MoveResponse::getUsername() const { return username; }

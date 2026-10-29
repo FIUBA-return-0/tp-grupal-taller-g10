@@ -8,12 +8,14 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../common/parseable.h"
+#include "../../common/protocol.h"
+#include "../../common/requests/request.h"
 #include "../input/commands/move_down_command.h"
 #include "../input/commands/move_left_command.h"
 #include "../input/commands/move_right_command.h"
 #include "../input/commands/move_up_command.h"
 #include "../input/event_pumper.h"
-#include "../network/client_protocol.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
 #include "../ui/screens/main_menu.h"
@@ -32,20 +34,20 @@ private:
     EventPumper event_pumper;
 
     GameState game_state;
-    ClientProtocol protocol;
+    Protocol protocol;
 
-    std::shared_ptr<Queue<std::shared_ptr<Response>>> responses;
-    std::shared_ptr<Queue<std::shared_ptr<Request>>> requests;
+    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
+    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
 
-    Receiver<Response, ClientProtocol> receiver;
-    Sender<Request, ClientProtocol> sender;
+    Receiver receiver;
+    Sender sender;
 
     std::unordered_map<std::string, PlayerView> player_views;
 
     uint32_t last_ticks;
 
     void updateViews();
-    void handleResponse(GameState& game_state, const Response& response);
+    void handleResponse(GameState& game_state, const IParseable& response);
 
 public:
     Application(const std::string& username, bool create_party, const std::string& hostname,
