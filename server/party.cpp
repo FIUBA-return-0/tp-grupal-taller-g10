@@ -51,12 +51,6 @@ void Party::run() {
         if (is_collective(opcode)) {
             // Buscar a quién se lo mando
         }
-        /*
-        auto resp_ptr = std::make_shared<Response>(response);
-        for (auto& [name, pair]: senders) {
-            pair.first->try_push(resp_ptr);
-        }
-        */
         for (auto& [username, player_pair]: senders) {
             auto player = player_pair.second;
             auto hp_energy_response =
@@ -66,6 +60,10 @@ void Party::run() {
                 queue->push(std::make_shared<PlayerStatusResponse>(hp_energy_response));
             }
         }
+
+        // aca tengo que mandarle lo que lei toml ( o deberia inicializar itmeof day con ese numero
+        // ya metido?)
+        time_of_day.updateTick(2);
         sleep_and_calc_next_it(t1, tick);
     }
 }
@@ -94,13 +92,8 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     tick += 1;
 }
 
-// se cambia de add_player a connect para que seea mas fescriptivo y se entienda que devuelve una
-// forma de comunicarse con la partida ( la cola C->S )
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    /* const ref por clion, la unica parte donde se copia ( aumenta el contador en uno )
-     * es cuando creo el PlayerPair.
-     */
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
     broadcast_status(username);
