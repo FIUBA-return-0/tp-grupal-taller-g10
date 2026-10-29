@@ -23,6 +23,7 @@ void Receiver::run() {
                 receiver_queue->try_push(std::move(msg));
             }
         } catch (const std::exception& e) {
+            std::cerr << "Receiver terminó: " << e.what() << std::endl;
             break;
         }
     }

@@ -1,6 +1,7 @@
 #ifndef CLIENT_APPLICATION_H
 #define CLIENT_APPLICATION_H
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>

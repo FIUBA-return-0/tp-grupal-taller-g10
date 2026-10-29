@@ -56,3 +56,27 @@ void PlayerView::render(SDL2pp::Renderer& renderer, TextureManager& sprites) {
 }
 
 const std::string& PlayerView::getUsername() const { return this->username; }
+
+void PlayerView::renderStatusBar(SDL2pp::Renderer& renderer, TextureManager& sprites, int hp,
+                                 int energy) {
+    // TODO: los máximos tienen que venir del server
+    constexpr int MAX_HP = 100;
+    constexpr int MAX_ENERGY = 100;
+    constexpr int BAR_W = 40;
+    constexpr int BAR_H = 4;
+    constexpr int GAP = 2;
+
+    const Sprite& sprite = sprites.get(this->texture_id);
+    const int x = std::lround(current_x) + (sprite.getFrameW() - BAR_W) / 2;
+    const int y = std::lround(current_y) - 2 * (BAR_H + GAP);
+
+    auto bar = [&](int by, int value, int max, uint8_t r, uint8_t g, uint8_t b) {
+        renderer.SetDrawColor(60, 60, 60, 255);
+        renderer.FillRect(SDL2pp::Rect(x, by, BAR_W, BAR_H));
+        renderer.SetDrawColor(r, g, b, 255);
+        renderer.FillRect(SDL2pp::Rect(x, by, std::clamp(value, 0, max) * BAR_W / max, BAR_H));
+    };
+
+    bar(y, hp, MAX_HP, 200, 40, 40);
+    bar(y + BAR_H + GAP, energy, MAX_ENERGY, 230, 200, 40);
+}

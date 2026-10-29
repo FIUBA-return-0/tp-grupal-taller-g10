@@ -39,6 +39,9 @@ public:
     std::shared_ptr<RecvQueue> connect(const std::string& username,
                                        const std::shared_ptr<SenderQueue>& user_queue);
     position_t move(const MoveRequest& move);
+
+    void broadcast_status(const std::string& username);
+
     ~Party() override;
     void run() override;
 

@@ -13,6 +13,7 @@
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/responses/move_response.h"
+#include "common/responses/player_status_response.h"
 
 #include "party_visitor.h"
 
@@ -31,6 +32,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
 }
 // todo poner el trycatch
 void Party::run() {
+    for (auto& [name, _]: senders) broadcast_status(name);
     auto t1 = now();
     int64_t tick = 0;
     while (should_keep_running() && !senders.empty()) {
@@ -48,6 +50,21 @@ void Party::run() {
 
         if (is_collective(opcode)) {
             // Buscar a quién se lo mando
+        }
+        /*
+        auto resp_ptr = std::make_shared<Response>(response);
+        for (auto& [name, pair]: senders) {
+            pair.first->try_push(resp_ptr);
+        }
+        */
+        for (auto& [username, player_pair]: senders) {
+            auto player = player_pair.second;
+            auto hp_energy_response =
+                    PlayerStatusResponse(std::move(username), player.getHP(), player.getEnergy());
+            for (auto& [sender_username, sender_player_pair]: senders) {
+                auto queue = sender_player_pair.first;
+                queue->push(std::make_shared<PlayerStatusResponse>(hp_energy_response));
+            }
         }
         sleep_and_calc_next_it(t1, tick);
     }
@@ -86,6 +103,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
      */
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
+    broadcast_status(username);
     if (!inserted) {
         throw std::invalid_argument("Could not connect playher to party");
     }
@@ -96,6 +114,7 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 position_t Party::move(const MoveRequest& move) {
+    std::cerr << "[S] move de " << move.getUsername() << std::endl;
     Player& p = get_player(move.getUsername());
     const position_t pos = map.move_player(p, move.offsetX(), move.offsetY());
 
@@ -116,4 +135,15 @@ Player& Party::get_player(const std::string& username) {
     auto it = senders.find(username);
     // todo if it.end() -> hacer algo
     return it->second.second;
+}
+
+void Party::broadcast_status(const std::string& username) {
+    Player& player = get_player(username);
+    const auto status = std::make_shared<PlayerStatusResponse>(std::string(username),
+                                                               player.getHP(), player.getEnergy());
+    for (auto& [name, pair]: senders) {
+        try {
+            pair.first->try_push(status);  // mismo mensaje, inmutable
+        } catch (const ClosedQueue&) {}
+    }
 }

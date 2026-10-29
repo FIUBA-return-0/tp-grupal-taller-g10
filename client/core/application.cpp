@@ -5,10 +5,10 @@
 #include "../../common/requests/join_request.h"
 #include "../../common/requests/move_request.h"
 #include "../../common/responses/move_response.h"
+#include "../../common/responses/player_status_response.h"
 #include "../../common/utils/response_parser.h"
 
 namespace {
-// Pantalla vacía para el modo juego: recibe los eventos (SDL_QUIT incluido) sin botones.
 class GameScreen: public Screen {
 public:
     explicit GameScreen(Context& ctx): Screen(ctx) {}
@@ -80,15 +80,16 @@ void Application::createParty() {
 
 // cppcheck-suppress shadowMember
 void Application::handleResponse(GameState& game_state, const IParseable& response) {
-    const auto* move = dynamic_cast<const MoveResponse*>(&response);
-    if (!move) {
+    if (const auto* status = dynamic_cast<const PlayerStatusResponse*>(&response)) {
+        game_state.updateStatus(status->getUsername(), status->getHP(), status->getEnergy());
         return;
     }
-
-    constexpr int CELL_SIZE = 50;
-    const PlayerDTO dto{move->getUsername(), static_cast<uint16_t>(move->posX() * CELL_SIZE),
-                        static_cast<uint16_t>(move->posY() * CELL_SIZE)};
-    game_state.updatePlayer(dto);
+    if (const auto* move = dynamic_cast<const MoveResponse*>(&response)) {
+        constexpr int CELL_SIZE = 50;
+        const PlayerDTO dto{move->getUsername(), static_cast<uint16_t>(move->posX() * CELL_SIZE),
+                            static_cast<uint16_t>(move->posY() * CELL_SIZE)};
+        game_state.updatePlayer(dto);
+    }
 }
 
 void Application::run() {
@@ -143,9 +144,14 @@ void Application::run() {
         window.clear();
 
         if (in_game) {
+            const auto& players = game_state.getPlayers();
             for (auto& [id, view]: player_views) {
                 view.update(delta_time, ctx.textures);
                 view.render(window.getRenderer(), ctx.textures);
+                if (const auto it = players.find(id); it != players.end()) {
+                    view.renderStatusBar(window.getRenderer(), ctx.textures, it->second.hp,
+                                         it->second.energy);
+                }
             }
         } else {
             main_menu->draw(window.getRenderer());

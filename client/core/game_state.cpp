@@ -16,3 +16,10 @@ void GameState::updatePlayer(const PlayerDTO& dto) {
         this->players.at(dto.username).y = dto.y;
     }
 }
+
+void GameState::updateStatus(const std::string& username, int16_t hp, int16_t energy) {
+    PlayerDTO& dto = players[username];
+    dto.username = username;
+    dto.hp = hp;
+    dto.energy = energy;
+}
