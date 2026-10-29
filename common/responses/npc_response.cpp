@@ -28,5 +28,5 @@ std::shared_ptr<NPCResponse> NPCResponse::fromProtocol(Protocol& protocol) {
     auto name = protocol.readString();
     const int16_t pos_x = protocol.readInt16();
     const int16_t pos_y = protocol.readInt16();
-    return std::make_shared<NPCResponse>(std::move(name), pos_x, pos_y);
+    return std::make_shared<NPCResponse>(std::move(name), position_t{pos_x, pos_y});
 }

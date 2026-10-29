@@ -155,7 +155,7 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
     Configuration* config = Configuration::getInstance();
     auto npcs = config->getGameConfig().npcs;
     for (auto& [npc, npc_info]: npcs) {
-        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, 0, 0);
+        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
         try {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
