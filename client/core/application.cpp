@@ -78,7 +78,7 @@ void Application::createParty() {
     in_game = true;
 }
 
-// cppcheck-suppress shadowMember
+
 void Application::handleResponse(GameState& game_state, const IParseable& response) {
     if (const auto* status = dynamic_cast<const PlayerStatusResponse*>(&response)) {
         game_state.updateStatus(status->getUsername(), status->getHP(), status->getEnergy());

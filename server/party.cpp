@@ -13,8 +13,10 @@
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/responses/move_response.h"
+#include "common/responses/npc_response.h"
 #include "common/responses/player_status_response.h"
 
+#include "configuration.h"
 #include "party_visitor.h"
 
 
@@ -104,6 +106,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
     broadcast_status(username);
+    send_npcs(user_queue);
     if (!inserted) {
         throw std::invalid_argument("Could not connect playher to party");
     }
@@ -144,6 +147,17 @@ void Party::broadcast_status(const std::string& username) {
     for (auto& [name, pair]: senders) {
         try {
             pair.first->try_push(status);  // mismo mensaje, inmutable
+        } catch (const ClosedQueue&) {}
+    }
+}
+
+void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
+    Configuration* config = Configuration::getInstance();
+    auto npcs = config->getGameConfig().npcs;
+    for (auto& [npc, npc_info]: npcs) {
+        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, 0, 0);
+        try {
+            user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
     }
 }

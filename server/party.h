@@ -40,6 +40,7 @@ public:
                                        const std::shared_ptr<SenderQueue>& user_queue);
     position_t move(const MoveRequest& move);
 
+    void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
     void broadcast_status(const std::string& username);
 
     ~Party() override;
