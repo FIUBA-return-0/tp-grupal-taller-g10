@@ -39,19 +39,15 @@ private:
 
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
-
     Receiver receiver;
     Sender sender;
-
     std::unordered_map<std::string, PlayerView> player_views;
 
     uint32_t last_ticks;
 
     void updateViews();
     void handleResponse(GameState& game_state, const IParseable& response);
-
     bool in_game = false;
-
     void createParty();
 
 public:
