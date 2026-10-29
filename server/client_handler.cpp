@@ -9,8 +9,8 @@ ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         game_monitor(monitor),
         sender_queue(std::make_shared<SenderQueue>()),
         receiver(std::make_unique<Receiver>(
-                peer_protocol, std::make_shared<Queue<std::shared_ptr<IParseable>>>(), this)),
-        sender(std::make_unique<Sender>(peer_protocol,
+                protocol, std::make_shared<Queue<std::shared_ptr<IParseable>>>(), this)),
+        sender(std::make_unique<Sender>(protocol,
                                         std::make_shared<Queue<std::shared_ptr<IParseable>>>())) {}
 
 
@@ -18,7 +18,7 @@ void ClientHandler::launch() const {
     receiver->start();
     sender->start();
 }
-void ClientHandler::hardKill() {  // hay que ver esto en el acceptor pq el CH ya noes hilo
+void ClientHandler::hardKill() {
     receiver->stop();
     sender->stop();
     sender_queue->close();

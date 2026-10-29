@@ -19,6 +19,7 @@ void LobbyVisitor::visit(const CreateRequest& request) {
 }
 
 void LobbyVisitor::visit(const JoinRequest& request) {
+    // todo cambiar a game.monitor_joinParty()
     party_queue =
             game_monitor.create_party(request.getUsername(), request.getPartyName(), sender_queue);
 }

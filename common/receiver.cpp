@@ -19,8 +19,9 @@ void Receiver::run() {
             if (client_handler) {
                 auto req = std::dynamic_pointer_cast<IRequest>(msg);
                 client_handler->handle(req);
+            } else {
+                receiver_queue->try_push(msg);
             }
-            receiver_queue->try_push(msg);
         } catch (const std::exception& e) {
             break;
         }

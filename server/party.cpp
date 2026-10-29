@@ -28,7 +28,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
         party_visitor(std::make_unique<PartyVisitor>(*this)), recv_queue(recv_queue) {
     senders.try_emplace(player_name, starter_player);
 }
-
+// todo poner el trycatch
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
@@ -38,6 +38,7 @@ void Party::run() {
 
         uint8_t opcode = 0;
         if (const auto req = std::dynamic_pointer_cast<IRequest>(msg))
+            // try catch
             req->accept(*party_visitor);
 
         if (is_collective(opcode)) {
@@ -78,6 +79,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     /* const ref por clion, la unica parte donde se copia ( aumenta el contador en uno )
      * es cuando creo el PlayerPair.
      */
+    //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
     if (!inserted) {
         throw std::invalid_argument("Could not connect playher to party");
@@ -96,5 +98,6 @@ Party::~Party() = default;
 
 Player& Party::get_player(const std::string& username) {
     auto it = senders.find(username);
+    // todo if it.end() -> hacer algo
     return it->second.second;
 }
