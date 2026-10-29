@@ -11,8 +11,9 @@ enum class TextureID {
     BUTTON_NEW,
     BUTTON_LOAD,
     BUTTON_COOP,
-    INPUT_BOX,       // todo buscar sprite
-    MENU_BACKGROUND  // todo buscar sprite
+    INPUT_BOX,        // todo buscar sprite
+    MENU_BACKGROUND,  // todo buscar sprite
+    NPC               // todo poner cada sprite de los npcs
 };
 
 #endif
