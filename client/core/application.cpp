@@ -4,11 +4,10 @@ Application::Application(const std::string& username, bool create_party,
                          const std::string& hostname, const std::string& servname):
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", 800, 600),
-        game_state(username),
-        protocol(Socket(hostname.c_str(), servname.c_str())),
-        responses(std::make_shared<Queue<std::shared_ptr<Response>>>()),
-        requests(std::make_shared<Queue<std::shared_ptr<Request>>>()),
-        receiver(protocol, responses),
+        protocol(Socket(hostname.c_str(), servname.c_str()), ResponseParser::fromProtocol),
+        responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
+        requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
+        receiver(protocol, responses, nullptr),
         sender(protocol, requests) {
     ctx.should_keep_running = true;
 
@@ -35,8 +34,6 @@ Application::Application(const std::string& username, bool create_party,
 
     ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 24);
 
-    player_views.emplace(username,
-                         PlayerView(username, TextureID::PLAYER_STATIC, {username, 1, 1}));
     last_ticks = SDL_GetTicks();
 
     receiver.start();
@@ -44,66 +41,51 @@ Application::Application(const std::string& username, bool create_party,
 
     // TODO harcodeado
     if (create_party) {
-        std::cout << "create" << std::endl;
-        requests->push(std::make_shared<Request>(CreateRequest{"hola", username}));
-    } else {
-        requests->push(std::make_shared<Request>(JoinRequest{"hola", username}));
+        requests->push(std::make_shared<JoinRequest>("hola", username));
+        in_game = true;
     }
 }
 
-void Application::updateViews() {
-    for (const auto& [id, dto]: game_state.getPlayers()) {
-        auto it = player_views.find(id);
-
-        if (it == player_views.end()) {
-            player_views.emplace(id, PlayerView(id, TextureID::PLAYER_STATIC, {id, dto.x, dto.y}));
-        } else {
-            it->second.updateFromDTO(dto);
-        }
+void Application::createParty() {
+    if (in_game) {
+        return;
     }
-}
-
-void Application::handleResponse(GameState& game_state, const Response& response) {
-    constexpr int CELL_SIZE = 50;
-
-    if (const auto* move = std::get_if<MoveResponse>(&response)) {
-        const PlayerDTO dto{move->username, static_cast<uint16_t>(move->x * CELL_SIZE),
-                            static_cast<uint16_t>(move->y * CELL_SIZE)};
-
-        game_state.updatePlayer(dto);
-    }
+    requests->push(std::make_shared<CreateRequest>("hola", game_state.my_username));
+    in_game = true;
 }
 
 void Application::run() {
     const uint8_t TARGET_FPS = 60;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
 
-    auto main_menu = std::make_unique<ConfigScreen>(ctx);
+    // auto main_menu = std::make_unique<ConfigScreen>(ctx);
+    auto game_screen = std::make_unique<GameScreen>(ctx);
+
+    bool is_game_screen = true;
+    auto actual_screen = &game_screen;
 
     while (ctx.should_keep_running) {
         const uint32_t frame_start = SDL_GetTicks();
 
-        event_pumper.pumpEvents(ctx, *main_menu);
+        event_pumper.pumpEvents(ctx, *(*actual_screen));
 
         // tiempo que paso desde el ultimo frame, en segundos
         float delta_time = (frame_start - last_ticks) / 1000.0f;
         last_ticks = frame_start;
 
-        std::shared_ptr<Response> response;
-        while (responses->try_pop(response)) {
-            handleResponse(game_state, *response);
-        }
-
-        updateViews();
-
         window.clear();
 
-        for (auto& [id, view]: player_views) {
-            view.update(delta_time, ctx.textures);
-            view.render(window.getRenderer(), ctx.textures);
+        if (is_game_screen) {
+            std::shared_ptr<Response> response;
+            while (responses->try_pop(response)) {
+                game_screen->handleResponse(*response);
+            }
+
+            game_screen->updateViews();
+            game_screen->update(delta_time, window.getRenderer());
         }
 
-        main_menu->draw(window.getRenderer());
+        (*actual_screen)->draw(window.getRenderer());
 
         window.present();
 
