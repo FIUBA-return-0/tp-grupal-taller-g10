@@ -15,7 +15,7 @@ public:
     std::vector<char> parse() override;
     int16_t getHP() const;
     int16_t getEnergy() const;
-    std::string getUsername() const;
+    const std::string& getUsername() const;
 
 private:
     std::string username;

@@ -1,17 +1,65 @@
 #include "application.h"
 
-Application::Application(const std::string& username, bool create_party,
-                         const std::string& hostname, const std::string& servname):
+Application::Application():
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", 800, 600),
-        protocol(Socket(hostname.c_str(), servname.c_str()), ResponseParser::fromProtocol),
+        ctx(
+                requests, [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
+                [this](ScreenId id) { screen_manager.requestTransition(id); }),
+        screen_manager(ctx),
         responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
         requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
-        receiver(protocol, responses, nullptr),
-        sender(protocol, requests),
-        ctx(requests) {
+        protocol(std::nullopt) {
     ctx.should_keep_running = true;
 
+    loadPreloadedResources();
+
+    last_ticks = SDL_GetTicks();
+}
+
+void Application::run() {
+    const uint8_t TARGET_FPS = 120;
+    const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
+
+    screen_manager.requestTransition(ScreenId::CONFIG_SCREEN);
+    screen_manager.update();
+
+    while (ctx.should_keep_running) {
+        const uint32_t frame_start = SDL_GetTicks();
+
+        screen_manager.update();
+
+        event_pumper.pumpEvents(ctx, screen_manager.getActualScreen());
+
+        // tiempo que paso desde el ultimo frame, en segundos
+        // float delta_time = (frame_start - last_ticks) / 1000.0f;
+        last_ticks = frame_start;
+
+        window.clear();
+
+        // if (is_game_screen) {
+        //     std::shared_ptr<IParseable> response;
+        //     while (responses->try_pop(response)) {
+        //         game_screen->handleResponse(*response);
+        //     }
+
+        //     game_screen->updateViews();
+        //     game_screen->update(delta_time, window.getRenderer());
+        // }
+
+        screen_manager.getActualScreen().draw(window.getRenderer());
+
+        window.present();
+
+        // el frame termino antes de lo esperado, delay para la diferencia
+        const uint32_t frame_time = SDL_GetTicks() - frame_start;
+        if (frame_time < FRAME_TARGET_TIME) {
+            SDL_Delay(FRAME_TARGET_TIME - frame_time);
+        }
+    }
+}
+
+void Application::loadPreloadedResources() {
     auto& renderer = this->window.getRenderer();
 
     ctx.textures.load(renderer, TextureID::PLAYER_STATIC, "assets/player_INMOBILE.png");
@@ -34,16 +82,23 @@ Application::Application(const std::string& username, bool create_party,
     }
 
     ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 24);
+}
 
-    last_ticks = SDL_GetTicks();
+void Application::connect(const std::string& username, const std::string& hostname,
+                          const std::string& servname) {
+    if (protocol == std::nullopt) {
+        protocol =
+                Protocol(Socket(hostname.c_str(), servname.c_str()), ResponseParser::fromProtocol);
 
-    receiver.start();
-    sender.start();
+        receiver = std::make_unique<Receiver>(protocol.value(), responses, nullptr);
+        sender = std::make_unique<Sender>(protocol.value(), requests);
 
-    // TODO harcodeado
-    if (create_party) {
-        requests->push(std::make_shared<CreateRequest>("hola", username));
-        // in_game = true;
+        receiver->start();
+        sender->start();
+
+        this->ctx.my_username = username;
+
+        this->ctx.navigate(ScreenId::MAIN_MENU);
     }
 }
 
@@ -53,47 +108,4 @@ void Application::createParty() {
     // }
     requests->push(std::make_shared<CreateRequest>("hola", "facu"));
     // in_game = true;
-}
-
-void Application::run() {
-    const uint8_t TARGET_FPS = 10;
-    const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
-
-    // auto main_menu = std::make_unique<ConfigScreen>(ctx);
-    auto game_screen = std::make_unique<GameScreen>(ctx);
-
-    bool is_game_screen = true;
-    auto actual_screen = &game_screen;
-
-    while (ctx.should_keep_running) {
-        const uint32_t frame_start = SDL_GetTicks();
-
-        event_pumper.pumpEvents(ctx, *(*actual_screen));
-
-        // tiempo que paso desde el ultimo frame, en segundos
-        float delta_time = (frame_start - last_ticks) / 1000.0f;
-        last_ticks = frame_start;
-
-        window.clear();
-
-        if (is_game_screen) {
-            std::shared_ptr<IParseable> response;
-            while (responses->try_pop(response)) {
-                game_screen->handleResponse(*response);
-            }
-
-            game_screen->updateViews();
-            game_screen->update(delta_time, window.getRenderer());
-        }
-
-        (*actual_screen)->draw(window.getRenderer());
-
-        window.present();
-
-        // el frame termino antes de lo esperado, delay para la diferencia
-        const uint32_t frame_time = SDL_GetTicks() - frame_start;
-        if (frame_time < FRAME_TARGET_TIME) {
-            SDL_Delay(FRAME_TARGET_TIME - frame_time);
-        }
-    }
 }

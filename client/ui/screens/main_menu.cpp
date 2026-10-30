@@ -1,7 +1,6 @@
 #include "main_menu.h"
 
-MainMenu::MainMenu(Context& ctx, std::function<void()> on_new_game):
-        Screen(ctx), on_new_game(std::move(on_new_game)) {
+MainMenu::MainMenu(Context& ctx): Screen(ctx) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
@@ -27,7 +26,7 @@ MainMenu::MainMenu(Context& ctx, std::function<void()> on_new_game):
 void MainMenu::exitGame() { ctx.should_keep_running = false; }
 
 // TODO
-void MainMenu::newGame() { on_new_game(); }
+void MainMenu::newGame() {}
 
 void MainMenu::loadGame() { std::cout << "load game" << std::endl; }
 

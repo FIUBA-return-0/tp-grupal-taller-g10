@@ -1,6 +1,7 @@
 #ifndef CONFIG_SCREEN_H
 #define CONFIG_SCREEN_H
 
+#include <functional>
 #include <memory>
 #include <utility>
 
@@ -15,6 +16,11 @@
 #include "screen.h"
 
 class ConfigScreen: public Screen {
+private:
+    InputBox* username_ib = nullptr;
+    InputBox* hostname_ib = nullptr;
+    InputBox* servname_ib = nullptr;
+
 public:
     explicit ConfigScreen(Context& ctx);
 };

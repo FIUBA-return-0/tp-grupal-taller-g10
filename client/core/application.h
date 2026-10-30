@@ -19,9 +19,8 @@
 #include "../input/event_pumper.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
-#include "../ui/screens/config_screen.h"
-#include "../ui/screens/game_screen.h"
 #include "../ui/screens/screen.h"
+#include "../ui/screens/screen_manager.h"
 #include "common/receiver.h"
 #include "common/sender.h"
 
@@ -34,23 +33,26 @@ private:
     Window window;
     EventPumper event_pumper;
 
-    Protocol protocol;
+    Context ctx;
+    ScreenManager screen_manager;
 
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
 
-    Receiver receiver;
-    Sender sender;
-
-    Context ctx;
+    std::optional<Protocol> protocol;
+    std::unique_ptr<Receiver> receiver;
+    std::unique_ptr<Sender> sender;
 
     uint32_t last_ticks;
 
+    void loadPreloadedResources();
+
 public:
-    Application(const std::string& username, bool create_party, const std::string& hostname,
-                const std::string& servname);
+    Application();
 
     void createParty();
+    void connect(const std::string& username, const std::string& hostname,
+                 const std::string& servname);
     void run();
 };
 

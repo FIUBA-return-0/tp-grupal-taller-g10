@@ -6,6 +6,8 @@ GameScreen::GameScreen(Context& ctx): Screen(ctx), game_state("facu") {
 
     this->player_views.emplace("facu",
                                PlayerView("facu", TextureID::PLAYER_STATIC, {"facu", 1, 1}));
+
+    this->addPanel(std::move(panel));
 }
 
 void GameScreen::update(float delta_time, SDL2pp::Renderer& renderer) {
@@ -34,7 +36,8 @@ void GameScreen::handleResponse(const IParseable& response) {
     }
     if (const auto* move = dynamic_cast<const MoveResponse*>(&response)) {
         constexpr int CELL_SIZE = 50;
-        std::cout << "move" << move->posX() << " " << move->posY() << std::endl;
+        std::cout << "move " << move->getUsername() << move->posX() << " " << move->posY()
+                  << std::endl;
         const PlayerDTO dto{"facu", static_cast<uint16_t>(move->posX() * CELL_SIZE),
                             static_cast<uint16_t>(move->posY() * CELL_SIZE)};
         game_state.updatePlayer(dto);
@@ -46,9 +49,14 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_A) {
         this->ctx.requests->try_push(std::make_shared<MoveRequest>(game_state.my_username, -1, 0));
     }
+    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_D) {
+        this->ctx.requests->try_push(std::make_shared<MoveRequest>(game_state.my_username, 1, 0));
+    }
     if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_S) {
-        this->ctx.requests->try_push(std::make_shared<MoveRequest>("facu", 0, -1));
-        std::cout << "move send" << std::endl;
+        this->ctx.requests->try_push(std::make_shared<MoveRequest>(game_state.my_username, 0, 1));
+    }
+    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_W) {
+        this->ctx.requests->try_push(std::make_shared<MoveRequest>(game_state.my_username, 0, -1));
     }
     return false;
 }
