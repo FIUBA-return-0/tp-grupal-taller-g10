@@ -30,18 +30,21 @@
 
 #include "screen.h"
 
-class GameScreen: public Screen {
+class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     std::unordered_map<std::string, PlayerView> player_views;
 
+    void updatePlayerViewData();
+
 public:
     explicit GameScreen(Context& ctx);
 
-    void updateViews();
-    void handleResponse(const IParseable& response);
-    void update(float delta_time, SDL2pp::Renderer& renderer);
-
+    IResponseHandler* asResponseHandler() override;
+    void handleResponse(const IParseable& response) override;
+    IUpdatable* asUpdatable() override;
+    void update(float delta_time) override;
+    void draw(SDL2pp::Renderer& renderer) override;
     bool handleEvent(const SDL_Event& event) override;
 };
 

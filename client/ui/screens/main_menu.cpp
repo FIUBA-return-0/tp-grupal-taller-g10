@@ -25,14 +25,18 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
 void MainMenu::exitGame() { ctx.should_keep_running = false; }
 
-// TODO
-void MainMenu::newGame() {}
+void MainMenu::newGame() {
+    // TODO PARTY NAME
+    if (ctx.send(std::make_shared<CreateRequest>("party", ctx.my_username))) {
+        ctx.navigate(ScreenId::GAME_SCREEN);
+    }
+}
 
+// TODO
 void MainMenu::loadGame() { std::cout << "load game" << std::endl; }
 
-
-void MainMenu::coop() { std::cout << "co-op" << std::endl; }
 // TODO
+void MainMenu::coop() { std::cout << "co-op" << std::endl; }
 
 std::unique_ptr<Button> MainMenu::makeButton(TextureID texture_id, std::function<void()> on_click) {
     return std::make_unique<Button>(0, 0, UIConstants::BUTTON_WIDTH, UIConstants::BUTTON_HEIGHT,

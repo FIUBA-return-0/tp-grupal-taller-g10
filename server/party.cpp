@@ -114,7 +114,6 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 position_t Party::move(const MoveRequest& move) {
-    std::cerr << "[S] move de " << move.getUsername() << std::endl;
     Player& p = get_player(move.getUsername());
     const position_t pos = map.move_player(p, move.offsetX(), move.offsetY());
 

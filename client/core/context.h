@@ -5,6 +5,7 @@
 #include <string>
 
 #include "../../common/libs/queue.h"
+#include "../../common/parseable.h"
 #include "../../common/utils/response_parser.h"
 #include "../render/text_manager.h"
 #include "../render/texture_manager.h"
@@ -17,15 +18,14 @@ public:
     bool should_keep_running;
     std::string my_username;
 
-    std::shared_ptr<Queue<std::shared_ptr<IParseable>>>& requests;
-
+    std::function<bool(std::shared_ptr<IParseable>)> send;  // no bloqueante
     std::function<void(const std::string&, const std::string&, const std::string&)> connect;
     std::function<void(ScreenId)> navigate;
 
-    Context(std::shared_ptr<Queue<std::shared_ptr<IParseable>>>& requests,
+    Context(std::function<bool(std::shared_ptr<IParseable>)> send,
             std::function<void(const std::string&, const std::string&, const std::string&)> connect,
             std::function<void(ScreenId)> navigate):
-            requests(requests), connect(connect), navigate(navigate) {
+            send(send), connect(connect), navigate(navigate) {
         should_keep_running = true;
     }
 };

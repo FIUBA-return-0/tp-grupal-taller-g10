@@ -4,7 +4,10 @@ Application::Application():
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", 800, 600),
         ctx(
-                requests, [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
+                [this](std::shared_ptr<IParseable> r) {
+                    return this->requests->try_push(std::move(r));
+                },
+                [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
                 [this](ScreenId id) { screen_manager.requestTransition(id); }),
         screen_manager(ctx),
         responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
@@ -32,20 +35,23 @@ void Application::run() {
         event_pumper.pumpEvents(ctx, screen_manager.getActualScreen());
 
         // tiempo que paso desde el ultimo frame, en segundos
-        // float delta_time = (frame_start - last_ticks) / 1000.0f;
+        float delta_time = (frame_start - last_ticks) / 1000.0f;
         last_ticks = frame_start;
 
         window.clear();
 
-        // if (is_game_screen) {
-        //     std::shared_ptr<IParseable> response;
-        //     while (responses->try_pop(response)) {
-        //         game_screen->handleResponse(*response);
-        //     }
+        auto asResponseHandler = screen_manager.getActualScreen().asResponseHandler();
+        if (asResponseHandler) {
+            std::shared_ptr<IParseable> response;
+            while (responses->try_pop(response)) {
+                asResponseHandler->handleResponse(*response);
+            }
+        }
 
-        //     game_screen->updateViews();
-        //     game_screen->update(delta_time, window.getRenderer());
-        // }
+        auto asUpdatable = screen_manager.getActualScreen().asUpdatable();
+        if (asUpdatable) {
+            asUpdatable->update(delta_time);
+        }
 
         screen_manager.getActualScreen().draw(window.getRenderer());
 
@@ -100,12 +106,4 @@ void Application::connect(const std::string& username, const std::string& hostna
 
         this->ctx.navigate(ScreenId::MAIN_MENU);
     }
-}
-
-void Application::createParty() {
-    // if (in_game) {
-    //     return;
-    // }
-    requests->push(std::make_shared<CreateRequest>("hola", "facu"));
-    // in_game = true;
 }

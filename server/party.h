@@ -15,7 +15,6 @@
 
 #include "map.h"
 
-
 class PartyVisitor;
 
 using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;

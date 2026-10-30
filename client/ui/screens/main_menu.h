@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../../common/requests/create_request.h"
+#include "../../../common/requests/join_request.h"
 #include "../../core/context.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
