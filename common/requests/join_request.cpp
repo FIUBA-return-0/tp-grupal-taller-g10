@@ -1,0 +1,24 @@
+#include "join_request.h"
+
+#include <memory>
+#include <utility>
+#include <vector>
+
+#include "common/protocol.h"
+#include "common/utils/buffer_constructor.h"
+#include "server/request_visitor.h"
+
+
+JoinRequest::JoinRequest(std::string party_name, std::string username):
+        PartyMessage(std::move(username), std::move(party_name), Opcode::JOIN) {}
+
+void JoinRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
+
+
+std::shared_ptr<JoinRequest> JoinRequest::fromProtocol(Protocol& protocol) {
+    auto username = protocol.readString();
+    auto party_name = protocol.readString();
+
+
+    return std::make_shared<JoinRequest>(std::move(party_name), std::move(username));
+}

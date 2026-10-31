@@ -1,22 +1,16 @@
 #include "config_parser.h"
 
-#include <unordered_map>
+#include <algorithm>
+#include <unordered_set>
+#include <utility>
 
 /* TODO: ParseException */
 
 ConfigParser::ConfigParser(const std::string& path): tbl(toml::parse_file(path)) {}
 
-GameConfig ConfigParser::parseGameConfig() const {
-    GameConfig cfg;
-    cfg.day_velocity = parseDayVelocity(require<std::string>("global_config.day_velocity"));
-    cfg.player_config = parsePlayerConfig();
-    cfg.enemies_config = parseEnemiesConfig();
-    return cfg;
-}
-
 DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     const std::unordered_map<std::string, DayVelocity> names = {
-            {"low", DayVelocity::slow},
+            {"slow", DayVelocity::slow},
             {"medium", DayVelocity::medium},
             {"fast", DayVelocity::fast},
     };
@@ -28,33 +22,125 @@ DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     return it->second;
 }
 
+GameConfig ConfigParser::parseGameConfig() const {
+    GameConfig cfg;
+    cfg.day_velocity = parseDayVelocity(require<std::string>("global_config.day_velocity"));
+    cfg.player_config = parsePlayerConfig();
+    cfg.enemies_config = parseEnemiesConfig();
+    cfg.npcs = parseNPCs();
+    return cfg;
+}
+
+std::vector<std::string> ConfigParser::parseStringArray(const std::string& path) const {
+    const auto* arr = tbl.at_path(path).as_array();
+    if (!arr) {
+        throw std::runtime_error("Falta '" + path + "' o no es un array en config.toml");
+    }
+
+    std::vector<std::string> result;
+    for (const auto& node: *arr) {
+        auto s = node.value<std::string>();
+        if (!s) {
+            throw std::runtime_error("'" + path + "' debe contener solo strings");
+        }
+        result.push_back(*s);
+    }
+    return result;
+}
+
+std::optional<int> ConfigParser::optionalInt(const std::string& path) const {
+    if (!tbl.at_path(path)) {
+        return std::nullopt;
+    }
+    return require<int>(path);
+}
+
+std::map<NPCType, NPCConfig> ConfigParser::parseNPCs() const {
+    std::map<NPCType, NPCConfig> result;
+    for (const auto& id: parseStringArray("global_config.npcs.npcs")) {
+        result.emplace(parseNPCType(id), parseNPC(id));
+    }
+    return result;
+}
+
+NPCConfig ConfigParser::parseNPC(const std::string& id) const {
+    const std::string base = "global_config.npcs." + id;
+
+    std::string name = require<std::string>(base + ".name");
+    auto commands = parseStringArray(base + ".commands");
+
+    std::vector<ItemConfig> items;
+    const auto products = parseStringArray(base + ".products");
+
+    items.reserve(products.size());
+    std::transform(
+            products.begin(), products.end(), std::back_inserter(items),
+            [&](const std::string& product) { return parseItem(base + ".catalog." + product); });
+
+    return NPCConfig{std::move(name),
+                     std::unordered_set<std::string>(commands.begin(), commands.end()),
+                     std::move(items)};
+}
+
+ItemConfig ConfigParser::parseItem(const std::string& path) const {
+    ItemConfig item;
+    item.category = parseCategory(require<std::string>(path + ".category"));
+    item.name = require<std::string>(path + ".name");
+    item.buy_price = optionalInt(path + ".buy_price");
+    item.sell_price = optionalInt(path + ".sell_price");
+
+    if (item.buy_price && item.sell_price && *item.sell_price >= *item.buy_price) {
+        throw std::runtime_error("sell_price debe ser < buy_price en '" + path + "'");
+    }
+    return item;
+}
+
+NPCType ConfigParser::parseNPCType(const std::string& s) const {
+    const std::unordered_map<std::string, NPCType> names = {{"marnie", NPCType::Marnie},
+                                                            {"pierre", NPCType::Pierre},
+                                                            {"clint", NPCType::Clint},
+                                                            {"robin", NPCType::Robin}};
+
+    auto it = names.find(s);
+    if (it == names.end()) {
+        throw std::runtime_error("NPC inválido en config.toml: " + s);
+    }
+    return it->second;
+}
+
+Category ConfigParser::parseCategory(const std::string& s) const {
+    const std::unordered_map<std::string, Category> names = {
+            {"Animal", Category::Animal},   {"Seed", Category::Seed},
+            {"Crop", Category::Crop},       {"AnimalProducts", Category::AnimalProducts},
+            {"Mineral", Category::Mineral}, {"Decoration", Category::Decoration}};
+
+    auto it = names.find(s);
+    if (it == names.end()) {
+        throw std::runtime_error("categoría inválida en config.toml: " + s);
+    }
+    return it->second;
+}
+
 PlayerConfig ConfigParser::parsePlayerConfig() const {
     PlayerConfig cfg;
-    cfg.default_energy = require<float>("global_config.player.default_energy");
-    cfg.default_hp = require<float>("global_config.player.default_hp");
-    cfg.default_weapon_dmg = require<float>("global_config.player.default_weapon_dmg");
+    cfg.default_energy =
+            requireInRange<float>("global_config.player.default_energy", 0.0f, 1000.0f);
+    cfg.default_hp = requireInRange<float>("global_config.player.default_hp", 0.0f, 1000.0f);
+    cfg.default_weapon_dmg =
+            requireInRange<float>("global_config.player.weapon_damage", 0.0f, 200.0f);
     return cfg;
 }
 
 EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     EnemiesConfig cfg;
 
-    const auto* names = tbl.at_path("global_config.enemies.enemies").as_array();
-    if (!names) {
-        throw std::runtime_error(
-                "Falta 'global_config.enemies.enemies' o no es un array en config.toml");
-    }
-
-    for (const auto& node: *names) {
-        auto name = node.value<std::string>();
-        if (!name) {
-            throw std::runtime_error("'global_config.enemies.enemies' debe contener solo strings");
-        }
-
-        Enemy enemy = parseEnemy(*name);
+    for (const auto& name: parseStringArray("global_config.enemies.enemies")) {
+        Enemy enemy = parseEnemy(name);
         cfg.enemies.push_back(enemy);
-        cfg.enemies_hp[enemy] = require<float>("global_config.enemies.hp." + *name);
-        cfg.enemies_dmg[enemy] = require<float>("global_config.enemies.damage." + *name);
+        cfg.enemies_hp[enemy] =
+                requireInRange<float>("global_config.enemies.enemies_hp." + name, 0.0f, 700.0f);
+        cfg.enemies_dmg[enemy] =
+                requireInRange<float>("global_config.enemies.enemies_damage." + name, 0.0f, 150.0f);
     }
     return cfg;
 }

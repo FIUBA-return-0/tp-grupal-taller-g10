@@ -1,45 +1,39 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
-
-#include <cstdint>
+#include <functional>
+#include <memory>
 #include <string>
-#include <utility>
 
-#include "../common/libs/socket.h"
+#include "libs/socket.h"
 
-enum class Opcode : uint8_t { CREATE, JOIN, MOVE };
+#include "parseable.h"
+
+
+class Protocol;
+/*
+ * Para hacerlo lo mas general posible, le tengo que pasar al protocolo la funcion que va a usar
+ * para parsear un mensaje cuando lo lea del skt:
+ * el cliente va a leer y parsearlo como una response * el servidor va a leer y parsearlo como una
+ * request
+ * es una funcion que recibe opcode y protocolo y devuelve un shared ptr de parseables.
+ */
+using Parser = std::function<std::shared_ptr<IParseable>(uint8_t opcode, Protocol& protocol)>;
 
 class Protocol {
+private:
+    Socket skt;
+    Parser parser;
 
 public:
-    Protocol(const Protocol& other) = delete;
-    Protocol& operator=(const Protocol& other) = delete;
+    Protocol(Socket skt, Parser parser);
 
-    Protocol(Protocol&& other) = default;
-    Protocol& operator=(Protocol&& other) = default;
+    void send(IParseable& msg);
+    std::shared_ptr<IParseable> recv();
 
-    virtual ~Protocol() = default;
-
-    explicit Protocol(Socket&& socket);
-
-protected:
-    Socket skt;
-
-    uint8_t recv_uint8();
-
-    uint16_t recv_uint16();
-
-    std::string recv_string(uint16_t len);
-
-    Opcode recv_opcode();
-
-    void send_uint8(uint8_t value);
-
-    void send_uint16(uint16_t value);
-
-    void send_string(const std::string& string);
-
-    void send_opcode(Opcode opcode);
+    void shutdown();
+    char readByte();
+    int16_t readInt16();
+    std::string readString();
 };
 
 #endif

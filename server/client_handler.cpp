@@ -1,59 +1,55 @@
 #include "client_handler.h"
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
-
-ClientHandler::ClientHandler(ServerProtocol&& peer_protocol, GameMonitor& monitor):
-        protocol(std::move(peer_protocol)), game_monitor(monitor), woken(false) {}
+#include "states/lobby_state.h"
 
 
-void ClientHandler::run() {
-    while (should_keep_running()) {
-        auto req = protocol.recv_msg();
-        if (!std::holds_alternative<JoinRequest>(req) &&
-            !std::holds_alternative<CreateRequest>(req)) {
-            throw std::invalid_argument("Invalid command");
-        }
-
-        QueuePair queues;
-
-        if (auto join_req = std::get_if<JoinRequest>(&req)) {
-            queues = game_monitor.join_player(join_req->username, join_req->party_name);
-        }
-        if (auto create_req = std::get_if<CreateRequest>(&req)) {
-            queues = game_monitor.create_party(create_req->username, create_req->party_name);
-        }
+ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
+        protocol(std::move(peer_protocol)),
+        game_monitor(monitor),
+        sender_queue(std::make_shared<SenderQueue>()),
+        receiver(std::make_unique<Receiver>(protocol,
+                                            std::make_shared<Queue<std::shared_ptr<IParseable>>>(),
+                                            [this](std::shared_ptr<IParseable> msg) {
+                                                auto req = std::dynamic_pointer_cast<IRequest>(msg);
+                                                if (req) {
+                                                    handle(std::move(req));
+                                                }
+                                            })),
+        sender(std::make_unique<Sender>(protocol, sender_queue)),
+        state(std::make_unique<LobbyState>(monitor, sender_queue)) {}
 
 
-        receiver = std::make_unique<Receiver<Request, ServerProtocol>>(protocol, queues.first);
-        sender = std::make_unique<Sender<Response, ServerProtocol>>(protocol, queues.second);
-        sender->start();
-        receiver->start();
-        std::unique_lock<std::mutex> lck(mutex);
-        while (!woken) {
-            cv.wait(lck);
-        }
-        woken = false;
-        restart_sender_receiver();
+void ClientHandler::launch() const {
+    receiver->start();
+    sender->start();
+}
+void ClientHandler::hardKill() {
+    receiver->stop();
+    sender->stop();
+    sender_queue->close();
+    try {
+        protocol.shutdown();
+    } catch (const std::exception& e) {
+        // ya estaba cerrado no importa
     }
 }
 
-void ClientHandler::hard_kill() {
-    stop();
-    restart_sender_receiver();
-    // try {
-    //     protocol.close_connection();
-    // } catch (const LibError&) {
-    //     std::cerr << CLOSED_CONNECTION;
-    // }
+void ClientHandler::handle(std::shared_ptr<IRequest> req) {
+    try {
+        if (auto next_state = state->handleRequest(std::move(req))) {
+            state = std::move(next_state);
+        }
+    } catch (const std::exception& e) {}
 }
 
-void ClientHandler::restart_sender_receiver() {
-    sender->stop();
-    receiver->stop();
+bool ClientHandler::is_alive() const { return receiver->is_alive(); }
+
+void ClientHandler::join() {
     receiver->join();
+    sender_queue->close();
     sender->join();
-    receiver.reset();
-    sender.reset();
 }

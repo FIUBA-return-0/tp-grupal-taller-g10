@@ -2,15 +2,16 @@
 #define LABEL_H
 
 #include <string>
+#include <utility>
 
 #include "../../render/text_manager.h"
+#include "../../render/text_style.h"
+#include "../dimention.h"
 
 #include "ui_component.h"
 
 class Label: public UIComponent {
-
 private:
-    int x, y;
     std::string text;
     TextStyle style;
 

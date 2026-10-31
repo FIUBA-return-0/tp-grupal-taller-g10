@@ -3,12 +3,10 @@
 
 const int SHUT_RDWR = 2;
 
-const char CLOSED_CONNECTION[] = "The connection has already been closed\n";
-
-const char ACCEPTOR_SHUTDOWN[] = "Stopped accepting new connections (shutdown).";
-const char CLOSING_CLIENT_ERROR[] = "Error while closing a client: ";
-const char UNEXPECTED_ERROR[] = "Unexpected error: ";
-const char SHUTDOWN_ERROR[] = "Error during shutdown: ";
-const char CLOSING_SOCKET_ERROR[] = "Error closing the socket: ";
+const char UNEXPECTED_ERROR[] = "Unexpected error\n";
+const char ACCEPTOR_SHUTDOWN[] = "Acceptor shutdown\n";
+const char SHUTDOWN_ERROR[] = "The socket has already shutdown";
+const char CLOSING_CLIENT_ERROR[] = "The client has already closed the socket\n";
+const char CLOSING_SOCKET_ERROR[] = "The socket is already closed";
 
 #endif

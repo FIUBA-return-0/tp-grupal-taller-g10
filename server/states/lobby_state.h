@@ -1,0 +1,18 @@
+#ifndef LOBBY_STATE_H
+#define LOBBY_STATE_H
+#include <memory>
+
+#include "server/lobby_visitor.h"
+
+#include "state.h"
+
+class LobbyState: public State {
+private:
+    LobbyVisitor visitor;
+
+public:
+    explicit LobbyState(GameMonitor& monitor, std::shared_ptr<SenderQueue> sender_queue);
+    std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;
+};
+
+#endif

@@ -4,7 +4,10 @@
 #include <string>
 #include <unordered_map>
 
+#include <SDL2/SDL_ttf.h>
 #include <SDL2pp/SDL2pp.hh>
+
+#include "../ui/dimention.h"
 
 #include "text_style.h"
 
@@ -23,6 +26,8 @@ public:
 
     SDL2pp::Texture& getText(SDL2pp::Renderer& renderer, FontID id, const SDL2pp::Color& color,
                              const std::string& text);
+
+    Dimention getTextSize(FontID id, const std::string& text) const;
 };
 
 #endif

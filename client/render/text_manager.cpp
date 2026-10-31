@@ -6,7 +6,6 @@ void TextManager::loadFont(FontID id, const std::string& path, int size) {
     fonts.try_emplace(id, path, size);
 }
 
-
 SDL2pp::Texture& TextManager::getText(SDL2pp::Renderer& renderer, FontID id,
                                       const SDL2pp::Color& color, const std::string& text) {
     const std::string key = toKey(id, color, text);
@@ -21,9 +20,20 @@ SDL2pp::Texture& TextManager::getText(SDL2pp::Renderer& renderer, FontID id,
     return it->second;
 }
 
-
 std::string TextManager::toKey(FontID id, const SDL2pp::Color& color, const std::string& text) {
     return std::to_string(static_cast<int>(id)) + "|" + std::to_string(color.r) + "|" +
            std::to_string(color.g) + "|" + std::to_string(color.b) + "|" + std::to_string(color.a) +
            "|" + text;
+}
+
+Dimention TextManager::getTextSize(FontID id, const std::string& text) const {
+    auto it = fonts.find(id);
+    if (it == fonts.end()) {
+        return {0, 0};
+    }
+
+    int w, h;
+    TTF_SizeUTF8(it->second.Get(), text.c_str(), &w, &h);
+
+    return {w, h};
 }

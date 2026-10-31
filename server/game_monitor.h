@@ -2,37 +2,33 @@
 #define GAME_MONITOR_H
 
 #include <memory>
-#include <optional>
 #include <string>
 #include <unordered_map>
-#include <utility>
 
 #include "../common/libs/queue.h"
-#include "common/requestDTO.h"
 
 #include "party.h"
 
-using SenderQueue = Queue<std::shared_ptr<Response>>;
-using RecvQueue = Queue<std::shared_ptr<Request>>;
-using QueuePair = std::pair<std::shared_ptr<RecvQueue>, std::shared_ptr<SenderQueue>>;
+using SenderQueue = Queue<std::shared_ptr<IParseable>>;
 
 class GameMonitor {
 public:
     GameMonitor() = default;
-    QueuePair create_party(const std::string& username, const std::string& party_name);
-    QueuePair join_player(const std::string& username, const std::string& party_name);
+    // no tocar, lo uso cuando comento todo el clienthandler para que compile
+    static void placeholder() {}
+    std::shared_ptr<RecvQueue> create_party(const std::string& username,
+                                            const std::string& party_name,
+                                            const std::shared_ptr<SenderQueue>& player_queue);
+    std::shared_ptr<RecvQueue> join_player(const std::string& username,
+                                           const std::string& party_name,
+                                           const std::shared_ptr<SenderQueue>& player_queue);
 
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;
 
 private:
     std::mutex lock;
-    std::unordered_map<std::string, std::shared_ptr<Party>>
-            parties;  // para que lo necesito si tengo lo de abajo
-    std::unordered_map<std::string, std::shared_ptr<RecvQueue>>
-            queues;   // no entiendo para que esta esto
-    QueuePair join_player_locked(const std::string& username, const std::string& party_name,
-                                 std::optional<std::shared_ptr<SenderQueue>> player_queue);
+    std::unordered_map<std::string, std::shared_ptr<Party>> parties;
 };
 
 #endif

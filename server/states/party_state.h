@@ -1,0 +1,23 @@
+#ifndef PARTY_STATE_H
+#define PARTY_STATE_H
+#include <memory>
+
+#include "server/party_visitor.h"
+
+#include "state.h"
+
+/*
+ * en este estado "no se procesa nada" sino q la reenvia la request por la cola
+ * al hilo partida quien lo procesa con un partyVisitor */
+
+class PartyState: public State {
+private:
+    std::shared_ptr<RecvQueue> party_queue;
+
+public:
+    explicit PartyState(std::shared_ptr<RecvQueue> party_queue);
+    std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;
+    ~PartyState() override = default;
+};
+
+#endif

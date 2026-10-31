@@ -8,13 +8,17 @@
 #include "ui_component.h"
 
 class Panel: public UIComponent {
-private:
+protected:
     std::vector<std::unique_ptr<UIComponent>> children;
 
 public:
+    Panel(int x, int y, int width, int height);
+
     void addComponent(std::unique_ptr<UIComponent> component);
 
     void draw(SDL2pp::Renderer& renderer) override;
+
+    virtual void updateLayout();
 
     bool handleEvent(const SDL_Event& event) override;
 };
