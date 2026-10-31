@@ -2,8 +2,10 @@
 
 #include "common/opcodes.h"
 #include "common/responses/move_response.h"
+#include "common/responses/npc_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/status_response.h"
+
 
 std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
     const auto op = static_cast<Opcode>(opcode);
@@ -16,6 +18,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return StatusResponse::fromProtocol(protocol, op);
         case Opcode::PLAYER_STATUS:
             return PlayerStatusResponse::fromProtocol(protocol);
+        case Opcode::NPC:
+            return NPCResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }
