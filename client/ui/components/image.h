@@ -14,6 +14,8 @@ private:
 public:
     Image(int x, int y, int width, int height, TextureID texture_id, TextureManager& textures);
 
+    void setTextureID(TextureID new_texture_id);
+
     void draw(SDL2pp::Renderer& renderer) override;
 };
 
