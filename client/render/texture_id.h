@@ -15,7 +15,7 @@ enum class TextureID {
     INPUT_BOX,          // TODO arreglar sprite
     MENU_BACKGROUND,    // TODO arreglar sprite
     CONFIG_BACKGROUND,  // TODO arreglar sprite
-    INVENTORY_SLOT_BACKGROUND,
+    HOTBAR_BACKGROUND,
     PICKAXE,
     WATERING_CAN,
     SHOVEL,

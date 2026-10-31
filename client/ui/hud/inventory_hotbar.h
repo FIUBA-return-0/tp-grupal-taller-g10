@@ -13,12 +13,15 @@
 class InventoryHotbar: public CenteredLayout {
 private:
     std::array<InventorySlot*, INVENTORY_SLOTS> slots{};
+    Image background_image;
 
 public:
-    InventoryHotbar(int x, int y, int slot_size, int gap, TextureManager& textures,
-                    TextManager& texts, const ItemTextureMap& item_textures);
+    InventoryHotbar(int x, int y, int slot_size, TextureManager& textures, TextManager& texts,
+                    const ItemTextureMap& item_textures);
 
     void updateSlots(const InventoryDTO& inventory, std::uint8_t selected_slot);
+
+    void draw(SDL2pp::Renderer& renderer) override;
 };
 
 #endif

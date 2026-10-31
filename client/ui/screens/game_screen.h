@@ -35,6 +35,7 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     std::unordered_map<std::string, PlayerView> player_views;
+    InventoryHotbar hotbar;
 
     void updatePlayerViewData();
 

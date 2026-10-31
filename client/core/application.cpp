@@ -82,7 +82,7 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/button_load.png");
     ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
-    ctx.textures.load(renderer, TextureID::INVENTORY_SLOT_BACKGROUND, "assets/inventory_slot.png");
+    ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
 
 
     if (TTF_Init() == -1) {

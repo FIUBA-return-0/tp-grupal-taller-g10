@@ -1,6 +1,21 @@
 #include "game_screen.h"
 
-GameScreen::GameScreen(Context& ctx): Screen(ctx), game_state(ctx.my_username) {
+// TODO ver el namespace con estas constantes
+namespace {
+constexpr int SLOT_SIZE = 56;
+constexpr int BOTTOM_MARGIN = 20;
+
+constexpr int HOTBAR_WIDTH = static_cast<int>(INVENTORY_SLOTS) * SLOT_SIZE;
+
+constexpr int HOTBAR_X = (UIConstants::SCREEN_WIDTH - HOTBAR_WIDTH) / 2;
+
+constexpr int HOTBAR_Y = UIConstants::SCREEN_HEIGHT - SLOT_SIZE - BOTTOM_MARGIN;
+}  // namespace
+
+GameScreen::GameScreen(Context& ctx):
+        Screen(ctx),
+        game_state(ctx.my_username),
+        hotbar(HOTBAR_X, HOTBAR_Y, SLOT_SIZE, ctx.textures, ctx.texts, ctx.item_textures) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
@@ -9,6 +24,8 @@ GameScreen::GameScreen(Context& ctx): Screen(ctx), game_state(ctx.my_username) {
             ctx.my_username,
             PlayerView(ctx.my_username, TextureID::PLAYER_STATIC, {ctx.my_username, 1, 1}));
 
+    InventoryDTO test_inventory{};
+    hotbar.updateSlots(test_inventory, 0);
     this->addPanel(std::move(panel));
 }
 
@@ -20,6 +37,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     for (auto& [id, view]: player_views) {
         view.render(renderer, ctx.textures);
     }
+    hotbar.draw(renderer);
 }
 
 void GameScreen::updatePlayerViewData() {

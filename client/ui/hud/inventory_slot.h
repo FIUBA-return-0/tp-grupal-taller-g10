@@ -18,7 +18,6 @@ private:
     TextureManager& textures;
     const ItemTextureMap& item_textures;
 
-    Image background_image;
     std::optional<Image> item_image;
     Label quantity_label;
 
