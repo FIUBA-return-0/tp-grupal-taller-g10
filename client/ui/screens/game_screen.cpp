@@ -1,11 +1,13 @@
 #include "game_screen.h"
 
-GameScreen::GameScreen(Context& ctx): Screen(ctx), game_state("facu") {
+GameScreen::GameScreen(Context& ctx): Screen(ctx), game_state(ctx.my_username) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
-    this->player_views.emplace("facu",
-                               PlayerView("facu", TextureID::PLAYER_STATIC, {"facu", 1, 1}));
+    // TODO sacar cuando venga con el gameState
+    this->player_views.emplace(
+            ctx.my_username,
+            PlayerView(ctx.my_username, TextureID::PLAYER_STATIC, {ctx.my_username, 1, 1}));
 
     this->addPanel(std::move(panel));
 }
@@ -54,9 +56,7 @@ void GameScreen::handleResponse(const IParseable& response) {
     if (const auto* move = dynamic_cast<const MoveResponse*>(&response)) {
         // TODO change map rendering position to pixels
         constexpr int CELL_SIZE = 50;
-        std::cout << "move " << move->getUsername() << move->posX() << " " << move->posY()
-                  << std::endl;
-        const PlayerDTO dto{"facu", static_cast<uint16_t>(move->posX() * CELL_SIZE),
+        const PlayerDTO dto{ctx.my_username, static_cast<uint16_t>(move->posX() * CELL_SIZE),
                             static_cast<uint16_t>(move->posY() * CELL_SIZE)};
         game_state.updatePlayer(dto);
     }

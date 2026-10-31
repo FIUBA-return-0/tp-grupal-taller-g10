@@ -20,6 +20,8 @@ private:
 public:
     Label(int x, int y, std::string text, const TextStyle& style, TextManager& texts);
 
+    void setText(std::string new_text);
+
     void draw(SDL2pp::Renderer& renderer) override;
 };
 
