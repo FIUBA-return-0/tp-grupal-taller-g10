@@ -1,6 +1,6 @@
 #ifndef OPCODES_H
 #define OPCODES_H
 
-enum Opcode { MOVE = 0, CREATE, JOIN, PLAYER_STATUS, NPC };
+enum Opcode { MOVE = 0, CREATE, JOIN, PLAYER_STATUS, NPC, GAME_STATE };
 
 #endif
