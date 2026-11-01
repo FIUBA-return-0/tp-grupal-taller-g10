@@ -1,0 +1,14 @@
+que tiene que tener el TDA GameState? :
+- el TimeOfDay
+- Players : con sus ubicaciones, inventarios y bla bla
+- Map : de momento no es taaaan util pq solo tiene las ubicaciones, que ya va a estar  en Player
+        pero mas adelante tiene que tener los cofres y otras cosas que esten en el mapa. creo...
+
+que tiene cada Player?:
+- username
+- position_t = {pos_x,pos_y}
+- Hotbar: std::unordered_map<uint8_t,ItemType> -> va a tener largo 9
+- Inventory: std::unordered_map<uint8_t,ItemType> -> va a tener largo 9
+- energy/stamina
+- HP
+-
