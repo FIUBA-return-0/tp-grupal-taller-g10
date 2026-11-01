@@ -116,15 +116,16 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
 int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
-position_t Party::move(const MoveRequest& move) {
-    Player& p = get_player(move.getUsername());
-    const position_t pos = map.move_player(p, move.offsetX(), move.offsetY());
+position_t Party::move(const MoveRequest& movereq) {
+    Player& p = get_player(movereq.getUsername());
+    const position_t pos = map.move_player(p, movereq.offsetX(), movereq.offsetY());
 
     // MOVE es colectivo: todos los jugadores de la party ven el movimiento
     for (auto& [name, pair]: senders) {
         try {
-            pair.first->try_push(std::make_shared<MoveResponse>(
-                    move.getUsername(), static_cast<int16_t>(pos.x), static_cast<int16_t>(pos.y)));
+            pair.first->try_push(std::make_shared<MoveResponse>(movereq.getUsername(),
+                                                                static_cast<int16_t>(pos.x),
+                                                                static_cast<int16_t>(pos.y)));
         } catch (const ClosedQueue&) {
             // ese jugador se desconectó
         }
@@ -140,7 +141,7 @@ Player& Party::get_player(const std::string& username) {
 }
 
 void Party::broadcast_status(const std::string& username) {
-    Player& player = get_player(username);
+    const Player& player = get_player(username);
     const auto status = std::make_shared<PlayerStatusResponse>(std::string(username),
                                                                player.getHP(), player.getEnergy());
     for (auto& [name, pair]: senders) {

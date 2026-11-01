@@ -8,7 +8,7 @@ Label::Label(int x, int y, std::string text, const TextStyle& style, TextManager
     this->height = dimentions.height;
 }
 
-void Label::setText(std::string new_text) { text = new_text; }
+void Label::setText(std::string&& new_text) { text = std::move(new_text); }
 
 void Label::draw(SDL2pp::Renderer& renderer) {
     if (!text.empty()) {
