@@ -14,7 +14,7 @@
 class ClientHandler {
 private:
     Protocol protocol;
-    GameMonitor& game_monitor;
+    // GameMonitor& game_monitor;
     std::shared_ptr<SenderQueue> sender_queue;  // server -> cliente
     std::unique_ptr<Receiver> receiver;
     std::unique_ptr<Sender> sender;

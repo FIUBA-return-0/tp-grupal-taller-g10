@@ -14,6 +14,7 @@
 #include "common/requests/request.h"
 
 #include "map.h"
+#include "time_of_day.h"
 
 class PartyVisitor;
 
@@ -24,6 +25,8 @@ private:
     std::unique_ptr<PartyVisitor> party_visitor;
     std::unordered_map<std::string, PlayerPair> senders;
     std::shared_ptr<RecvQueue> recv_queue;
+    TimeOfDay time_of_day;
+
     bool is_collective(uint8_t opcode);
 
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
