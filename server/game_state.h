@@ -7,8 +7,11 @@
 #include "time_of_day.h"
 
 class GameState {
-    std::pmr::vector<Player> players;
+    std::vector<Player> players;
     TimeOfDay time;
+
+public:
+    std::vector<char> parse();
 };
 
 #endif

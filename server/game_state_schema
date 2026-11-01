@@ -11,4 +11,3 @@ que tiene cada Player?:
 - Inventory: std::unordered_map<uint8_t,ItemType> -> va a tener largo 9
 - energy/stamina
 - HP
--
