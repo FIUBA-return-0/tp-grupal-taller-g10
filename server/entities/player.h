@@ -15,8 +15,14 @@ public:
     uint8_t getEnergy() const;
     const std::array<item_t, 9>& getHotbar() const;
     position_t position;
+    std::vector<char> parse(bool for_public) const;
+    uint8_t selected_slot = 0;
 
 private:
+    // cppcheck-suppress unusedPrivateFunction
+    uint8_t getSelectedSlot() const;
+    // cppcheck-suppress unusedPrivateFunction
+    void selectSlot(uint8_t slot);
     uint8_t current_hp;
     std::string username;
     std::array<item_t, 9> hotbar;
