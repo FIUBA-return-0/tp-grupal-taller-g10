@@ -1,0 +1,8 @@
+[joined_players] 
+names = [ "username", ... ]
+
+[player_info]
+pos_x = { "username" : x ...}
+pos_y = { "username" : y ...}
+bed_x = { "username" : x ...}
+bed_y = { "username" : y ...}

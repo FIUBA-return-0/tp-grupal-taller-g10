@@ -29,7 +29,9 @@ using std::chrono::steady_clock;
 
 Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
              const std::string& player_name):
-        party_visitor(std::make_unique<PartyVisitor>(*this)), recv_queue(recv_queue) {
+        party_visitor(std::make_unique<PartyVisitor>(*this)),
+        recv_queue(recv_queue),
+        configuration(Configuration::getInstance()->getGameConfig()) {
     senders.try_emplace(player_name, starter_player);
 }
 // todo poner el trycatch
@@ -108,7 +110,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     broadcast_status(username);
     send_npcs(user_queue);
     if (!inserted) {
-        throw std::invalid_argument("Could not connect playher to party");
+        throw std::invalid_argument("Could not connect player to party");
     }
     return recv_queue;
 }

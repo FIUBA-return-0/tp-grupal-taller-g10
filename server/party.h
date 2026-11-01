@@ -8,12 +8,14 @@
 
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
+#include "common/configuration_structs.h"
 #include "common/parseable.h"
 #include "common/queues_types.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 
 #include "map.h"
+#include "party_parser.h"
 
 
 class PartyVisitor;
@@ -26,7 +28,7 @@ private:
     std::unordered_map<std::string, PlayerPair> senders;
     std::shared_ptr<RecvQueue> recv_queue;
     bool is_collective(uint8_t opcode);
-
+    GameConfig configuration;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
     Map map;
     int64_t now();
