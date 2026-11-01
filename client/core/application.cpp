@@ -100,7 +100,8 @@ void Application::connect(const std::string& username, const std::string& hostna
 
     server_connector = make_unique<ServerConnector>(hostname, servname);
     server_connector->start();
-    ctx.connection_status == ConnectionStatus::CONNECTING;
+    ctx.connection_status = ConnectionStatus::CONNECTING;
+    this->ctx.navigate(ScreenId::LOADING_SCREEN);
 
     this->ctx.my_username = username;
 }
