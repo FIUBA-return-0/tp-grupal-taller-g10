@@ -8,6 +8,8 @@ Label::Label(int x, int y, std::string text, const TextStyle& style, TextManager
     this->height = dimentions.height;
 }
 
+void Label::setText(std::string new_text) { text = new_text; }
+
 void Label::draw(SDL2pp::Renderer& renderer) {
     if (!text.empty()) {
         SDL2pp::Texture& texture = text_texture.getText(renderer, style.font, style.color, text);

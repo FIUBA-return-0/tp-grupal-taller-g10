@@ -23,6 +23,7 @@
 #include "../components/image.h"
 #include "../components/input_box.h"
 #include "../components/label.h"
+#include "../hud/inventory_hotbar.h"
 // #include "../input/commands/move_down_command.h"
 // #include "../input/commands/move_left_command.h"
 // #include "../input/commands/move_right_command.h"
@@ -34,6 +35,7 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     std::unordered_map<std::string, PlayerView> player_views;
+    InventoryHotbar hotbar;
 
     void updatePlayerViewData();
 
