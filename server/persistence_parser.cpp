@@ -1,5 +1,7 @@
 #include "persistence_parser.h"
 
+#include <fstream>
+
 #include <sys/stat.h>
 
 PersistenceParser::PersistenceParser(): TOMLParser("persistence.toml") {}
