@@ -35,8 +35,8 @@ std::vector<char> SendMessageRequest::parse() {
     return buff.getBuffer();
 }
 
-std::string SendMessageRequest::getSender() { return sender; }
+std::string SendMessageRequest::getSender() const { return sender; }
 
-std::string SendMessageRequest::getContent() { return content; }
+std::string SendMessageRequest::getContent() const { return content; }
 
-std::string SendMessageRequest::getReceiver() { return receiver; }
+std::string SendMessageRequest::getReceiver() const { return receiver; }

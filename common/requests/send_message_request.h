@@ -18,9 +18,9 @@ public:
     static std::shared_ptr<SendMessageRequest> fromProtocol(Protocol& protocol);
     std::vector<char> parse() override;
 
-    std::string getSender();
-    std::string getContent();
-    std::string getReceiver();
+    std::string getSender() const;
+    std::string getContent() const;
+    std::string getReceiver() const;
 
 private:
     std::string sender;
