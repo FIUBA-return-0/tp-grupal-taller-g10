@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <tuple>
 #include <unordered_map>
+
+#include "common/types_temp.h"
 #define HOURS_IN_DAY 24
 #define MINUTES_IN_HOUR 60
 #define STARTING_HOUR 6
@@ -23,10 +25,12 @@ private:                                     // contamos minutos 86400 en el dia
     uint8_t hour = STARTING_HOUR;
     uint8_t minute = 0;
     uint16_t day = 1;
+    uint8_t speed;
 
 public:
-    void updateTick(uint8_t speed);
-    std::tuple<uint16_t, uint8_t, uint8_t> getCurrentTime();
+    explicit TimeOfDay(uint8_t day_speed);
+    void updateTick();
+    daytime_t getCurrentTime() const;
 };
 
 #endif

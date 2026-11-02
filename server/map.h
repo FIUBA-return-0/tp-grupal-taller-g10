@@ -3,8 +3,8 @@
 #include <memory>
 #include <vector>
 
+#include "../common/types_temp.h"
 #include "entities/player.h"
-#include "entities/types_temp.h"
 
 
 class Map {

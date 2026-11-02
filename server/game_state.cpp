@@ -1,22 +1,32 @@
 #include "game_state.h"
 
-#include "common/utils/buffer_constructor.h"
+#include <memory>
+#include <ranges>
+#include <string>
+#include <utility>
 
-std::vector<char> GameState::parse() {
-    const size_t tam = 3 + players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
-    auto buff = BufferConstructor(tam);
-    auto [day, hour, minute] = time.getCurrentTime();
+#include "common/requests/move_request.h"
+#include "common/responses/game_state_response.h"
 
-    // campo del tiempo
-    buff.writeInt16(day);
-    buff.writeByte(hour);
-    buff.writeByte(minute);
-
-    buff.writeInt16(players.size());
-
-    for (const auto& player: players) {
-        buff.writeVector(player.parse(true));
+Player& GameState::getPlayer(const std::string& username) {
+    const auto it = players.find(username);
+    if (it == players.end()) {
+        throw std::invalid_argument("player not found");
     }
+    return it->second;
+}
 
-    return buff.getBuffer();
+GameState::GameState(const uint8_t game_speed): time(game_speed) {}
+
+
+void GameState::updateTime() { time.updateTick(); }
+
+std::shared_ptr<GameStateResponse> GameState::getGameState() {
+    return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
+}
+
+position_t GameState::move(const MoveRequest& movereq) {
+    Player& p = getPlayer(movereq.getUsername());
+    const position_t pos = map.move_player(p, movereq.offsetX(), movereq.offsetY());
+    return pos;
 }

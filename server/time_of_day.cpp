@@ -2,7 +2,11 @@
 
 #include <tuple>
 
-void TimeOfDay::updateTick(uint8_t speed) {
+#include "common/types_temp.h"
+
+TimeOfDay::TimeOfDay(const uint8_t day_speed): speed(day_speed) {}
+
+void TimeOfDay::updateTick() {
     total_ticks += speed;  // suma siempre el valor que le mande ( que va a depender del toml )
 
     // minutos totales desde el principio del juego
@@ -21,6 +25,4 @@ void TimeOfDay::updateTick(uint8_t speed) {
     minute = minutes_in_cycle % MINUTES_IN_HOUR;
 }
 
-std::tuple<uint16_t, uint8_t, uint8_t> TimeOfDay::getCurrentTime() {
-    return std::make_tuple(day, hour, minute);
-}
+daytime_t TimeOfDay::getCurrentTime() const { return daytime_t{day, hour, minute}; }

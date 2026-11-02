@@ -1,17 +1,34 @@
 #ifndef GAME_STATE_H
 #define GAME_STATE_H
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "entities/player.h"
 
+#include "map.h"
 #include "time_of_day.h"
 
+
+class GameStateResponse;
+class MoveRequest;
 class GameState {
-    std::vector<Player> players;
+    std::unordered_map<std::string, Player> players;
+
+    // es esencialmente una copia de players pero con la info que es "publica" se actualiza al mismo
+    // tiempo que la otra y me sirve para no recorrer todo players cada vez que quiero parsear
+    std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
+    Map map;
+    Player& getPlayer(const std::string& username);
 
 public:
-    std::vector<char> parse();
+    explicit GameState(uint8_t game_speed);
+    void updateTime();
+    std::shared_ptr<GameStateResponse> getGameState();
+    position_t move(const MoveRequest& movereq);
 };
 
 #endif

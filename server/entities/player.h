@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "types_temp.h"
+#include "../../common/types_temp.h"
 
 class Player {
 public:
