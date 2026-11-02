@@ -7,19 +7,29 @@
 #include <utility>
 #include <vector>
 
+#include "client/network/response_visitor.h"
+#include "common/opcodes.h"
 #include "common/parseable.h"
 #include "common/protocol.h"
 #include "common/types_temp.h"
+#include "common/utils/buffer_constructor.h"
 
-class GameStateResponse: public IParseable {
+#include "response.h"
+
+class GameStateResponse: public IResponse, public IParseable {
 public:
     std::unordered_map<std::string, position_t> players;
     const daytime_t time;
 
     GameStateResponse(const std::unordered_map<std::string, position_t>& players,
                       daytime_t daytime);
+
     std::vector<char> parse() override;
+
     static std::shared_ptr<GameStateResponse> fromProtocol(Protocol& protocol);
+
+    void accept(ResponseVisitor& visitor) const override;
+
     ~GameStateResponse() override = default;
 };
 

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <memory>
 
-#include "../../core/inventory_dto.h"
+#include "../../network/inventory_dto.h"
 #include "../../render/item_texture_map.h"
 #include "../components/ui_component.h"
 

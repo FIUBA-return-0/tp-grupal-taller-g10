@@ -7,7 +7,7 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../core/player_dto.h"
+#include "../network/player_dto.h"
 
 #include "texture_id.h"
 #include "texture_manager.h"

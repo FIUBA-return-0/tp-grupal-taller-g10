@@ -3,12 +3,18 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../../server/entities/player.h"
+#include "../opcodes.h"
+#include "client/network/response_visitor.h"
 #include "common/protocol.h"
+#include "common/utils/buffer_constructor.h"
 
-class PlayerStatusResponse: public IParseable {
+#include "response.h"
+
+class PlayerStatusResponse: public IResponse, public IParseable {
 public:
     std::string username;
     uint8_t energy;
@@ -22,6 +28,8 @@ public:
     static std::shared_ptr<PlayerStatusResponse> fromProtocol(Protocol& protocol);
 
     std::vector<char> parse() override;
+
+    void accept(ResponseVisitor& visitor) const override;
 };
 
 #endif

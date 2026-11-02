@@ -16,6 +16,7 @@
 #include "../../../common/sender.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
+#include "../../core/game_state_visitor.h"
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
 #include "../../input/key_binder.h"
@@ -33,6 +34,7 @@
 class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
+    GameStateVisitor response_visitor;
     std::unordered_map<std::string, PlayerView> player_views;
     InventoryHotbar hotbar;
     KeyBinder keybinder;
@@ -43,7 +45,7 @@ public:
     explicit GameScreen(Context& ctx);
 
     IResponseHandler* asResponseHandler() override;
-    void handleResponse(const IParseable& response) override;
+    void handleResponse(const IResponse& response) override;
     IUpdatable* asUpdatable() override;
     void update(float delta_time) override;
     void draw(SDL2pp::Renderer& renderer) override;

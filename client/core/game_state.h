@@ -5,7 +5,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "player_dto.h"
+#include "../network/player_dto.h"
 
 class GameState {
 public:

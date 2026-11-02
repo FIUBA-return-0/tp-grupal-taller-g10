@@ -1,10 +1,5 @@
 #include "player_status_response.h"
 
-#include <utility>
-
-#include "../opcodes.h"
-#include "common/utils/buffer_constructor.h"
-
 PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint8_t hp,
                                            const uint8_t energy,
                                            const std::array<item_t, 9>& hotbar, const uint8_t slot):
@@ -50,3 +45,5 @@ std::vector<char> PlayerStatusResponse::parse() {
     buff.writeByte(selected_slot);
     return buff.getBuffer();
 }
+
+void PlayerStatusResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }
