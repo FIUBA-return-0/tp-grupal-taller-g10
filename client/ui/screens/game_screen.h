@@ -16,6 +16,9 @@
 #include "../../../common/sender.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
+#include "../../input/commands/key_down_command.h"
+#include "../../input/key_action.h"
+#include "../../input/key_binder.h"
 #include "../../render/player_view.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
@@ -24,10 +27,6 @@
 #include "../components/input_box.h"
 #include "../components/label.h"
 #include "../hud/inventory_hotbar.h"
-// #include "../input/commands/move_down_command.h"
-// #include "../input/commands/move_left_command.h"
-// #include "../input/commands/move_right_command.h"
-// #include "../input/commands/move_up_command.h"
 
 #include "screen.h"
 
@@ -36,6 +35,7 @@ private:
     GameState game_state;
     std::unordered_map<std::string, PlayerView> player_views;
     InventoryHotbar hotbar;
+    KeyBinder keybinder;
 
     void updatePlayerViewData();
 

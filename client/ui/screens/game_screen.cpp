@@ -15,7 +15,17 @@ constexpr int HOTBAR_Y = UIConstants::SCREEN_HEIGHT - SLOT_SIZE - BOTTOM_MARGIN;
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(ctx.my_username),
-        hotbar(HOTBAR_X, HOTBAR_Y, ctx.textures, ctx.texts, ctx.item_textures) {
+        hotbar(HOTBAR_X, HOTBAR_Y, ctx.textures, ctx.texts, ctx.item_textures),
+        keybinder(this->ctx) {
+    this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(-1, 0));
+    this->keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(1, 0));
+    this->keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(0, 1));
+    this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(0, -1));
+
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
@@ -81,18 +91,7 @@ void GameScreen::handleResponse(const IParseable& response) {
 }
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
-    // TODO keybinding
-    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_A) {
-        this->ctx.send(std::make_shared<MoveRequest>(game_state.my_username, -1, 0));
-    }
-    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_D) {
-        this->ctx.send(std::make_shared<MoveRequest>(game_state.my_username, 1, 0));
-    }
-    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_S) {
-        this->ctx.send(std::make_shared<MoveRequest>(game_state.my_username, 0, 1));
-    }
-    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_W) {
-        this->ctx.send(std::make_shared<MoveRequest>(game_state.my_username, 0, -1));
-    }
+    if (this->keybinder.handleEvent(event))
+        return true;
     return false;
 }
