@@ -10,17 +10,18 @@
 
 class PlayerStatusResponse: public IParseable {
 public:
-    explicit PlayerStatusResponse(const std::string&& username, uint16_t hp, uint16_t energy);
-    static std::shared_ptr<PlayerStatusResponse> fromProtocol(Protocol& protocol);
-    std::vector<char> parse() override;
-    int16_t getHP() const;
-    int16_t getEnergy() const;
-    const std::string& getUsername() const;
-
-private:
     std::string username;
-    uint16_t hp;
     uint16_t energy;
+    uint16_t hp;
+    std::array<item_t, 9> hotbar;
+    uint8_t selected_slot;
+
+    PlayerStatusResponse(const std::string& username, uint8_t hp, uint8_t energy,
+                         const std::array<item_t, 9>& hotbar, uint8_t slot);
+
+    static std::shared_ptr<PlayerStatusResponse> fromProtocol(Protocol& protocol);
+
+    std::vector<char> parse() override;
 };
 
 #endif

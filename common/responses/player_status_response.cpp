@@ -5,29 +5,46 @@
 #include "../opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-PlayerStatusResponse::PlayerStatusResponse(const std::string&& username, uint16_t hp,
-                                           uint16_t energy):
-        username(std::move(username)), hp(hp), energy(energy) {}
+PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint8_t hp,
+                                           const uint8_t energy,
+                                           const std::array<item_t, 9>& hotbar, const uint8_t slot):
+        username(username), energy(energy), hp(hp), hotbar(hotbar), selected_slot(slot) {}
 
 std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protocol& protocol) {
     auto username = protocol.readString();
-    const uint16_t hp = protocol.readInt16();
-    const uint16_t energy = protocol.readInt16();
-    return std::make_shared<PlayerStatusResponse>(std::move(username), hp, energy);
+    const uint8_t hp = protocol.readByte();
+    const uint8_t energy = protocol.readByte();
+    std::array<item_t, 9> hotbar{};
+
+    // hotbar type-quality-quantity
+    for (auto& i: hotbar) {
+        item_t curr_item{};
+        curr_item.type = static_cast<ItemType>(protocol.readByte());
+        curr_item.quality = static_cast<ItemQuality>(protocol.readByte());
+        curr_item.quantity = protocol.readByte();
+        i = curr_item;
+    }
+
+    uint8_t selected_slot = protocol.readByte();
+
+    return std::make_shared<PlayerStatusResponse>(std::move(username), hp, energy, hotbar,
+                                                  selected_slot);
 }
 
 std::vector<char> PlayerStatusResponse::parse() {
-    auto buff = BufferConstructor(5);
-    buff.writeByte(Opcode::PLAYER_STATUS);
+    auto buff = BufferConstructor(4);  // solo los campos compartidos
     buff.writeInt16(username.size());
     buff.writeString(username);
-    buff.writeInt16(hp);
-    buff.writeInt16(energy);
+
+    buff.writeByte(hp);
+    buff.writeByte(energy);
+
+    for (const auto& item: hotbar) {
+        buff.writeByte(static_cast<uint8_t>(item.type));
+        buff.writeByte(static_cast<uint8_t>(item.quality));
+        buff.writeByte(item.quantity);
+    }
+
+    buff.writeByte(selected_slot);
     return buff.getBuffer();
 }
-
-int16_t PlayerStatusResponse::getEnergy() const { return energy; }
-
-int16_t PlayerStatusResponse::getHP() const { return hp; }
-
-const std::string& PlayerStatusResponse::getUsername() const { return username; }
