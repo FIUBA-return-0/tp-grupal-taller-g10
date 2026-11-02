@@ -1,10 +1,5 @@
 #include "npc_response.h"
 
-#include <utility>
-
-#include "../opcodes.h"
-#include "common/utils/buffer_constructor.h"
-
 NPCResponse::NPCResponse(std::string name, position_t position):
         name(std::move(name)), position(position) {
     this->opcode = Opcode::NPC;
@@ -29,3 +24,5 @@ std::shared_ptr<NPCResponse> NPCResponse::fromProtocol(Protocol& protocol) {
     const int16_t pos_y = protocol.readInt16();
     return std::make_shared<NPCResponse>(std::move(name), position_t{pos_x, pos_y});
 }
+
+void NPCResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

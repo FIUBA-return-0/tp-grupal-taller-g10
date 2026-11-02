@@ -1,0 +1,39 @@
+#include "game_state_visitor.h"
+
+
+GameStateVisitor::GameStateVisitor(GameState& game_state): game_state(game_state) {}
+
+void GameStateVisitor::visit(const PlayerStatusResponse& response) {
+    // TODO agregar lo del inventario/hotbar
+    game_state.updateStatus(response.username, response.hp, response.energy);
+}
+
+void GameStateVisitor::visit(const MoveResponse& response) {
+    updatePlayerPosition(response.getUsername(), response.posX(), response.posY());
+}
+
+void GameStateVisitor::visit(const GameStateResponse& response) {
+    for (const auto& [username, position]: response.players) {
+        updatePlayerPosition(username, position.x, position.y);
+    }
+}
+
+void GameStateVisitor::visit(const StatusResponse&) {
+    // TODO como manejar el estado de la op
+}
+
+void GameStateVisitor::visit(const NPCResponse&) {
+    // TODO como almacenar la información del NPC
+}
+
+void GameStateVisitor::updatePlayerPosition(const std::string& username, int16_t x, int16_t y) {
+    constexpr int CELL_SIZE = 50;
+
+    const PlayerDTO dto{
+            username,
+            static_cast<uint16_t>(x * CELL_SIZE),
+            static_cast<uint16_t>(y * CELL_SIZE),
+    };
+
+    game_state.updatePlayer(dto);
+}

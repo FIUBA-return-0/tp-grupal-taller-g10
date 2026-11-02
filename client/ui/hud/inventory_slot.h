@@ -3,7 +3,7 @@
 
 #include <optional>
 
-#include "../../core/inventory_dto.h"
+#include "../../network/inventory_dto.h"
 #include "../../render/item_texture_map.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_manager.h"

@@ -46,7 +46,8 @@ void Application::run() {
         if (asResponseHandler) {
             std::shared_ptr<IParseable> response;
             while (responses->try_pop(response)) {
-                asResponseHandler->handleResponse(*response);
+                const auto parsed_response = dynamic_pointer_cast<const IResponse>(response);
+                asResponseHandler->handleResponse(*parsed_response);
             }
         }
 

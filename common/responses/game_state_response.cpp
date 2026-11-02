@@ -1,8 +1,5 @@
 #include "game_state_response.h"
 
-#include "common/opcodes.h"
-#include "common/utils/buffer_constructor.h"
-
 GameStateResponse::GameStateResponse(const std::unordered_map<std::string, position_t>& players,
                                      const daytime_t daytime):
         players(players), time(daytime) {}
@@ -50,3 +47,5 @@ std::vector<char> GameStateResponse::parse() {
 
     return buff.getBuffer();
 }
+
+void GameStateResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

@@ -15,6 +15,7 @@ constexpr int HOTBAR_Y = UIConstants::SCREEN_HEIGHT - SLOT_SIZE - BOTTOM_MARGIN;
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(ctx.my_username),
+        response_visitor(game_state),
         hotbar(HOTBAR_X, HOTBAR_Y, ctx.textures, ctx.texts, ctx.item_textures),
         keybinder(this->ctx) {
     this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
@@ -75,20 +76,7 @@ void GameScreen::update(float delta_time) {
 
 IResponseHandler* GameScreen::asResponseHandler() { return this; }
 
-void GameScreen::handleResponse(const IParseable& response) {
-    // TODO doubleDispatch response
-    if (const auto* status = dynamic_cast<const PlayerStatusResponse*>(&response)) {
-        game_state.updateStatus(status->username, status->hp, status->energy);
-        return;
-    }
-    if (const auto* move = dynamic_cast<const MoveResponse*>(&response)) {
-        // TODO change map rendering position to pixels
-        constexpr int CELL_SIZE = 50;
-        const PlayerDTO dto{ctx.my_username, static_cast<uint16_t>(move->posX() * CELL_SIZE),
-                            static_cast<uint16_t>(move->posY() * CELL_SIZE)};
-        game_state.updatePlayer(dto);
-    }
-}
+void GameScreen::handleResponse(const IResponse& response) { response.accept(response_visitor); }
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
     if (this->keybinder.handleEvent(event))
