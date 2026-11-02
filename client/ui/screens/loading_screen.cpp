@@ -13,7 +13,7 @@ LoadingScreen::LoadingScreen(Context& ctx):
                                                                   UIConstants::SCREEN_HEIGHT);
     TextStyle label_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 0)};
     centered_label_layout->addComponent(
-            std::make_unique<Label>(0, 0, "Conectando ...", label_style, this->ctx.texts));
+            std::make_unique<Label>(0, 0, "Connecting...", label_style, this->ctx.texts));
     main_panel->addComponent(std::move(centered_label_layout));
 
     this->addPanel(std::move(main_panel));
@@ -23,7 +23,7 @@ IUpdatable* LoadingScreen::asUpdatable() { return this; }
 
 void LoadingScreen::update(float delta_time) {
     if (!is_connected) {
-        auto status = ctx.pollConnectionStatus();
+        auto status = ctx.updateConnectionStatus();
         if (status == ConnectionStatus::CONNECTED) {
             is_connected = true;
         } else if (status == ConnectionStatus::FAILED ||

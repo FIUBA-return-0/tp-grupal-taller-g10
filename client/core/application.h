@@ -57,7 +57,7 @@ public:
 
     void connect(const std::string& username, const std::string& hostname,
                  const std::string& servname);
-    ConnectionStatus pollConnectionStatus();
+    ConnectionStatus updateConnectionStatus();
     void run();
 };
 

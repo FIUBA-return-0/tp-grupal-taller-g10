@@ -24,17 +24,17 @@ public:
 
     std::function<bool(std::shared_ptr<IParseable>)> send;  // no bloqueante
     std::function<void(const std::string&, const std::string&, const std::string&)> connect;
-    std::function<ConnectionStatus()> pollConnectionStatus;
+    std::function<ConnectionStatus()> updateConnectionStatus;
     std::function<void(ScreenId)> navigate;
 
     Context(std::function<bool(std::shared_ptr<IParseable>)> send,
             std::function<void(const std::string&, const std::string&, const std::string&)> connect,
-            std::function<ConnectionStatus()> pollConnectionStatus,
+            std::function<ConnectionStatus()> updateConnectionStatus,
             std::function<void(ScreenId)> navigate):
             connection_status(ConnectionStatus::IDLE),
             send(send),
             connect(connect),
-            pollConnectionStatus(pollConnectionStatus),
+            updateConnectionStatus(updateConnectionStatus),
             navigate(navigate) {
         should_keep_running = true;
     }

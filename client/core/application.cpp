@@ -8,7 +8,7 @@ Application::Application():
                     return this->requests->try_push(std::move(r));
                 },
                 [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
-                [this]() { return pollConnectionStatus(); },
+                [this]() { return updateConnectionStatus(); },
                 [this](ScreenId id) { screen_manager.requestTransition(id); }),
         screen_manager(ctx),
         responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
@@ -106,9 +106,11 @@ void Application::connect(const std::string& username, const std::string& hostna
     this->ctx.my_username = username;
 }
 
-ConnectionStatus Application::pollConnectionStatus() {
+ConnectionStatus Application::updateConnectionStatus() {
+    if (ctx.connection_status == ConnectionStatus::CONNECTED)
+        return ConnectionStatus::CONNECTED;
     if (!server_connector)
-        return ConnectionStatus::IDLE;
+        return ConnectionStatus::FAILED;
     if (server_connector->getStatus() == ConnectionStatus::CONNECTING)
         return ConnectionStatus::CONNECTING;
 
