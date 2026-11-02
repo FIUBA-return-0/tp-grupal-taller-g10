@@ -14,7 +14,7 @@ constexpr int HOTBAR_Y = UIConstants::SCREEN_HEIGHT - SLOT_SIZE - BOTTOM_MARGIN;
 
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
-        game_state(ctx.my_username),
+        game_state(),
         response_visitor(game_state),
         hotbar(HOTBAR_X, HOTBAR_Y, ctx.textures, ctx.texts, ctx.item_textures),
         keybinder(this->ctx) {

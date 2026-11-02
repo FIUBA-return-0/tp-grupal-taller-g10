@@ -1,6 +1,5 @@
 #include "game_state_visitor.h"
 
-
 GameStateVisitor::GameStateVisitor(GameState& game_state): game_state(game_state) {}
 
 void GameStateVisitor::visit(const PlayerStatusResponse& response) {
@@ -13,6 +12,8 @@ void GameStateVisitor::visit(const MoveResponse& response) {
 }
 
 void GameStateVisitor::visit(const GameStateResponse& response) {
+    game_state.updateTime(response.time);
+
     for (const auto& [username, position]: response.players) {
         updatePlayerPosition(username, position.x, position.y);
     }
