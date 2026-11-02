@@ -3,13 +3,13 @@
 #include <memory>
 #include <vector>
 
+#include "../common/types_temp.h"
 #include "entities/player.h"
-#include "entities/types_temp.h"
 
 
 class Map {
 private:
-    std::vector<std::vector<std::unique_ptr<Player>>> cells;
+    // std::vector<std::vector<std::unique_ptr<Player>>> cells;
 
     static bool can_move(const position_t& new_pos);
 

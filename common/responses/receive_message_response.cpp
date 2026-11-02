@@ -3,7 +3,8 @@
 #include "../opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-ReceiveMessageResponse::ReceiveMessageResponse(std::string& sender, std::string& content):
+ReceiveMessageResponse::ReceiveMessageResponse(const std::string& sender,
+                                               const std::string& content):
         sender(sender), content(content) {
     opcode = static_cast<uint8_t>(Opcode::RECEIVE_MESSAGE);
 }
@@ -23,3 +24,7 @@ std::vector<char> ReceiveMessageResponse::parse() {
     buff.writeString(content);
     return buff.getBuffer();
 }
+
+std::string ReceiveMessageResponse::getSender() const { return sender; }
+
+std::string ReceiveMessageResponse::getContent() const { return content; }

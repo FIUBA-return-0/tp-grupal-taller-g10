@@ -2,8 +2,8 @@
 #define REQUEST_VISITOR_H
 #include <memory>
 
+#include "../common/types_temp.h"
 #include "common/queues_types.h"
-#include "entities/types_temp.h"
 
 class MoveRequest;
 class JoinRequest;

@@ -16,7 +16,7 @@ public:
 
     const std::unordered_map<std::string, PlayerDTO>& getPlayers() const;
     void updatePlayer(const PlayerDTO& dto);
-    void updateStatus(const std::string& username, int16_t hp, int16_t energy);
+    void updateStatus(const std::string& username, uint8_t hp, uint8_t energy);
 };
 
 #endif

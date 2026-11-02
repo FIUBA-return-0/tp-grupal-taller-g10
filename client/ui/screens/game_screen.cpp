@@ -68,7 +68,7 @@ IResponseHandler* GameScreen::asResponseHandler() { return this; }
 void GameScreen::handleResponse(const IParseable& response) {
     // TODO doubleDispatch response
     if (const auto* status = dynamic_cast<const PlayerStatusResponse*>(&response)) {
-        game_state.updateStatus(status->getUsername(), status->getHP(), status->getEnergy());
+        game_state.updateStatus(status->username, status->hp, status->energy);
         return;
     }
     if (const auto* move = dynamic_cast<const MoveResponse*>(&response)) {

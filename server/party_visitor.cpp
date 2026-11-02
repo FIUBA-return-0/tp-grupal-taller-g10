@@ -19,3 +19,5 @@ void PartyVisitor::visit(const JoinRequest& request) {
 }
 
 void PartyVisitor::visit(const MoveRequest& request) { party.move(request); }
+
+void PartyVisitor::visit(const SendMessageRequest& request) { party.sendMessage(request); }

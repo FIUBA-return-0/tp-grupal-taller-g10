@@ -14,7 +14,9 @@
 #include "common/requests/request.h"
 #include "common/requests/send_message_request.h"
 
+#include "game_state.h"
 #include "map.h"
+#include "time_of_day.h"
 
 class PartyVisitor;
 
@@ -25,12 +27,10 @@ private:
     std::unique_ptr<PartyVisitor> party_visitor;
     std::unordered_map<std::string, PlayerPair> senders;
     std::shared_ptr<RecvQueue> recv_queue;
-    bool is_collective(uint8_t opcode);
+    GameState game_state;
 
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
-    Map map;
     int64_t now();
-    Player& get_player(const std::string& username);
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
@@ -38,10 +38,10 @@ public:
 
     std::shared_ptr<RecvQueue> connect(const std::string& username,
                                        const std::shared_ptr<SenderQueue>& user_queue);
-    position_t move(const MoveRequest& movereq);
+
+    void move(const MoveRequest& move_req);
 
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
-    void broadcast_status(const std::string& username);
 
     void sendMessage(const SendMessageRequest& message);
 

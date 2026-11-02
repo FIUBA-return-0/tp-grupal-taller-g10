@@ -4,7 +4,7 @@
 #include "send_message_request.h"
 
 SendMessageRequest::SendMessageRequest(const std::string& sender, const std::string& content,
-                                       const std::string& receiver = ""):
+                                       const std::string& receiver):
         sender(sender), content(content), receiver(receiver) {
     opcode = static_cast<int>(Opcode::SEND_MESSAGE);
 }
