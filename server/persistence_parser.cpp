@@ -1,0 +1,30 @@
+#include "persistence_parser.h"
+
+#include <sys/stat.h>
+
+PersistenceParser::PersistenceParser(): TOMLParser("persistence.toml") {}
+
+std::unordered_map<std::string, std::string> PersistenceParser::parseExistingParties() const {
+    return parseMap<std::string>("existing_parties");
+}
+
+void PersistenceParser::registerParty(const std::string& code, const std::string& party_name) {
+    auto* existing = tbl.get_as<toml::table>("existing_parties");
+    if (!existing) {
+        existing = tbl.insert_or_assign("existing_parties", toml::table{}).first->second.as_table();
+    }
+    existing->insert_or_assign(code, party_name);
+
+    std::ofstream out(path, std::ios::trunc);
+    out << tbl;
+
+    mkdir("parties", 0755);
+
+    const std::string party_path = "parties/" + party_name + ".toml";
+    {
+        std::ofstream party_file(party_path, std::ios::app);
+        if (!party_file) {
+            throw std::runtime_error("could not create " + party_path);
+        }
+    }
+}

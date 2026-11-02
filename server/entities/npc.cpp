@@ -1,9 +1,10 @@
 #include "npc.h"
 
+#include <map>
 #include <stdexcept>
 
-NonPlayableCharacter::NonPlayableCharacter(NPCType type):
-        type(type), attributes(attributesOf(type)) {}
+NonPlayableCharacter::NonPlayableCharacter(NPCType type, const std::map<NPCType, NPCConfig>& npcs):
+        type(type), attributes(attributesOf(type, npcs)) {}
 
 NPCType NonPlayableCharacter::getType() const { return type; }
 

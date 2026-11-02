@@ -31,6 +31,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
              const std::string& player_name):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         recv_queue(recv_queue),
+        configuration(Configuration::getInstance()->getGameConfig()) {
         game_state(2) {
     game_state.addPlayer(player_name);
     senders.try_emplace(player_name, starter_player);
@@ -92,7 +93,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     game_state.addPlayer(username);
     send_npcs(user_queue);
     if (!inserted) {
-        throw std::invalid_argument("Could not connect playher to party");
+        throw std::invalid_argument("Could not connect player to party");
     }
     return recv_queue;
 }
@@ -104,8 +105,7 @@ int64_t Party::now() {
 
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    Configuration* config = Configuration::getInstance();
-    auto npcs = config->getGameConfig().npcs;
+    auto npcs = configuration.npcs;
     for (auto& [npc, npc_info]: npcs) {
         const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
         try {

@@ -7,9 +7,8 @@
 
 // valores hardcodeados, los precios de los productos salen del `.toml`
 
-NPCAttributes attributesOf(NPCType t) {
-    const GameConfig game_config = Configuration::getInstance()->getGameConfig();
-    const NPCConfig& cfg = game_config.npcs.at(t);
+NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs) {
+    const NPCConfig& cfg = npcs.at(t);
 
     Catalog c;
     for (const auto& item: cfg.items) {

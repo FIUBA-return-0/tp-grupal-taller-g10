@@ -1,13 +1,15 @@
 #ifndef NPC_H
 #define NPC_H
 
+#include <map>
 #include <string>
 
+#include "../../common/configuration_structs.h"
 #include "npc_utils/npc_attributes.h"
 
 class NonPlayableCharacter {
 public:
-    explicit NonPlayableCharacter(NPCType type);
+    explicit NonPlayableCharacter(NPCType type, const std::map<NPCType, NPCConfig>& npcs);
 
     NPCType getType() const;
 

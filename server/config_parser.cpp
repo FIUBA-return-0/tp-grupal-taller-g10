@@ -6,7 +6,7 @@
 
 /* TODO: ParseException */
 
-ConfigParser::ConfigParser(const std::string& path): tbl(toml::parse_file(path)) {}
+ConfigParser::ConfigParser(const std::string& path): TOMLParser(path) {}
 
 DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     const std::unordered_map<std::string, DayVelocity> names = {
@@ -29,30 +29,6 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.enemies_config = parseEnemiesConfig();
     cfg.npcs = parseNPCs();
     return cfg;
-}
-
-std::vector<std::string> ConfigParser::parseStringArray(const std::string& path) const {
-    const auto* arr = tbl.at_path(path).as_array();
-    if (!arr) {
-        throw std::runtime_error("Falta '" + path + "' o no es un array en config.toml");
-    }
-
-    std::vector<std::string> result;
-    for (const auto& node: *arr) {
-        auto s = node.value<std::string>();
-        if (!s) {
-            throw std::runtime_error("'" + path + "' debe contener solo strings");
-        }
-        result.push_back(*s);
-    }
-    return result;
-}
-
-std::optional<int> ConfigParser::optionalInt(const std::string& path) const {
-    if (!tbl.at_path(path)) {
-        return std::nullopt;
-    }
-    return require<int>(path);
 }
 
 std::map<NPCType, NPCConfig> ConfigParser::parseNPCs() const {
