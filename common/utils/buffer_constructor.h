@@ -12,6 +12,7 @@ public:
     void writeByte(int8_t value);
     void writeInt16(int16_t value);
     void writeString(const std::string& value);
+    void writeVector(const std::vector<char>& value);
 
     std::vector<char> getBuffer();
 

@@ -29,5 +29,9 @@ void BufferConstructor::writeInt16(const int16_t value) {
 void BufferConstructor::writeString(const std::string& value) {
     buffer.insert(buffer.end(), value.begin(), value.end());
 }
+void BufferConstructor::writeVector(const std::vector<char>& value) {
+    writeString(std::string(value.begin(), value.end()));
+}
+
 
 std::vector<char> BufferConstructor::getBuffer() { return std::move(buffer); }

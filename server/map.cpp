@@ -3,11 +3,11 @@
 #include <utility>
 
 Map::Map() {
-    cells.resize(10);
-
-    for (auto& row: cells) {
-        row.resize(10);
-    }
+    // cells.resize(10);
+    //
+    // for (auto& row: cells) {
+    //     row.resize(10);
+    // }
 }
 
 bool Map::can_move(const position_t& new_pos) {
@@ -21,7 +21,7 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
         return player.position;
     }
 
-    cells[new_pos.y][new_pos.x] = std::move(cells[player.position.y][player.position.x]);
+    // cells[new_pos.y][new_pos.x] = std::move(cells[player.position.y][player.position.x]);
     player.position = new_pos;
     return new_pos;
 }
