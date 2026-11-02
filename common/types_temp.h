@@ -17,4 +17,10 @@ struct item_t {
     ItemQuality quality;
 };
 
+struct daytime_t {
+    uint16_t day;
+    uint8_t hour;
+    uint8_t minute;
+};
+
 #endif

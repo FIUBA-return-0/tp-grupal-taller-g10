@@ -1,5 +1,5 @@
-#ifndef GAME_STATE_H
-#define GAME_STATE_H
+#ifndef GAME_STATE_RESPONSE_H
+#define GAME_STATE_RESPONSE_H
 
 #include <memory>
 #include <string>
@@ -7,25 +7,20 @@
 #include <utility>
 #include <vector>
 
-#include "common/messages/game_state_message.h"
+#include "common/parseable.h"
 #include "common/protocol.h"
+#include "common/types_temp.h"
 
-class GameStateResponse: public GameStateMessage {
+class GameStateResponse: public IParseable {
 public:
-    const std::unordered_map<std::string, std::pair<u_int16_t, u_int16_t>>& getPlayerPositions()
-            const;
-    u_int16_t getOwnHealth() const;
-    u_int16_t getOwnEnergy() const;
-    const std::vector<std::pair<u_int8_t, ItemType>>& getHotbar const;
-    const std::vector<std::pair<u_int8_t, ItemType>>& getInventory const;
+    std::unordered_map<std::string, position_t> players;
+    const daytime_t time;
 
-    GameStateResponse(const std::unordered_map<std::string, std::pair<u_int16_t, u_int16_t>>&
-                              player_positions,
-                      u_int16_t own_health, u_int16_t own_energy,
-                      const std::vector<std::pair<u_int8_t, ItemType>>& hotbar,
-                      const std::vector<std::pair<u_int8_t, ItemType>>& inventory);
-
+    GameStateResponse(const std::unordered_map<std::string, position_t>& players,
+                      daytime_t daytime);
+    std::vector<char> parse() override;
     static std::shared_ptr<GameStateResponse> fromProtocol(Protocol& protocol);
+    ~GameStateResponse() override = default;
 };
 
 #endif

@@ -5,10 +5,9 @@
 #include <string>
 #include <vector>
 
-#include <server/entities/types_temp.h>
-
 #include "../../common/protocol.h"
 #include "../parseable.h"
+#include "common/types_temp.h"
 
 class NPCResponse: public IParseable {
 public:

@@ -1,58 +1,50 @@
 #include "game_state_response.h"
 
-GameStateResponse::GameStateResponse(
-        const std::unordered_map<std::string, std::pair<u_int16_t, u_int16_t>>& player_positions,
-        u_int16_t own_health, u_int16_t own_energy,
-        const std::vector<std::pair<u_int8_t, ItemType>>& hotbar,
-        const std::vector<std::pair<u_int8_t, ItemType>>& inventory):
-        GameStateMessage(player_positions, own_health, own_energy, hotbar, inventory) {}
+#include "common/utils/buffer_constructor.h"
 
-std::shared_ptr<GameStateResponse> fromProtocol(Protocol& protocol) {
-    auto own_health = protocol.readByte();
-    auto own_energy = protocol.readByte();
+GameStateResponse::GameStateResponse(const std::unordered_map<std::string, position_t>& players,
+                                     const daytime_t daytime):
+        players(players), time(daytime) {}
 
-    auto player_positions_len = protocol.readInt16();
-    std::unordered_map<std::string, std::pair<u_int16_t, u_int16_t>> player_positions;
+std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
+    daytime_t time{};
+    time.day = protocol.readInt16();
+    time.hour = protocol.readByte();
+    time.minute = protocol.readByte();
 
-    for (int i = 0; i < player_positions_len; i++) {
+    const uint16_t player_count = protocol.readInt16();
+
+    std::unordered_map<std::string, position_t> player_positions;
+
+    for (int i = 0; i < player_count; i++) {
         auto username = protocol.readString();
-        auto pos_x = protocol.readInt16();
-        auto pos_y = protocol.readInt16();
+        const auto x = protocol.readInt16();
+        const auto y = protocol.readInt16();
 
-        player_positions[username] = {x, y};
+        player_positions[username] = position_t{x, y};
     }
 
-    auto hotbar_len = protocol.readInt16();
-    std::vector<std::pair<u_int8_t, ItemType>> hotbar;
-    for (int i = 0; i < hotbar_len; i++) {
-        auto quantity = protocol.readByte();
-        auto item_type = protocol.readByte();
 
-        hotbar.push_back({quantity, item_type});
+    return std::make_shared<GameStateResponse>(std::move(player_positions), time);
+}
+
+std::vector<char> GameStateResponse::parse() {
+    const size_t tam = 3 + players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
+    auto buff = BufferConstructor(tam);
+
+    // campo del tiempo
+    buff.writeInt16(time.day);
+    buff.writeByte(time.hour);
+    buff.writeByte(time.minute);
+
+    buff.writeInt16(players.size());
+
+    for (const auto& player: players) {
+        buff.writeInt16(player.first.size());
+        buff.writeString(player.first);
+        buff.writeByte(player.second.x);
+        buff.writeByte(player.second.y);
     }
 
-    auto inventory_len = protocol.readInt16();
-    std::vector<std::pair<u_int8_t, ItemType>> inventory;
-    for (int i = 0; i < inventory_len; i++) {
-        auto quantity = protocol.readByte();
-        auto item_type = protocol.readByte();
-
-        inventory.push_back({quantity, item_type});
-    }
-
-    return std::make_shared<GameStateResponse>(std::move(player_positions), own_health, own_energy,
-                                               std::move(hotbar), std::move(inventory));
-}
-
-const std::unordered_map<std::string, std::pair<u_int16_t, u_int16_t>>&
-        GameStateResponse::getPlayerPositions() const {
-    return this->player_positions;
-}
-u_int16_t GameStateResponse::getOwnHealth() const { return this->own_health; }
-u_int16_t GameStateResponse::getOwnEnergy() const { return this->own_energy; }
-const std::vector<std::pair<u_int8_t, ItemType>>& GameStateResponse::getHotbar const {
-    return this->hotbar;
-}
-const std::vector<std::pair<u_int8_t, ItemType>>& GameStateResponse::getInventory const {
-    return this->inventory;
+    return buff.getBuffer();
 }
