@@ -8,12 +8,14 @@
 class MoveRequest;
 class JoinRequest;
 class CreateRequest;
+class SendMessageRequest;
 
 class RequestVisitor {
 public:
     virtual void visit(const CreateRequest& request) = 0;
     virtual void visit(const JoinRequest& request) = 0;
     virtual void visit(const MoveRequest& request) = 0;
+    virtual void visit(const SendMessageRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

@@ -40,3 +40,5 @@ std::string SendMessageRequest::getSender() const { return sender; }
 std::string SendMessageRequest::getContent() const { return content; }
 
 std::string SendMessageRequest::getReceiver() const { return receiver; }
+
+void SendMessageRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }

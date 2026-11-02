@@ -9,8 +9,8 @@ class Player {
 public:
     Player();
     position_t position;
-    uint16_t getHP();
-    uint16_t getEnergy();
+    uint16_t getHP() const;
+    uint16_t getEnergy() const;
 
 private:
     uint16_t current_hp;
