@@ -1,12 +1,38 @@
 #include "player.h"
 
-#include "../configuration.h"
+#include <memory>
 
-Player::Player(): position(position_t{0, 0}), current_hp(100), current_energy(100) {
+#include "../configuration.h"
+#include "common/responses/player_status_response.h"
+Player::Player():
+        position(position_t{0, 0}),
+        current_hp(100),
+        hotbar(std::array<item_t, 9>()),
+        current_energy(100) {
     // current_hp(Configuration::getInstance()->getGameConfig().player_config.default_hp),
     // current_energy(Configuration::getInstance()->getGameConfig().player_config.default_energy) {
 }
 
-uint16_t Player::getHP() { return current_hp; }
 
-uint16_t Player::getEnergy() { return current_energy; }
+// uint8_t Player::getHP() const { return current_hp; }
+//
+// uint8_t Player::getEnergy() const { return current_energy; }
+//
+// const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
+
+std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
+    return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
+                                                  selected_slot);
+}
+
+
+// cppcheck-suppress unusedPrivateFunction
+uint8_t Player::getSelectedSlot() const { return selected_slot; }
+
+// cppcheck-suppress unusedPrivateFunction
+void Player::selectSlot(const uint8_t slot) {
+    if (slot >= 9) {
+        throw std::invalid_argument("can only select slots 0-8");
+    }
+    selected_slot = slot;
+}

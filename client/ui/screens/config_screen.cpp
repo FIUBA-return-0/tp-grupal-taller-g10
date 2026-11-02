@@ -1,6 +1,6 @@
 #include "config_screen.h"
 
-TextStyle input_box_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 0)};
+TextStyle input_box_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
 
 ConfigScreen::ConfigScreen(Context& ctx): Screen(ctx) {
     auto panel =
@@ -16,7 +16,7 @@ ConfigScreen::ConfigScreen(Context& ctx): Screen(ctx) {
     auto username_box_c = std::make_unique<CenteredColumnLayout>(0, 0, 300, 32 + 48);
 
     username_box_c->addComponent(
-            std::make_unique<Label>(0, 0, "¿Cómo te llamamos?", input_box_style, ctx.texts));
+            std::make_unique<Label>(0, 0, "Who are you?", input_box_style, ctx.texts));
 
     auto username_ib_p =
             std::make_unique<InputBox>(0, 0, 300, 48, 20, this->ctx.textures, TextureID::INPUT_BOX,
@@ -28,7 +28,7 @@ ConfigScreen::ConfigScreen(Context& ctx): Screen(ctx) {
     auto hostname_box_c = std::make_unique<CenteredColumnLayout>(0, 0, 300, 32 + 48);
 
     hostname_box_c->addComponent(
-            std::make_unique<Label>(0, 0, "Dominio / IP", input_box_style, ctx.texts));
+            std::make_unique<Label>(0, 0, "Domain / IP", input_box_style, ctx.texts));
 
     auto hostname_ib_p =
             std::make_unique<InputBox>(0, 0, 300, 48, 20, this->ctx.textures, TextureID::INPUT_BOX,
@@ -38,7 +38,7 @@ ConfigScreen::ConfigScreen(Context& ctx): Screen(ctx) {
 
     auto port_box_c = std::make_unique<CenteredColumnLayout>(0, 0, 300, 32 + 48);
 
-    port_box_c->addComponent(std::make_unique<Label>(0, 0, "Puerto", input_box_style, ctx.texts));
+    port_box_c->addComponent(std::make_unique<Label>(0, 0, "Port", input_box_style, ctx.texts));
     auto servname_ib_p =
             std::make_unique<InputBox>(0, 0, 300, 48, 20, this->ctx.textures, TextureID::INPUT_BOX,
                                        this->ctx.texts, input_box_style, nullptr);

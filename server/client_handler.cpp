@@ -9,7 +9,7 @@
 
 ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)),
-        game_monitor(monitor),
+        // game_monitor(monitor),
         sender_queue(std::make_shared<SenderQueue>()),
         receiver(std::make_unique<Receiver>(protocol,
                                             std::make_shared<Queue<std::shared_ptr<IParseable>>>(),

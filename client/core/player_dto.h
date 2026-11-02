@@ -7,7 +7,7 @@
 struct PlayerDTO {
     std::string username;
     uint16_t x{0}, y{0};
-    int16_t hp{0}, energy{0};
+    int8_t hp{0}, energy{0};
 };
 
 #endif

@@ -18,6 +18,8 @@
 #include "../../common/responses/player_status_response.h"
 #include "../../common/utils/response_parser.h"
 #include "../input/event_pumper.h"
+#include "../network/connection_status.h"
+#include "../network/server_connector.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
 #include "../ui/screens/screen.h"
@@ -43,17 +45,19 @@ private:
     std::optional<Protocol> protocol;
     std::unique_ptr<Receiver> receiver;
     std::unique_ptr<Sender> sender;
+    std::unique_ptr<ServerConnector> server_connector;
 
     uint32_t last_ticks;
 
     void loadPreloadedResources();
+    void startNetworkThreads();
 
 public:
     Application();
 
-    void createParty();
     void connect(const std::string& username, const std::string& hostname,
                  const std::string& servname);
+    ConnectionStatus updateConnectionStatus();
     void run();
 };
 

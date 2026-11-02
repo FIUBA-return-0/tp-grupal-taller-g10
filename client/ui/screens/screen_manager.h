@@ -7,6 +7,7 @@
 
 #include "config_screen.h"
 #include "game_screen.h"
+#include "loading_screen.h"
 #include "main_menu.h"
 #include "screen.h"
 #include "screen_id.h"

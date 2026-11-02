@@ -74,6 +74,8 @@ target_compile_options(tp_common PRIVATE ${WARNINGS})
 add_executable(server ${SERVER_FILES})
 target_link_libraries(server PRIVATE tp_common)
 target_compile_options(server PRIVATE ${WARNINGS})
+find_package(tomlplusplus CONFIG REQUIRED)
+target_link_libraries(server PRIVATE tomlplusplus::tomlplusplus)
 
 if (WITH_SDL)
     find_package(SDL2pp REQUIRED)

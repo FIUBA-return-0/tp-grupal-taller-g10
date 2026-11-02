@@ -8,11 +8,13 @@ Application::Application():
                     return this->requests->try_push(std::move(r));
                 },
                 [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
+                [this]() { return updateConnectionStatus(); },
                 [this](ScreenId id) { screen_manager.requestTransition(id); }),
         screen_manager(ctx),
         responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
         requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
-        protocol(std::nullopt) {
+        protocol(std::nullopt),
+        server_connector(nullptr) {
     ctx.should_keep_running = true;
 
     loadPreloadedResources();
@@ -84,7 +86,6 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
     ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
 
-
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }
@@ -94,18 +95,48 @@ void Application::loadPreloadedResources() {
 
 void Application::connect(const std::string& username, const std::string& hostname,
                           const std::string& servname) {
-    if (protocol == std::nullopt) {
-        protocol =
-                Protocol(Socket(hostname.c_str(), servname.c_str()), ResponseParser::fromProtocol);
+    if (ctx.connection_status == ConnectionStatus::CONNECTED ||
+        ctx.connection_status == ConnectionStatus::CONNECTING)
+        return;
 
-        receiver = std::make_unique<Receiver>(protocol.value(), responses, nullptr);
-        sender = std::make_unique<Sender>(protocol.value(), requests);
+    server_connector = make_unique<ServerConnector>(hostname, servname);
+    server_connector->start();
+    ctx.connection_status = ConnectionStatus::CONNECTING;
+    this->ctx.navigate(ScreenId::LOADING_SCREEN);
 
-        receiver->start();
-        sender->start();
+    this->ctx.my_username = username;
+}
 
-        this->ctx.my_username = username;
+ConnectionStatus Application::updateConnectionStatus() {
+    if (ctx.connection_status == ConnectionStatus::CONNECTED)
+        return ConnectionStatus::CONNECTED;
+    if (!server_connector)
+        return ConnectionStatus::FAILED;
+    if (server_connector->getStatus() == ConnectionStatus::CONNECTING)
+        return ConnectionStatus::CONNECTING;
 
-        this->ctx.navigate(ScreenId::MAIN_MENU);
+    server_connector->join();
+    if (server_connector->getStatus() == ConnectionStatus::CONNECTED) {
+        protocol = server_connector->takeProtocol();
+        server_connector.reset();
+
+        ctx.connection_status = ConnectionStatus::CONNECTED;
+
+        startNetworkThreads();
+        return ConnectionStatus::CONNECTED;
+    } else if (server_connector->getStatus() == ConnectionStatus::FAILED) {
+        ctx.connection_status = ConnectionStatus::FAILED;
+        throw std::runtime_error("Error al intentar conectar con el servidor: " +
+                                 server_connector->getError());
     }
+
+    return ConnectionStatus::FAILED;
+}
+
+void Application::startNetworkThreads() {
+    receiver = std::make_unique<Receiver>(protocol.value(), responses, nullptr);
+    sender = std::make_unique<Sender>(protocol.value(), requests);
+
+    receiver->start();
+    sender->start();
 }

@@ -6,10 +6,12 @@
 #include <utility>
 #include <vector>
 
-#include "common/item_type.h"
+// #include "common/item_type.h"
 #include "common/opcodes.h"
 #include "common/parseable.h"
 #include "common/utils/buffer_constructor.h"
+
+class ItemType;
 
 class GameStateMessage: public IParseable {
 protected:

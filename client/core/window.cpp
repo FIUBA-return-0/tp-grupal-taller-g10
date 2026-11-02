@@ -7,8 +7,8 @@ Window::Window(const std::string& title, int width, int height):
                SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_ACCELERATED) {
     renderer.SetLogicalSize(UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
 }
-
 
 void Window::clear() {
     renderer.SetDrawColor(0, 0, 0, 255);
@@ -17,5 +17,4 @@ void Window::clear() {
 
 void Window::present() { renderer.Present(); }
 
-// todo: pasarle el renderer a las texturas...
 SDL2pp::Renderer& Window::getRenderer() { return renderer; }

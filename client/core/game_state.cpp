@@ -17,7 +17,7 @@ void GameState::updatePlayer(const PlayerDTO& dto) {
     }
 }
 
-void GameState::updateStatus(const std::string& username, int16_t hp, int16_t energy) {
+void GameState::updateStatus(const std::string& username, const uint8_t hp, const uint8_t energy) {
     PlayerDTO& dto = players[username];
     dto.username = username;
     dto.hp = hp;
