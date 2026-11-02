@@ -56,6 +56,7 @@ void Party::run() {
 
         for (const auto& p: senders) {
             auto player_status = p.second.second.getCurrentStatus();
+            p.second.first->push(current_state);
             p.second.first->push(player_status);
         }
 

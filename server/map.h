@@ -9,7 +9,7 @@
 
 class Map {
 private:
-    std::vector<std::vector<std::unique_ptr<Player>>> cells;
+    // std::vector<std::vector<std::unique_ptr<Player>>> cells;
 
     static bool can_move(const position_t& new_pos);
 
