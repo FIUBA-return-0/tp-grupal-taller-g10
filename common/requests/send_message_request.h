@@ -1,0 +1,31 @@
+#ifndef SEND_MESSAGE_REQUEST
+#define SEND_MESSAGE_REQUEST
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "../parseable.h"
+#include "common/protocol.h"
+
+#include "request.h"
+
+class SendMessageRequest: public IParseable, public IRequest {
+public:
+    SendMessageRequest(const std::string& sender, const std::string& content,
+                       const std::string& receiver = "");
+    void accept(RequestVisitor& visitor) const override;
+    static std::shared_ptr<SendMessageRequest> fromProtocol(Protocol& protocol);
+    std::vector<char> parse() override;
+
+    std::string getSender();
+    std::string getContent();
+    std::string getReceiver();
+
+private:
+    std::string sender;
+    std::string content;
+    std::string receiver;
+};
+
+#endif
