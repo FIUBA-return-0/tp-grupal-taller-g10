@@ -1,5 +1,6 @@
 #include "game_state_response.h"
 
+#include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
 GameStateResponse::GameStateResponse(const std::unordered_map<std::string, position_t>& players,
@@ -32,6 +33,7 @@ std::vector<char> GameStateResponse::parse() {
     const size_t tam = 3 + players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
     auto buff = BufferConstructor(tam);
 
+    buff.writeByte(static_cast<uint8_t>(Opcode::GAME_STATE));
     // campo del tiempo
     buff.writeInt16(time.day);
     buff.writeByte(time.hour);
@@ -42,8 +44,8 @@ std::vector<char> GameStateResponse::parse() {
     for (const auto& player: players) {
         buff.writeInt16(player.first.size());
         buff.writeString(player.first);
-        buff.writeByte(player.second.x);
-        buff.writeByte(player.second.y);
+        buff.writeInt16(player.second.x);
+        buff.writeInt16(player.second.y);
     }
 
     return buff.getBuffer();

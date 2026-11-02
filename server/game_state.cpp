@@ -24,9 +24,14 @@ void GameState::updateTime() { time.updateTick(); }
 std::shared_ptr<GameStateResponse> GameState::getGameState() {
     return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
 }
+void GameState::addPlayer(const std::string& username) {
+    auto [it, _] = players.try_emplace(username);
+    public_player_info[username] = it->second.position;
+}
 
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
     const position_t pos = map.move_player(p, movereq.offsetX(), movereq.offsetY());
+    public_player_info[movereq.getUsername()] = pos;
     return pos;
 }

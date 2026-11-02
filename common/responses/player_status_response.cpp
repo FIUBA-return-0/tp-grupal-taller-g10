@@ -33,6 +33,8 @@ std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protoco
 
 std::vector<char> PlayerStatusResponse::parse() {
     auto buff = BufferConstructor(4);  // solo los campos compartidos
+
+    buff.writeByte(Opcode::PLAYER_STATUS);
     buff.writeInt16(username.size());
     buff.writeString(username);
 
