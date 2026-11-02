@@ -4,8 +4,8 @@ ScreenManager::ScreenManager(Context& ctx): ctx(ctx) {}
 
 std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
     switch (id) {
-        case ScreenId::CONFIG_SCREEN:
-            return std::make_unique<ConfigScreen>(ctx);
+        case ScreenId::CONNECTION_SCREEN:
+            return std::make_unique<ConnectionScreen>(ctx);
         case ScreenId::LOADING_SCREEN:
             return std::make_unique<LoadingScreen>(ctx);
         case ScreenId::MAIN_MENU:
