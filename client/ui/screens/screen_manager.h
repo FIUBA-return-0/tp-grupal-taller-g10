@@ -5,7 +5,7 @@
 
 #include "../../core/context.h"
 
-#include "config_screen.h"
+#include "connection_screen.h"
 #include "game_screen.h"
 #include "loading_screen.h"
 #include "main_menu.h"

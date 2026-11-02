@@ -26,7 +26,7 @@ void Application::run() {
     const uint8_t TARGET_FPS = 120;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
 
-    screen_manager.requestTransition(ScreenId::CONFIG_SCREEN);
+    screen_manager.requestTransition(ScreenId::CONNECTION_SCREEN);
     screen_manager.update();
 
     while (ctx.should_keep_running) {

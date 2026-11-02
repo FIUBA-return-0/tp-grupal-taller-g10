@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "../../core/context.h"
@@ -15,14 +16,16 @@
 
 #include "screen.h"
 
-class ConfigScreen: public Screen {
+class ConnectionScreen: public Screen {
 private:
     InputBox* username_ib = nullptr;
     InputBox* hostname_ib = nullptr;
     InputBox* servname_ib = nullptr;
 
+    std::unique_ptr<Panel> createFormField(std::string text, InputBox** ib_reference);
+
 public:
-    explicit ConfigScreen(Context& ctx);
+    explicit ConnectionScreen(Context& ctx);
 };
 
 #endif
