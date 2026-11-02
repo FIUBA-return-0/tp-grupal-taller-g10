@@ -1,5 +1,6 @@
 #include "game_monitor.h"
 
+#include <cstdint>
 #include <memory>
 
 #include "common/queues_types.h"
@@ -8,8 +9,8 @@
 
 GameMonitor::GameMonitor():
         persistence(PersistenceParser()), existing_codes(persistence.parseExistingParties()) {
-    for (auto& [it, party_name]: existing_codes) {
-        const auto& [it_party, inserted] = parties.try_emplace(party_name, nullptr);
+    for (const auto& [code, party_name]: existing_codes) {
+        parties.try_emplace(party_name, nullptr);
     }
 }
 
@@ -28,10 +29,15 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
     std::lock_guard<std::mutex> guard(lock);
 
+    std::string new_code = "P" + std::to_string(existing_codes.size() + 1);
+
     auto [it, inserted] = parties.try_emplace(party_name, new_party);
     if (!inserted) {
         throw std::invalid_argument("could not create the party");
     }
+
+    existing_codes.try_emplace(new_code, party_name);
+    persistence.registerParty(new_code, party_name);
 
     new_party->start();
 

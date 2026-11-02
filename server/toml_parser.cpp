@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-TOMLParser::TOMLParser(const std::string& path): tbl(toml::parse_file(path)) {}
+TOMLParser::TOMLParser(const std::string& path): path(path), tbl(toml::parse_file(path)) {}
 
 std::vector<std::string> TOMLParser::parseStringArray(const std::string& path) const {
     const auto* arr = tbl.at_path(path).as_array();

@@ -119,7 +119,6 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 position_t Party::move(const MoveRequest& move) {
-    std::cerr << "[S] move de " << move.getUsername() << std::endl;
     Player& p = get_player(move.getUsername());
     const position_t pos = map.move_player(p, move.offsetX(), move.offsetY());
 
@@ -154,8 +153,7 @@ void Party::broadcast_status(const std::string& username) {
 }
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    Configuration* config = Configuration::getInstance();
-    auto npcs = config->getGameConfig().npcs;
+    auto npcs = configuration.npcs;
     for (auto& [npc, npc_info]: npcs) {
         const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
         try {

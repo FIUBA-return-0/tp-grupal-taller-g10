@@ -30,8 +30,8 @@ public:
 private:
     std::mutex lock;
     std::unordered_map<std::string, std::shared_ptr<Party>> parties;
-    std::unordered_map<std::string, std::string> existing_codes; /* código de partida -> nombre*/
     PersistenceParser persistence;
+    std::unordered_map<std::string, std::string> existing_codes; /* código de partida -> nombre*/
 };
 
 #endif

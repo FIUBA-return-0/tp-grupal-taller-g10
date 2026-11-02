@@ -53,7 +53,7 @@ Application::Application(const std::string& username, bool create_party,
     // TODO harcodeado
     if (!create_party) {
         // join: entra directo a la partida, sin pasar por el menú
-        requests->push(std::make_shared<JoinRequest>("hola", username));
+        requests->push(std::make_shared<JoinRequest>("P1", username));
         in_game = true;
     }
 }

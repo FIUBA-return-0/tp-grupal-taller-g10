@@ -12,6 +12,7 @@ class PersistenceParser: public TOMLParser {
 public:
     PersistenceParser();
     std::unordered_map<std::string, std::string> parseExistingParties() const;
+    void registerParty(const std::string& code, const std::string& party_name);
 };
 
 #endif

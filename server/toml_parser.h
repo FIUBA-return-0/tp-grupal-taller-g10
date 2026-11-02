@@ -12,6 +12,7 @@ public:
     explicit TOMLParser(const std::string& path);
 
 protected:
+    std::string path;
     toml::table tbl;
 
     template <typename T>

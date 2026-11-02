@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <unordered_set>
 
-PartyParser::PartyParser(std::string& party_name): TOMLParser(party_name + std::string(".toml")) {}
+PartyParser::PartyParser(const std::string& path): TOMLParser(path) {}
 
 std::vector<SavedPlayer> PartyParser::parseJoinedPlayers() const {
     std::vector<SavedPlayer> players;
