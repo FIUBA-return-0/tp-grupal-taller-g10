@@ -9,7 +9,6 @@ Window::Window(const std::string& title, int width, int height):
     renderer.SetLogicalSize(UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 }
 
-
 void Window::clear() {
     renderer.SetDrawColor(0, 0, 0, 255);
     renderer.Clear();
@@ -17,5 +16,4 @@ void Window::clear() {
 
 void Window::present() { renderer.Present(); }
 
-// todo: pasarle el renderer a las texturas...
 SDL2pp::Renderer& Window::getRenderer() { return renderer; }
