@@ -31,7 +31,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
              const std::string& player_name):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         recv_queue(recv_queue),
-        configuration(Configuration::getInstance()->getGameConfig()) {
+        configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2) {
     game_state.addPlayer(player_name);
     senders.try_emplace(player_name, starter_player);
