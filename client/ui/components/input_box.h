@@ -49,5 +49,4 @@ public:
     void draw(SDL2pp::Renderer& renderer) override;
 };
 
-
 #endif

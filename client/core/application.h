@@ -6,55 +6,54 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../common/parseable.h"
-#include "../../common/protocol.h"
-#include "../../common/receiver.h"
-#include "../../common/requests/request.h"
-#include "../../common/sender.h"
-#include "../input/commands/move_down_command.h"
-#include "../input/commands/move_left_command.h"
-#include "../input/commands/move_right_command.h"
-#include "../input/commands/move_up_command.h"
+#include "../../common/opcodes.h"
+#include "../../common/requests/create_request.h"
+#include "../../common/requests/join_request.h"
+#include "../../common/requests/move_request.h"
+#include "../../common/responses/move_response.h"
+#include "../../common/responses/player_status_response.h"
+#include "../../common/utils/response_parser.h"
 #include "../input/event_pumper.h"
 #include "../render/player_view.h"
 #include "../render/texture_manager.h"
-#include "../ui/screens/main_menu.h"
 #include "../ui/screens/screen.h"
+#include "../ui/screens/screen_manager.h"
+#include "common/receiver.h"
+#include "common/sender.h"
 
 #include "context.h"
-#include "game_state.h"
 #include "window.h"
 
 class Application {
 private:
     SDL2pp::SDL sdl;
     Window window;
-    Context ctx;
     EventPumper event_pumper;
 
-    GameState game_state;
-    Protocol protocol;
+    Context ctx;
+    ScreenManager screen_manager;
 
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
-    Receiver receiver;
-    Sender sender;
-    std::unordered_map<std::string, PlayerView> player_views;
+
+    std::optional<Protocol> protocol;
+    std::unique_ptr<Receiver> receiver;
+    std::unique_ptr<Sender> sender;
 
     uint32_t last_ticks;
 
-    void updateViews();
-    void handleResponse(GameState& game_state, const IParseable& response);
-    bool in_game = false;
-    void createParty();
+    void loadPreloadedResources();
 
 public:
-    Application(const std::string& username, bool create_party, const std::string& hostname,
-                const std::string& servname);
+    Application();
 
+    void createParty();
+    void connect(const std::string& username, const std::string& hostname,
+                 const std::string& servname);
     void run();
 };
 

@@ -7,12 +7,34 @@ enum class TextureID {
     PLAYER_DOWN,
     PLAYER_LEFT,
     PLAYER_RIGHT,
+    BUTTON_CONNECT,
     BUTTON_EXIT,
     BUTTON_NEW,
     BUTTON_LOAD,
     BUTTON_COOP,
-    INPUT_BOX,       // todo buscar sprite
-    MENU_BACKGROUND  // todo buscar sprite
+    INPUT_BOX,          // TODO arreglar sprite
+    MENU_BACKGROUND,    // TODO arreglar sprite
+    CONFIG_BACKGROUND,  // TODO arreglar sprite
+    HOTBAR_BACKGROUND,
+    PICKAXE,
+    WATERING_CAN,
+    SHOVEL,
+    SWORD,
+    COAL,
+    LAPIS_LAZULI,
+    SILVER,
+    GOLD,
+    STRAWBERRY_SEEDS,
+    SPRING_ONION_SEEDS,
+    POTATO_SEEDS,
+    PUMPKIN_SEEDS,
+    STRAWBERRY,
+    SPRING_ONION,
+    POTATO,
+    PUMPKIN,
+    MILK,
+    EGG,
+    CHEST
 };
 
 #endif

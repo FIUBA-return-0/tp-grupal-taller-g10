@@ -25,5 +25,9 @@ void CenteredLayout::updateLayout() {
         component->setPosition(current_x, current_y);
 
         current_x += component->getWidth() + gap;
+
+        if (Panel* subpanel = dynamic_cast<Panel*>(component.get())) {
+            subpanel->updateLayout();
+        }
     }
 }

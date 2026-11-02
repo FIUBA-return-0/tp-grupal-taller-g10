@@ -2,13 +2,15 @@
 #define LABEL_H
 
 #include <string>
+#include <utility>
 
 #include "../../render/text_manager.h"
+#include "../../render/text_style.h"
+#include "../dimention.h"
 
 #include "ui_component.h"
 
 class Label: public UIComponent {
-
 private:
     std::string text;
     TextStyle style;
@@ -17,6 +19,8 @@ private:
 
 public:
     Label(int x, int y, std::string text, const TextStyle& style, TextManager& texts);
+
+    void setText(std::string&& new_text);
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

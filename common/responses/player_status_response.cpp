@@ -30,4 +30,4 @@ int16_t PlayerStatusResponse::getEnergy() const { return energy; }
 
 int16_t PlayerStatusResponse::getHP() const { return hp; }
 
-std::string PlayerStatusResponse::getUsername() const { return username; }
+const std::string& PlayerStatusResponse::getUsername() const { return username; }

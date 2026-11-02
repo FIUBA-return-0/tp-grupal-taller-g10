@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../../common/requests/create_request.h"
+#include "../../../common/requests/join_request.h"
 #include "../../core/context.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
@@ -17,8 +19,6 @@
 
 class MainMenu: public Screen {
 private:
-    std::function<void()> on_new_game;
-
     void newGame();
     void loadGame();
     void coop();
@@ -27,7 +27,7 @@ private:
     std::unique_ptr<Button> makeButton(TextureID texture, std::function<void()> on_click);
 
 public:
-    MainMenu(Context& ctx, std::function<void()> on_new_game);
+    explicit MainMenu(Context& ctx);
 };
 
 #endif

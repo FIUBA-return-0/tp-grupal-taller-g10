@@ -1,7 +1,6 @@
 #include "main_menu.h"
 
-MainMenu::MainMenu(Context& ctx, std::function<void()> on_new_game):
-        Screen(ctx), on_new_game(std::move(on_new_game)) {
+MainMenu::MainMenu(Context& ctx): Screen(ctx) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
@@ -26,14 +25,18 @@ MainMenu::MainMenu(Context& ctx, std::function<void()> on_new_game):
 
 void MainMenu::exitGame() { ctx.should_keep_running = false; }
 
-// TODO
-void MainMenu::newGame() { on_new_game(); }
+void MainMenu::newGame() {
+    // TODO PARTY NAME
+    if (ctx.send(std::make_shared<CreateRequest>("party", ctx.my_username))) {
+        ctx.navigate(ScreenId::GAME_SCREEN);
+    }
+}
 
+// TODO
 void MainMenu::loadGame() { std::cout << "load game" << std::endl; }
 
-
-void MainMenu::coop() { std::cout << "co-op" << std::endl; }
 // TODO
+void MainMenu::coop() { std::cout << "co-op" << std::endl; }
 
 std::unique_ptr<Button> MainMenu::makeButton(TextureID texture_id, std::function<void()> on_click) {
     return std::make_unique<Button>(0, 0, UIConstants::BUTTON_WIDTH, UIConstants::BUTTON_HEIGHT,

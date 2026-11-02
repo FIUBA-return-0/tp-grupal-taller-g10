@@ -10,8 +10,6 @@ NPCResponse::NPCResponse(std::string name, position_t position):
     this->opcode = Opcode::NPC;
 }
 
-std::string NPCResponse::getName() { return name; }
-
 position_t NPCResponse::getPosition() { return position; }
 
 std::vector<char> NPCResponse::parse() {
@@ -23,6 +21,7 @@ std::vector<char> NPCResponse::parse() {
     buff.writeInt16(position.y);
     return buff.getBuffer();
 }
+const std::string& NPCResponse::getName() const { return name; }
 
 std::shared_ptr<NPCResponse> NPCResponse::fromProtocol(Protocol& protocol) {
     auto name = protocol.readString();

@@ -15,7 +15,7 @@ public:
     explicit NPCResponse(std::string name, position_t position);
     static std::shared_ptr<NPCResponse> fromProtocol(Protocol& protocol);
     std::vector<char> parse() override;
-    std::string getName();
+    const std::string& getName() const;
     position_t getPosition();
 
 private:

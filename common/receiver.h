@@ -25,8 +25,8 @@ public:
     // Receiver(const Receiver&) = delete;
     // Receiver& operator=(const Receiver&) = delete;
 
-    Receiver(Receiver&& other) = delete;
-    Receiver& operator=(Receiver&& other) = delete;
+    // Receiver(Receiver&& other) = delete;
+    // Receiver& operator=(Receiver&& other) = delete;
 };
 
 #endif

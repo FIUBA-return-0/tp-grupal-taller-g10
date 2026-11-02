@@ -17,7 +17,6 @@
 #include "map.h"
 #include "party_parser.h"
 
-
 class PartyVisitor;
 
 using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;
@@ -40,7 +39,7 @@ public:
 
     std::shared_ptr<RecvQueue> connect(const std::string& username,
                                        const std::shared_ptr<SenderQueue>& user_queue);
-    position_t move(const MoveRequest& move);
+    position_t move(const MoveRequest& movereq);
 
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
     void broadcast_status(const std::string& username);
