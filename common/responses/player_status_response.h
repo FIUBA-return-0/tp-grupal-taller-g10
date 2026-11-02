@@ -11,8 +11,8 @@
 class PlayerStatusResponse: public IParseable {
 public:
     std::string username;
-    uint16_t energy;
-    uint16_t hp;
+    uint8_t energy;
+    uint8_t hp;
     std::array<item_t, 9> hotbar;
     uint8_t selected_slot;
 

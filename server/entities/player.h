@@ -1,22 +1,26 @@
 #ifndef PLAYER_H
 #define PLAYER_H
-
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "../../common/types_temp.h"
 
+
+class PlayerStatusResponse;
+
 class Player {
 public:
     Player();
-    uint8_t getHP() const;
-    uint8_t getEnergy() const;
-    const std::array<item_t, 9>& getHotbar() const;
+    // uint8_t getHP() const;
+    // uint8_t getEnergy() const;
+    // const std::array<item_t, 9>& getHotbar() const;
     position_t position;
-    std::vector<char> parse(bool for_public) const;
     uint8_t selected_slot = 0;
+
+    std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
 
 private:
     // cppcheck-suppress unusedPrivateFunction

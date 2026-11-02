@@ -22,9 +22,9 @@ class GameState {
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
     Map map;
-    Player& getPlayer(const std::string& username);
 
 public:
+    Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
     void updateTime();
     std::shared_ptr<GameStateResponse> getGameState();
