@@ -22,7 +22,7 @@ private:
     Label quantity_label;
 
 public:
-    InventorySlot(int x, int y, int size, TextureManager& textures, TextManager& texts,
+    InventorySlot(int x, int y, TextureManager& textures, TextManager& texts,
                   const ItemTextureMap& item_textures);
 
     void updateData(const SlotDTO& new_slot, bool is_selected);

@@ -3,20 +3,21 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 
 #include "../../core/inventory_dto.h"
 #include "../../render/item_texture_map.h"
-#include "../components/centered_layout.h"
+#include "../components/ui_component.h"
 
 #include "inventory_slot.h"
 
-class InventoryHotbar: public CenteredLayout {
+class InventoryHotbar: public UIComponent {
 private:
-    std::array<InventorySlot*, INVENTORY_SLOTS> slots{};
+    std::array<std::unique_ptr<InventorySlot>, INVENTORY_SLOTS> slots{};
     Image background_image;
 
 public:
-    InventoryHotbar(int x, int y, int slot_size, TextureManager& textures, TextManager& texts,
+    InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,
                     const ItemTextureMap& item_textures);
 
     void updateSlots(const InventoryDTO& inventory, std::uint8_t selected_slot);

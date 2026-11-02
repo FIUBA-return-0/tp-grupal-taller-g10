@@ -15,7 +15,7 @@ constexpr int HOTBAR_Y = UIConstants::SCREEN_HEIGHT - SLOT_SIZE - BOTTOM_MARGIN;
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(ctx.my_username),
-        hotbar(HOTBAR_X, HOTBAR_Y, SLOT_SIZE, ctx.textures, ctx.texts, ctx.item_textures) {
+        hotbar(HOTBAR_X, HOTBAR_Y, ctx.textures, ctx.texts, ctx.item_textures) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
@@ -25,7 +25,7 @@ GameScreen::GameScreen(Context& ctx):
             PlayerView(ctx.my_username, TextureID::PLAYER_STATIC, {ctx.my_username, 1, 1}));
 
     InventoryDTO test_inventory{};
-    hotbar.updateSlots(test_inventory, 0);
+    hotbar.updateSlots(test_inventory, 8);
     this->addPanel(std::move(panel));
 }
 

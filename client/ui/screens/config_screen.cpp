@@ -1,6 +1,6 @@
 #include "config_screen.h"
 
-TextStyle input_box_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 0)};
+TextStyle input_box_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
 
 ConfigScreen::ConfigScreen(Context& ctx): Screen(ctx) {
     auto panel =
