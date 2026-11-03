@@ -7,7 +7,7 @@
                 "/usr/include/SDL2",
                 "/usr/local/include"
             ],
-            "compilerPath": "/usr/bin/g++",
+            "compilerPath": "/usr/bin/g++-14",
             "cppStandard": "c++20"
         }
     ],

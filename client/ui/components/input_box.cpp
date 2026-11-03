@@ -2,7 +2,7 @@
 
 namespace {
 constexpr int MIN_VISIBLE_WIDTH = 0;
-static constexpr int PADDING = 8;
+static constexpr int PADDING = 18;
 static constexpr int CURSOR_WIDTH = 2;
 static constexpr uint32_t CURSOR_BLINK_MS = 500;
 }  // namespace
@@ -44,7 +44,7 @@ void InputBox::eraseLastChar() {
 bool InputBox::handleEvent(const SDL_Event& event) {
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
         setFocus(isMouseOver(event.button.x, event.button.y));
-        return this->focused;
+        return false;  // lo necesitan ver otros input boxs para perder el foco
     }
 
     if (!this->focused)

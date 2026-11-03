@@ -24,6 +24,7 @@
 #include "../../ui/constants.h"
 #include "../components/button.h"
 #include "../components/centered_column_layout.h"
+#include "../components/centered_layout.h"
 #include "../components/image.h"
 #include "../components/input_box.h"
 #include "../components/label.h"
@@ -35,12 +36,15 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     GameStateVisitor response_visitor;
-    std::unordered_map<std::string, PlayerView> player_views;
-    InventoryHotbar hotbar;
+    std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     Label clock_label;
     KeyBinder keybinder;
 
+    InventoryHotbar* hotbar_p;
+
     void updatePlayerViewData();
+
+    void addHotbarPanel();
 
 public:
     explicit GameScreen(Context& ctx);

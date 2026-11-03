@@ -6,18 +6,25 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
     panel->addComponent(std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH,
                                                 UIConstants::SCREEN_HEIGHT,
-                                                TextureID::MENU_BACKGROUND, ctx.textures));
+                                                TextureID::MAIN_MENU_BACKGROUND, ctx.textures));
 
-    auto bottom_buttons = std::make_unique<CenteredLayout>(
-            UIConstants::BOTTOM_BAR_X, UIConstants::BOTTOM_BAR_Y, UIConstants::BOTTOM_BAR_WIDTH,
-            UIConstants::BOTTOM_BAR_HEIGHT);
+    auto centered_components = std::make_unique<CenteredColumnLayout>(
+            0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+
+    centered_components->addComponent(
+            std::make_unique<Image>(0, 0, 1200, 400, TextureID::LOGO_BIG, ctx.textures));
+
+    auto bottom_buttons = std::make_unique<CenteredGappedRowLayout>(
+            0, 0, UIConstants::SCREEN_WIDTH, UIConstants::BUTTON_HEIGHT, 155);
 
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_NEW, [this]() { newGame(); }));
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_LOAD, [this]() { loadGame(); }));
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_COOP, [this]() { coop(); }));
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_EXIT, [this]() { exitGame(); }));
 
-    panel->addComponent(std::move(bottom_buttons));
+    centered_components->addComponent(std::move(bottom_buttons));
+
+    panel->addComponent(std::move(centered_components));
 
     this->addPanel(std::move(panel));
 }

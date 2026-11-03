@@ -4,16 +4,37 @@
 #include <memory>
 #include <utility>
 
+namespace {
+constexpr int WIDTH = 882;
+constexpr int HEIGHT = 115;
+constexpr int TOP_GAP = 23;
+constexpr int LEFT_GAP = 23;
+constexpr int INNER_GAP = 10;
+}  // namespace
+
 InventoryHotbar::InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,
                                  const ItemTextureMap& item_textures):
-        UIComponent(x, y, 46, 36),
-        background_image(x, y, 502, 67, TextureID::HOTBAR_BACKGROUND, textures) {
+        UIComponent(x, y, WIDTH, HEIGHT),
+        background_image(x, y, WIDTH, HEIGHT, TextureID::HOTBAR_BACKGROUND, textures) {
 
-    background_image.setPosition(x, y);
     for (std::size_t i = 0; i < INVENTORY_SLOTS; i++) {
-        slots[i] = std::make_unique<InventorySlot>(x + ((this->width + 7) * i) + 13 + 3, y + 13 + 3,
-                                                   textures, texts, item_textures);
+        slots[i] = std::make_unique<InventorySlot>(0, 0, textures, texts, item_textures);
     }
+
+    updateChildrenPositions(x, y);
+}
+
+void InventoryHotbar::updateChildrenPositions(int x, int y) {
+    background_image.setPosition(x, y);
+
+    for (std::size_t i = 0; i < INVENTORY_SLOTS; i++) {
+        slots[i]->setPosition(x + ((slots[i]->getWidth() + INNER_GAP) * i) + LEFT_GAP, y + TOP_GAP);
+    }
+}
+
+void InventoryHotbar::setPosition(int x, int y) {
+    UIComponent::setPosition(x, y);
+    this->updateChildrenPositions(x, y);
 }
 
 void InventoryHotbar::updateSlots(const InventoryDTO& inventory, std::uint8_t selected_slot) {

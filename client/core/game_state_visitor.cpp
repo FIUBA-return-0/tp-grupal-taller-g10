@@ -28,12 +28,13 @@ void GameStateVisitor::visit(const NPCResponse&) {
 }
 
 void GameStateVisitor::updatePlayerPosition(const std::string& username, int16_t x, int16_t y) {
-    constexpr int CELL_SIZE = 50;
+    // TODO TEMP reemplazado por camera
+    constexpr int CELL_SIZE = 95;
 
     const PlayerDTO dto{
             username,
-            static_cast<uint16_t>(x * CELL_SIZE),
-            static_cast<uint16_t>(y * CELL_SIZE),
+            static_cast<uint16_t>((x)*CELL_SIZE + 487),
+            static_cast<uint16_t>((y + 1) * CELL_SIZE),
     };
 
     game_state.updatePlayer(dto);

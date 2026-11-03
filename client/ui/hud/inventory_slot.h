@@ -21,9 +21,13 @@ private:
     std::optional<Image> item_image;
     Label quantity_label;
 
+    void updateLabelPosition();
+
 public:
     InventorySlot(int x, int y, TextureManager& textures, TextManager& texts,
                   const ItemTextureMap& item_textures);
+
+    void setPosition(int x, int y) override;
 
     void updateData(const SlotDTO& new_slot, bool is_selected);
 

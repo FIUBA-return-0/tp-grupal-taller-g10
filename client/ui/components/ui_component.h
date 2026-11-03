@@ -18,13 +18,15 @@ public:
 
     int getHeight() const;
 
-    void setPosition(int x, int y);
+    virtual void setPosition(int x, int y);
 
     bool isMouseOver(int pos_mouse_x, int pos_mouse_y);
 
     bool handleEvent(const SDL_Event&) override { return false; }
 
     UIComponent(int x, int y, int width, int height);
+
+    ~UIComponent() override = default;
 };
 
 #endif

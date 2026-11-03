@@ -5,9 +5,9 @@ LoadingScreen::LoadingScreen(Context& ctx):
     auto main_panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
-    main_panel->addComponent(std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH,
-                                                     UIConstants::SCREEN_HEIGHT,
-                                                     TextureID::CONFIG_BACKGROUND, ctx.textures));
+    main_panel->addComponent(
+            std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT,
+                                    TextureID::CONNECTION_SCREEN_BACKGROUND, ctx.textures));
 
     auto centered_label_layout = std::make_unique<CenteredLayout>(0, 0, UIConstants::SCREEN_WIDTH,
                                                                   UIConstants::SCREEN_HEIGHT);

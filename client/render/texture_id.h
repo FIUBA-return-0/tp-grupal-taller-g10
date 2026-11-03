@@ -12,9 +12,10 @@ enum class TextureID {
     BUTTON_NEW,
     BUTTON_LOAD,
     BUTTON_COOP,
-    INPUT_BOX,          // TODO arreglar sprite
-    MENU_BACKGROUND,    // TODO arreglar sprite
-    CONFIG_BACKGROUND,  // TODO arreglar sprite
+    INPUT_BOX,
+    MAIN_MENU_BACKGROUND,
+    LOGO_BIG,
+    CONNECTION_SCREEN_BACKGROUND,
     HOTBAR_BACKGROUND,
     PICKAXE,
     WATERING_CAN,
