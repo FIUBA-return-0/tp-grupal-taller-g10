@@ -24,7 +24,3 @@ std::vector<char> ReceiveMessageResponse::parse() {
     buff.writeString(content);
     return buff.getBuffer();
 }
-
-std::string ReceiveMessageResponse::getSender() const { return sender; }
-
-std::string ReceiveMessageResponse::getContent() const { return content; }
