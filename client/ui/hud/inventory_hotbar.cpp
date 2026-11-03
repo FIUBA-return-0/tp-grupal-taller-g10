@@ -5,11 +5,11 @@
 #include <utility>
 
 namespace {
-constexpr int WIDTH = 882;
-constexpr int HEIGHT = 115;
-constexpr int TOP_GAP = 23;
-constexpr int LEFT_GAP = 23;
-constexpr int INNER_GAP = 10;
+constexpr int WIDTH = 676;
+constexpr int HEIGHT = 88;
+constexpr int TOP_GAP = 18;
+constexpr int LEFT_GAP = 18;
+constexpr int INNER_GAP = 8;
 }  // namespace
 
 InventoryHotbar::InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,

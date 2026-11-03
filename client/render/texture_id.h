@@ -2,7 +2,6 @@
 #define SPRITE_TYPE_H
 
 enum class TextureID {
-    PLAYER_STATIC,
     PLAYER_UP,
     PLAYER_DOWN,
     PLAYER_LEFT,

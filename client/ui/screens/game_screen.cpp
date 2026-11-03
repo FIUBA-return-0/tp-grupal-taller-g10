@@ -5,12 +5,8 @@
 // TODO ver el namespace con estas constantes
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
-
-constexpr float PLAYER_SCALE = 2.5;
-constexpr int PLAYER_SPRITE_WIDTH = 28;
-constexpr int PLAYER_SPRITE_HEIGHT = 56;
-constexpr int PLAYER_WIDTH = PLAYER_SPRITE_WIDTH * PLAYER_SCALE;
-constexpr int PLAYER_HEIGHT = PLAYER_SPRITE_HEIGHT * PLAYER_SCALE;
+constexpr int PLAYER_WIDTH = 64;
+constexpr int PLAYER_HEIGHT = 128;
 }  // namespace
 
 void GameScreen::addHotbarPanel() {
@@ -44,13 +40,11 @@ GameScreen::GameScreen(Context& ctx):
 
     addHotbarPanel();
 
-    // InventoryDTO test_inventory{};
-    // test_inventory.slots[0].type = ItemType::PICKAXE;
-    // test_inventory.slots[0].quantity = 3;
-
-    // test_inventory.slots[3].type = ItemType::PICKAXE;
-    // test_inventory.slots[3].quantity = 10;
-    // hotbar_p->updateSlots(test_inventory, 3);
+    InventoryDTO test_inventory{};
+    test_inventory.slots[0].type = ItemType::PICKAXE;
+    test_inventory.slots[1].type = ItemType::SHOVEL;
+    test_inventory.slots[2].type = ItemType::SWORD;
+    hotbar_p->updateSlots(test_inventory, 0);
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
@@ -68,7 +62,7 @@ void GameScreen::updatePlayerViewData() {
 
         if (it == player_views.end()) {
             player_views.emplace(id, std::move(std::make_unique<PlayerView>(
-                                             ctx.textures, id, TextureID::PLAYER_STATIC, dto,
+                                             ctx.textures, id, TextureID::PLAYER_DOWN, dto,
                                              PLAYER_WIDTH, PLAYER_HEIGHT)));
         } else {
             it->second->updateFromDTO(dto);

@@ -21,13 +21,13 @@ private:
     float current_x, current_y;
     float target_x, target_y;
 
-    TextureID texture_id;
+    TextureID facing;
 
     uint8_t current_frame = 0;
     float animation_timer = 0.0f;
 
 public:
-    PlayerView(TextureManager& texture_manager, std::string username, TextureID texture_id,
+    PlayerView(TextureManager& texture_manager, std::string username, TextureID facing,
                const PlayerDTO& dto, int width, int height);
     void updateFromDTO(const PlayerDTO& dto);
     void update(float delta_time) override;
