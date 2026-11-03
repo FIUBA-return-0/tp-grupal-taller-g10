@@ -3,9 +3,10 @@
 #include <string>
 
 namespace {
-constexpr int WIDTH = 84;
-constexpr int HEIGHT = 69;
+constexpr int WIDTH = 64;
+constexpr int HEIGHT = 52;
 constexpr int LABEL_PADDING = 5;
+constexpr int ITEM_SIZE = 39;
 }  // namespace
 
 InventorySlot::InventorySlot(int x, int y, TextureManager& textures, TextManager& texts,
@@ -46,8 +47,8 @@ void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
         item_image->setTextureID(texture_id.value());
 
     } else {
-        item_image.emplace(x + (WIDTH - HEIGHT + 20) / 2, y + 10, HEIGHT - 20, HEIGHT - 20,
-                           texture_id.value(), textures);
+        item_image.emplace(x + (WIDTH - ITEM_SIZE) / 2, y + (HEIGHT - ITEM_SIZE) / 2, ITEM_SIZE,
+                           ITEM_SIZE, texture_id.value(), textures);
     }
 }
 

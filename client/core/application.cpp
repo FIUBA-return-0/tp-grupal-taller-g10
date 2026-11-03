@@ -72,11 +72,10 @@ void Application::run() {
 void Application::loadPreloadedResources() {
     auto& renderer = this->window.getRenderer();
 
-    ctx.textures.load(renderer, TextureID::PLAYER_STATIC, "assets/player_INMOBILE.png");
-    ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player_DOWN.png", 32, 56, 4);
-    ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player_UP.png", 28, 56, 4);
-    ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
-    ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player_down.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player_up.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_left.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_right.png", 64, 128, 4);
 
     ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
     ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
@@ -91,6 +90,9 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
 
     ctx.textures.load(renderer, TextureID::PICKAXE, "assets/pickaxe.png");
+    ctx.textures.load(renderer, TextureID::SHOVEL, "assets/shovel.png");
+    ctx.textures.load(renderer, TextureID::SWORD, "assets/sword.png");
+
 
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
