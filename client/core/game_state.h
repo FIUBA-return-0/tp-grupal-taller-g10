@@ -5,18 +5,26 @@
 #include <string>
 #include <unordered_map>
 
+#include "../../common/types_temp.h"
 #include "../network/player_dto.h"
 
 class GameState {
-public:
+private:
     std::unordered_map<std::string, PlayerDTO> players;
-    std::string my_username;
+    daytime_t game_time;
 
-    explicit GameState(const std::string& my_username);
+public:
+    GameState();
+
+    void updatePlayer(const PlayerDTO& dto);
+
+    void updateStatus(const std::string& username, uint8_t hp, uint8_t energy);
+
+    void updateTime(const daytime_t& new_time);
 
     const std::unordered_map<std::string, PlayerDTO>& getPlayers() const;
-    void updatePlayer(const PlayerDTO& dto);
-    void updateStatus(const std::string& username, uint8_t hp, uint8_t energy);
+
+    const daytime_t& getTime() const;
 };
 
 #endif

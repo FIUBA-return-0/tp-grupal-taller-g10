@@ -37,6 +37,7 @@ private:
     GameStateVisitor response_visitor;
     std::unordered_map<std::string, PlayerView> player_views;
     InventoryHotbar hotbar;
+    Label clock_label;
     KeyBinder keybinder;
 
     void updatePlayerViewData();

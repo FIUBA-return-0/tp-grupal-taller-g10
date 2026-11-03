@@ -45,13 +45,15 @@ void Party::run() {
     int64_t tick = 0;
 
     while (should_keep_running() && !senders.empty()) {
-        //* cambiar a trypop
-        const auto msg = recv_queue->pop();
 
-        if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
-            try {
-                req->accept(*party_visitor);
-            } catch (const std::exception&) {}
+        std::shared_ptr<IParseable> msg;
+
+        while (recv_queue->try_pop(msg)) {
+            if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
+                try {
+                    req->accept(*party_visitor);
+                } catch (const std::exception&) {}
+            }
         }
 
         const auto current_state = game_state.getGameState();

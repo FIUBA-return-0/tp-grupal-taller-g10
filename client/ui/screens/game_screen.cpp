@@ -1,5 +1,7 @@
 #include "game_screen.h"
 
+#include <format>
+
 // TODO ver el namespace con estas constantes
 namespace {
 constexpr int SLOT_SIZE = 56;
@@ -14,9 +16,10 @@ constexpr int HOTBAR_Y = UIConstants::SCREEN_HEIGHT - SLOT_SIZE - BOTTOM_MARGIN;
 
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
-        game_state(ctx.my_username),
+        game_state(),
         response_visitor(game_state),
         hotbar(HOTBAR_X, HOTBAR_Y, ctx.textures, ctx.texts, ctx.item_textures),
+        clock_label(620, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         keybinder(this->ctx) {
     this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
                                     std::make_unique<KeyDownCommand>(-1, 0));
@@ -49,6 +52,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
         view.render(renderer, ctx.textures);
     }
     hotbar.draw(renderer);
+    clock_label.draw(renderer);
 }
 
 void GameScreen::updatePlayerViewData() {
@@ -72,6 +76,9 @@ void GameScreen::update(float delta_time) {
     for (auto& [id, view]: player_views) {
         view.update(delta_time, ctx.textures);
     }
+
+    const auto& time = game_state.getTime();
+    clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
 }
 
 IResponseHandler* GameScreen::asResponseHandler() { return this; }

@@ -1,10 +1,12 @@
 #include "game_state.h"
 
-GameState::GameState(const std::string& my_username): my_username(my_username) {}
+namespace {
+constexpr uint16_t INITIAL_DAY = 1;
+constexpr uint8_t INITIAL_HOUR = 6;
+constexpr uint8_t INITIAL_MINUTE = 0;
+};  // namespace
 
-const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const {
-    return this->players;
-}
+GameState::GameState(): game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE} {}
 
 void GameState::updatePlayer(const PlayerDTO& dto) {
     auto it = this->players.find(dto.username);
@@ -22,4 +24,12 @@ void GameState::updateStatus(const std::string& username, const uint8_t hp, cons
     dto.username = username;
     dto.hp = hp;
     dto.energy = energy;
+}
+
+void GameState::updateTime(const daytime_t& new_time) { game_time = new_time; }
+
+const daytime_t& GameState::getTime() const { return this->game_time; }
+
+const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const {
+    return this->players;
 }
