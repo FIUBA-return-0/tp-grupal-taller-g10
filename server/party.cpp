@@ -16,6 +16,7 @@
 #include "common/responses/move_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/player_status_response.h"
+#include "common/responses/receive_message_response.h"
 
 #include "configuration.h"
 #include "party_visitor.h"
@@ -112,4 +113,24 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
     }
+}
+
+void Party::sendMessage(const SendMessageRequest& message) {
+    const auto res = std::make_shared<ReceiveMessageResponse>(message.sender, message.content);
+    const std::string& message_receiver = message.receiver;
+    if (message_receiver.empty()) { /*si el mensaje no tiene receiver, se lo envío a todos*/
+        for (auto& [name, pair]: senders) {
+            try {
+                pair.first->push(res);
+            } catch (const ClosedQueue&) {}
+        }
+        return;
+    }
+    auto it = senders.find(message.receiver);
+    if (it == senders.end()) { /*si el receiver no existe, to do: le mando error al sender*/
+        return;
+    }
+    try {
+        it->second.first->push(res);
+    } catch (const ClosedQueue&) {}
 }

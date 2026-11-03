@@ -13,6 +13,7 @@
 #include "common/queues_types.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
+#include "common/requests/send_message_request.h"
 
 #include "game_state.h"
 #include "map.h"
@@ -45,6 +46,8 @@ public:
     void move(const MoveRequest& move_req);
 
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
+
+    void sendMessage(const SendMessageRequest& message);
 
     ~Party() override;
     void run() override;

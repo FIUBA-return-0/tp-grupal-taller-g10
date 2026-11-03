@@ -16,6 +16,7 @@ public:
     void visit(const CreateRequest& request) override;
     void visit(const JoinRequest& request) override;
     void visit(const MoveRequest& request) override;
+    void visit(const SendMessageRequest& request) override;
 };
 
 #endif
