@@ -57,6 +57,7 @@ public:
 
     void connect(const std::string& username, const std::string& hostname,
                  const std::string& servname);
+    void setStartScreen(ScreenId screen_id);
     ConnectionStatus updateConnectionStatus();
     void run();
 };

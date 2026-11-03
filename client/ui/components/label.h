@@ -17,6 +17,8 @@ private:
 
     TextManager& text_texture;
 
+    void updateDimentions();
+
 public:
     Label(int x, int y, std::string text, const TextStyle& style, TextManager& texts);
 

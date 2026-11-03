@@ -2,7 +2,7 @@
 
 Application::Application():
         sdl(SDL_INIT_VIDEO),
-        window("Stardew Valley", 800, 600),
+        window("Return 0; Valley", UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         ctx(
                 [this](std::shared_ptr<IParseable> r) {
                     return this->requests->try_push(std::move(r));
@@ -22,12 +22,13 @@ Application::Application():
     last_ticks = SDL_GetTicks();
 }
 
+void Application::setStartScreen(ScreenId screen_id) {
+    screen_manager.requestTransition(screen_id);
+}
+
 void Application::run() {
     const uint8_t TARGET_FPS = 120;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
-
-    screen_manager.requestTransition(ScreenId::CONNECTION_SCREEN);
-    screen_manager.update();
 
     while (ctx.should_keep_running) {
         const uint32_t frame_start = SDL_GetTicks();
@@ -77,8 +78,9 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_LEFT.png", 30, 56, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_RIGHT.png", 30, 54, 4);
 
-    ctx.textures.load(renderer, TextureID::MENU_BACKGROUND, "assets/main_menu.png");
-    ctx.textures.load(renderer, TextureID::CONFIG_BACKGROUND, "assets/config_screen.png");
+    ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
+    ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
+                      "assets/connection_screen_background.png");
     ctx.textures.load(renderer, TextureID::INPUT_BOX, "assets/input_box.png");
     ctx.textures.load(renderer, TextureID::BUTTON_CONNECT, "assets/button_connect.png");
     ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/button_new.png");
@@ -86,12 +88,16 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
     ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
+    ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
+
+    ctx.textures.load(renderer, TextureID::PICKAXE, "assets/pickaxe.png");
 
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }
 
-    ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 24);
+    ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 35);
+    ctx.texts.loadFont(FontID::SLOT, "assets/fira_code_bold.ttf", 23);
 }
 
 void Application::connect(const std::string& username, const std::string& hostname,
