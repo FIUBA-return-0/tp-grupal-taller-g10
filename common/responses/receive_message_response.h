@@ -10,15 +10,18 @@
 
 class ReceiveMessageResponse: public IParseable {
 public:
-    ReceiveMessageResponse(const std::string& sender, const std::string& content);
-    static std::shared_ptr<ReceiveMessageResponse> fromProtocol(Protocol& proto);
-    std::vector<char> parse() override;
-    std::string getSender() const;
-    std::string getContent() const;
-
-private:
     std::string sender;
     std::string content;
+    
+    ReceiveMessageResponse(const std::string& sender, const std::string& content);
+    
+    static std::shared_ptr<ReceiveMessageResponse> fromProtocol(Protocol& proto);
+    
+    std::vector<char> parse() override;
+    
+    std::string getSender() const;
+    
+    std::string getContent() const;
 };
 
 #endif
