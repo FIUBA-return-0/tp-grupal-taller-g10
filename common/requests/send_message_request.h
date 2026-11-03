@@ -13,20 +13,24 @@
 
 class SendMessageRequest: public IParseable, public IRequest {
 public:
-    SendMessageRequest(const std::string& sender, const std::string& content,
-                       const std::string& receiver = "");
-    void accept(RequestVisitor& visitor) const override;
-    static std::shared_ptr<SendMessageRequest> fromProtocol(Protocol& protocol);
-    std::vector<char> parse() override;
-
-    std::string getSender() const;
-    std::string getContent() const;
-    std::string getReceiver() const;
-
-private:
     std::string sender;
     std::string content;
     std::string receiver;
+
+    SendMessageRequest(const std::string& sender, const std::string& content,
+                       const std::string& receiver = "");
+    
+    void accept(RequestVisitor& visitor) const override;
+    
+    static std::shared_ptr<SendMessageRequest> fromProtocol(Protocol& protocol);
+    
+    std::vector<char> parse() override;
+
+    std::string getSender() const;
+    
+    std::string getContent() const;
+    
+    std::string getReceiver() const;
 };
 
 #endif
