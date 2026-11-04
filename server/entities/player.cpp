@@ -20,6 +20,8 @@ Player::Player():
 //
 // const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
 
+void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
+
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
     return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
                                                   selected_slot);

@@ -19,7 +19,7 @@ public:
     // const std::array<item_t, 9>& getHotbar() const;
     position_t position;
     uint8_t selected_slot = 0;
-
+    void fillHotbar(const std::array<item_t, 9>& hbar);
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
 
 private:
