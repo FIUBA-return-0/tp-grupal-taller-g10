@@ -61,9 +61,9 @@ void GameScreen::updatePlayerViewData() {
         auto it = player_views.find(id);
 
         if (it == player_views.end()) {
-            player_views.emplace(id, std::move(std::make_unique<PlayerView>(
-                                             ctx.textures, id, TextureID::PLAYER_DOWN, dto,
-                                             PLAYER_WIDTH, PLAYER_HEIGHT)));
+            player_views.emplace(
+                    id, std::make_unique<PlayerView>(ctx.textures, id, TextureID::PLAYER_DOWN, dto,
+                                                     PLAYER_WIDTH, PLAYER_HEIGHT));
         } else {
             it->second->updateFromDTO(dto);
         }

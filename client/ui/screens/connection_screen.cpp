@@ -33,9 +33,9 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx) {
     centered_form->addComponent(
             std::make_unique<Image>(0, 0, 750, 250, TextureID::LOGO_BIG, ctx.textures));
 
-    centered_form->addComponent(std::move(createFormField("Who are you?", &this->username_ib)));
-    centered_form->addComponent(std::move(createFormField("Domain / IP", &this->hostname_ib)));
-    centered_form->addComponent(std::move(createFormField("Port", &this->servname_ib)));
+    centered_form->addComponent(createFormField("Who are you?", &this->username_ib));
+    centered_form->addComponent(createFormField("Domain / IP", &this->hostname_ib));
+    centered_form->addComponent(createFormField("Port", &this->servname_ib));
 
     centered_form->addComponent(std::make_unique<Button>(
             0, 0, 227, 100, ctx.textures, TextureID::BUTTON_CONNECT, [this]() {
