@@ -64,10 +64,9 @@ void Party::run() {
         }
 
         game_state.updateTime();
-        if (++frames_since_call >= 420) {
+        if (++frames_since_call >= 210) {
             frames_since_call = 0;
             game_state.updatePlayerStatus();
-            std::cout << "le bajo 10 al jugador" << std::endl;
         }
         sleep_and_calc_next_it(t1, tick);
     }

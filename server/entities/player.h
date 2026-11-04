@@ -14,6 +14,7 @@ class PlayerStatusResponse;
 class Player {
 public:
     explicit Player(const std::string& username);
+    uint8_t getEnergy() const;
     // uint8_t getHP() const;
     // uint8_t getEnergy() const;
     // const std::array<item_t, 9>& getHotbar() const;

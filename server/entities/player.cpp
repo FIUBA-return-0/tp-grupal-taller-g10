@@ -1,5 +1,6 @@
 #include "player.h"
 
+#include <iostream>
 #include <memory>
 
 #include "../configuration.h"
@@ -18,7 +19,7 @@ Player::Player(const std::string& username):
 
 // uint8_t Player::getHP() const { return current_hp; }
 //
-// uint8_t Player::getEnergy() const { return current_energy; }
+uint8_t Player::getEnergy() const { return current_energy; }
 //
 // const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
 
