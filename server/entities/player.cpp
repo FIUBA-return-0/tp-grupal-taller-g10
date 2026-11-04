@@ -4,9 +4,11 @@
 
 #include "../configuration.h"
 #include "common/responses/player_status_response.h"
-Player::Player():
+Player::Player(const std::string& username):
         position(position_t{0, 0}),
+        status(PlayerState::ALIVE),
         current_hp(100),
+        username(username),
         hotbar(std::array<item_t, 9>()),
         current_energy(100) {
     // current_hp(Configuration::getInstance()->getGameConfig().player_config.default_hp),
@@ -27,6 +29,7 @@ std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
                                                   selected_slot);
 }
 
+void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }

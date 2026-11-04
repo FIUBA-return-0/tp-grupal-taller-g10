@@ -90,7 +90,7 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    auto new_player = Player();
+    auto new_player = Player(username);
     auto it1 = senders.find(username);
 
     if (it1 == senders.end()) {
@@ -98,7 +98,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     }
 
     //! ponerun mutex
-    auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
+    auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player(username)));
     // aca deberia fillHotbar con lo que esta en el configFile.
     // meter un vector vacío en el chat history.
     game_state.addPlayer(username);

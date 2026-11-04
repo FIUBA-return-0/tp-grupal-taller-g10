@@ -26,7 +26,7 @@ std::shared_ptr<GameStateResponse> GameState::getGameState() {
     return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
 }
 void GameState::addPlayer(const std::string& username) {
-    auto [it, _] = players.try_emplace(username);
+    auto [it, _] = players.try_emplace(username, Player(username));
     public_player_info[username] = it->second.position;
 }
 

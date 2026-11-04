@@ -24,7 +24,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
      */
     auto recv_queue = std::make_shared<RecvQueue>();  // cliente -> servidor
 
-    auto pair = PlayerPair(player_queue, Player());
+    auto pair = PlayerPair(player_queue, Player(username));
     auto new_party = std::make_shared<Party>(recv_queue, pair, username);
 
     std::lock_guard<std::mutex> guard(lock);
@@ -57,7 +57,7 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
     auto party_it = parties.find(code);
     if (!party_it->second) {
         auto recv_queue = std::make_shared<RecvQueue>();
-        auto pair = PlayerPair(player_queue, Player());
+        auto pair = PlayerPair(player_queue, Player(username));
         auto new_party = std::make_shared<Party>(recv_queue, pair, username);
         party_it->second = new_party;
         new_party->start();
