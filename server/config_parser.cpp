@@ -28,6 +28,7 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.player_config = parsePlayerConfig();
     cfg.enemies_config = parseEnemiesConfig();
     cfg.npcs = parseNPCs();
+    cfg.initial_kit = parseStringArray("global_config.initial_kit");
     return cfg;
 }
 

@@ -45,6 +45,7 @@ struct GameConfig {
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
+    std::vector<std::string> initial_kit;
 };
 
 #endif
