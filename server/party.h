@@ -22,12 +22,12 @@
 
 class PartyVisitor;
 
-using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;
+// using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;
 
 class Party: public Thread {
 private:
     std::unique_ptr<PartyVisitor> party_visitor;
-    std::unordered_map<std::string, PlayerPair> senders;
+    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
     std::shared_ptr<RecvQueue> recv_queue;
     bool is_collective(uint8_t opcode);
     GameConfig configuration;
@@ -37,7 +37,7 @@ private:
     int64_t now();
 
 public:
-    Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
+    Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
           const std::string& player_name);
 
     std::shared_ptr<RecvQueue> connect(const std::string& username,
