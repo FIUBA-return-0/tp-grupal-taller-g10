@@ -34,28 +34,34 @@ GameConfig ConfigParser::parseGameConfig() const {
     return cfg;
 }
 
-std::vector<item_t> ConfigParser::parseInitialKit() const {
-    const std::unordered_map<std::string, ItemType> KIT_NAME_TO_TYPE = {
+std::array<item_t, 9> ConfigParser::parseInitialKit() const {
+    static const std::unordered_map<std::string, ItemType> KIT_NAME_TO_TYPE = {
             {"pickaxe", ItemType::PICKAXE}, {"watering pot", ItemType::WATERING_CAN},
             {"shovel", ItemType::SHOVEL},   {"sword", ItemType::SWORD},
             {"bed", ItemType::BED},
     };
-    std::vector<item_t> res;
+
+    std::array<item_t, 9> res{};  // inicializado en cero
+    size_t index = 0;
+
     for (const auto& name: parseStringArray("global_config.initial_kit")) {
+        if (index >= res.size())
+            throw std::runtime_error("initial_kit tiene más de 9 ítems");
+
         auto typeIt = KIT_NAME_TO_TYPE.find(name);
         if (typeIt == KIT_NAME_TO_TYPE.end())
             throw std::runtime_error("Item desconocido en initial_kit: '" + name + "'");
 
-        auto quality = tbl["global_config"]["initial_kit_states"][name].template value<int>();
+        auto quality = tbl["global_config"]["initial_kit_states"][name].value<int>();
         if (!quality || *quality < 0 || *quality > static_cast<int>(ItemQuality::PERFECT))
             throw std::runtime_error("Calidad faltante o fuera de rango para '" + name +
                                      "' en initial_kit_states");
 
-        item_t item;
+        item_t item{};
         item.type = typeIt->second;
         item.quality = static_cast<ItemQuality>(*quality);
         item.quantity = 1;
-        res.push_back(item);
+        res[index++] = item;
     }
     return res;
 }

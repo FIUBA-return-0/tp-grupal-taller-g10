@@ -1,6 +1,7 @@
 #ifndef CONFIG_PARSER_H
 #define CONFIG_PARSER_H
 
+#include <array>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -24,7 +25,7 @@ public:
 
 private:
     DayVelocity parseDayVelocity(const std::string& s) const;
-    std::vector<item_t> ConfigParser::parseInitialKit() const;
+    std::array<item_t, 9> parseInitialKit() const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
     Enemy parseEnemy(const std::string& s) const;

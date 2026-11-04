@@ -4,7 +4,6 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
-#include <variant>
 
 #include <sys/socket.h>
 #include <unistd.h>
@@ -101,6 +100,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
     // aca deberia fillHotbar con lo que esta en el configFile.
+    // meter un vector vacío en el chat history.
     game_state.addPlayer(username);
     send_npcs(user_queue);
     if (!inserted) {

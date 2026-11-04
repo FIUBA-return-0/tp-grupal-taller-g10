@@ -1,6 +1,7 @@
 #ifndef CONFIGURATION_STRUCTS_H
 #define CONFIGURATION_STRUCTS_H
 
+#include <array>
 #include <map>
 #include <string>
 #include <unordered_set>
@@ -10,6 +11,7 @@
 #include "../server/entities/npc_utils/npc_attributes.h"
 
 #include "item_type.h"
+#include "types_temp.h"
 
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
 
@@ -47,7 +49,7 @@ struct GameConfig {
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
-    std::vector<item_t> initial_kit;
+    std::array<item_t, 9> initial_kit;
 };
 
 #endif

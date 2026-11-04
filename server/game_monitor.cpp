@@ -10,7 +10,7 @@
 GameMonitor::GameMonitor():
         persistence(PersistenceParser()), existing_codes(persistence.parseExistingParties()) {
     for (const auto& [code, party_name]: existing_codes) {
-        parties.try_emplace(party_name, nullptr);
+        parties.try_emplace(code, nullptr);
     }
 }
 
@@ -37,7 +37,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     }
 
     existing_codes.try_emplace(new_code, party_name);
-    persistence.registerParty(new_code, new_code);
+    persistence.registerParty(new_code, party_name);
 
     new_party->start();
 
