@@ -22,6 +22,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return NPCResponse::fromProtocol(protocol);
         case Opcode::GAME_STATE:
             return GameStateResponse::fromProtocol(protocol);
+        case Opcode::OPEN_CHAT:
+            return OpenChatResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }
