@@ -15,8 +15,9 @@
 #include "../components/input_box.h"
 #include "../components/label.h"
 #include "../components/ui_component.h"
+#include "../i_focusable.h"
 
-class ChatView: public UIComponent {
+class ChatView: public UIComponent, public IFocusable {
 private:
     CenteredGappedColumnLayout chat_components_container;
     Label* chat_history_label_p;
@@ -35,6 +36,9 @@ public:
     void draw(SDL2pp::Renderer& renderer) override;
 
     bool handleEvent(const SDL_Event& event) override;
+
+    void getFocus() override;
+    void looseFocus() override;
 };
 
 #endif

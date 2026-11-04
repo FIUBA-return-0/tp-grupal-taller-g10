@@ -65,3 +65,6 @@ bool ChatView::handleEvent(const SDL_Event& event) {
         return true;
     return false;
 }
+
+void ChatView::getFocus() {}
+void ChatView::looseFocus() {}

@@ -17,6 +17,7 @@
 #include "../../core/context.h"
 #include "../../core/game_state.h"
 #include "../../core/game_state_visitor.h"
+#include "../../input/commands/callback_command.h"
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
 #include "../../input/key_binder.h"
@@ -28,9 +29,11 @@
 #include "../components/image.h"
 #include "../components/input_box.h"
 #include "../components/label.h"
+#include "../focus_manager.h"
 #include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
 #include "../hud/status_bar.h"
+#include "../i_focusable.h"
 
 #include "screen.h"
 
@@ -41,16 +44,22 @@ private:
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     Label clock_label;
     KeyBinder keybinder;
+    FocusManager focusManager;
 
     StatusBar health_bar;
     StatusBar energy_bar;
 
+    ChatView* chat_p;
     InventoryHotbar* hotbar_p;
 
     void updatePlayerViewData();
 
     void addHotbarPanel();
     void addChatPanel();
+
+    void openChat();
+    void closeChat();
+    void toogleChat();
 
 public:
     explicit GameScreen(Context& ctx);

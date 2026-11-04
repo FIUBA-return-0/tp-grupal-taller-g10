@@ -34,7 +34,7 @@ void LobbyVisitor::visit(const SendMessageRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.sender);
 }
 
-void LobbyVisitor::visit(const OpenChatRequest& request) {
+void LobbyVisitor::visit(const OpenChatRequest&) {
     // TODO
 }
 

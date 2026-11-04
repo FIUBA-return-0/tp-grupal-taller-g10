@@ -45,6 +45,9 @@ void GameScreen::addChatPanel() {
             [this](std::shared_ptr<SendMessageRequest> req) { return ctx.send(req); },
             ctx.my_username);
 
+    chat->setVisible(false);
+    this->chat_p = chat.get();
+
     auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
                                          CHAT_HEIGHT);
     panel->addComponent(std::move(chat));
@@ -70,6 +73,8 @@ GameScreen::GameScreen(Context& ctx):
                                     std::make_unique<KeyDownCommand>(0, 1));
     this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
                                     std::make_unique<KeyDownCommand>(0, -1));
+    this->keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
+                                    std::make_unique<CallbackCommand>([this]() { toogleChat(); }));
 
     addHotbarPanel();
     addChatPanel();
@@ -79,6 +84,8 @@ GameScreen::GameScreen(Context& ctx):
     test_inventory.slots[1].type = ItemType::SHOVEL;
     test_inventory.slots[2].type = ItemType::SWORD;
     hotbar_p->updateSlots(test_inventory, 0);
+
+    this->focusManager.transitionFocus(&keybinder, &keybinder);
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
@@ -131,10 +138,26 @@ IResponseHandler* GameScreen::asResponseHandler() { return this; }
 void GameScreen::handleResponse(const IResponse& response) { response.accept(response_visitor); }
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
-    if (Screen::handleEvent(event))
+    if (focusManager.handleEvent(event))
         return true;
 
-    if (this->keybinder.handleEvent(event))
+    if (Screen::handleEvent(event))  // buttons, etc. TODO change
         return true;
     return false;
+}
+
+void GameScreen::openChat() {
+    this->chat_p->setVisible(true);
+    this->focusManager.transitionFocus(chat_p, chat_p);
+}
+void GameScreen::closeChat() {
+    this->chat_p->setVisible(false);
+    this->focusManager.transitionFocus(&keybinder, &keybinder);
+}
+
+void GameScreen::toogleChat() {
+    if (this->chat_p->isVisible())
+        this->closeChat();
+    else
+        this->openChat();
 }

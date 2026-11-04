@@ -10,12 +10,14 @@
 #include <SDL.h>
 
 #include "../core/context.h"
+#include "../ui/i_focusable.h"
 
 #include "command.h"
 #include "i_event_handler.h"
 #include "key_action.h"
 
-class KeyBinder: public IEventHandler {
+// TODO wrapearlo, no debería ser "focusable", no es UI
+class KeyBinder: public IEventHandler, public IFocusable {
 private:
     std::unordered_map<SDL_Scancode, std::unique_ptr<Command>> registered_key_down_commands;
     std::unordered_map<SDL_Scancode, std::unique_ptr<Command>> registered_key_up_commands;
@@ -27,6 +29,9 @@ public:
                          std::unique_ptr<Command> command);
 
     bool handleEvent(const SDL_Event& event) override;
+
+    void getFocus() override;
+    void looseFocus() override;
 };
 
 #endif

@@ -26,7 +26,8 @@ void Panel::setPosition(int new_x, int new_y) {
 
 void Panel::draw(SDL2pp::Renderer& renderer) {
     for (auto& child: children) {
-        child->draw(renderer);
+        if (child->isVisible())
+            child->draw(renderer);
     }
 }
 
