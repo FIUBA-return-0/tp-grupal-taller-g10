@@ -33,9 +33,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2) {
-    starter_player.second.fillHotbar(configuration.initial_kit);
     game_state.addPlayer(player_name);
-    senders.try_emplace(player_name, std::move(starter_player));
+    senders.try_emplace(player_name, starter_player);
 }
 
 Party::~Party() = default;
@@ -91,18 +90,22 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    Player new_player;
-    new_player.fillHotbar(configuration.initial_kit);
+    auto new_player = Player();
+    auto it1 = senders.find(username);
+
+    if (it1 == senders.end()) {
+        new_player.fillHotbar(configuration.initial_kit);
+    }
 
     //! ponerun mutex
-    auto [it, inserted] =
-            senders.try_emplace(username, PlayerPair(user_queue, std::move(new_player)));
+    auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
+    // aca deberia fillHotbar con lo que esta en el configFile.
+    // meter un vector vacío en el chat history.
+    game_state.addPlayer(username);
+    send_npcs(user_queue);
     if (!inserted) {
         throw std::invalid_argument("Could not connect player to party");
     }
-
-    game_state.addPlayer(username);
-    send_npcs(user_queue);
     return recv_queue;
 }
 
