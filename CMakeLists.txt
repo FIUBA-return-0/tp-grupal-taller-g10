@@ -69,13 +69,21 @@ file(GLOB_RECURSE CLIENT_FILES CONFIGURE_DEPENDS client/*.cpp client/*.h)
 add_library(tp_common STATIC ${COMMON_FILES})
 target_include_directories(tp_common PUBLIC ${CMAKE_SOURCE_DIR})
 target_compile_options(tp_common PRIVATE ${WARNINGS})
+find_package(tomlplusplus CONFIG REQUIRED)
+target_link_libraries(tp_common PUBLIC tomlplusplus::tomlplusplus)
 
 #agrega ejecutable para el servidor, le da las librerias que tiene que usar y las opcioens de compilacion
 add_executable(server ${SERVER_FILES})
 target_link_libraries(server PRIVATE tp_common)
 target_compile_options(server PRIVATE ${WARNINGS})
-find_package(tomlplusplus CONFIG REQUIRED)
-target_link_libraries(server PRIVATE tomlplusplus::tomlplusplus)
+
+add_custom_command(TARGET server POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            ${CMAKE_SOURCE_DIR}/server/persistence.toml
+            ${CMAKE_SOURCE_DIR}/server/config.toml
+            $<TARGET_FILE_DIR:server>
+
+)
 
 if (WITH_SDL)
     find_package(SDL2pp REQUIRED)
