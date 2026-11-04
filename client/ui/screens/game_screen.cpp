@@ -7,6 +7,20 @@ namespace {
 constexpr int BOTTOM_MARGIN = 20;
 constexpr int PLAYER_WIDTH = 64;
 constexpr int PLAYER_HEIGHT = 128;
+
+// TODO ver donde dejar esto (UIConstants¿?)
+constexpr int BAR_WIDTH = 48;
+constexpr int BAR_HEIGHT = 228;
+constexpr int BAR_GAP = 10;
+constexpr int RIGHT_MARGIN = 20;
+
+constexpr uint8_t MAX_HP = 100;
+constexpr uint8_t MAX_ENERGY = 100;
+
+constexpr int ENERGY_BAR_X = UIConstants::SCREEN_WIDTH - BAR_WIDTH - RIGHT_MARGIN;
+constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
+constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
+// TODO ver donde dejar esto (UIConstants¿?)
 }  // namespace
 
 void GameScreen::addHotbarPanel() {
@@ -28,7 +42,11 @@ GameScreen::GameScreen(Context& ctx):
         game_state(),
         response_visitor(game_state),
         clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
-        keybinder(this->ctx) {
+        keybinder(this->ctx),
+        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::HEALTH_BAR, MAX_HP,
+                   ctx.textures),
+        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::ENERGY_BAR, MAX_ENERGY,
+                   ctx.textures) {
     this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
                                     std::make_unique<KeyDownCommand>(-1, 0));
     this->keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
@@ -54,6 +72,8 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
 
     Screen::draw(renderer);
     clock_label.draw(renderer);
+    health_bar.draw(renderer);
+    energy_bar.draw(renderer);
 }
 
 void GameScreen::updatePlayerViewData() {

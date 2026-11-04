@@ -77,6 +77,11 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_left.png", 64, 128, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_right.png", 64, 128, 4);
 
+    ctx.textures.load(renderer, TextureID::NPC_PIERRE, "assets/npc_pierre.png");
+    ctx.textures.load(renderer, TextureID::NPC_CLINT, "assets/npc_clint.png");
+    ctx.textures.load(renderer, TextureID::NPC_MARNIE, "assets/npc_marnie.png");
+    ctx.textures.load(renderer, TextureID::NPC_ROBIN, "assets/npc_robin.png");
+
     ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
     ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
                       "assets/connection_screen_background.png");
@@ -88,6 +93,8 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
     ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
     ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
+    ctx.textures.load(renderer, TextureID::HEALTH_BAR, "assets/health_bar.png");
+    ctx.textures.load(renderer, TextureID::ENERGY_BAR, "assets/energy_bar.png");
 
     ctx.textures.load(renderer, TextureID::PICKAXE, "assets/pickaxe.png");
     ctx.textures.load(renderer, TextureID::SHOVEL, "assets/shovel.png");
