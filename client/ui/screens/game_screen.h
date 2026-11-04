@@ -29,6 +29,7 @@
 #include "../components/input_box.h"
 #include "../components/label.h"
 #include "../hud/inventory_hotbar.h"
+#include "../hud/status_bar.h"
 
 #include "screen.h"
 
@@ -39,6 +40,9 @@ private:
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     Label clock_label;
     KeyBinder keybinder;
+
+    StatusBar health_bar;
+    StatusBar energy_bar;
 
     InventoryHotbar* hotbar_p;
 

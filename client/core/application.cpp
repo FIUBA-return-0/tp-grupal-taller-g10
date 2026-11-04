@@ -88,6 +88,8 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
     ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
     ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
+    ctx.textures.load(renderer, TextureID::HEALTH_BAR, "assets/health_bar.png");
+    ctx.textures.load(renderer, TextureID::ENERGY_BAR, "assets/energy_bar.png");
 
     ctx.textures.load(renderer, TextureID::PICKAXE, "assets/pickaxe.png");
     ctx.textures.load(renderer, TextureID::SHOVEL, "assets/shovel.png");
