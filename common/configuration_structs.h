@@ -9,6 +9,8 @@
 #include "../server/entities/npc_utils/category.h"
 #include "../server/entities/npc_utils/npc_attributes.h"
 
+#include "item_type.h"
+
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
 
 enum class Enemy { skeleton = 0, orc = 1, vampire = 2, skull = 3 };
@@ -45,7 +47,7 @@ struct GameConfig {
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
-    std::vector<std::string> initial_kit;
+    std::vector<item_t> initial_kit;
 };
 
 #endif

@@ -34,7 +34,8 @@ enum class ItemType : uint8_t {
     EGG,
 
     //* structures
-    CHEST
+    CHEST,
+    BED
 };
 
 enum class ItemQuality : uint8_t { BASE = 0, GOOD, EXCELLENT, INCREDIBLE, PERFECT };

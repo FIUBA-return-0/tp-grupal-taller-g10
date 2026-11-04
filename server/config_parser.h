@@ -11,6 +11,7 @@
 #include <toml++/toml.hpp>
 
 #include "../common/configuration_structs.h"
+#include "../common/types_temp.h"
 #include "entities/npc_utils/npc_attributes.h"
 
 #include "toml_parser.h"
@@ -23,6 +24,7 @@ public:
 
 private:
     DayVelocity parseDayVelocity(const std::string& s) const;
+    std::vector<item_t> ConfigParser::parseInitialKit() const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
     Enemy parseEnemy(const std::string& s) const;
