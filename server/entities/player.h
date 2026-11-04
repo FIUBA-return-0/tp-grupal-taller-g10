@@ -13,7 +13,8 @@ class PlayerStatusResponse;
 
 class Player {
 public:
-    Player();
+    explicit Player(const std::string& username);
+    uint8_t getEnergy() const;
     // uint8_t getHP() const;
     // uint8_t getEnergy() const;
     // const std::array<item_t, 9>& getHotbar() const;
@@ -21,8 +22,12 @@ public:
     uint8_t selected_slot = 0;
     void fillHotbar(const std::array<item_t, 9>& hbar);
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
+    void setEnergy(int8_t diff);
+    PlayerState getState() const;
 
 private:
+    void setState(PlayerState new_state);
+    PlayerState status;
     // cppcheck-suppress unusedPrivateFunction
     uint8_t getSelectedSlot() const;
     // cppcheck-suppress unusedPrivateFunction

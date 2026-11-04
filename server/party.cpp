@@ -1,6 +1,7 @@
 #include "party.h"
 
 #include <chrono>
+#include <ranges>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -27,14 +28,14 @@ using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
-Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
-             const std::string& player_name):
+Party::Party(std::shared_ptr<RecvQueue> recv_queue,
+             std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2) {
     game_state.addPlayer(player_name);
-    senders.try_emplace(player_name, starter_player);
+    senders.try_emplace(player_name, starter_player_queue);
 }
 
 Party::~Party() = default;
@@ -42,7 +43,7 @@ Party::~Party() = default;
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
-
+    int frames_since_call = 0;
     while (should_keep_running() && !senders.empty()) {
 
         std::shared_ptr<IParseable> msg;
@@ -56,14 +57,18 @@ void Party::run() {
         }
 
         const auto current_state = game_state.getGameState();
-
-        for (const auto& p: senders) {
-            auto player_status = p.second.second.getCurrentStatus();
-            p.second.first->push(current_state);
-            p.second.first->push(player_status);
+        if (++frames_since_call >= 210) {
+            frames_since_call = 0;
+            game_state.updatePlayerStatus();
+        }
+        for (const auto& [player_usr, player_queue]: senders) {
+            auto player_status = game_state.getPlayer(player_usr).getCurrentStatus();
+            player_queue->push(current_state);
+            player_queue->push(player_status);
         }
 
         game_state.updateTime();
+
         sleep_and_calc_next_it(t1, tick);
     }
 }
@@ -90,15 +95,16 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    auto new_player = Player();
+    // esto es temporal, por que cuando sale un jugador no se lo saca
     auto it1 = senders.find(username);
 
     if (it1 == senders.end()) {
-        new_player.fillHotbar(configuration.initial_kit);
+        auto p = game_state.getPlayer(username);
+        p.fillHotbar(configuration.initial_kit);
     }
 
     //! ponerun mutex
-    auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
+    auto [it, inserted] = senders.try_emplace(username, user_queue);
     // aca deberia fillHotbar con lo que esta en el configFile.
     // meter un vector vacío en el chat history.
     game_state.addPlayer(username);
@@ -119,7 +125,7 @@ int64_t Party::now() {
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
     auto npcs = configuration.npcs;
-    for (auto& [npc, npc_info]: npcs) {
+    for (auto& npc_info: npcs | std::views::values) {
         const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
         try {
             user_queue->try_push(npc_res);
@@ -130,10 +136,11 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
 void Party::sendMessage(const SendMessageRequest& message) {
     const auto res = std::make_shared<ReceiveMessageResponse>(message.sender, message.content);
     const std::string& message_receiver = message.receiver;
+
     if (message_receiver.empty()) { /*si el mensaje no tiene receiver, se lo envío a todos*/
-        for (auto& [name, pair]: senders) {
+        for (auto& pair: senders | std::views::values) {
             try {
-                pair.first->push(res);
+                pair->push(res);
             } catch (const ClosedQueue&) {}
         }
         return;
@@ -143,6 +150,6 @@ void Party::sendMessage(const SendMessageRequest& message) {
         return;
     }
     try {
-        it->second.first->push(res);
+        it->second->push(res);
     } catch (const ClosedQueue&) {}
 }
