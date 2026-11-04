@@ -29,7 +29,16 @@ std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
                                                   selected_slot);
 }
 
+void Player::setEnergy(const int8_t diff) {
+    this->current_energy += diff;
+    if (current_energy == 0) {
+        setState(PlayerState::FAINTED);
+    }
+}
+
 void Player::setState(const PlayerState new_state) { this->status = new_state; }
+
+PlayerState Player::getState() const { return status; }
 
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }

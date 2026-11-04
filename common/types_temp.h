@@ -28,6 +28,6 @@ struct daytime_t {
 
 using ChatLog = std::vector<std::tuple<std::string, std::string>>;
 
-enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP };
+enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
 
 #endif

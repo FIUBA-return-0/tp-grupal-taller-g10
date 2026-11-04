@@ -42,7 +42,7 @@ Party::~Party() = default;
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
-
+    int frames_since_call = 0;
     while (should_keep_running() && !senders.empty()) {
 
         std::shared_ptr<IParseable> msg;
@@ -64,6 +64,11 @@ void Party::run() {
         }
 
         game_state.updateTime();
+        if (++frames_since_call >= 420) {
+            frames_since_call = 0;
+            game_state.updatePlayerStatus();
+            std::cout << "le bajo 10 al jugador" << std::endl;
+        }
         sleep_and_calc_next_it(t1, tick);
     }
 }

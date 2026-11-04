@@ -21,9 +21,11 @@ public:
     uint8_t selected_slot = 0;
     void fillHotbar(const std::array<item_t, 9>& hbar);
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
-    void setState(PlayerState new_state);
+    void setEnergy(int8_t diff);
+    PlayerState getState() const;
 
 private:
+    void setState(PlayerState new_state);
     PlayerState status;
     // cppcheck-suppress unusedPrivateFunction
     uint8_t getSelectedSlot() const;
