@@ -31,13 +31,13 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
     std::string new_code = "P" + std::to_string(existing_codes.size() + 1);
 
-    auto [it, inserted] = parties.try_emplace(party_name, new_party);
+    auto [it, inserted] = parties.try_emplace(new_code, new_party);
     if (!inserted) {
         throw std::invalid_argument("could not create the party");
     }
 
     existing_codes.try_emplace(new_code, party_name);
-    persistence.registerParty(new_code, party_name);
+    persistence.registerParty(new_code, new_code);
 
     new_party->start();
 
@@ -54,8 +54,7 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
         throw std::invalid_argument("party not found");
     }
 
-    std::string party_name = code_it->second;
-    auto party_it = parties.find(party_name);
+    auto party_it = parties.find(code);
     if (!party_it->second) {
         auto recv_queue = std::make_shared<RecvQueue>();
         auto pair = PlayerPair(player_queue, Player());
