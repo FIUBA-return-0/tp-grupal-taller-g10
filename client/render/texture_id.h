@@ -19,6 +19,11 @@ enum class TextureID {
     HEALTH_BAR,
     ENERGY_BAR,
 
+    NPC_PIERRE,
+    NPC_MARNIE,
+    NPC_CLINT,
+    NPC_ROBIN,
+
     PICKAXE,
     WATERING_CAN,
     SHOVEL,

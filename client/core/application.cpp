@@ -77,6 +77,11 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_left.png", 64, 128, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_right.png", 64, 128, 4);
 
+    ctx.textures.load(renderer, TextureID::NPC_PIERRE, "assets/npc_pierre.png");
+    ctx.textures.load(renderer, TextureID::NPC_CLINT, "assets/npc_clint.png");
+    ctx.textures.load(renderer, TextureID::NPC_MARNIE, "assets/npc_marnie.png");
+    ctx.textures.load(renderer, TextureID::NPC_ROBIN, "assets/npc_robin.png");
+
     ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
     ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
                       "assets/connection_screen_background.png");
