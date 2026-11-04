@@ -6,6 +6,8 @@
 #include "common/queues_types.h"
 #include "common/requests/join_request.h"
 // #include "game_monitor.h"
+#include "common/requests/npc_interact_request.h"
+
 #include "request_visitor.h"
 
 
@@ -23,6 +25,7 @@ public:
     void visit(const JoinRequest& request) override;
     void visit(const MoveRequest& request) override;
     void visit(const SendMessageRequest& request) override;
+    void visit(const NPCInteractRequest& request) override;
 };
 
 #endif

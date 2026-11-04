@@ -35,6 +35,9 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
         game_state(2) {
     game_state.addPlayer(player_name);
     senders.try_emplace(player_name, starter_player);
+    for (auto& [type, config]: configuration.npcs) {
+        npcs.try_emplace(config.name, NonPlayableCharacter(type, configuration.npcs));
+    }
 }
 
 Party::~Party() = default;
@@ -118,8 +121,7 @@ int64_t Party::now() {
 
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    auto npcs = configuration.npcs;
-    for (auto& [npc, npc_info]: npcs) {
+    for (auto& [npc, npc_info]: configuration.npcs) {
         const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
         try {
             user_queue->try_push(npc_res);
@@ -142,6 +144,20 @@ void Party::sendMessage(const SendMessageRequest& message) {
     if (it == senders.end()) { /*si el receiver no existe, to do: le mando error al sender*/
         return;
     }
+    try {
+        it->second.first->push(res);
+    } catch (const ClosedQueue&) {}
+}
+
+void Party::interactWithNPC(const NPCInteractRequest& request) {
+    auto npc_it = npcs.find(request.npc);
+    if (npc_it == npcs.end()) {
+        throw std::invalid_argument("Ese NPC no existe");
+    }
+    std::string message = npc_it->second.onClick();
+
+    auto it = senders.find(request.username);
+    auto res = std::make_shared<ReceiveMessageResponse>(npc_it->second.getName(), message);
     try {
         it->second.first->push(res);
     } catch (const ClosedQueue&) {}
