@@ -1,11 +1,12 @@
 [global_config]
 day_velocity = "slow"
+initial_kit = ["pickaxe", "watering pot", "shovel", "sword", "bed"]
+initial_kit_states = {"pickaxe" = 4, "watering pot" = 0, "shovel" = 4, "sword" = 4, "bed" = 0}
 
 [global_config.player]
 default_energy = 100
 default_hp = 100
 weapon_damage = 10
-
 [global_config.enemies]
 enemies = ["skeleton", "orc", "vampire", "skull"]
 enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }

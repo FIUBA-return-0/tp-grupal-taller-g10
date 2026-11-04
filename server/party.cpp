@@ -4,7 +4,6 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
-#include <variant>
 
 #include <sys/socket.h>
 #include <unistd.h>
@@ -91,8 +90,17 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
+    auto new_player = Player();
+    auto it1 = senders.find(username);
+
+    if (it1 == senders.end()) {
+        new_player.fillHotbar(configuration.initial_kit);
+    }
+
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, PlayerPair(user_queue, Player()));
+    // aca deberia fillHotbar con lo que esta en el configFile.
+    // meter un vector vacío en el chat history.
     game_state.addPlayer(username);
     send_npcs(user_queue);
     if (!inserted) {
@@ -100,6 +108,8 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     }
     return recv_queue;
 }
+
+
 void Party::move(const MoveRequest& move_req) { game_state.move(move_req); }
 
 int64_t Party::now() {

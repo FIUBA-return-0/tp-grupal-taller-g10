@@ -1,6 +1,7 @@
 #ifndef CONFIG_PARSER_H
 #define CONFIG_PARSER_H
 
+#include <array>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -11,6 +12,7 @@
 #include <toml++/toml.hpp>
 
 #include "../common/configuration_structs.h"
+#include "../common/types_temp.h"
 #include "entities/npc_utils/npc_attributes.h"
 
 #include "toml_parser.h"
@@ -23,6 +25,7 @@ public:
 
 private:
     DayVelocity parseDayVelocity(const std::string& s) const;
+    std::array<item_t, 9> parseInitialKit() const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
     Enemy parseEnemy(const std::string& s) const;

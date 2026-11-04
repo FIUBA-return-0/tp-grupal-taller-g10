@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <ranges>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
