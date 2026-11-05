@@ -12,6 +12,8 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
             return std::make_unique<MainMenu>(ctx);
         case ScreenId::CONFIG_NEW_GAME_SCREEN:
             return std::make_unique<ConfigNewGameScreen>(ctx);
+        case ScreenId::PARTY_JOIN_SCREEN:
+            return std::make_unique<PartyJoinScreen>(ctx);
         case ScreenId::GAME_SCREEN:
             return std::make_unique<GameScreen>(ctx);
     }

@@ -6,6 +6,7 @@ enum class ScreenId {
     LOADING_SCREEN,
     MAIN_MENU,
     CONFIG_NEW_GAME_SCREEN,
+    PARTY_JOIN_SCREEN,
     GAME_SCREEN
 };
 

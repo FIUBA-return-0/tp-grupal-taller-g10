@@ -34,8 +34,7 @@ void MainMenu::exitGame() { ctx.should_keep_running = false; }
 
 void MainMenu::newGame() { ctx.navigate(ScreenId::CONFIG_NEW_GAME_SCREEN); }
 
-// TODO
-void MainMenu::loadGame() { std::cout << "load game" << std::endl; }
+void MainMenu::loadGame() { ctx.navigate(ScreenId::PARTY_JOIN_SCREEN); }
 
 // TODO
 void MainMenu::coop() { std::cout << "co-op" << std::endl; }
