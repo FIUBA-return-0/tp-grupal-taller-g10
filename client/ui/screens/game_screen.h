@@ -28,6 +28,7 @@
 #include "../components/image.h"
 #include "../components/input_box.h"
 #include "../components/label.h"
+#include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
 #include "../hud/status_bar.h"
 
@@ -49,6 +50,7 @@ private:
     void updatePlayerViewData();
 
     void addHotbarPanel();
+    void addChatPanel();
 
 public:
     explicit GameScreen(Context& ctx);

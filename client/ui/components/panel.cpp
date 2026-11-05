@@ -9,6 +9,21 @@ void Panel::addComponent(std::unique_ptr<UIComponent> component) {
     updateLayout();
 }
 
+void Panel::setPosition(int new_x, int new_y) {
+    const int dx = new_x - x;
+    const int dy = new_y - y;
+
+    UIComponent::setPosition(new_x, new_y);
+
+    for (auto& child: children) {
+        child->setPosition(child->getX() + dx, child->getY() + dy);
+
+        if (Panel* subpanel = dynamic_cast<Panel*>(child.get())) {
+            subpanel->updateLayout();
+        }
+    }
+}
+
 void Panel::draw(SDL2pp::Renderer& renderer) {
     for (auto& child: children) {
         child->draw(renderer);

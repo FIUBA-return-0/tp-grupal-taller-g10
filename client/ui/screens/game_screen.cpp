@@ -37,6 +37,21 @@ void GameScreen::addHotbarPanel() {
     this->addPanel(std::move(panel));
 }
 
+void GameScreen::addChatPanel() {
+    constexpr int CHAT_HEIGHT = 659 + 92 + 10;
+
+    auto chat = std::make_unique<ChatView>(
+            10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
+            [this](std::shared_ptr<SendMessageRequest> req) { return ctx.send(req); },
+            ctx.my_username);
+
+    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
+                                         CHAT_HEIGHT);
+    panel->addComponent(std::move(chat));
+
+    this->addPanel(std::move(panel));
+}
+
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(),
@@ -57,6 +72,7 @@ GameScreen::GameScreen(Context& ctx):
                                     std::make_unique<KeyDownCommand>(0, -1));
 
     addHotbarPanel();
+    addChatPanel();
 
     InventoryDTO test_inventory{};
     test_inventory.slots[0].type = ItemType::PICKAXE;
@@ -115,6 +131,9 @@ IResponseHandler* GameScreen::asResponseHandler() { return this; }
 void GameScreen::handleResponse(const IResponse& response) { response.accept(response_visitor); }
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
+    if (Screen::handleEvent(event))
+        return true;
+
     if (this->keybinder.handleEvent(event))
         return true;
     return false;

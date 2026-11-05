@@ -7,6 +7,7 @@
 #include "common/requests/create_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
+#include "common/requests/open_chat_request.h"
 
 #include "game_monitor.h"
 
@@ -31,6 +32,10 @@ void LobbyVisitor::visit(const MoveRequest& request) {
 
 void LobbyVisitor::visit(const SendMessageRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.sender);
+}
+
+void LobbyVisitor::visit(const OpenChatRequest& request) {
+    // TODO
 }
 
 std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_queue); }
