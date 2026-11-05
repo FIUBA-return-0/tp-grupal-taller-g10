@@ -11,6 +11,7 @@ enum class TextureID {
     BUTTON_NEW,
     BUTTON_LOAD,
     BUTTON_COOP,
+    BUTTON_CREATE,
     INPUT_BOX,
     MAIN_MENU_BACKGROUND,
     LOGO_BIG,
@@ -18,12 +19,12 @@ enum class TextureID {
     HOTBAR_BACKGROUND,
     HEALTH_BAR,
     ENERGY_BAR,
-
     NPC_PIERRE,
     NPC_MARNIE,
     NPC_CLINT,
     NPC_ROBIN,
-
+    CHAT_BACKGROUND,
+    CHAT_IB_BACKGROUND,
     PICKAXE,
     WATERING_CAN,
     SHOVEL,

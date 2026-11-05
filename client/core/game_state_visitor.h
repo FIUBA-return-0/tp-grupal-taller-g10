@@ -20,6 +20,7 @@ private:
 public:
     explicit GameStateVisitor(GameState& game_state);
 
+    using ResponseVisitor::visit;
     void visit(const PlayerStatusResponse& response) override;
     void visit(const MoveResponse& response) override;
     void visit(const StatusResponse& response) override;

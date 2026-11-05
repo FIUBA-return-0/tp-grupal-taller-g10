@@ -8,6 +8,7 @@ class UIComponent: public IEventHandler, public IRenderable {
 protected:
     int x, y;
     int width, height;
+    bool visible = true;
 
 public:
     int getX() const;
@@ -17,6 +18,10 @@ public:
     int getWidth() const;
 
     int getHeight() const;
+
+    void setVisible(bool visible);
+
+    bool isVisible() const;
 
     virtual void setPosition(int x, int y);
 

@@ -38,6 +38,7 @@ private:
 
     Context ctx;
     ScreenManager screen_manager;
+    KeyBinder global_keybindings;
 
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
@@ -50,6 +51,7 @@ private:
     uint32_t last_ticks;
 
     void loadPreloadedResources();
+    void setGlobalKeyBindings();
     void startNetworkThreads();
 
 public:

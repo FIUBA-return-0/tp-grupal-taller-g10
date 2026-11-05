@@ -37,10 +37,29 @@ void GameScreen::addHotbarPanel() {
     this->addPanel(std::move(panel));
 }
 
+void GameScreen::addChatPanel() {
+    constexpr int CHAT_HEIGHT = 659 + 92 + 10;
+
+    auto chat = std::make_unique<ChatView>(
+            10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
+            [this](std::shared_ptr<SendMessageRequest> req) { return ctx.send(req); },
+            ctx.my_username, [this] { this->closeChat(); });
+
+    chat->setVisible(false);
+    this->chat_p = chat.get();
+
+    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
+                                         CHAT_HEIGHT);
+    panel->addComponent(std::move(chat));
+
+    this->addPanel(std::move(panel));
+}
+
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(),
         response_visitor(game_state),
+        response_ui_visitor(chat_p),
         clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         keybinder(this->ctx),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::HEALTH_BAR, MAX_HP,
@@ -55,14 +74,19 @@ GameScreen::GameScreen(Context& ctx):
                                     std::make_unique<KeyDownCommand>(0, 1));
     this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
                                     std::make_unique<KeyDownCommand>(0, -1));
+    this->keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
+                                    std::make_unique<CallbackCommand>([this]() { toogleChat(); }));
 
     addHotbarPanel();
+    addChatPanel();
 
     InventoryDTO test_inventory{};
     test_inventory.slots[0].type = ItemType::PICKAXE;
     test_inventory.slots[1].type = ItemType::SHOVEL;
     test_inventory.slots[2].type = ItemType::SWORD;
     hotbar_p->updateSlots(test_inventory, 0);
+
+    this->focusManager.transitionFocus(&keybinder, &keybinder);
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
@@ -112,10 +136,35 @@ void GameScreen::update(float delta_time) {
 
 IResponseHandler* GameScreen::asResponseHandler() { return this; }
 
-void GameScreen::handleResponse(const IResponse& response) { response.accept(response_visitor); }
+void GameScreen::handleResponse(const IResponse& response) {
+    response.accept(response_visitor);
+    response.accept(response_ui_visitor);
+}
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
-    if (this->keybinder.handleEvent(event))
+    if (focusManager.handleEvent(event))
+        return true;
+
+    if (Screen::handleEvent(event))  // buttons, etc. TODO change
         return true;
     return false;
+}
+
+void GameScreen::openChat() {
+    this->ctx.send(std::make_shared<OpenChatRequest>(ctx.my_username));
+
+    this->chat_p->setVisible(true);
+    this->focusManager.transitionFocus(chat_p, chat_p);
+}
+
+void GameScreen::closeChat() {
+    this->chat_p->setVisible(false);
+    this->focusManager.transitionFocus(&keybinder, &keybinder);
+}
+
+void GameScreen::toogleChat() {
+    if (this->chat_p->isVisible())
+        this->closeChat();
+    else
+        this->openChat();
 }
