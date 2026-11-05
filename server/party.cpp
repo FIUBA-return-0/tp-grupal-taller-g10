@@ -164,5 +164,5 @@ void Party::getChatHistory(const std::string& username) const {
         throw std::invalid_argument("Player Not Found");
     }
 
-    q->second.first->push(history);
+    q->second->push(history);
 }
