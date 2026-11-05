@@ -11,6 +11,7 @@ enum class TextureID {
     BUTTON_NEW,
     BUTTON_LOAD,
     BUTTON_COOP,
+    BUTTON_CREATE,
     INPUT_BOX,
     MAIN_MENU_BACKGROUND,
     LOGO_BIG,
