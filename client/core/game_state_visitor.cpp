@@ -26,6 +26,9 @@ void GameStateVisitor::visit(const StatusResponse&) {
 void GameStateVisitor::visit(const NPCResponse&) {
     // TODO como almacenar la información del NPC
 }
+void GameStateVisitor::visit(const OpenChatResponse&) {
+    // TODO mostrar el historial del chat
+}
 
 void GameStateVisitor::updatePlayerPosition(const std::string& username, int16_t x, int16_t y) {
     // TODO TEMP reemplazado por camera

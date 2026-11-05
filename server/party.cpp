@@ -73,7 +73,6 @@ void Party::run() {
     }
 }
 
-
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
     const int64_t rest = FRAMERATE - (t2 - t1);  // el tiempo que deberia descamsar
@@ -122,7 +121,6 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
-
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
     auto npcs = configuration.npcs;
     for (auto& npc_info: npcs | std::views::values) {
@@ -152,4 +150,18 @@ void Party::sendMessage(const SendMessageRequest& message) {
     try {
         it->second->push(res);
     } catch (const ClosedQueue&) {}
+}
+
+void Party::getChatHistory(const std::string& username) const {
+    const auto it = chat_history.find(username);
+    const auto history =
+            std::make_shared<OpenChatResponse>(username, static_cast<ChatLog>(it->second));
+
+    auto q = senders.find(username);
+
+    if (q == senders.end()) {
+        throw std::invalid_argument("Player Not Found");
+    }
+
+    q->second.first->push(history);
 }

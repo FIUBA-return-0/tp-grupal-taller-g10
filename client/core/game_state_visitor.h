@@ -25,6 +25,7 @@ public:
     void visit(const StatusResponse& response) override;
     void visit(const GameStateResponse& response) override;
     void visit(const NPCResponse& response) override;
+    void visit(const OpenChatResponse& response) override;
 };
 
 #endif
