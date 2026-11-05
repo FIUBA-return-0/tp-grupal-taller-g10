@@ -11,6 +11,7 @@ Application::Application():
                 [this]() { return updateConnectionStatus(); },
                 [this](ScreenId id) { screen_manager.requestTransition(id); }),
         screen_manager(ctx),
+        global_keybindings(ctx),
         responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
         requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
         protocol(std::nullopt),
@@ -18,6 +19,7 @@ Application::Application():
     ctx.should_keep_running = true;
 
     loadPreloadedResources();
+    setGlobalKeyBindings();
 
     last_ticks = SDL_GetTicks();
 }
@@ -35,7 +37,7 @@ void Application::run() {
 
         screen_manager.update();
 
-        event_pumper.pumpEvents(ctx, screen_manager.getActualScreen());
+        event_pumper.pumpEvents(ctx, screen_manager.getActualScreen(), global_keybindings);
 
         // tiempo que paso desde el ultimo frame, en segundos
         float delta_time = (frame_start - last_ticks) / 1000.0f;
@@ -110,6 +112,12 @@ void Application::loadPreloadedResources() {
 
     ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 35);
     ctx.texts.loadFont(FontID::SLOT, "assets/fira_code_bold.ttf", 23);
+}
+
+void Application::setGlobalKeyBindings() {
+    this->global_keybindings.registerCommand(
+            SDL_SCANCODE_F11, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this] { this->window.toogleFullScreen(); }));
 }
 
 void Application::connect(const std::string& username, const std::string& hostname,

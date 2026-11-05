@@ -11,12 +11,14 @@ class Window {
 private:
     SDL2pp::Window window;
     SDL2pp::Renderer renderer;
+    bool is_full_screen;
 
 public:
     Window(const std::string& title, int width, int height);
 
     void present();
     void clear();
+    void toogleFullScreen();
 
     SDL2pp::Renderer& getRenderer();
 
