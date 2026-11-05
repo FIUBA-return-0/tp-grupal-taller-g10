@@ -15,6 +15,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/npc_response.h"
+#include "common/responses/open_chat_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
 

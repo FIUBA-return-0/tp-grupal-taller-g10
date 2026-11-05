@@ -7,14 +7,16 @@ constexpr int IB_HEIGHT = 92;
 constexpr int GAP = 10;
 constexpr int HEIGHT = HISTORY_HEIGHT + IB_HEIGHT + GAP;
 constexpr int TOP_PADDING = 10;
+constexpr int HISTORY_LABEL_PAD = 20;
 }  // namespace
 
 ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
                    std::function<bool(std::shared_ptr<SendMessageRequest>)> send_message,
-                   const std::string& username):
+                   const std::string& username, std::function<void()> close_chat):
         UIComponent(x, y, WIDTH, HEIGHT),
         chat_components_container(x, y, WIDTH, HEIGHT, 10),
         send_message(send_message),
+        close_chat(close_chat),
         username(username) {
     auto history_background_image = std::make_unique<Image>(0, 0, WIDTH, HISTORY_HEIGHT,
                                                             TextureID::CHAT_BACKGROUND, textures);
@@ -32,6 +34,8 @@ ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
     auto history_panel = std::make_unique<Panel>(0, 0, WIDTH, HISTORY_HEIGHT);
     history_panel->addComponent(std::move(history_background_image));
     history_panel->addComponent(std::move(auto_center_label_layout));
+
+    this->history_panel_p = history_panel.get();
 
     auto chat_ib = std::make_unique<InputBox>(0, 0, WIDTH, IB_HEIGHT, 20, textures,
                                               TextureID::CHAT_IB_BACKGROUND, texts, chat_text_style,
@@ -61,10 +65,38 @@ bool ChatView::handleEvent(const SDL_Event& event) {
         return true;
     }
 
+    if (event.type == SDL_KEYDOWN && (event.key.keysym.sym == SDLK_ESCAPE)) {
+        this->chat_ib_p->clear();
+        this->close_chat();
+        return true;
+    }
+
     if (this->chat_components_container.handleEvent(event))
         return true;
     return false;
 }
 
-void ChatView::getFocus() {}
-void ChatView::looseFocus() {}
+void ChatView::getFocus() { this->chat_ib_p->setFocus(true); }
+void ChatView::looseFocus() { this->chat_ib_p->setFocus(false); }
+
+std::string ChatView::parseHistory(const std::vector<std::tuple<std::string, std::string>>& hist) {
+    std::string label = "";
+
+    for (auto& [sender, message]: hist) {
+        label += sender;
+        label += ": ";
+        label += message;
+        label += "\n";
+    }
+
+    return label;
+}
+
+void ChatView::setHistory(const std::vector<std::tuple<std::string, std::string>>& hist) {
+    std::string parsed_history = parseHistory(hist);
+    this->chat_history_label_p->setText(std::move(parsed_history));
+
+    this->chat_history_label_p->setPosition(
+            history_panel_p->getX() + 20,
+            history_panel_p->getY() + HISTORY_HEIGHT - chat_history_label_p->getHeight() - 20);
+}

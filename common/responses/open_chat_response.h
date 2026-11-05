@@ -11,10 +11,10 @@
 
 #include "response.h"
 class OpenChatResponse: public IParseable, public IResponse {
+public:
     std::string username;
     ChatLog history;
 
-public:
     OpenChatResponse(const std::string& username, ChatLog&& history);
     std::vector<char> parse() override;
     void accept(ResponseVisitor& visitor) const override;

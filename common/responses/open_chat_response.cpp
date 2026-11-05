@@ -29,12 +29,13 @@ std::vector<char> OpenChatResponse::parse() {
 
 std::shared_ptr<OpenChatResponse> OpenChatResponse::fromProtocol(Protocol& protocol) {
     auto user = protocol.readString();
-    auto read_history = ChatLog(protocol.readInt16());
+    auto n = protocol.readInt16();
+    ChatLog read_history;
 
-    for (uint16_t i = 0; i < read_history.size(); ++i) {
+    for (uint16_t i = 0; i < n; ++i) {
         auto sender = protocol.readString();
         auto content = protocol.readString();
-        read_history.emplace_back(sender, content);
+        read_history.push_back({sender, content});
     }
 
     return std::make_shared<OpenChatResponse>(user, std::move(read_history));
