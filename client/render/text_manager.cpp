@@ -37,3 +37,8 @@ Dimention TextManager::getTextSize(FontID id, const std::string& text) const {
 
     return {w, h};
 }
+
+SDL2pp::Surface TextManager::renderLine(FontID id, const SDL2pp::Color& color,
+                                        const std::string& text) {
+    return fonts.at(id).RenderText_Blended(text, color);
+}

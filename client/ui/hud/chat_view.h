@@ -16,13 +16,14 @@
 #include "../components/image.h"
 #include "../components/input_box.h"
 #include "../components/label.h"
+#include "../components/multiline_label.h"
 #include "../components/ui_component.h"
 #include "../i_focusable.h"
 
 class ChatView: public UIComponent, public IFocusable {
 private:
     CenteredGappedColumnLayout chat_components_container;
-    Label* chat_history_label_p;
+    MultilineLabel* chat_history_label_p;
     Panel* history_panel_p;
     InputBox* chat_ib_p;
 
