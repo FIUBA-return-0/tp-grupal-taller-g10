@@ -22,7 +22,7 @@ void PersistenceParser::registerParty(const std::string& code, const std::string
 
     mkdir("parties", 0755);
 
-    const std::string party_path = "parties/" + party_name + ".toml";
+    const std::string party_path = "parties/" + code + ".toml";
     {
         std::ofstream party_file(party_path, std::ios::app);
         if (!party_file) {
@@ -30,3 +30,5 @@ void PersistenceParser::registerParty(const std::string& code, const std::string
         }
     }
 }
+
+void registerPlayer(const std::string& player_name, const std::string& code) {}
