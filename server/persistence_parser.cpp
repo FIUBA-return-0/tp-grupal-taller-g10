@@ -1,13 +1,16 @@
 #include "persistence_parser.h"
 
 #include <fstream>
+#include <iostream>
 
 #include <sys/stat.h>
 
 PersistenceParser::PersistenceParser(): TOMLParser("persistence.toml") {}
 
 std::unordered_map<std::string, std::string> PersistenceParser::parseExistingParties() const {
-    return parseMap<std::string>("existing_parties");
+    auto res = parseMap<std::string>("existing_parties");
+    std::cout << res.size() << std::endl;
+    return res;
 }
 
 void PersistenceParser::registerParty(const std::string& code, const std::string& party_name) {

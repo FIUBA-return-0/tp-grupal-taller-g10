@@ -35,7 +35,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2) {
-    game_state.addPlayer(player_name);
+    connect(player_name, starter_player_queue);
     senders.try_emplace(player_name, starter_player_queue);
 }
 
@@ -46,7 +46,6 @@ void Party::run() {
     int64_t tick = 0;
     int frames_since_call = 0;
     while (should_keep_running() && !senders.empty()) {
-
         std::shared_ptr<IParseable> msg;
 
         while (recv_queue->try_pop(msg)) {
@@ -95,23 +94,16 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    // esto es temporal, por que cuando sale un jugador no se lo saca
-    auto it1 = senders.find(username);
-
-    if (it1 == senders.end()) {
-        auto p = game_state.getPlayer(username);
-        p.fillHotbar(configuration.initial_kit);
-    }
-
-    //! ponerun mutex
+    //! ponerun mutex listo :)
+    std::lock_guard<std::mutex> guard(mtx);
     auto [it, inserted] = senders.try_emplace(username, user_queue);
-    // aca deberia fillHotbar con lo que esta en el configFile.
-    // meter un vector vacío en el chat history.
-    game_state.addPlayer(username);
-    send_npcs(user_queue);
     if (!inserted) {
         throw std::invalid_argument("Could not connect player to party");
     }
+
+    game_state.addPlayer(username);
+    game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+    send_npcs(user_queue);
     return recv_queue;
 }
 
