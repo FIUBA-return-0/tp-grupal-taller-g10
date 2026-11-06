@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../common/protocol.h"
+#include "../../server/entities/npc_utils/npc_attributes.h"
 #include "../opcodes.h"
 #include "../parseable.h"
 #include "client/network/response_visitor.h"
@@ -17,19 +18,19 @@
 
 class NPCResponse: public IResponse, public IParseable {
 private:
-    std::string name;
+    NPCType type;
     position_t position;
 
 public:
-    explicit NPCResponse(std::string name, position_t position);
+    explicit NPCResponse(NPCType type, position_t position);
 
     static std::shared_ptr<NPCResponse> fromProtocol(Protocol& protocol);
 
     std::vector<char> parse() override;
 
-    const std::string& getName() const;
+    NPCType getType() const;
 
-    position_t getPosition();
+    position_t getPosition() const;
 
     void accept(ResponseVisitor& visitor) const override;
 };

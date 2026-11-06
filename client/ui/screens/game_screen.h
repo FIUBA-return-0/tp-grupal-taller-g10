@@ -43,6 +43,7 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     GameStateVisitor response_visitor;
+    ChatView* chat_p;
     GameUIVisitor response_ui_visitor;
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     Label clock_label;
@@ -52,7 +53,7 @@ private:
     StatusBar health_bar;
     StatusBar energy_bar;
 
-    ChatView* chat_p;
+
     InventoryHotbar* hotbar_p;
 
     void updatePlayerViewData();

@@ -2,6 +2,7 @@
 day_velocity = "slow"
 initial_kit = ["pickaxe", "watering pot", "shovel", "sword", "bed"]
 initial_kit_states = {"pickaxe" = 4, "watering pot" = 0, "shovel" = 4, "sword" = 4, "bed" = 0}
+initial_kit_categories = {"pickaxe" = "Tool", "watering pot" = "Tool", "shovel" = "Tool", "sword" = "Tool", "bed" = "Decoration"}
 
 [global_config.player]
 default_energy = 100
@@ -22,13 +23,13 @@ products = ["chicken", "cow"]
 
 [global_config.npcs.marnie.catalog.chicken]
 category = "Animal"
-name = "chicken"
+type = "chicken"
 buy_price = 800
 sell_price = 400
 
 [global_config.npcs.marnie.catalog.cow]
 category = "Animal"
-name = "cow"
+type = "cow"
 buy_price = 1500
 sell_price = 750
 
