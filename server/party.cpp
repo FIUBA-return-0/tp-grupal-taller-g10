@@ -14,7 +14,6 @@
 #include "common/requests/request.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/move_response.h"
-#include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/player_status_response.h"
@@ -38,9 +37,6 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         game_state(2) {
     game_state.addPlayer(player_name);
     senders.try_emplace(player_name, starter_player_queue);
-    for (auto& [type, config]: configuration.npcs) {
-        npcs.try_emplace(config.name, NonPlayableCharacter(type, configuration.npcs));
-    }
 }
 
 Party::~Party() = default;
@@ -127,8 +123,9 @@ int64_t Party::now() {
 }
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    for (const auto& [npc_type, npc_config]: configuration.npcs) {
-        const auto npc_res = std::make_shared<NPCResponse>(npc_type, position_t{0, 0});
+    auto npcs = configuration.npcs;
+    for (auto& npc_info: npcs | std::views::values) {
+        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
         try {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
@@ -151,20 +148,6 @@ void Party::sendMessage(const SendMessageRequest& message) {
     if (it == senders.end()) { /*si el receiver no existe, to do: le mando error al sender*/
         return;
     }
-    try {
-        it->second->push(res);
-    } catch (const ClosedQueue&) {}
-}
-
-void Party::interactWithNPC(const NPCInteractRequest& request) {
-    auto npc_it = npcs.find(request.npc);
-    if (npc_it == npcs.end()) {
-        throw std::invalid_argument("Ese NPC no existe");
-    }
-    std::set commands = npc_it->second.onClick();
-
-    auto it = senders.find(request.username);
-    auto res = std::make_shared<NPCInteractResponse>(npc_it->second.getName(), commands);
     try {
         it->second->push(res);
     } catch (const ClosedQueue&) {}

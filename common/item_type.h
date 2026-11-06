@@ -6,10 +6,6 @@
 enum class ItemType : uint8_t {
     NONE = 0,
 
-    //* animals
-    COW,
-    CHICKEN,
-
     //* tools
     PICKAXE,
     SHOVEL,
@@ -43,16 +39,5 @@ enum class ItemType : uint8_t {
 };
 
 enum class ItemQuality : uint8_t { BASE = 0, GOOD, EXCELLENT, INCREDIBLE, PERFECT };
-
-enum class ItemCategory : uint8_t {
-    None = 0,
-    Mineral,
-    Animal,
-    Seed,
-    Crop,
-    AnimalProducts,
-    Decoration,
-    Tool
-};
 
 #endif

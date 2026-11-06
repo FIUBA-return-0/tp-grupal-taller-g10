@@ -5,7 +5,9 @@
 
 SendMessageRequest::SendMessageRequest(const std::string& sender, const std::string& content,
                                        const std::string& receiver):
-        sender(sender), content(content), receiver(receiver) {}
+        sender(sender), content(content), receiver(receiver) {
+    opcode = static_cast<int>(Opcode::SEND_MESSAGE);
+}
 
 std::shared_ptr<SendMessageRequest> SendMessageRequest::fromProtocol(Protocol& proto) {
     auto sender = proto.readString();
