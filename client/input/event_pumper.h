@@ -6,6 +6,7 @@
 #include <SDL.h>
 
 #include "../core/context.h"
+#include "../input/key_binder.h"
 #include "../ui/screens/screen.h"
 
 class EventPumper {
@@ -15,7 +16,7 @@ private:
 public:
     EventPumper();
 
-    void pumpEvents(Context& ctx, Screen& actual_screen);
+    void pumpEvents(Context& ctx, Screen& actual_screen, KeyBinder& global_keybindings);
     bool isPressed(SDL_Scancode key) const;
 };
 

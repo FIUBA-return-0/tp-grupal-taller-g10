@@ -12,6 +12,7 @@ enum Opcode {
     SEND_MESSAGE,
     RECEIVE_MESSAGE,
     NPC_INTERACT
+    OPEN_CHAT
 };
 
 #endif

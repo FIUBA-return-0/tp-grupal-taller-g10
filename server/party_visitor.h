@@ -18,6 +18,7 @@ public:
     void visit(const MoveRequest& request) override;
     void visit(const SendMessageRequest& request) override;
     void visit(const NPCInteractRequest& request) override;
+    void visit(const OpenChatRequest& request) override;
 };
 
 #endif

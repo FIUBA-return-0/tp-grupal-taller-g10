@@ -6,14 +6,18 @@ class StatusResponse;
 class PlayerStatusResponse;
 class GameStateResponse;
 class NPCResponse;
+class OpenChatResponse;
+class ReceiveMessageResponse;
 
 class ResponseVisitor {
 public:
-    virtual void visit(const MoveResponse& response) = 0;
-    virtual void visit(const StatusResponse& response) = 0;
-    virtual void visit(const PlayerStatusResponse& response) = 0;
-    virtual void visit(const GameStateResponse& response) = 0;
-    virtual void visit(const NPCResponse& response) = 0;
+    virtual void visit(const MoveResponse&) {}
+    virtual void visit(const StatusResponse&) {}
+    virtual void visit(const PlayerStatusResponse&) {}
+    virtual void visit(const GameStateResponse&) {}
+    virtual void visit(const NPCResponse&) {}
+    virtual void visit(const OpenChatResponse&) {}
+    virtual void visit(const ReceiveMessageResponse&) {}
 
     virtual ~ResponseVisitor() = default;
 };

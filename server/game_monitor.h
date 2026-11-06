@@ -16,8 +16,6 @@ using SenderQueue = Queue<std::shared_ptr<IParseable>>;
 class GameMonitor {
 public:
     GameMonitor();
-    // no tocar, lo uso cuando comento todo el clienthandler para que compile
-    static void placeholder() {}
     std::shared_ptr<RecvQueue> create_party(const std::string& username,
                                             const std::string& party_name,
                                             const std::shared_ptr<SenderQueue>& player_queue);

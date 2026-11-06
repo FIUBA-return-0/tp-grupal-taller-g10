@@ -32,15 +32,9 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
 void MainMenu::exitGame() { ctx.should_keep_running = false; }
 
-void MainMenu::newGame() {
-    // TODO PARTY NAME
-    if (ctx.send(std::make_shared<CreateRequest>("party", ctx.my_username))) {
-        ctx.navigate(ScreenId::GAME_SCREEN);
-    }
-}
+void MainMenu::newGame() { ctx.navigate(ScreenId::CONFIG_NEW_GAME_SCREEN); }
 
-// TODO
-void MainMenu::loadGame() { std::cout << "load game" << std::endl; }
+void MainMenu::loadGame() { ctx.navigate(ScreenId::PARTY_JOIN_SCREEN); }
 
 // TODO
 void MainMenu::coop() { std::cout << "co-op" << std::endl; }

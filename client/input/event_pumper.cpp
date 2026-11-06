@@ -4,15 +4,16 @@
 
 EventPumper::EventPumper(): keyboard_state(SDL_GetKeyboardState(nullptr)) {}
 
-void EventPumper::pumpEvents(Context& ctx, Screen& actual_screen) {
+void EventPumper::pumpEvents(Context& ctx, Screen& actual_screen, KeyBinder& global_keybindings) {
     SDL_Event event;
 
     while (SDL_PollEvent(&event)) {
-        actual_screen.handleEvent(event);
-
         if (event.type == SDL_QUIT) {
             ctx.should_keep_running = false;
         }
+
+        if (!global_keybindings.handleEvent(event))
+            actual_screen.handleEvent(event);
     }
 }
 
