@@ -31,10 +31,9 @@ private:
     Enemy parseEnemy(const std::string& s) const;
     std::map<NPCType, NPCConfig> parseNPCs() const;
     NPCConfig parseNPC(const std::string& id) const;
-    item_t parseItem(const std::string& path) const;
+    ItemConfig parseItem(const std::string& path) const;
     NPCType parseNPCType(const std::string& s) const;
-    ItemType parseType(const std::string& name) const;
-    ItemCategory parseCategory(const std::string& s) const;
+    Category parseCategory(const std::string& s) const;
 };
 
 #endif

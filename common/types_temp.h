@@ -1,6 +1,5 @@
 #ifndef TYPES_TEMP_H
 #define TYPES_TEMP_H
-#include <optional>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -16,12 +15,9 @@ struct position_t {
 };
 
 struct item_t {
-    ItemCategory category;
     ItemType type;
-    std::optional<uint8_t> quantity;
+    uint8_t quantity = 0;
     ItemQuality quality;
-    std::optional<uint16_t> sell_price;
-    std::optional<uint16_t> buy_price;
 };
 
 struct daytime_t {
