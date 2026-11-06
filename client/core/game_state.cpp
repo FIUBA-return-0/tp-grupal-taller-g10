@@ -19,6 +19,16 @@ void GameState::updatePlayer(const PlayerDTO& dto) {
     }
 }
 
+void GameState::updateNPC(NPCType type, position_t position) {
+    auto it = this->npcs.find(type);
+
+    if (it == this->npcs.end()) {
+        this->npcs.emplace(type, position);
+    } else {
+        this->npcs.at(type) = position;
+    }
+}
+
 void GameState::updateStatus(const std::string& username, const uint8_t hp, const uint8_t energy) {
     PlayerDTO& dto = players[username];
     dto.username = username;
@@ -33,3 +43,5 @@ const daytime_t& GameState::getTime() const { return this->game_time; }
 const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const {
     return this->players;
 }
+
+const std::unordered_map<NPCType, position_t>& GameState::getNPCs() const { return this->npcs; }

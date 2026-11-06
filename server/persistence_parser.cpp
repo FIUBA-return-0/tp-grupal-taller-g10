@@ -1,13 +1,16 @@
 #include "persistence_parser.h"
 
 #include <fstream>
+#include <iostream>
 
 #include <sys/stat.h>
 
 PersistenceParser::PersistenceParser(): TOMLParser("persistence.toml") {}
 
 std::unordered_map<std::string, std::string> PersistenceParser::parseExistingParties() const {
-    return parseMap<std::string>("existing_parties");
+    auto res = parseMap<std::string>("existing_parties");
+    std::cout << res.size() << std::endl;
+    return res;
 }
 
 void PersistenceParser::registerParty(const std::string& code, const std::string& party_name) {
@@ -22,11 +25,19 @@ void PersistenceParser::registerParty(const std::string& code, const std::string
 
     mkdir("parties", 0755);
 
-    const std::string party_path = "parties/" + party_name + ".toml";
-    {
-        std::ofstream party_file(party_path, std::ios::app);
-        if (!party_file) {
-            throw std::runtime_error("could not create " + party_path);
-        }
+    const std::string party_path = "parties/" + code + ".toml";
+    std::ofstream party_file(party_path, std::ios::trunc);
+    if (!party_file) {
+        throw std::runtime_error("could not create " + party_path);
     }
+    party_file << "[joined_players]\n";
+}
+
+void PersistenceParser::registerPlayer(const std::string& player_name, const std::string& code) {
+    const std::string party_path = "parties/" + code + ".toml";
+    std::ofstream party_file(party_path, std::ios::app);
+    if (!party_file) {
+        throw std::runtime_error("could not open " + party_path);
+    }
+    party_file << '"' << player_name << "\" = true\n";
 }

@@ -14,6 +14,7 @@
 #include "common/requests/request.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/move_response.h"
+#include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/player_status_response.h"
@@ -35,8 +36,11 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2) {
-    game_state.addPlayer(player_name);
+    connect(player_name, starter_player_queue);
     senders.try_emplace(player_name, starter_player_queue);
+    for (auto& [type, config]: configuration.npcs) {
+        npcs.try_emplace(config.name, NonPlayableCharacter(type, configuration.npcs));
+    }
 }
 
 Party::~Party() = default;
@@ -46,7 +50,6 @@ void Party::run() {
     int64_t tick = 0;
     int frames_since_call = 0;
     while (should_keep_running() && !senders.empty()) {
-
         std::shared_ptr<IParseable> msg;
 
         while (recv_queue->try_pop(msg)) {
@@ -95,7 +98,8 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    //! ponerun mutex
+    //! ponerun mutex listo :)
+    std::lock_guard<std::mutex> guard(mtx);
     auto [it, inserted] = senders.try_emplace(username, user_queue);
     if (!inserted) {
         throw std::invalid_argument("Could not connect player to party");
@@ -116,9 +120,8 @@ int64_t Party::now() {
 }
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    auto npcs = configuration.npcs;
-    for (auto& npc_info: npcs | std::views::values) {
-        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
+    for (const auto& [npc_type, npc_config]: configuration.npcs) {
+        const auto npc_res = std::make_shared<NPCResponse>(npc_type, position_t{0, 0});
         try {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
@@ -145,6 +148,20 @@ void Party::sendMessage(const SendMessageRequest& message) {
     try {
         it->second->push(res);
         chat_history[message.sender].emplace_back(message.sender, message.content);
+    } catch (const ClosedQueue&) {}
+}
+
+void Party::interactWithNPC(const NPCInteractRequest& request) {
+    auto npc_it = npcs.find(request.npc);
+    if (npc_it == npcs.end()) {
+        throw std::invalid_argument("Ese NPC no existe");
+    }
+    std::set commands = npc_it->second.onClick();
+
+    auto it = senders.find(request.username);
+    auto res = std::make_shared<NPCInteractResponse>(npc_it->second.getName(), commands);
+    try {
+        it->second->push(res);
     } catch (const ClosedQueue&) {}
 }
 
