@@ -123,12 +123,12 @@ void GameScreen::update(float delta_time) {
         view->update(delta_time);
     }
 
-    auto p = game_state.getPlayers().find(ctx.my_username);
-    if (p == game_state.getPlayers().end()) {
-        throw std::invalid_argument("player not found");
-    }
+    // auto p = game_state.getPlayers().find(ctx.my_username);
+    // if (p == game_state.getPlayers().end()) {
+    //     throw std::invalid_argument("player not found");
+    // }
     // std::cout << static_cast<int>(p->second.energy) << std::endl;
-    this->energy_bar.setValue(p->second.energy);
+    // this->energy_bar.setValue(p->second.energy);
     const auto& time = game_state.getTime();
     clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
     clock_label.setPosition(UIConstants::SCREEN_WIDTH - clock_label.getWidth(), 10);
