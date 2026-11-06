@@ -39,7 +39,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
     connect(player_name, starter_player_queue);
     senders.try_emplace(player_name, starter_player_queue);
     for (auto& [type, config]: configuration.npcs) {
-        npcs.try_emplace(config.name, NonPlayableCharacter(type, configuration.npcs));
+        npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
 }
 
@@ -156,7 +156,7 @@ void Party::interactWithNPC(const NPCInteractRequest& request) {
     std::set commands = npc_it->second.onClick();
 
     auto it = senders.find(request.username);
-    auto res = std::make_shared<NPCInteractResponse>(npc_it->second.getName(), commands);
+    auto res = std::make_shared<NPCInteractResponse>(npc_it->second.getType(), commands);
     try {
         it->second->push(res);
     } catch (const ClosedQueue&) {}

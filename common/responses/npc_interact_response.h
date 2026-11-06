@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "../../server/entities/npc_utils/npc_attributes.h"
 #include "../parseable.h"
 #include "../protocol.h"
 #include "client/network/response_visitor.h"
@@ -15,9 +16,9 @@
 class NPCInteractResponse: public IParseable, public IResponse {
 public:
     std::set<std::string> commands;
-    std::string npc;
+    NPCType npc;
 
-    NPCInteractResponse(const std::string& npc, const std::set<std::string>& commands);
+    NPCInteractResponse(const NPCType& npc, const std::set<std::string>& commands);
 
     static std::shared_ptr<NPCInteractResponse> fromProtocol(Protocol& proto);
 
