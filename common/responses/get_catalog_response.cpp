@@ -1,11 +1,10 @@
-/*
-
 #include "get_catalog_response.h"
 
+#include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-GetCatalogResponse::GetCatalogResponse(const std::unordered_map<ItemType, item_t>& catalog) :
-catalog(catalog) {}
+GetCatalogResponse::GetCatalogResponse(const std::unordered_map<ItemType, item_t>& catalog):
+        catalog(catalog) {}
 
 std::shared_ptr<GetCatalogResponse> GetCatalogResponse::fromProtocol(Protocol& protocol) {
     std::unordered_map<ItemType, item_t> catalog;
@@ -27,8 +26,9 @@ std::shared_ptr<GetCatalogResponse> GetCatalogResponse::fromProtocol(Protocol& p
 
 std::vector<char> GetCatalogResponse::parse() {
     auto buffer = BufferConstructor(catalog.size());
+    buffer.writeByte(Opcode::GET_CATALOG);
     buffer.writeInt16(catalog.size());
-    for (auto& [type, item] : catalog) {
+    for (auto& [type, item]: catalog) {
         buffer.writeByte(static_cast<uint8_t>(type));
         buffer.writeByte(static_cast<uint8_t>(item.category));
         buffer.writeByte(static_cast<uint8_t>(item.quality));
@@ -38,5 +38,4 @@ std::vector<char> GetCatalogResponse::parse() {
     return buffer.getBuffer();
 }
 
-void GetCatalogResponse::accept(ResponseVisitor& visitor) { visitor.visit(*this); }
-*/
+void GetCatalogResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

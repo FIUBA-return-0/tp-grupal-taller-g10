@@ -1,7 +1,7 @@
 #include "config_parser.h"
 
 #include <algorithm>
-#include <unordered_set>
+#include <set>
 #include <utility>
 
 #include "../common/item_type.h"
@@ -87,8 +87,7 @@ NPCConfig ConfigParser::parseNPC(const std::string& id) const {
             products.begin(), products.end(), std::back_inserter(items),
             [&](const std::string& product) { return parseItem(base + ".catalog." + product); });
 
-    return NPCConfig{std::move(name),
-                     std::unordered_set<std::string>(commands.begin(), commands.end()),
+    return NPCConfig{std::move(name), std::set<std::string>(commands.begin(), commands.end()),
                      std::move(items)};
 }
 

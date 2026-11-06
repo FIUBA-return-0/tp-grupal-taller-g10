@@ -2,9 +2,6 @@
 
 #include "common/utils/buffer_constructor.h"
 
-// cppcheck-suppress-begin uninitDerivedMemberVar
-
-
 GetCatalogRequest::GetCatalogRequest(const std::string& username, const std::string& npc):
         username(username), npc(npc) {}
 
@@ -24,5 +21,3 @@ std::vector<char> GetCatalogRequest::parse() {
 }
 
 void GetCatalogRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
-
-// cppcheck-suppress-end uninitDerivedMemberVar

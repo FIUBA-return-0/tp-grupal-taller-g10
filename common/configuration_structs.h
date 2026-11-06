@@ -3,8 +3,8 @@
 
 #include <array>
 #include <map>
+#include <set>
 #include <string>
-#include <unordered_set>
 #include <vector>
 
 #include "../server/entities/npc_utils/npc_attributes.h"
@@ -32,7 +32,7 @@ struct EnemiesConfig {
 
 struct NPCConfig {
     std::string name;
-    std::unordered_set<std::string> commands;
+    std::set<std::string> commands;
     std::vector<item_t> items;
 };
 

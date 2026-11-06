@@ -1,5 +1,6 @@
 #include "npc.h"
 
+#include <algorithm>
 #include <map>
 #include <stdexcept>
 
@@ -38,18 +39,11 @@ bool NonPlayableCharacter::buyProduct(const ItemType& product) const {
     return attributes.catalog.buys(product);
 }
 
-std::string NonPlayableCharacter::onClick() const {
-    std::string res = "¡Hola, soy " + getName() + "!\nMis comandos son:\n";
-    for (const auto& command: attributes.commands) {
-        res += command + '\n';
-    }
-    return res;
-}
+std::set<std::string> NonPlayableCharacter::onClick() const { return attributes.commands; }
 
-bool NonPlayableCharacter::hasCommand(std::string& command) const {
-    auto it = attributes.commands.find(command);
-    if (it == attributes.commands.end()) {
-        return false;
-    }
-    return true;
+bool NonPlayableCharacter::hasCommand(const std::string& command) const {
+    const std::string prefix = command + " ";
+    return std::ranges::any_of(attributes.commands, [&](const std::string& c) {
+        return c == command || c.starts_with(prefix);
+    });
 }

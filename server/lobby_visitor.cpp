@@ -5,8 +5,10 @@
 
 #include "common/queues_types.h"
 #include "common/requests/create_request.h"
+#include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
+#include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
 
 #include "game_monitor.h"
@@ -34,8 +36,12 @@ void LobbyVisitor::visit(const SendMessageRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.sender);
 }
 
+void LobbyVisitor::visit(const NPCInteractRequest& request) {
+    throw std::runtime_error("cannot fullfill request for " + request.username);
+}
+
 void LobbyVisitor::visit(const OpenChatRequest&) {
-    // TODO
+    throw std::runtime_error("cannot fullfill request  ");
 }
 
 std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_queue); }

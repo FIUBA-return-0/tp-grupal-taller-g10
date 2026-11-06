@@ -10,7 +10,7 @@ NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs) 
 
     Catalog c;
     for (const auto& item: cfg.items) {
-        c.add({item.category, item.type, 0, item.quality, item.buy_price, item.sell_price});
+        c.add(item);
     }
     return {cfg.name, c, cfg.commands};
 }

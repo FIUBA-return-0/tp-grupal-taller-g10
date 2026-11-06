@@ -2,6 +2,7 @@
 #define NPC_H
 
 #include <map>
+#include <set>
 #include <string>
 
 #include "../../common/configuration_structs.h"
@@ -21,13 +22,13 @@ public:
 
     bool buyProduct(const ItemType& product) const;
 
-    std::string onClick() const;
+    std::set<std::string> onClick() const;
 
 private:
     NPCType type;
     NPCAttributes attributes;
 
-    bool hasCommand(std::string& command) const;
+    bool hasCommand(const std::string& command) const;
 };
 
 #endif
