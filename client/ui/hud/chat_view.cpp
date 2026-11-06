@@ -6,8 +6,8 @@ constexpr int HISTORY_HEIGHT = 659;
 constexpr int IB_HEIGHT = 92;
 constexpr int GAP = 10;
 constexpr int HEIGHT = HISTORY_HEIGHT + IB_HEIGHT + GAP;
-constexpr int TOP_PADDING = 10;
-constexpr int HISTORY_LABEL_PAD = 20;
+// constexpr int TOP_PADDING = 10;
+// constexpr int HISTORY_LABEL_PAD = 20;
 }  // namespace
 
 ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
