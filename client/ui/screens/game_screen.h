@@ -15,6 +15,7 @@
 #include "../../../common/responses/move_response.h"
 #include "../../../common/responses/player_status_response.h"
 #include "../../../common/sender.h"
+#include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
 #include "../../core/game_state_visitor.h"
@@ -22,6 +23,8 @@
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
 #include "../../input/key_binder.h"
+#include "../../render/npc_view.h"
+#include "../../render/npcs_texture_map.h"
 #include "../../render/player_view.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
@@ -45,6 +48,7 @@ private:
     GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
+    std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
     Label clock_label;
     KeyBinder keybinder;
     FocusManager focusManager;
@@ -55,7 +59,10 @@ private:
     ChatView* chat_p;
     InventoryHotbar* hotbar_p;
 
+    NPCsTextureMap npcs_texture_map;
+
     void updatePlayerViewData();
+    void updateNPCsViewData();
 
     void addHotbarPanel();
     void addChatPanel();
