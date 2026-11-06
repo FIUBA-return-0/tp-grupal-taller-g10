@@ -8,8 +8,6 @@ class GameStateResponse;
 class NPCResponse;
 class OpenChatResponse;
 class ReceiveMessageResponse;
-class GetCatalogResponse;
-class NPCInteractResponse;
 
 class ResponseVisitor {
 public:
@@ -20,8 +18,6 @@ public:
     virtual void visit(const NPCResponse&) {}
     virtual void visit(const OpenChatResponse&) {}
     virtual void visit(const ReceiveMessageResponse&) {}
-    virtual void visit(const GetCatalogResponse&) {}
-    virtual void visit(const NPCInteractResponse&) {}
 
     virtual ~ResponseVisitor() = default;
 };

@@ -11,7 +11,7 @@ MoveMessage::MoveMessage(std::string username, const int16_t x, const int16_t y,
         username(std::move(username)) {
     this->x = x;
     this->y = y;
-    this->op = static_cast<Opcode>(opcode);
+    this->opcode = opcode;
 }
 
 std::vector<char> MoveMessage::parse() {
