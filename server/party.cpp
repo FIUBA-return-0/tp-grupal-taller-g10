@@ -106,8 +106,8 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, user_queue);
     // aca deberia fillHotbar con lo que esta en el configFile.
-    // meter un vector vacío en el chat history.
     game_state.addPlayer(username);
+    chat_history[username] = ChatLog{};
     send_npcs(user_queue);
     if (!inserted) {
         throw std::invalid_argument("Could not connect player to party");
@@ -140,6 +140,7 @@ void Party::sendMessage(const SendMessageRequest& message) {
         for (auto& pair: senders | std::views::values) {
             try {
                 pair->push(res);
+                chat_history[message.sender].emplace_back(message.sender, message.content);
             } catch (const ClosedQueue&) {}
         }
         return;
@@ -150,6 +151,7 @@ void Party::sendMessage(const SendMessageRequest& message) {
     }
     try {
         it->second->push(res);
+        chat_history[message.sender].emplace_back(message.sender, message.content);
     } catch (const ClosedQueue&) {}
 }
 
@@ -161,6 +163,7 @@ void Party::getChatHistory(const std::string& username) const {
     }
 
     const auto it = chat_history.find(username);
+
     const auto history = std::make_shared<OpenChatResponse>(
             username, it == chat_history.end() ? ChatLog{} : ChatLog(it->second));
 
