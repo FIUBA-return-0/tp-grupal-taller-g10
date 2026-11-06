@@ -35,6 +35,17 @@ void PersistenceParser::registerParty(const std::string& code, const std::string
 
 void PersistenceParser::registerPlayer(const std::string& player_name, const std::string& code) {
     const std::string party_path = "parties/" + code + ".toml";
+
+    try {
+        const auto party = toml::parse_file(party_path);
+        if (const auto* joined = party["joined_players"].as_table();
+            joined && joined->contains(player_name)) {
+            return;
+        }
+    } catch (const toml::parse_error&) {
+        // TODO: Handlear
+    }
+
     std::ofstream party_file(party_path, std::ios::app);
     if (!party_file) {
         throw std::runtime_error("could not open " + party_path);

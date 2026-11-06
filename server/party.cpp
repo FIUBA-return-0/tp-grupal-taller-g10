@@ -45,30 +45,34 @@ void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
     int frames_since_call = 0;
-    while (should_keep_running() && !senders.empty()) {
-        std::shared_ptr<IParseable> msg;
+    while (should_keep_running()) {
+        {
+            std::lock_guard<std::mutex> guard(mtx);
 
-        while (recv_queue->try_pop(msg)) {
-            if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
-                try {
-                    req->accept(*party_visitor);
-                } catch (const std::exception&) {}
+            std::shared_ptr<IParseable> msg;
+            while (recv_queue->try_pop(msg)) {
+                if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
+                    try {
+                        req->accept(*party_visitor);
+                    } catch (const std::exception&) {}
+                }
             }
-        }
 
-        const auto current_state = game_state.getGameState();
-        if (++frames_since_call >= 210) {
-            frames_since_call = 0;
-            game_state.updatePlayerStatus();
-        }
-        for (const auto& [player_usr, player_queue]: senders) {
-            auto player_status = game_state.getPlayer(player_usr).getCurrentStatus();
-            player_queue->push(current_state);
-            player_queue->push(player_status);
-        }
+            const auto current_state = game_state.getGameState();
+            if (++frames_since_call >= 210) {
+                frames_since_call = 0;
+                game_state.updatePlayerStatus();
+            }
+            for (const auto& [player_usr, player_queue]: senders) {
+                try {
+                    auto player_status = game_state.getPlayer(player_usr).getCurrentStatus();
+                    player_queue->push(current_state);
+                    player_queue->push(player_status);
+                } catch (const ClosedQueue&) {}
+            }
 
-        game_state.updateTime();
-
+            game_state.updateTime();
+        }
         sleep_and_calc_next_it(t1, tick);
     }
 }
@@ -94,19 +98,16 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    //! ponerun mutex listo :)
     std::lock_guard<std::mutex> guard(mtx);
-    auto [it, inserted] = senders.try_emplace(username, user_queue);
-    if (!inserted) {
-        throw std::invalid_argument("Could not connect player to party");
-    }
 
-    game_state.addPlayer(username);
-    game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+    const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
+    if (inserted) {
+        game_state.addPlayer(username);
+        game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+    }
     send_npcs(user_queue);
     return recv_queue;
 }
-
 
 void Party::move(const MoveRequest& move_req) { game_state.move(move_req); }
 
@@ -114,15 +115,6 @@ int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
-void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    auto npcs = configuration.npcs;
-    for (auto& npc_info: npcs | std::views::values) {
-        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
-        try {
-            user_queue->try_push(npc_res);
-        } catch (const ClosedQueue&) {}
-    }
-}
 
 void Party::sendMessage(const SendMessageRequest& message) {
     const auto res = std::make_shared<ReceiveMessageResponse>(message.sender, message.content);
@@ -157,4 +149,14 @@ void Party::getChatHistory(const std::string& username) const {
             username, it == chat_history.end() ? ChatLog{} : ChatLog(it->second));
 
     q->second->push(history);
+}
+
+void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
+    auto npcs = configuration.npcs;
+    for (auto& npc_info: npcs | std::views::values) {
+        const auto npc_res = std::make_shared<NPCResponse>(npc_info.name, position_t{0, 0});
+        try {
+            user_queue->try_push(npc_res);
+        } catch (const ClosedQueue&) {}
+    }
 }
