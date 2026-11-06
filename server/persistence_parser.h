@@ -13,7 +13,7 @@ public:
     PersistenceParser();
     std::unordered_map<std::string, std::string> parseExistingParties() const;
     void registerParty(const std::string& code, const std::string& party_name);
-    void registerPlayer(const std::string& player_name);
+    void registerPlayer(const std::string& player_name, const std::string& code);
 };
 
 #endif

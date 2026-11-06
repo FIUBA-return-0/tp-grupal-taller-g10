@@ -38,6 +38,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
     existing_codes.try_emplace(new_code, party_name);
     persistence.registerParty(new_code, party_name);
+    persistence.registerPlayer(username, new_code);
 
     new_party->start();
 
