@@ -1,0 +1,28 @@
+#ifndef NPC_INTERACT_RESPONSE_H
+#define NPC_INTERACT_RESPONSE_H
+
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "../parseable.h"
+#include "../protocol.h"
+#include "client/network/response_visitor.h"
+
+#include "response.h"
+
+class NPCInteractResponse: public IParseable, public IResponse {
+public:
+    std::set<std::string> commands;
+    std::string npc;
+
+    NPCInteractResponse(const std::string& npc, const std::set<std::string>& commands);
+
+    static std::shared_ptr<NPCInteractResponse> fromProtocol(Protocol& proto);
+
+    std::vector<char> parse() override;
+    void accept(ResponseVisitor& visitor) const override;
+};
+
+#endif
