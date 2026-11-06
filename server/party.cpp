@@ -154,15 +154,15 @@ void Party::sendMessage(const SendMessageRequest& message) {
 }
 
 void Party::getChatHistory(const std::string& username) const {
-    const auto it = chat_history.find(username);
-    const auto history =
-            std::make_shared<OpenChatResponse>(username, static_cast<ChatLog>(it->second));
-
-    auto q = senders.find(username);
+    const auto q = senders.find(username);
 
     if (q == senders.end()) {
         throw std::invalid_argument("Player Not Found");
     }
+
+    const auto it = chat_history.find(username);
+    const auto history = std::make_shared<OpenChatResponse>(
+            username, it == chat_history.end() ? ChatLog{} : ChatLog(it->second));
 
     q->second->push(history);
 }
