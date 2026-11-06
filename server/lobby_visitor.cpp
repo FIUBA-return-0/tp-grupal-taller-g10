@@ -36,8 +36,10 @@ void LobbyVisitor::visit(const SendMessageRequest& request) {
 
 void LobbyVisitor::visit(const NPCInteractRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);
+}
+
 void LobbyVisitor::visit(const OpenChatRequest&) {
-    // TODO
+    throw std::runtime_error("cannot fullfill request  ");
 }
 
 std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_queue); }
