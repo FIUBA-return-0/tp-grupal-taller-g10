@@ -95,23 +95,16 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
-    // esto es temporal, por que cuando sale un jugador no se lo saca
-    auto it1 = senders.find(username);
-
-    if (it1 == senders.end()) {
-        auto p = game_state.getPlayer(username);
-        p.fillHotbar(configuration.initial_kit);
-    }
-
     //! ponerun mutex
     auto [it, inserted] = senders.try_emplace(username, user_queue);
-    // aca deberia fillHotbar con lo que esta en el configFile.
-    game_state.addPlayer(username);
-    chat_history[username] = ChatLog{};
-    send_npcs(user_queue);
     if (!inserted) {
         throw std::invalid_argument("Could not connect player to party");
     }
+
+    game_state.addPlayer(username);
+    game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+    chat_history[username] = ChatLog{};
+    send_npcs(user_queue);
     return recv_queue;
 }
 
