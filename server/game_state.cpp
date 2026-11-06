@@ -1,5 +1,6 @@
 #include "game_state.h"
 
+#include <iostream>
 #include <memory>
 #include <ranges>
 #include <stdexcept>
@@ -19,14 +20,22 @@ Player& GameState::getPlayer(const std::string& username) {
 
 GameState::GameState(const uint8_t game_speed): time(game_speed) {}
 
-
 void GameState::updateTime() { time.updateTick(); }
+
+void GameState::updatePlayerStatus() {
+    // de momento agrego que cada 5 minutos in game le saque 10 de energia.
+    for (auto& p: players | std::views::values) {
+        if (p.getState() == PlayerState::ALIVE) {
+            p.setEnergy(-10);
+        }
+    }
+}
 
 std::shared_ptr<GameStateResponse> GameState::getGameState() {
     return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
 }
 void GameState::addPlayer(const std::string& username) {
-    auto [it, _] = players.try_emplace(username);
+    auto [it, _] = players.try_emplace(username, Player(username));
     public_player_info[username] = it->second.position;
 }
 

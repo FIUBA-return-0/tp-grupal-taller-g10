@@ -5,6 +5,8 @@
 #include "../common/types_temp.h"
 #include "common/queues_types.h"
 
+
+class OpenChatRequest;
 class MoveRequest;
 class JoinRequest;
 class CreateRequest;
@@ -18,6 +20,7 @@ public:
     virtual void visit(const MoveRequest& request) = 0;
     virtual void visit(const SendMessageRequest& request) = 0;
     virtual void visit(const GetCatalogRequest& request) = 0;
+    virtual void visit(const OpenChatRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

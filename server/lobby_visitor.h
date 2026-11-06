@@ -26,6 +26,7 @@ public:
     void visit(const MoveRequest& request) override;
     void visit(const SendMessageRequest& request) override;
     void visit(const GetCatalogRequest& request) override;
+    void visit(const OpenChatRequest& request) override;
 };
 
 #endif

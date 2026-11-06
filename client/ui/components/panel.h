@@ -14,6 +14,8 @@ protected:
 public:
     Panel(int x, int y, int width, int height);
 
+    void setPosition(int x, int y) override;
+
     void addComponent(std::unique_ptr<UIComponent> component);
 
     void draw(SDL2pp::Renderer& renderer) override;

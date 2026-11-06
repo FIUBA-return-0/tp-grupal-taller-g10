@@ -1,9 +1,11 @@
 #ifndef TYPES_TEMP_H
 #define TYPES_TEMP_H
 #include <optional>
+#include <string>
+#include <tuple>
+#include <vector>
 
 #include "common/item_type.h"
-
 struct position_t {
     int x;
     int y;
@@ -27,5 +29,9 @@ struct daytime_t {
     uint8_t hour;
     uint8_t minute;
 };
+
+using ChatLog = std::vector<std::tuple<std::string, std::string>>;
+
+enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
 
 #endif

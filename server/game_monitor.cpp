@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <ranges>
 
 #include "common/queues_types.h"
 
@@ -9,7 +10,7 @@
 
 GameMonitor::GameMonitor():
         persistence(PersistenceParser()), existing_codes(persistence.parseExistingParties()) {
-    for (const auto& [code, party_name]: existing_codes) {
+    for (const auto& code: existing_codes | std::views::keys) {
         parties.try_emplace(code, nullptr);
     }
 }
@@ -24,8 +25,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
      */
     auto recv_queue = std::make_shared<RecvQueue>();  // cliente -> servidor
 
-    auto pair = PlayerPair(player_queue, Player());
-    auto new_party = std::make_shared<Party>(recv_queue, pair, username);
+    auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
 
     std::lock_guard<std::mutex> guard(lock);
 
@@ -49,16 +49,14 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
         const std::shared_ptr<SenderQueue>&
                 player_queue) {  // const ref por recomendacion de clion mirar elconnect
     std::lock_guard<std::mutex> guard(lock);
-    auto code_it = existing_codes.find(code);
-    if (code_it == existing_codes.end()) {
+    if (auto code_it = existing_codes.find(code); code_it == existing_codes.end()) {
         throw std::invalid_argument("party not found");
     }
 
-    auto party_it = parties.find(code);
+    const auto party_it = parties.find(code);
     if (!party_it->second) {
         auto recv_queue = std::make_shared<RecvQueue>();
-        auto pair = PlayerPair(player_queue, Player());
-        auto new_party = std::make_shared<Party>(recv_queue, pair, username);
+        const auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
         party_it->second = new_party;
         new_party->start();
         return recv_queue;

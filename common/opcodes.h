@@ -11,7 +11,8 @@ enum Opcode {
     SELECT_SLOT,
     SEND_MESSAGE,
     RECEIVE_MESSAGE,
-    GET_CATALOG
+    GET_CATALOG,
+    OPEN_CHAT
 };
 
 #endif

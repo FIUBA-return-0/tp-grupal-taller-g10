@@ -27,6 +27,7 @@ public:
     Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
     void updateTime();
+    void updatePlayerStatus();
     std::shared_ptr<GameStateResponse> getGameState();
     void addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);
