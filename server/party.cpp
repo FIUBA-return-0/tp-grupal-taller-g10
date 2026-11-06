@@ -166,7 +166,7 @@ void Party::interactWithNPC(const NPCInteractRequest& request) {
     auto it = senders.find(request.username);
     auto res = std::make_shared<ReceiveMessageResponse>(npc_it->second.getName(), message);
     try {
-        it->second.first->push(res);
+        it->second->push(res);
     } catch (const ClosedQueue&) {}
 }
 void Party::getChatHistory(const std::string& username) const {
