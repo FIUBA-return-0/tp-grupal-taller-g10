@@ -18,6 +18,7 @@ public:
     virtual void visit(const NPCResponse&) {}
     virtual void visit(const OpenChatResponse&) {}
     virtual void visit(const ReceiveMessageResponse&) {}
+    // virtual void visit(const GetCatalogResponse&) {}
 
     virtual ~ResponseVisitor() = default;
 };

@@ -2,8 +2,8 @@
 
 #include "common/utils/buffer_constructor.h"
 
-// pongo un suppressor porque esto se arregló en otro commit
 // cppcheck-suppress-begin uninitDerivedMemberVar
+
 
 GetCatalogRequest::GetCatalogRequest(const std::string& username, const std::string& npc):
         username(username), npc(npc) {}

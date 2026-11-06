@@ -7,8 +7,6 @@
 #include "../../../common/item_type.h"
 #include "../../../common/types_temp.h"
 
-#include "catalog_item.h"
-
 class Catalog {
 public:
     void add(const item_t& item);

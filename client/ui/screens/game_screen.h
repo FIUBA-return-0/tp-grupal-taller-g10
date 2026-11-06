@@ -54,7 +54,7 @@ private:
     StatusBar energy_bar;
 
 
-    InventoryHotbar* hotbar_p = nullptr;
+    InventoryHotbar* hotbar_p;
 
     void updatePlayerViewData();
 
