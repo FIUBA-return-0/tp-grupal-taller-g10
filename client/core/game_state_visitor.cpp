@@ -23,8 +23,16 @@ void GameStateVisitor::visit(const StatusResponse&) {
     // TODO como manejar el estado de la op
 }
 
-void GameStateVisitor::visit(const NPCResponse&) {
-    // TODO como almacenar la información del NPC
+#include <iostream>
+void GameStateVisitor::visit(const NPCResponse& res) {
+    std::cout << "llego npc" << std::endl;
+    // TODO server no tiene positions
+    // game_state.updateNPC(res.getType(), res.getPosition());
+
+    // TODO TEMP reemplazado por camera
+    constexpr int CELL_SIZE = 95;
+    game_state.updateNPC(res.getType(),
+                         {(rand() % 10) * CELL_SIZE + 487, ((rand() % 10) + 1) * CELL_SIZE});
 }
 
 void GameStateVisitor::updatePlayerPosition(const std::string& username, int16_t x, int16_t y) {
