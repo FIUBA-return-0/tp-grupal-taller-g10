@@ -37,6 +37,7 @@ private:
     std::unordered_map<std::string, ChatLog> chat_history;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
     int64_t now();
+    std::mutex mtx;
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
