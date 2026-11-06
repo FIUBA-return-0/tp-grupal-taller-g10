@@ -7,7 +7,6 @@
 #include <unordered_set>
 #include <vector>
 
-#include "../server/entities/npc_utils/category.h"
 #include "../server/entities/npc_utils/npc_attributes.h"
 
 #include "item_type.h"
@@ -31,17 +30,10 @@ struct EnemiesConfig {
     std::map<Enemy, float> enemies_dmg;
 };
 
-struct ItemConfig {
-    Category category;
-    std::string name;
-    std::optional<int> buy_price;
-    std::optional<int> sell_price;
-};
-
 struct NPCConfig {
     std::string name;
     std::unordered_set<std::string> commands;
-    std::vector<ItemConfig> items;
+    std::vector<item_t> items;
 };
 
 struct GameConfig {

@@ -6,6 +6,7 @@
 #include "../opcodes.h"
 #include "common/parseable.h"
 #include "common/requests/create_request.h"
+#include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/send_message_request.h"
@@ -21,6 +22,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return JoinRequest::fromProtocol(protocol);
         case SEND_MESSAGE:
             return SendMessageRequest::fromProtocol(protocol);
+        case GET_CATALOG:
+            return GetCatalogRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

@@ -11,12 +11,16 @@ std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protoco
     const uint8_t energy = protocol.readByte();
     std::array<item_t, 9> hotbar{};
 
-    // hotbar type-quality-quantity
+    // hotbar type-category-quality-quantity
     for (auto& i: hotbar) {
         item_t curr_item{};
         curr_item.type = static_cast<ItemType>(protocol.readByte());
+        curr_item.category = static_cast<ItemCategory>(protocol.readByte());
         curr_item.quality = static_cast<ItemQuality>(protocol.readByte());
-        curr_item.quantity = protocol.readByte();
+
+        const uint8_t quantity = protocol.readByte();
+        curr_item.quantity = quantity == 0 ? std::nullopt : std::optional<uint8_t>{quantity};
+
         i = curr_item;
     }
 
@@ -38,8 +42,9 @@ std::vector<char> PlayerStatusResponse::parse() {
 
     for (const auto& item: hotbar) {
         buff.writeByte(static_cast<uint8_t>(item.type));
+        buff.writeByte(static_cast<uint8_t>(item.category));
         buff.writeByte(static_cast<uint8_t>(item.quality));
-        buff.writeByte(item.quantity);
+        buff.writeByte(item.quantity.value_or(0));  // slot vacío -> 0
     }
 
     buff.writeByte(selected_slot);

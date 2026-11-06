@@ -34,3 +34,7 @@ void LobbyVisitor::visit(const SendMessageRequest& request) {
 }
 
 std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_queue); }
+
+void LobbyVisitor::visit(const GetCatalogRequest& request) {
+    throw std::runtime_error("cannot fullfill request for " + request.username);
+}

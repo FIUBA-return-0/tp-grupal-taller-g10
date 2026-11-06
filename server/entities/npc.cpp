@@ -12,26 +12,25 @@ const std::string& NonPlayableCharacter::getName() const { return attributes.nam
 
 const Catalog& NonPlayableCharacter::getCatalog() const { return attributes.catalog; }
 
-int NonPlayableCharacter::sellProduct(const std::string& product, int balance,
-                                      size_t ammount) const {
+int NonPlayableCharacter::sellProduct(const ItemType& product, int balance, size_t ammount) const {
     std::string sell_command = "vender";
     if (!hasCommand(sell_command)) {
         throw std::runtime_error("no existe el comando para vender en este NPC");
     }
     if (!attributes.catalog.sells(product)) {
-        throw std::runtime_error(attributes.name + " no vende: " + product);
+        throw std::runtime_error(attributes.name + " no vende el producto enviado");
     }
 
     int price = attributes.catalog.sellPriceOf(product) * ammount;
     if (balance < price) {
-        throw std::runtime_error("saldo insuficiente para " + product + " (precio " +
+        throw std::runtime_error("saldo insuficiente para el producto (precio " +
                                  std::to_string(price) + ", saldo " + std::to_string(balance) +
                                  ")");
     }
     return balance - price;
 }
 
-bool NonPlayableCharacter::buyProduct(const std::string& product) const {
+bool NonPlayableCharacter::buyProduct(const ItemType& product) const {
     std::string buy_command = "comprar";
     if (!hasCommand(buy_command)) {
         return false;

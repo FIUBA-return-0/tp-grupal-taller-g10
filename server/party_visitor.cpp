@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "common/requests/create_request.h"
+#include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 
@@ -21,3 +22,5 @@ void PartyVisitor::visit(const JoinRequest& request) {
 void PartyVisitor::visit(const MoveRequest& request) { party.move(request); }
 
 void PartyVisitor::visit(const SendMessageRequest& request) { party.sendMessage(request); }
+
+void PartyVisitor::visit(const GetCatalogRequest& request) { std::cout << request.username; }

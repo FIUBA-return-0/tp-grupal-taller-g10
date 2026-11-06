@@ -10,7 +10,8 @@ enum Opcode {
     GAME_STATE,
     SELECT_SLOT,
     SEND_MESSAGE,
-    RECEIVE_MESSAGE
+    RECEIVE_MESSAGE,
+    GET_CATALOG
 };
 
 #endif

@@ -1,5 +1,7 @@
 #ifndef TYPES_TEMP_H
 #define TYPES_TEMP_H
+#include <optional>
+
 #include "common/item_type.h"
 
 struct position_t {
@@ -12,9 +14,12 @@ struct position_t {
 };
 
 struct item_t {
+    ItemCategory category;
     ItemType type;
-    uint8_t quantity = 0;
+    std::optional<uint8_t> quantity;
     ItemQuality quality;
+    std::optional<uint16_t> sell_price;
+    std::optional<uint16_t> buy_price;
 };
 
 struct daytime_t {

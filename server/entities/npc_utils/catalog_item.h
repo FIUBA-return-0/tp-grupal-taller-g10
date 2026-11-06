@@ -4,10 +4,10 @@
 #include <optional>
 #include <string>
 
-#include "category.h"
+#include "../../../common/item_type.h"
 
 struct CatalogItem {
-    Category category;
+    ItemCategory category;
     std::string name;
     std::optional<int> buy_price;
     std::optional<int> sell_price;
