@@ -17,7 +17,7 @@ private:
 public:
     NPCView(TextureManager& textures, TextureID texture, int x, int y);
 
-    void draw(SDL2pp::Renderer& renderer) override;
+    // void draw(SDL2pp::Renderer& renderer) override;
 
     void updatePosition(int x, int y);
 };

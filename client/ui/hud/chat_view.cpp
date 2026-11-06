@@ -23,7 +23,8 @@ ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
 
     auto chat_text_style = TextStyle{FontID::BODY, SDL2pp::Color(50, 255, 50, 255)};
 
-    auto chat_history_label = std::make_unique<Label>(0, 0, "Loading...", chat_text_style, texts);
+    auto chat_history_label = std::make_unique<MultilineLabel>(0, 0, "Loading...\n Hola loco",
+                                                               chat_text_style, texts);
 
     this->chat_history_label_p = chat_history_label.get();
 
