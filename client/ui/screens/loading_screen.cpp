@@ -9,8 +9,9 @@ LoadingScreen::LoadingScreen(Context& ctx):
             std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT,
                                     TextureID::CONNECTION_SCREEN_BACKGROUND, ctx.textures));
 
-    auto centered_label_layout = std::make_unique<CenteredLayout>(0, 0, UIConstants::SCREEN_WIDTH,
-                                                                  UIConstants::SCREEN_HEIGHT);
+    auto centered_label_layout =
+            std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
+                                           UIConstants::SCREEN_HEIGHT, Axis::ROW, GapMode::EVENLY);
     TextStyle label_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 0)};
     centered_label_layout->addComponent(
             std::make_unique<Label>(0, 0, "Connecting...", label_style, this->ctx.texts));

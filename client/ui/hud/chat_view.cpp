@@ -14,7 +14,7 @@ ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
                    std::function<bool(std::shared_ptr<SendMessageRequest>)> send_message,
                    const std::string& username, std::function<void()> close_chat):
         UIComponent(x, y, WIDTH, HEIGHT),
-        chat_components_container(x, y, WIDTH, HEIGHT, 10),
+        chat_components_container(x, y, WIDTH, HEIGHT, Axis::COLUMN, GapMode::FIXED, GAP),
         send_message(send_message),
         close_chat(close_chat),
         username(username) {
@@ -28,7 +28,8 @@ ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
 
     this->chat_history_label_p = chat_history_label.get();
 
-    auto auto_center_label_layout = std::make_unique<CenteredLayout>(0, 0, WIDTH, HISTORY_HEIGHT);
+    auto auto_center_label_layout =
+            std::make_unique<LinearLayout>(0, 0, WIDTH, HISTORY_HEIGHT, Axis::ROW, GapMode::EVENLY);
 
     auto_center_label_layout->addComponent(std::move(chat_history_label));
 

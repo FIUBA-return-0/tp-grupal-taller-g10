@@ -23,38 +23,6 @@ constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
 // TODO ver donde dejar esto (UIConstants¿?)
 }  // namespace
 
-void GameScreen::addHotbarPanel() {
-    auto hotbar =
-            std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_textures);
-
-    auto panel = std::make_unique<CenteredLayout>(
-            0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
-            UIConstants::SCREEN_WIDTH, hotbar->getHeight());
-
-    this->hotbar_p = hotbar.get();
-    panel->addComponent(std::move(hotbar));
-
-    this->addPanel(std::move(panel));
-}
-
-void GameScreen::addChatPanel() {
-    constexpr int CHAT_HEIGHT = 659 + 92 + 10;
-
-    auto chat = std::make_unique<ChatView>(
-            10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
-            [this](std::shared_ptr<SendMessageRequest> req) { return ctx.send(req); },
-            ctx.my_username, [this] { this->closeChat(); });
-
-    chat->setVisible(false);
-    this->chat_p = chat.get();
-
-    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
-                                         CHAT_HEIGHT);
-    panel->addComponent(std::move(chat));
-
-    this->addPanel(std::move(panel));
-}
-
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(),
@@ -90,6 +58,38 @@ GameScreen::GameScreen(Context& ctx):
                                {(rand() % 10) * 95 + 487, ((rand() % 10) + 1) * 95});
 
     this->focusManager.transitionFocus(&keybinder, &keybinder);
+}
+
+void GameScreen::addHotbarPanel() {
+    auto hotbar =
+            std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_textures);
+
+    auto panel = std::make_unique<LinearLayout>(
+            0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
+            UIConstants::SCREEN_WIDTH, hotbar->getHeight(), Axis::ROW, GapMode::EVENLY);
+
+    this->hotbar_p = hotbar.get();
+    panel->addComponent(std::move(hotbar));
+
+    this->addPanel(std::move(panel));
+}
+
+void GameScreen::addChatPanel() {
+    constexpr int CHAT_HEIGHT = 659 + 92 + 10;
+
+    auto chat = std::make_unique<ChatView>(
+            10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
+            [this](std::shared_ptr<SendMessageRequest> req) { return ctx.send(req); },
+            ctx.my_username, [this] { this->closeChat(); });
+
+    chat->setVisible(false);
+    this->chat_p = chat.get();
+
+    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
+                                         CHAT_HEIGHT);
+    panel->addComponent(std::move(chat));
+
+    this->addPanel(std::move(panel));
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {

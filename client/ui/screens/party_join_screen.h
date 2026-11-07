@@ -9,20 +9,16 @@
 #include "../../core/context.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
-#include "../components/centered_column_layout.h"
-#include "../components/centered_gapped_column_layout.h"
+#include "../components/form_field.h"
 #include "../components/image.h"
-#include "../components/input_box.h"
-#include "../components/label.h"
+#include "../components/linear_layout.h"
 
 #include "screen.h"
 #include "screen_id.h"
 
 class PartyJoinScreen: public Screen {
 private:
-    InputBox* party_name_ib_p;
-
-    std::unique_ptr<Panel> createFormField(std::string text, InputBox** ib_reference);
+    FormField* party_name_field = nullptr;
 
     void joinWithData();
 
