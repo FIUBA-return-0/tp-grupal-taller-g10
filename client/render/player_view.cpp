@@ -36,7 +36,7 @@ void PlayerView::update(float delta_time) {
     this->current_y += dy * 0.2f;
 
     this->x = std::lround(this->current_x);
-    this->x = std::lround(this->current_x);
+    this->y = std::lround(this->current_y);
 
 
     // el personaje esta quieto, se muestra el frame 0 de la ultima direccion
