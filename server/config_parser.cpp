@@ -121,6 +121,8 @@ ItemType ConfigParser::parseType(const std::string& name) const {
             // structures
             {"chest", ItemType::CHEST},
             {"bed", ItemType::BED},
+            {"table", ItemType::TABLE},
+            {"chair", ItemType::CHAIR},
     };
 
     auto it = types.find(name);
@@ -138,8 +140,8 @@ item_t ConfigParser::parseItem(const std::string& path) const {
     item.buy_price = require<uint16_t>(path + ".buy_price");
     item.sell_price = require<uint16_t>(path + ".sell_price");
 
-    if (*item.sell_price >= *item.buy_price) {
-        throw std::runtime_error("sell_price debe ser < buy_price en '" + path + "'");
+    if (*item.buy_price != 0 && *item.sell_price != 0 && *item.buy_price >= *item.sell_price) {
+        throw std::runtime_error("buy_price debe ser < sell_price en '" + path + "'");
     }
     return item;
 }

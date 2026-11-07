@@ -39,7 +39,9 @@ enum class ItemType : uint8_t {
 
     //* structures
     CHEST,
-    BED
+    BED,
+    TABLE,
+    CHAIR
 };
 
 enum class ItemQuality : uint8_t { BASE = 0, GOOD, EXCELLENT, INCREDIBLE, PERFECT };

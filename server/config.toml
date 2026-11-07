@@ -14,8 +14,9 @@ enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
 enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }
 
 [global_config.npcs]
-npcs = ["marnie"]
+npcs = ["marnie", "pierre", "robin"]
 
+# ---------------- Marnie ----------------
 [global_config.npcs.marnie]
 name = "Marnie"
 commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
@@ -24,14 +25,81 @@ products = ["chicken", "cow"]
 [global_config.npcs.marnie.catalog.chicken]
 category = "Animal"
 type = "chicken"
-buy_price = 800
-sell_price = 400
+buy_price = 400
+sell_price = 800
 
 [global_config.npcs.marnie.catalog.cow]
 category = "Animal"
 type = "cow"
-buy_price = 1500
-sell_price = 750
+buy_price = 750
+sell_price = 1500
+
+# ---------------- Pierre ----------------
+[global_config.npcs.pierre]
+name = "Pierre"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
+products = ["strawberry_seeds", "potato_seeds", "spring_onion_seeds", "pumpkin_seeds", "milk", "egg"]
+
+[global_config.npcs.pierre.catalog.strawberry_seeds]
+category = "Seed"
+type = "strawberry seeds"
+buy_price = 0
+sell_price = 10
+
+[global_config.npcs.pierre.catalog.potato_seeds]
+category = "Seed"
+type = "potato seeds"
+buy_price = 0
+sell_price = 25
+
+[global_config.npcs.pierre.catalog.spring_onion_seeds]
+category = "Seed"
+type = "spring onion seeds"
+buy_price = 0
+sell_price = 40
+
+[global_config.npcs.pierre.catalog.pumpkin_seeds]
+category = "Seed"
+type = "pumpkin seeds"
+buy_price = 0
+sell_price = 40
+
+[global_config.npcs.pierre.catalog.milk]
+category = "AnimalProducts"
+type = "milk"
+buy_price = 25
+sell_price = 0
+
+[global_config.npcs.pierre.catalog.egg]
+category = "AnimalProducts"
+type = "egg"
+buy_price = 28
+sell_price = 0
+
+
+# ---------------- Robin ----------------
+[global_config.npcs.robin]
+name = "Robin"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>"]
+products = ["chest", "chair", "table"]
+
+[global_config.npcs.robin.catalog.chest]
+category = "Decoration"
+type = "chest"
+buy_price = 0
+sell_price = 80
+
+[global_config.npcs.robin.catalog.chair]
+category = "Decoration"
+type = "chair"
+buy_price = 0
+sell_price = 170
+
+[global_config.npcs.robin.catalog.table]
+category = "Decoration"
+type = "table"
+buy_price = 0
+sell_price = 500
 
 [party_config]
 max_players = 4
