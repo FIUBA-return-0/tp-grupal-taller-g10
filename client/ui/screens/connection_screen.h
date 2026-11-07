@@ -9,20 +9,17 @@
 #include "../../core/context.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
-#include "../components/centered_column_layout.h"
+#include "../components/form_field.h"
 #include "../components/image.h"
-#include "../components/input_box.h"
-#include "../components/label.h"
+#include "../components/linear_layout.h"
 
 #include "screen.h"
 
 class ConnectionScreen: public Screen {
 private:
-    InputBox* username_ib = nullptr;
-    InputBox* hostname_ib = nullptr;
-    InputBox* servname_ib = nullptr;
-
-    std::unique_ptr<Panel> createFormField(std::string text, InputBox** ib_reference);
+    FormField* username_field = nullptr;
+    FormField* hostname_field = nullptr;
+    FormField* port_field = nullptr;
 
 public:
     explicit ConnectionScreen(Context& ctx);

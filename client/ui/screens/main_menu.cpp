@@ -8,14 +8,16 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
                                                 UIConstants::SCREEN_HEIGHT,
                                                 TextureID::MAIN_MENU_BACKGROUND, ctx.textures));
 
-    auto centered_components = std::make_unique<CenteredColumnLayout>(
-            0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+    auto centered_components = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
+                                                              UIConstants::SCREEN_HEIGHT,
+                                                              Axis::COLUMN, GapMode::EVENLY);
 
     centered_components->addComponent(
             std::make_unique<Image>(0, 0, 1200, 400, TextureID::LOGO_BIG, ctx.textures));
 
-    auto bottom_buttons = std::make_unique<CenteredGappedRowLayout>(
-            0, 0, UIConstants::SCREEN_WIDTH, UIConstants::BUTTON_HEIGHT, 155);
+    auto bottom_buttons = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
+                                                         UIConstants::BUTTON_HEIGHT, Axis::ROW,
+                                                         GapMode::FIXED, 155);
 
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_NEW, [this]() { newGame(); }));
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_LOAD, [this]() { loadGame(); }));

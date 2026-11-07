@@ -11,18 +11,17 @@
 #include "../../../common/requests/send_message_request.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_manager.h"
-#include "../components/centered_gapped_column_layout.h"
-#include "../components/centered_layout.h"
 #include "../components/image.h"
 #include "../components/input_box.h"
 #include "../components/label.h"
+#include "../components/linear_layout.h"
 #include "../components/multiline_label.h"
 #include "../components/ui_component.h"
 #include "../i_focusable.h"
 
 class ChatView: public UIComponent, public IFocusable {
 private:
-    CenteredGappedColumnLayout chat_components_container;
+    LinearLayout chat_components_container;
     MultilineLabel* chat_history_label_p;
     Panel* history_panel_p;
     InputBox* chat_ib_p;
