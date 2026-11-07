@@ -26,6 +26,7 @@ constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(),
+        chat_p(nullptr),
         response_visitor(game_state),
         response_ui_visitor(chat_p),
         clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),

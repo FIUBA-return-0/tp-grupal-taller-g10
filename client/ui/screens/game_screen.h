@@ -44,8 +44,8 @@
 class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
-    GameStateVisitor response_visitor;
     ChatView* chat_p;
+    GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
