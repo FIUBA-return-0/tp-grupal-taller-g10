@@ -109,15 +109,11 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
 
 void GameScreen::updatePlayerViewData() {
     for (const auto& [id, dto]: game_state.getPlayers()) {
-        auto it = player_views.find(id);
+        if (player_views.contains(id))
+            continue;
 
-        if (it == player_views.end()) {
-            player_views.emplace(
-                    id, std::make_unique<PlayerView>(ctx.textures, id, TextureID::PLAYER_DOWN, dto,
-                                                     PLAYER_WIDTH, PLAYER_HEIGHT));
-        } else {
-            it->second->updateFromDTO(dto);
-        }
+        player_views.emplace(
+                id, std::make_unique<PlayerView>(ctx.textures, dto, PLAYER_WIDTH, PLAYER_HEIGHT));
     }
 }
 
