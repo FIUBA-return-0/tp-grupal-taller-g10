@@ -28,6 +28,8 @@ public:
                              const std::string& text);
 
     Dimention getTextSize(FontID id, const std::string& text) const;
+
+    SDL2pp::Surface renderLine(FontID id, const SDL2pp::Color& color, const std::string& text);
 };
 
 #endif

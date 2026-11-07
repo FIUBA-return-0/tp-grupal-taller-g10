@@ -1,20 +1,25 @@
 #ifndef NPC_VIEW_H
 #define NPC_VIEW_H
 
+#include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
+
+#include "../ui/components/button.h"
 
 #include "texture_id.h"
 #include "texture_manager.h"
 
-class NPCView {
+class NPCView: public Button {
 private:
+    TextureManager& textures;
     TextureID npc_texture;
-    int x, y;
 
 public:
-    NPCView(TextureID texture, int x, int y);
+    NPCView(TextureManager& textures, TextureID texture, int x, int y);
 
-    void render(SDL2pp::Renderer& renderer, TextureManager& textures);
+    // void draw(SDL2pp::Renderer& renderer) override;
+
+    void updatePosition(int x, int y);
 };
 
 #endif

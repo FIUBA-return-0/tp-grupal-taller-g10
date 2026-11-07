@@ -1,7 +1,10 @@
 #include "response_parser.h"
 
+#include <stdexcept>
+
 #include "common/opcodes.h"
 #include "common/responses/game_state_response.h"
+#include "common/responses/get_catalog_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
@@ -28,6 +31,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return OpenChatResponse::fromProtocol(protocol);
         case Opcode::RECEIVE_MESSAGE:
             return ReceiveMessageResponse::fromProtocol(protocol);
+        // case Opcode::GET_CATALOG:
+        // return GetCatalogResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

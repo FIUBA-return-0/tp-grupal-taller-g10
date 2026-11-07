@@ -11,7 +11,10 @@
 #include "common/configuration_structs.h"
 #include "common/queues_types.h"
 #include "common/requests/move_request.h"
+#include "common/requests/npc_interact_request.h"
+#include "common/requests/request.h"
 #include "common/requests/send_message_request.h"
+#include "entities/npc.h"
 #include "common/types_temp.h"
 
 #include "game_state.h"
@@ -29,6 +32,8 @@ private:
     // bool is_collective(uint8_t opcode);
     GameConfig configuration;
     GameState game_state;
+    std::unordered_map<std::string, NonPlayableCharacter> npcs;
+
     std::unordered_map<std::string, ChatLog> chat_history;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
     int64_t now();
@@ -47,6 +52,8 @@ public:
 
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;
+
+    void interactWithNPC(const NPCInteractRequest& request);
 
     ~Party() override;
     void run() override;

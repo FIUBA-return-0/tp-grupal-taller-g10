@@ -23,7 +23,8 @@ ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
 
     auto chat_text_style = TextStyle{FontID::BODY, SDL2pp::Color(50, 255, 50, 255)};
 
-    auto chat_history_label = std::make_unique<Label>(0, 0, "Loading...", chat_text_style, texts);
+    auto chat_history_label = std::make_unique<MultilineLabel>(0, 0, "Loading...\n Hola loco",
+                                                               chat_text_style, texts);
 
     this->chat_history_label_p = chat_history_label.get();
 
@@ -94,7 +95,21 @@ std::string ChatView::parseHistory(const std::vector<std::tuple<std::string, std
 
 void ChatView::setHistory(const std::vector<std::tuple<std::string, std::string>>& hist) {
     std::string parsed_history = parseHistory(hist);
+    this->history = parsed_history;
     this->chat_history_label_p->setText(std::move(parsed_history));
+
+    this->chat_history_label_p->setPosition(
+            history_panel_p->getX() + 20,
+            history_panel_p->getY() + HISTORY_HEIGHT - chat_history_label_p->getHeight() - 20);
+}
+
+void ChatView::addNewMessage(const std::string& sender, const std::string& msg) {
+    this->history += sender;
+    this->history += ": ";
+    this->history += msg;
+    this->history += "\n";
+
+    this->chat_history_label_p->setText(this->history);
 
     this->chat_history_label_p->setPosition(
             history_panel_p->getX() + 20,

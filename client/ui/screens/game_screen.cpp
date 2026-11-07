@@ -86,11 +86,18 @@ GameScreen::GameScreen(Context& ctx):
     test_inventory.slots[2].type = ItemType::SWORD;
     hotbar_p->updateSlots(test_inventory, 0);
 
+    this->game_state.updateNPC(NPCType::Marnie,
+                               {(rand() % 10) * 95 + 487, ((rand() % 10) + 1) * 95});
+
     this->focusManager.transitionFocus(&keybinder, &keybinder);
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
     for (auto& [id, view]: player_views) {
+        view->draw(renderer);
+    }
+    for (auto& [type, view]: npcs_views) {
+        // TODO change name
         view->draw(renderer);
     }
 
@@ -114,10 +121,28 @@ void GameScreen::updatePlayerViewData() {
     }
 }
 
+void GameScreen::updateNPCsViewData() {
+    for (const auto& [type, position]: game_state.getNPCs()) {
+        auto it = npcs_views.find(type);
+
+        if (it == npcs_views.end()) {
+            auto texture = this->npcs_texture_map.get(type);
+            if (!texture.has_value())
+                continue;
+
+            npcs_views.emplace(type, std::make_unique<NPCView>(ctx.textures, texture.value(),
+                                                               position.x, position.y));
+        } else {
+            it->second->updatePosition(position.x, position.y);
+        }
+    }
+}
+
 IUpdatable* GameScreen::asUpdatable() { return this; }
 
 void GameScreen::update(float delta_time) {
     this->updatePlayerViewData();
+    this->updateNPCsViewData();
 
     for (auto& [id, view]: player_views) {
         view->update(delta_time);
@@ -142,6 +167,11 @@ void GameScreen::handleResponse(const IResponse& response) {
 bool GameScreen::handleEvent(const SDL_Event& event) {
     if (focusManager.handleEvent(event))
         return true;
+
+    for (auto& [type, view]: npcs_views) {
+        if (view->handleEvent(event))
+            return true;
+    }
 
     if (Screen::handleEvent(event))  // buttons, etc. TODO change
         return true;

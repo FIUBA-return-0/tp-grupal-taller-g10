@@ -43,7 +43,7 @@ PartyJoinScreen::PartyJoinScreen(Context& ctx): Screen(ctx) {
     auto centered_form = std::make_unique<CenteredGappedColumnLayout>(
             0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT, 20);
 
-    centered_form->addComponent(createFormField("Farm name?", &this->party_name_ib_p));
+    centered_form->addComponent(createFormField("Farm code?", &this->party_name_ib_p));
 
     centered_form->addComponent(std::make_unique<Button>(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT,
                                                          ctx.textures, TextureID::BUTTON_LOAD,
