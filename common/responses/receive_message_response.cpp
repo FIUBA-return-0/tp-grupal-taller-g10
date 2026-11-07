@@ -6,9 +6,7 @@
 
 ReceiveMessageResponse::ReceiveMessageResponse(const std::string& sender,
                                                const std::string& content):
-        sender(sender), content(content) {
-    opcode = static_cast<uint8_t>(Opcode::RECEIVE_MESSAGE);
-}
+        sender(sender), content(content) {}
 
 std::shared_ptr<ReceiveMessageResponse> ReceiveMessageResponse::fromProtocol(Protocol& proto) {
     auto sender = proto.readString();
