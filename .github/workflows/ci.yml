@@ -28,11 +28,36 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    env:
+      SDL2PP_COMMIT: cc198c9a5657048bee67ece82de620b2d5661084
+      SDL2PP_PREFIX: ${{ github.workspace }}/.deps/sdl2pp
     steps:
       - uses: actions/checkout@v4
 
-      - run: |
+      - name: Instalar dependencias
+        run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ libtomlplusplus-dev libsdl2pp-dev
+          sudo apt-get install -y cmake g++ libtomlplusplus-dev \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
 
-      - run: make
+      - name: Cache de libSDL2pp
+        id: cache-sdl2pp
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SDL2PP_PREFIX }}
+          key: sdl2pp-${{ runner.os }}-${{ env.SDL2PP_COMMIT }}
+
+      - name: Compilar e instalar libSDL2pp
+        if: steps.cache-sdl2pp.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o sdl2pp.zip https://github.com/libSDL2pp/libSDL2pp/archive/${SDL2PP_COMMIT}.zip
+          unzip -q sdl2pp.zip
+          cmake -S libSDL2pp-${SDL2PP_COMMIT} -B sdl2pp-build \
+            -DCMAKE_INSTALL_PREFIX="${SDL2PP_PREFIX}" \
+            -DSDL2PP_WITH_EXAMPLES=OFF -DSDL2PP_WITH_TESTS=OFF
+          cmake --build sdl2pp-build -j"$(nproc)"
+          cmake --install sdl2pp-build
+
+      - name: Compilar el proyecto
+        run: make EXTRA_GENERATE="-DCMAKE_PREFIX_PATH=${SDL2PP_PREFIX}"
+        
