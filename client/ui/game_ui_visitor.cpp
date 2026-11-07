@@ -8,6 +8,6 @@ void GameUIVisitor::visit(const OpenChatResponse& r) {
 }
 
 void GameUIVisitor::visit(const ReceiveMessageResponse& r) {
-    // TODO show
-    std::cout << "new message: " << r.sender << ": " << r.content << std::endl;
+    if (chat)
+        chat->addNewMessage(r.sender, r.content);
 }
