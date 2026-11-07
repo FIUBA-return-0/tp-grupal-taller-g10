@@ -1,28 +1,15 @@
 #include "player_view.h"
 
-PlayerView::PlayerView(TextureManager& texture_manager, std::string username, TextureID facing,
-                       const PlayerDTO& dto, int width, int height):
-        UIComponent(dto.x, dto.y, width, height),
-        texture_manager(texture_manager),
-        username(username),
-        facing(facing) {
-    target_x = current_x = dto.x;
-    target_y = current_y = dto.y;
-}
-
-void PlayerView::updateFromDTO(const PlayerDTO& dto) {
-    if (this->username != dto.username)
-        return;
-
-    this->target_x = dto.x;
-    this->target_y = dto.y;
-    this->x = current_x;
-    this->y = current_y;
-}
+PlayerView::PlayerView(TextureManager& manager, const PlayerDTO& player, int width, int height):
+        UIComponent(player.x, player.y, width, height),
+        texture_manager(manager),
+        player(player),
+        current_x(player.x),
+        current_y(player.y) {}
 
 void PlayerView::update(float delta_time) {
-    const float dx = (this->target_x - this->current_x);
-    const float dy = (this->target_y - this->current_y);
+    const float dx = (this->player.x - this->current_x);
+    const float dy = (this->player.y - this->current_y);
 
     // por defecto sigue mirando hacia la ultima direccion en la que se movio.
     TextureID new_facing = this->facing;
@@ -45,8 +32,12 @@ void PlayerView::update(float delta_time) {
         this->animation_timer = 0.0f;
     }
 
-    this->current_x += (this->target_x - this->current_x) * 0.2f;
-    this->current_y += (this->target_y - this->current_y) * 0.2f;
+    this->current_x += dx * 0.2f;
+    this->current_y += dy * 0.2f;
+
+    this->x = std::lround(this->current_x);
+    this->x = std::lround(this->current_x);
+
 
     // el personaje esta quieto, se muestra el frame 0 de la ultima direccion
     if (!is_moving) {
@@ -55,7 +46,7 @@ void PlayerView::update(float delta_time) {
         return;
     }
 
-    animation_timer += delta_time;
+    this->animation_timer += delta_time;
     if (animation_timer >= 0.1f) {
         const Sprite& sprite = texture_manager.get(this->facing);
         current_frame = (current_frame + 1) % sprite.getFrameCount();
@@ -74,4 +65,4 @@ void PlayerView::draw(SDL2pp::Renderer& renderer) {
     renderer.Copy(tex, src, dst);
 }
 
-const std::string& PlayerView::getUsername() const { return this->username; }
+const std::string& PlayerView::getUsername() const { return this->player.username; }
