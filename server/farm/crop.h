@@ -1,18 +1,23 @@
 #ifndef CROP_H
 #define CROP_H
 
+#include <unordered_map>
+
 #include "crop_attributes.h"
+#include "harvest.h"
+#include "harvest_attributes.h"
 
 class Crop {
 private:
-    CropAttributes attributes;
-    ItemType type;
-    ItemType harvest_type;
+    CropAttributes crop_attributes;
+    HarvestAttributes harvest_attributes;
+    ItemQuality parseQuality(float quality_factor);
+    std::unordered_map<ItemQuality, uint8_t> quality_multipliers;
 
 public:
-    Crop(ItemType type, ItemType harvest_type, CropAttributes attributes);
+    Crop(ItemType type, ItemType harvest_type);
     void water();
-    ItemType harvest();
+    Harvest harvest();
     void update();
 };
 
