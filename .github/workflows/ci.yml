@@ -58,6 +58,14 @@ jobs:
           cmake --build sdl2pp-build -j"$(nproc)"
           cmake --install sdl2pp-build
 
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ runner.os }}-debug
+          max-size: 500M
+
       - name: Compilar el proyecto
-        run: make EXTRA_GENERATE="-DCMAKE_PREFIX_PATH=${SDL2PP_PREFIX}"
-        
+        run: >
+          make EXTRA_GENERATE="-DCMAKE_PREFIX_PATH=${SDL2PP_PREFIX}
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"        
