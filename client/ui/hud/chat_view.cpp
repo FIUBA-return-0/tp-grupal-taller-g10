@@ -80,10 +80,10 @@ bool ChatView::handleEvent(const SDL_Event& event) {
 void ChatView::getFocus() { this->chat_ib_p->setFocus(true); }
 void ChatView::looseFocus() { this->chat_ib_p->setFocus(false); }
 
-std::string ChatView::parseHistory(const std::vector<std::tuple<std::string, std::string>>& hist) {
+std::string ChatView::parseHistory(const std::vector<message_t>& hist) {
     std::string label = "";
 
-    for (auto& [sender, message]: hist) {
+    for (auto& [sender, _, message]: hist) {
         label += sender;
         label += ": ";
         label += message;
@@ -93,7 +93,7 @@ std::string ChatView::parseHistory(const std::vector<std::tuple<std::string, std
     return label;
 }
 
-void ChatView::setHistory(const std::vector<std::tuple<std::string, std::string>>& hist) {
+void ChatView::setHistory(const std::vector<message_t>& hist) {
     std::string parsed_history = parseHistory(hist);
     this->history = parsed_history;
     this->chat_history_label_p->setText(std::move(parsed_history));

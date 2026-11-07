@@ -11,8 +11,8 @@
 
 class NPCView: public Button {
 private:
-    TextureManager& textures;
-    TextureID npc_texture;
+    // TextureManager& textures;
+    // TextureID npc_texture;
 
 public:
     NPCView(TextureManager& textures, TextureID texture, int x, int y);

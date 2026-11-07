@@ -6,7 +6,7 @@
 #include "common/utils/buffer_constructor.h"
 
 
-OpenChatResponse::OpenChatResponse(const std::string& username, ChatLog&& history):
+OpenChatResponse::OpenChatResponse(const std::string& username, std::vector<message_t>&& history):
         username(username), history(std::move(history)) {}
 std::vector<char> OpenChatResponse::parse() {
     auto buff = BufferConstructor(2);
@@ -17,7 +17,7 @@ std::vector<char> OpenChatResponse::parse() {
     buff.writeString(username);
 
     buff.writeInt16(history.size());
-    for (const auto& [sender, content]: history) {
+    for (const auto& [sender, target, content]: history) {
         buff.writeInt16(sender.size());
         buff.writeString(sender);
         buff.writeInt16(content.size());
@@ -30,12 +30,12 @@ std::vector<char> OpenChatResponse::parse() {
 std::shared_ptr<OpenChatResponse> OpenChatResponse::fromProtocol(Protocol& protocol) {
     auto user = protocol.readString();
     auto n = protocol.readInt16();
-    ChatLog read_history;
+    std::vector<message_t> read_history;
 
     for (uint16_t i = 0; i < n; ++i) {
-        auto sender = protocol.readString();
-        auto content = protocol.readString();
-        read_history.push_back({sender, content});
+        const auto sender = protocol.readString();
+        const auto content = protocol.readString();
+        read_history.push_back({sender, "", content});
     }
 
     return std::make_shared<OpenChatResponse>(user, std::move(read_history));

@@ -109,7 +109,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
         game_state.addPlayer(username);
         game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
     }
-    chat_history[username] = ChatLog{};
+    chat_history.logMessage({});  // creo q no lo necesito
     send_npcs(user_queue);
     return recv_queue;
 }
@@ -130,26 +130,27 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {
+    const auto speaker = message.sender;
+    const auto target = message.receiver;
+    const auto content = message.content;
     const auto res = std::make_shared<ReceiveMessageResponse>(message.sender, message.content);
-    const std::string& message_receiver = message.receiver;
 
-    if (message_receiver.empty()) { /*si el mensaje no tiene receiver, se lo envío a todos*/
-        for (auto& pair: senders | std::views::values) {
-            try {
-                pair->push(res);
-                chat_history[message.sender].emplace_back(message.sender, message.content);
-            } catch (const ClosedQueue&) {}
-        }
-        return;
-    }
-    auto it = senders.find(message.receiver);
-    if (it == senders.end()) { /*si el receiver no existe, to do: le mando error al sender*/
-        return;
-    }
     try {
-        it->second->push(res);
-        chat_history[message.sender].emplace_back(message.sender, message.content);
-    } catch (const ClosedQueue&) {}
+        if (target.empty()) {
+            for (const auto& p_queue: senders | std::views::values) {
+                p_queue->push(res);
+            }
+            chat_history.logMessage({speaker, target, content});
+        } else {
+            if (const auto it = senders.find(target); it == senders.end()) {
+                // TODO: mandarle status error al speaker
+            } else {
+                it->second->push(res);
+                chat_history.logMessage({speaker, target, content});
+            }
+        }
+
+    } catch (...) {}
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
@@ -173,10 +174,9 @@ void Party::getChatHistory(const std::string& username) const {
         throw std::invalid_argument("Player Not Found");
     }
 
-    const auto it = chat_history.find(username);
+    auto history = chat_history.getHistoryFor(username);
 
-    const auto history = std::make_shared<OpenChatResponse>(
-            username, it == chat_history.end() ? ChatLog{} : ChatLog(it->second));
+    const auto history_res = std::make_shared<OpenChatResponse>(username, std::move(history));
 
-    q->second->push(history);
+    q->second->push(history_res);
 }

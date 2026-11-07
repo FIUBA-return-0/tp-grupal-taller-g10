@@ -30,7 +30,11 @@ struct daytime_t {
     uint8_t minute;
 };
 
-using ChatLog = std::vector<std::tuple<std::string, std::string>>;
+struct message_t {
+    std::string speaker;
+    std::string target;
+    std::string content;
+};
 
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
 

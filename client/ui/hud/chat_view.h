@@ -33,7 +33,7 @@ private:
     const std::string& username;
 
     void clearIBAndSend();
-    std::string parseHistory(const std::vector<std::tuple<std::string, std::string>>& hist);
+    std::string parseHistory(const std::vector<message_t>& hist);
 
 public:
     ChatView(int x, int y, TextureManager& textures, TextManager& texts,
@@ -47,7 +47,7 @@ public:
     void getFocus() override;
     void looseFocus() override;
 
-    void setHistory(const std::vector<std::tuple<std::string, std::string>>& hist);
+    void setHistory(const std::vector<message_t>& hist);
     void addNewMessage(const std::string& sender, const std::string& msg);
 };
 
