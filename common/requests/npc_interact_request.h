@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "../../server/entities/npc_utils/npc_attributes.h"
 #include "../../server/request_visitor.h"
 #include "../parseable.h"
 #include "common/protocol.h"
@@ -14,9 +15,9 @@
 class NPCInteractRequest: public IParseable, public IRequest {
 public:
     std::string username;
-    std::string npc;
+    NPCType npc;
 
-    NPCInteractRequest(const std::string& username, const std::string& npc);
+    NPCInteractRequest(const std::string& username, const NPCType& npc);
 
     void accept(RequestVisitor& visitor) const override;
 
