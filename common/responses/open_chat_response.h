@@ -13,9 +13,9 @@
 class OpenChatResponse: public IParseable, public IResponse {
 public:
     std::string username;
-    ChatLog history;
+    std::vector<message_t> history;
 
-    OpenChatResponse(const std::string& username, ChatLog&& history);
+    OpenChatResponse(const std::string& username, std::vector<message_t>&& history);
     std::vector<char> parse() override;
     void accept(ResponseVisitor& visitor) const override;
     ~OpenChatResponse() override = default;

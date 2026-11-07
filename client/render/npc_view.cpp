@@ -7,9 +7,9 @@ constexpr int NPCS_SPRITES_HEIHGT = 128;
 
 NPCView::NPCView(TextureManager& textures, TextureID texture, int x, int y):
         Button(x, y, NPCS_SPRITES_WIDTH, NPCS_SPRITES_HEIHGT, textures, texture,
-               [this] { std::cout << "ouch" << std::endl; }),
-        textures(textures),
-        npc_texture(texture) {}
+               [] { std::cout << "ouch" << std::endl; }) {}
+// textures(textures),
+// npc_texture(texture) {}
 
 // void NPCView::draw(SDL2pp::Renderer& renderer) {
 //     // TODO: renderizar correctamente sobre el piso
