@@ -28,24 +28,26 @@ void WorldView::update(float delta_time) {
     this->updatePlayerViewData();
     this->updateNPCsViewData();
 
+    for (auto& [id, view]: player_views) view->update(delta_time);
+
+    auto it = this->player_views.find(this->my_username);
+    if (it != this->player_views.end())
+        this->camera.follow(it->second->getCurrentPos());
+
     for (auto& [id, view]: player_views) {
-        view->update(delta_time);
+        auto screen_pos = camera.fromWorldAssetToScreenPosition(view->getCurrentPos());
+        view->setPosition(screen_pos.x, screen_pos.y);
     }
 }
 
 void WorldView::updatePlayerViewData() {
     for (const auto& [id, dto]: game_state.getPlayers()) {
-        if (id == this->my_username) {
-            this->camera.follow({dto.x, dto.y});
-        }
-
+        auto world_asset_pos = this->camera.fromWorldtoWorldAssetSpritePossition({dto.x, dto.y});
         if (!player_views.contains(id))
-            player_views.emplace(id,
-                                 std::make_unique<PlayerView>(this->textures, PlayerDTO{"", 0, 0},
-                                                              PLAYER_WIDTH, PLAYER_HEIGHT));
+            player_views.emplace(id, std::make_unique<PlayerView>(this->textures, world_asset_pos,
+                                                                  PLAYER_WIDTH, PLAYER_HEIGHT, id));
 
-        auto pos = this->camera.fromWorldToScreenPosition({dto.x, dto.y});
-        player_views.at(id)->setPosition(pos.x, pos.y);
+        player_views.at(id)->setTarget(world_asset_pos);
     }
 }
 
@@ -69,9 +71,10 @@ void WorldView::updateNPCsViewData() {
             npcs_views.emplace(type, std::make_unique<NPCView>(textures, texture.value(),
                                                                position.x, position.y));
         } else {
-            auto screen_pos = this->camera.fromWorldToScreenPosition(
-                    {static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
-            it->second->updatePosition(screen_pos.x, screen_pos.y);
+            // TODO
+            //  auto screen_pos = this->camera.fromWorldToScreenPosition(
+            //          {static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
+            //  it->second->updatePosition(screen_pos.x, screen_pos.y);
         }
     }
 }

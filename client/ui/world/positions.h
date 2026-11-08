@@ -11,8 +11,8 @@ struct WorldPosition {
 
 // pixels
 struct WorldAssetPosition {
-    int16_t x;
-    int16_t y;
+    float x;
+    float y;
 };
 
 // pixels

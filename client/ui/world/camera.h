@@ -2,6 +2,7 @@
 #define CAMERA_H
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 
 #include "../constants.h"
@@ -10,23 +11,24 @@
 
 class Camera {
 private:
-    WorldPosition origin_tile;
-    WorldPosition end_tile;
-
-    WorldAssetPosition asset_origin;
+    WorldAssetPosition world_asset_render_origin;
+    WorldAssetPosition world_asset_render_end;
     int16_t zoom;
 
 public:
     Camera();
 
-    void follow(WorldPosition player_pos);
-    ScreenPosition fromWorldToScreenPosition(WorldPosition pos);
+    void follow(WorldAssetPosition player_pos_interp);
+    ScreenPosition fromWorldAssetToScreenPosition(WorldAssetPosition p) const;
+    WorldAssetPosition fromWorldtoWorldAssetPossition(WorldPosition pos) const;
+    WorldAssetPosition fromWorldtoWorldAssetSpritePossition(WorldPosition pos) const;
 
     bool isVisible(ScreenPosition pos, int16_t w, int16_t h);
 
-    WorldPosition getTopLeftVisible() const;
-    WorldPosition getBottomRightVisible() const;
-    WorldAssetPosition getAssetOrigin() const;
+    WorldAssetPosition getTopLeftVisible() const;
+    WorldAssetPosition getBottomRightVisible() const;
+
+    int16_t getZoom();
 };
 
 #endif

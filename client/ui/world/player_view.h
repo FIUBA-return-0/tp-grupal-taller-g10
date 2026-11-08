@@ -13,6 +13,7 @@
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
 
+#include "camera.h"
 #include "positions.h"
 
 class PlayerView: public UIComponent, public IUpdatable {
@@ -20,19 +21,25 @@ private:
     TextureManager& texture_manager;
 
     std::string username;
-    ScreenPosition target_pos;
-    ScreenPosition current_pos;
+    WorldAssetPosition target_pos;
+    WorldAssetPosition current_pos;
     TextureID facing = TextureID::PLAYER_DOWN;
 
     uint8_t current_frame = 0;
     float animation_timer = 0.0f;
 
+    void updateFacing(float dx, float dy);
+    void updateAnimation(float delta_time);
+
 public:
-    PlayerView(TextureManager& texture_manager, const PlayerDTO& player, int width, int height);
+    PlayerView(TextureManager& textures, WorldAssetPosition pos, int width, int height,
+               std::string username);
+
+    void setTarget(WorldAssetPosition pos);
+    WorldAssetPosition getCurrentPos() const;
 
     void update(float delta_time) override;
     void draw(SDL2pp::Renderer& renderer) override;
-    void setPosition(int x, int y) override;
 
     const std::string& getUsername() const;
 };
