@@ -1,6 +1,7 @@
 #ifndef GAME_STATE_VISITOR_H
 #define GAME_STATE_VISITOR_H
 
+#include <cstdint>
 #include <string>
 
 #include "../../common/responses/game_state_response.h"
@@ -14,8 +15,6 @@
 class GameStateVisitor: public ResponseVisitor {
 private:
     GameState& game_state;
-
-    void updatePlayerPosition(const std::string& username, int16_t x, int16_t y);
 
 public:
     explicit GameStateVisitor(GameState& game_state);

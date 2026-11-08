@@ -74,6 +74,9 @@ void Application::run() {
 void Application::loadPreloadedResources() {
     auto& renderer = this->window.getRenderer();
 
+    // TODO ver como cargarlo
+    ctx.textures.load(renderer, TextureID::MAP_MOCK, "assets/map_mock.png", 64, 128, 4);
+
     ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player_down.png", 64, 128, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player_up.png", 64, 128, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_left.png", 64, 128, 4);

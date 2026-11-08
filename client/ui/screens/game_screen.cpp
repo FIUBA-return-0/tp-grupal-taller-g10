@@ -5,8 +5,6 @@
 // TODO ver el namespace con estas constantes
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
-constexpr int PLAYER_WIDTH = 64;
-constexpr int PLAYER_HEIGHT = 128;
 
 // TODO ver donde dejar esto (UIConstants¿?)
 constexpr int BAR_WIDTH = 48;
@@ -31,6 +29,7 @@ GameScreen::GameScreen(Context& ctx):
         response_ui_visitor(chat_p),
         clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         keybinder(this->ctx),
+        world_view(ctx.my_username, game_state, this->ctx.textures),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::HEALTH_BAR, MAX_HP,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::ENERGY_BAR, MAX_ENERGY,
@@ -94,61 +93,23 @@ void GameScreen::addChatPanel() {
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
-    for (auto& [id, view]: player_views) {
-        view->draw(renderer);
-    }
-    for (auto& [type, view]: npcs_views) {
-        // TODO change name
-        view->draw(renderer);
-    }
-
+    this->world_view.draw(renderer);
     Screen::draw(renderer);
     clock_label.draw(renderer);
     health_bar.draw(renderer);
     energy_bar.draw(renderer);
 }
 
-void GameScreen::updatePlayerViewData() {
-    for (const auto& [id, dto]: game_state.getPlayers()) {
-        if (player_views.contains(id))
-            continue;
-
-        player_views.emplace(
-                id, std::make_unique<PlayerView>(ctx.textures, dto, PLAYER_WIDTH, PLAYER_HEIGHT));
-    }
-}
-
-void GameScreen::updateNPCsViewData() {
-    for (const auto& [type, position]: game_state.getNPCs()) {
-        auto it = npcs_views.find(type);
-
-        if (it == npcs_views.end()) {
-            auto texture = this->npcs_texture_map.get(type);
-            if (!texture.has_value())
-                continue;
-
-            npcs_views.emplace(type, std::make_unique<NPCView>(ctx.textures, texture.value(),
-                                                               position.x, position.y));
-        } else {
-            it->second->updatePosition(position.x, position.y);
-        }
-    }
-}
-
 IUpdatable* GameScreen::asUpdatable() { return this; }
 
 void GameScreen::update(float delta_time) {
-    this->updatePlayerViewData();
-    this->updateNPCsViewData();
+    this->world_view.update(delta_time);
 
-    for (auto& [id, view]: player_views) {
-        view->update(delta_time);
-    }
     auto p = game_state.getPlayers().find(ctx.my_username);
     if (p != game_state.getPlayers().end()) {
         this->energy_bar.setValue(p->second.energy);
     }
-    // std::cout << static_cast<int>(p->second.energy) << std::endl;
+
     const auto& time = game_state.getTime();
     clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
     clock_label.setPosition(UIConstants::SCREEN_WIDTH - clock_label.getWidth(), 10);
@@ -165,10 +126,8 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (focusManager.handleEvent(event))
         return true;
 
-    for (auto& [type, view]: npcs_views) {
-        if (view->handleEvent(event))
-            return true;
-    }
+    if (this->world_view.handleEvent(event))
+        return true;
 
     if (Screen::handleEvent(event))  // buttons, etc. TODO change
         return true;

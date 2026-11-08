@@ -4,10 +4,9 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../ui/components/button.h"
-
-#include "texture_id.h"
-#include "texture_manager.h"
+#include "../../render/texture_id.h"
+#include "../../render/texture_manager.h"
+#include "../components/button.h"
 
 class NPCView: public Button {
 private:
