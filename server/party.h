@@ -23,7 +23,6 @@
 
 class PartyVisitor;
 
-// using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;
 
 class Party: public Thread {
 private:
