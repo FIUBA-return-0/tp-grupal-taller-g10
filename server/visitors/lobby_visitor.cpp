@@ -5,7 +5,9 @@
 
 #include "../game_monitor.h"
 #include "common/queues_types.h"
+#include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
@@ -47,4 +49,12 @@ std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_que
 
 void LobbyVisitor::visit(const GetCatalogRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);
+}
+
+void LobbyVisitor::visit(const BuyItemRequest& request) {
+    throw std::runtime_error("cannot fullfill request for " + request.username);
+}
+
+void LobbyVisitor::visit(const FertilizeEarthRequest& request) {
+    throw std::runtime_error("cannot fullfill request for " + request.x);
 }

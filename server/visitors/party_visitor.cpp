@@ -3,7 +3,9 @@
 #include <memory>
 
 #include "../party.h"
+#include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
@@ -24,8 +26,14 @@ void PartyVisitor::visit(const MoveRequest& request) { party.move(request); }
 
 void PartyVisitor::visit(const SendMessageRequest& request) { party.sendMessage(request); }
 
-void PartyVisitor::visit(const GetCatalogRequest& request) { std::cout << request.username; }
+void PartyVisitor::visit(const GetCatalogRequest& request) { party.getNPCCatalog(request); }
 void PartyVisitor::visit(const NPCInteractRequest& request) { party.interactWithNPC(request); }
 void PartyVisitor::visit(const OpenChatRequest& request) {
     party.getChatHistory(request.getRequester());
+}
+
+void PartyVisitor::visit(const BuyItemRequest& request) { party.buyItem(request); }
+
+void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlearla*/
+    std::cout << request.x << std::endl;
 }

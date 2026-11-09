@@ -1,7 +1,9 @@
+/*
 #ifndef CROP_ATTRIBUTES_H
 #define CROP_ATTRIBUTES_H
 
 #include <cstdint>
+#include <stdexcept>
 
 #include "../../common/item_type.h"
 
@@ -21,6 +23,11 @@ struct CropAttributes {
 };
 
 
-CropAttributes attributesOfCrop(ItemType t /*, const std::map<ItemType, CropConfig>& crops*/);
+CropAttributes attributesOfCrop(ItemType t, const std::map<ItemType, CropConfig>& crops);
+
+CropAttributes attributesOfCrop(ItemType t) {
+    throw std::logic_error("attributesOfCrop no implementado");
+}
 
 #endif
+*/
