@@ -3,9 +3,11 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 #include "common/item_type.h"
+using TileId = uint16_t;
 struct position_t {
     int x;
     int y;
@@ -37,5 +39,38 @@ struct message_t {
 };
 
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
+
+struct TileCell {
+    TileId id;
+};
+
+struct TileDefinition {
+    bool can_be_farmed;
+    bool is_collisionable;
+};
+
+inline const std::unordered_map<TileId, TileDefinition> tiles = {{0, {true, false}},
+                                                                 {1, {true, false}},
+                                                                 {2, {false, true}},
+                                                                 {3, {false, true}},
+                                                                 {4, {false, false}}};
+
+inline const std::unordered_map<std::string, uint8_t> scenarioType = {
+        {"farm", 0}, {"dungeon", 1}, {"center", 2}};
+
+struct map_t {
+    int width = 0;
+    int height = 0;
+    std::vector<std::vector<TileCell>> tiles;
+};
+
+struct scenario {
+    uint8_t type;
+    map_t map;
+};
+
+struct world {
+    std::vector<scenario> scenarios;
+};
 
 #endif
