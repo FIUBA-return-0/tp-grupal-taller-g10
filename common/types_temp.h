@@ -63,8 +63,8 @@ inline const std::unordered_map<std::string, ScenarioType> scenarioType = {
         {"center", ScenarioType::CENTER}};
 
 struct map_t {
-    int width = 0;
-    int height = 0;
+    uint8_t width = 0;
+    uint8_t height = 0;
     std::vector<std::vector<TileCell>> tiles;
 };
 

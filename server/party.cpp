@@ -10,9 +10,11 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/responses/game_state_response.h"
+#include "common/responses/get_map_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
@@ -128,6 +130,13 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
     }
+}
+
+void Party::getMap(const GetMapRequest& request) {
+    auto map_res = game_state.getMapInfo(request.map_requested);
+    const auto res = std::make_shared<GetMapResponse>(map_res);
+    const auto q = senders.find(request.username);
+    q->second->push(res);
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {

@@ -3,8 +3,12 @@
 #include <algorithm>
 #include <utility>
 
+#include "common/utils/buffer_constructor.h"
+
 Map::Map(const map_t& map_reference):
-        width(map_reference.tiles[0].size()), height(map_reference.tiles.size()) {
+        width(map_reference.tiles[0].size()),
+        height(map_reference.tiles.size()),
+        m_refence(map_reference) {
     for (const auto& row: map_reference.tiles) {
         std::vector<TileDefinition> aux;
         aux.reserve(row.size());
@@ -13,6 +17,7 @@ Map::Map(const map_t& map_reference):
         cells.emplace_back(aux);
     }
 }
+const map_t& Map::getMapInfo() { return m_refence; }
 
 bool Map::can_move(const position_t& new_pos) const {
     const bool is_in_lower_bound = new_pos.x >= 0 && new_pos.y >= 0;

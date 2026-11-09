@@ -6,6 +6,7 @@
 #include "common/queues_types.h"
 
 
+class GetMapRequest;
 class OpenChatRequest;
 class MoveRequest;
 class JoinRequest;
@@ -23,6 +24,7 @@ public:
     virtual void visit(const OpenChatRequest& request) = 0;
     virtual void visit(const GetCatalogRequest& request) = 0;
     virtual void visit(const NPCInteractRequest& request) = 0;
+    virtual void visit(const GetMapRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

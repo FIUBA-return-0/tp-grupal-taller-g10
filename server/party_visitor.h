@@ -20,6 +20,7 @@ public:
     void visit(const GetCatalogRequest& request) override;
     void visit(const NPCInteractRequest& request) override;
     void visit(const OpenChatRequest& request) override;
+    void visit(const GetMapRequest& request) override;
 };
 
 #endif

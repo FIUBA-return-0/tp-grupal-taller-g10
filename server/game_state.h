@@ -24,6 +24,7 @@ class GameState {
     std::vector<Map> map;
 
 public:
+    map_t getMapInfo(ScenarioType requested);
     Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
     void updateTime();
