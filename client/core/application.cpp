@@ -93,10 +93,19 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::NPC_MARNIE, "assets/npc_marnie.png");
     ctx.textures.load(renderer, TextureID::NPC_ROBIN, "assets/npc_robin.png");
 
+    ctx.textures.load(renderer, TextureID::PICTURE_PIERRE, "assets/picture_pierre.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_MARNIE, "assets/picture_marnie.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_CLINT, "assets/picture_clint.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_ROBIN, "assets/picture_robin.png");
+
     ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
     ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
     ctx.textures.load(renderer, TextureID::CHAT_BACKGROUND, "assets/chat_background.png");
     ctx.textures.load(renderer, TextureID::CHAT_IB_BACKGROUND, "assets/chat_input_background.png");
+    ctx.textures.load(renderer, TextureID::SHOP_BACKGROUND, "assets/shop_menu_background.png");
+    ctx.textures.load(renderer, TextureID::COIN, "assets/coin.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CONFIRM, "assets/confirm.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CANCEL, "assets/cancel.png");
     ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
                       "assets/connection_screen_background.png");
     ctx.textures.load(renderer, TextureID::CUSTOMIZATION_SCREEN_BACKGROUND,

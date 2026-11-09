@@ -1,5 +1,5 @@
-#ifndef NPCS_TEXTURE_MAP_H
-#define NPCS_TEXTURE_MAP_H
+#ifndef NPCS_MAP_H
+#define NPCS_MAP_H
 
 #include <optional>
 #include <unordered_map>
@@ -9,14 +9,17 @@
 
 #include "texture_id.h"
 
-class NPCsTextureMap {
+class NPCsMap {
 private:
     std::unordered_map<NPCType, TextureID> textures;
+    std::unordered_map<NPCType, TextureID> portraits;
 
 public:
-    NPCsTextureMap();
+    NPCsMap();
 
     std::optional<TextureID> get(NPCType type) const;
+
+    TextureID getPortrait(NPCType type) const;
 };
 
 #endif

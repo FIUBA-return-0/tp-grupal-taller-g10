@@ -7,7 +7,7 @@
 
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/game_state.h"
-#include "../../render/npcs_texture_map.h"
+#include "../../render/npcs_map.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
@@ -30,7 +30,7 @@ private:
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
 
-    NPCsTextureMap npcs_texture_map;
+    NPCsMap npcs_map;
 
     void updatePlayerViewData();
     void updateNPCsViewData();

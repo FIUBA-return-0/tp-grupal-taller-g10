@@ -61,8 +61,7 @@ GameScreen::GameScreen(Context& ctx):
 }
 
 void GameScreen::addHotbarPanel() {
-    auto hotbar =
-            std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_textures);
+    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,

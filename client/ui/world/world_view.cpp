@@ -64,7 +64,7 @@ void WorldView::updateNPCsViewData() {
         auto it = npcs_views.find(type);
 
         if (it == npcs_views.end()) {
-            auto texture = this->npcs_texture_map.get(type);
+            auto texture = this->npcs_map.get(type);
             if (!texture.has_value())
                 continue;
 

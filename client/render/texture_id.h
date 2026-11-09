@@ -31,6 +31,7 @@ enum class TextureID {
     HOTBAR_BACKGROUND,
     CHAT_BACKGROUND,
     CHAT_IB_BACKGROUND,
+    SHOP_BACKGROUND,
 
     HEALTH_BAR,
     ENERGY_BAR,
@@ -60,7 +61,16 @@ enum class TextureID {
     PUMPKIN,
     MILK,
     EGG,
-    CHEST
+    CHEST,
+
+    COIN,
+    BUTTON_CONFIRM,
+    BUTTON_CANCEL,
+
+    PICTURE_PIERRE,
+    PICTURE_MARNIE,
+    PICTURE_CLINT,
+    PICTURE_ROBIN
 };
 
 #endif
