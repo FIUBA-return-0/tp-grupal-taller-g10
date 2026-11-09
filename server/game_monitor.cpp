@@ -43,7 +43,6 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     existing_codes.try_emplace(new_code, party_name);
     persistence.registerParty(new_code, party_name);
     persistence.registerPlayer(username, new_code);
-    new_party->send_npcs(player_queue);
     new_party->start();
 
     return recv_queue;
@@ -66,7 +65,6 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
     if (!party_it->second) {
         recv_queue = std::make_shared<RecvQueue>();
         const auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
-        new_party->send_npcs(player_queue);
         party_it->second = new_party;
         new_party->start();
     } else {

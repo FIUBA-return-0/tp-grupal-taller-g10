@@ -1,5 +1,6 @@
 #include "config_parser.h"
 
+#include <algorithm>
 #include <set>
 #include <utility>
 
@@ -86,16 +87,18 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.enemies_config = parseEnemiesConfig();
     cfg.npcs = parseNPCs();
     cfg.initial_kit = parseInitialKit();
+    cfg.quality_multipliers = parseQualityMultipliers();
+    cfg.crops = parseCrops();
     return cfg;
 }
 
 PlayerConfig ConfigParser::parsePlayerConfig() const {
     PlayerConfig cfg;
     cfg.default_energy =
-            requireInRange<float>("global_config.player.default_energy", 0.0f, 1000.0f);
-    cfg.default_hp = requireInRange<float>("global_config.player.default_hp", 0.0f, 1000.0f);
+            requireInRange<uint16_t>("global_config.player.default_energy", 0.0f, 1000.0f);
+    cfg.default_hp = requireInRange<uint16_t>("global_config.player.default_hp", 0.0f, 1000.0f);
     cfg.default_weapon_dmg =
-            requireInRange<float>("global_config.player.weapon_damage", 0.0f, 200.0f);
+            requireInRange<uint16_t>("global_config.player.weapon_damage", 0.0f, 200.0f);
     return cfg;
 }
 
@@ -106,9 +109,9 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     for (const auto& name: parseStringArray(base + "enemies")) {
         const Enemy enemy = parseEnemy(name);
         cfg.enemies.push_back(enemy);
-        cfg.enemies_hp[enemy] = requireInRange<float>(base + "enemies_hp." + name, 0.0f, 700.0f);
+        cfg.enemies_hp[enemy] = requireInRange<uint16_t>(base + "enemies_hp." + name, 0.0f, 700.0f);
         cfg.enemies_dmg[enemy] =
-                requireInRange<float>(base + "enemies_damage." + name, 0.0f, 150.0f);
+                requireInRange<uint16_t>(base + "enemies_damage." + name, 0.0f, 150.0f);
     }
     return cfg;
 }
@@ -168,8 +171,13 @@ NPCConfig ConfigParser::parseNPC(const std::string& id) const {
 }
 
 item_t ConfigParser::parseItem(const std::string& path) const {
+    const ItemCategory category = parseCategory(require<std::string>(path + ".category"));
+    if (category == ItemCategory::Seed || category == ItemCategory::Crop) {
+        return parseCropProduct(path, category);
+    }
+
     item_t item{};
-    item.category = parseCategory(require<std::string>(path + ".category"));
+    item.category = category;
     item.type = parseType(require<std::string>(path + ".type"));
     item.quality = ItemQuality::BASE;
     item.quantity = std::nullopt;
@@ -178,6 +186,56 @@ item_t ConfigParser::parseItem(const std::string& path) const {
 
     if (*item.buy_price != 0 && *item.sell_price != 0 && *item.buy_price >= *item.sell_price) {
         throw std::runtime_error("buy_price debe ser < sell_price en '" + path + "'");
+    }
+    return item;
+}
+
+std::array<float, 5> ConfigParser::parseQualityMultipliers() const {
+    const std::string base = "global_config.quality_multipliers.";
+    return {requireInRange<float>(base + "base", 0.0f, 100.0f),
+            requireInRange<float>(base + "good", 0.0f, 100.0f),
+            requireInRange<float>(base + "excellent", 0.0f, 100.0f),
+            requireInRange<float>(base + "incredible", 0.0f, 100.0f),
+            requireInRange<float>(base + "perfect", 0.0f, 100.0f)};
+}
+
+std::map<ItemType, CropConfig> ConfigParser::parseCrops() const {
+    std::map<ItemType, CropConfig> result;
+    for (const auto& id: parseStringArray("global_config.crops.crops")) {
+        const CropConfig crop = parseCrop(id);
+        result.emplace(crop.crop_type, crop);
+    }
+    return result;
+}
+
+CropConfig ConfigParser::parseCrop(const std::string& id) const {
+    const std::string base = "global_config.crops." + id;
+
+    CropConfig crop;
+    crop.crop_type = parseType(require<std::string>(base + ".type"));
+    crop.seed_type = parseType(require<std::string>(base + ".seed_type"));
+    crop.seed_price = require<uint16_t>(base + ".seed_price");
+    crop.base_price = require<uint16_t>(base + ".base_price");
+    crop.waterings_per_day = requireInRange<int>(base + ".waterings_per_day", 0, 100);
+    crop.days_to_harvest = requireInRange<int>(base + ".days_to_harvest", 0, 100);
+    return crop;
+}
+
+item_t ConfigParser::parseCropProduct(const std::string& path, ItemCategory category) const {
+    const CropConfig crop = parseCrop(require<std::string>(path + ".crop"));
+
+    item_t item{};
+    item.category = category;
+    item.quality = ItemQuality::BASE;
+    item.quantity = std::nullopt;
+    if (category == ItemCategory::Seed) {
+        item.type = crop.seed_type;
+        item.buy_price = 0;
+        item.sell_price = crop.seed_price;
+    } else {
+        item.type = crop.crop_type;
+        item.buy_price = crop.base_price;
+        item.sell_price = 0;
     }
     return item;
 }
