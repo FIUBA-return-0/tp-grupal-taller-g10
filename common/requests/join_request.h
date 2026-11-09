@@ -16,7 +16,7 @@
 class JoinRequest: public PartyMessage, public IRequest {
 
 public:
-    JoinRequest(std::string party_name, std::string username);
+    JoinRequest(std::string party_name, std::string username, CharacterAppearance appearance);
 
     void accept(RequestVisitor& visitor) const override;
 
