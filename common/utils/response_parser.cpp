@@ -31,8 +31,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return OpenChatResponse::fromProtocol(protocol);
         case Opcode::RECEIVE_MESSAGE:
             return ReceiveMessageResponse::fromProtocol(protocol);
-        // case Opcode::GET_CATALOG:
-        // return GetCatalogResponse::fromProtocol(protocol);
+        case Opcode::GET_CATALOG:
+            return GetCatalogResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

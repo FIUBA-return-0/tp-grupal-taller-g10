@@ -13,6 +13,7 @@
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/responses/game_state_response.h"
+#include "common/responses/get_catalog_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
@@ -179,4 +180,18 @@ void Party::getChatHistory(const std::string& username) const {
     const auto history_res = std::make_shared<OpenChatResponse>(username, std::move(history));
 
     q->second->push(history_res);
+}
+
+void Party::getNPCCatalog(const GetCatalogRequest& request) {
+    auto npc_it = npcs.find(request.npc);
+    if (npc_it == npcs.end()) {
+        throw std::invalid_argument("Ese NPC no existe");
+    }
+    auto catalog = npc_it->second.getCatalog();
+    const auto catalog_res =
+            std::make_shared<GetCatalogResponse>(npc_it->second.getType(), catalog);
+    auto it = senders.find(request.username);
+    try {
+        it->second->push(catalog_res);
+    } catch (const ClosedQueue&) {}
 }

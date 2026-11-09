@@ -5,6 +5,7 @@
 
 #include "../game_monitor.h"
 #include "common/queues_types.h"
+#include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
@@ -46,5 +47,9 @@ void LobbyVisitor::visit(const OpenChatRequest&) {
 std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_queue); }
 
 void LobbyVisitor::visit(const GetCatalogRequest& request) {
+    throw std::runtime_error("cannot fullfill request for " + request.username);
+}
+
+void LobbyVisitor::visit(const BuyItemRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);
 }

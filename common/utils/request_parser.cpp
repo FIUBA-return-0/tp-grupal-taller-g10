@@ -5,6 +5,7 @@
 
 #include "../opcodes.h"
 #include "common/parseable.h"
+#include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
@@ -30,6 +31,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return NPCInteractRequest::fromProtocol(protocol);
         case OPEN_CHAT:
             return OpenChatRequest::fromProtocol(protocol);
+        case BUY_ITEM:
+            return BuyItemRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

@@ -2,21 +2,20 @@
 
 #include "common/utils/buffer_constructor.h"
 
-GetCatalogRequest::GetCatalogRequest(const std::string& username, const std::string& npc):
+GetCatalogRequest::GetCatalogRequest(const std::string& username, const NPCType& npc):
         username(username), npc(npc) {}
 
 std::shared_ptr<GetCatalogRequest> GetCatalogRequest::fromProtocol(Protocol& proto) {
     auto username = proto.readString();
-    auto npc = proto.readString();
-    return std::make_shared<GetCatalogRequest>(username, npc);
+    auto npc = proto.readByte();
+    return std::make_shared<GetCatalogRequest>(username, static_cast<NPCType>(npc));
 }
 
 std::vector<char> GetCatalogRequest::parse() {
     auto buff = BufferConstructor(4);
     buff.writeInt16(username.size());
     buff.writeString(username);
-    buff.writeInt16(npc.size());
-    buff.writeString(username);
+    buff.writeByte(static_cast<uint8_t>(npc));
     return buff.getBuffer();
 }
 
