@@ -11,12 +11,15 @@ class Map {
 private:
     // std::vector<std::vector<std::unique_ptr<Player>>> cells;
 
-    static bool can_move(const position_t& new_pos);
+    bool can_move(const position_t& new_pos) const;
+    int width;
+    int height;
+    std::vector<std::vector<TileDefinition>> cells;
 
 public:
-    Map();
+    explicit Map(const map_t& map_reference);
 
-    position_t move_player(Player& player, int offset_x, int offset_y);
+    position_t move_player(Player& player, int offset_x, int offset_y) const;
 };
 
 #endif

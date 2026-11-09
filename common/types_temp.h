@@ -55,8 +55,12 @@ inline const std::unordered_map<TileId, TileDefinition> tiles = {{0, {true, fals
                                                                  {3, {false, true}},
                                                                  {4, {false, false}}};
 
-inline const std::unordered_map<std::string, uint8_t> scenarioType = {
-        {"farm", 0}, {"dungeon", 1}, {"center", 2}};
+enum class ScenarioType : uint8_t { FARM, DUNGEON, CENTER };
+
+inline const std::unordered_map<std::string, ScenarioType> scenarioType = {
+        {"farm", ScenarioType::FARM},
+        {"dungeon", ScenarioType::DUNGEON},
+        {"center", ScenarioType::CENTER}};
 
 struct map_t {
     int width = 0;
@@ -65,7 +69,7 @@ struct map_t {
 };
 
 struct scenario {
-    uint8_t type;
+    ScenarioType type;
     map_t map;
 };
 

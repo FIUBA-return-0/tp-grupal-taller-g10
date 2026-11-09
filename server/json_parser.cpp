@@ -13,7 +13,6 @@ world JsonParser::parseWorld(const std::string& path) {
     }
     return w;
 }
-
 json JsonParser::parseFile(const std::string& path) {
     std::ifstream f(path);
     if (!f)

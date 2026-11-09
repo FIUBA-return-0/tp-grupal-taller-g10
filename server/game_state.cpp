@@ -41,7 +41,8 @@ void GameState::addPlayer(const std::string& username) {
 
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
-    const position_t pos = map.move_player(p, movereq.offsetX(), movereq.offsetY());
+    const uint8_t current_map = p.getCurrentMap();
+    const position_t pos = map[current_map].move_player(p, movereq.offsetX(), movereq.offsetY());
     public_player_info[movereq.getUsername()] = pos;
     return pos;
 }

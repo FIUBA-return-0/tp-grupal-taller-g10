@@ -7,6 +7,7 @@
 #include "common/responses/player_status_response.h"
 Player::Player(const std::string& username):
         position(position_t{0, 0}),
+        current_map(ScenarioType::FARM),
         status(PlayerState::ALIVE),
         current_hp(100),
         username(username),
@@ -40,6 +41,7 @@ void Player::setEnergy(const int8_t diff) {
 void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 PlayerState Player::getState() const { return status; }
+uint8_t Player::getCurrentMap() const { return static_cast<uint8_t>(current_map); }
 
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }

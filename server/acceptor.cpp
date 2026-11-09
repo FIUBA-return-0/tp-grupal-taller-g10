@@ -11,7 +11,6 @@
 Acceptor::Acceptor(AcceptorProtocol&& protocol, GameMonitor& monitor):
         protocol(std::move(protocol)), monitor(monitor) {}
 
-//? maquina de estados.
 void Acceptor::run() {
     while (should_keep_running()) {
         try {
