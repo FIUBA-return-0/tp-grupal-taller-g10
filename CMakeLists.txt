@@ -70,7 +70,13 @@ add_library(tp_common STATIC ${COMMON_FILES})
 target_include_directories(tp_common PUBLIC ${CMAKE_SOURCE_DIR})
 target_compile_options(tp_common PRIVATE ${WARNINGS})
 find_package(tomlplusplus CONFIG REQUIRED)
-find_package(nlohmann_json 3.2.0 REQUIRED)
+find_package(nlohmann_json 3.2.0 QUIET)
+if (NOT nlohmann_json_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(json
+            URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
+    FetchContent_MakeAvailable(json)
+endif ()
 target_link_libraries(tp_common PUBLIC tomlplusplus::tomlplusplus)
 
 #agrega ejecutable para el servidor, le da las librerias que tiene que usar y las opcioens de compilacion
