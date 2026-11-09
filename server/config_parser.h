@@ -26,6 +26,7 @@ public:
 private:
     DayVelocity parseDayVelocity(const std::string& s) const;
     std::array<item_t, 9> parseInitialKit() const;
+    item_t parseKitItem(const std::string& name) const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
     Enemy parseEnemy(const std::string& s) const;

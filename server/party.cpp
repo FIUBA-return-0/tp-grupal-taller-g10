@@ -39,7 +39,6 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
     connect(player_name, starter_player_queue);
     senders.try_emplace(player_name, starter_player_queue);
     for (auto& [type, config]: configuration.npcs) {
-        std::cout << config.name << std::endl;
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
 }
