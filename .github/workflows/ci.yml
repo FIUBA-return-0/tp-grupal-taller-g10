@@ -22,7 +22,7 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - run: pre-commit run --all-files --show-diff-on-failure --inline-suppr --enable=all --suppress=missingIncludeSystem --suppress=missingInclude --suppress=unusedFunction --suppress=unmatchedSuppression --suppress=unusedStructMember --suppress=shadowMember --suppress=uninitMemberVarNoCtor --suppress=functionStatic --language=c --std=c++20 --error-exitcode=1
+      - run: pre-commit run --all-files --show-diff-on-failure
 
   build:
     runs-on: ubuntu-latest
