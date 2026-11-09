@@ -19,6 +19,8 @@ struct NPCAttributes {
     std::set<std::string> commands;
 };
 
+/* TODO: le creo una clase y lo hago static?*/
+
 NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs);
 
 #endif
