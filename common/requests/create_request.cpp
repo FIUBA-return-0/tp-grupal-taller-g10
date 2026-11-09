@@ -4,9 +4,9 @@
 #include <string>
 #include <utility>
 
+#include "../../server/visitors/request_visitor.h"
 #include "common/messages/party_message.h"
 #include "common/protocol.h"
-#include "server/request_visitor.h"
 
 CreateRequest::CreateRequest(std::string party_name, std::string username,
                              CharacterAppearance appearance):

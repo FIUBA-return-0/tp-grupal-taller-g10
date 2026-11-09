@@ -2,7 +2,7 @@
 #define PARTY_STATE_H
 #include <memory>
 
-#include "server/party_visitor.h"
+#include "../visitors/party_visitor.h"
 
 #include "state.h"
 

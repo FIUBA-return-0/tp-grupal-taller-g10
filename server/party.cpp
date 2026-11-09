@@ -19,9 +19,8 @@
 #include "common/responses/open_chat_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
-
-#include "configuration.h"
-#include "party_visitor.h"
+#include "utils/configuration.h"
+#include "visitors/party_visitor.h"
 
 
 // TODO pasar a constante

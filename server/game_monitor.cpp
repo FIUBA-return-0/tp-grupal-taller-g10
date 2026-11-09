@@ -5,8 +5,7 @@
 #include <ranges>
 
 #include "common/queues_types.h"
-
-#include "persistence_parser.h"
+#include "utils/persistence_parser.h"
 
 GameMonitor::GameMonitor():
         persistence(PersistenceParser()), existing_codes(persistence.parseExistingParties()) {

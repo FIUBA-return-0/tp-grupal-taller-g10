@@ -7,9 +7,9 @@
 #include <vector>
 
 #include "../common/libs/queue.h"
+#include "utils/persistence_parser.h"
 
 #include "party.h"
-#include "persistence_parser.h"
 
 using SenderQueue = Queue<std::shared_ptr<IParseable>>;
 

@@ -2,7 +2,8 @@
 #define PARTY_VISITOR_H
 #include <memory>
 
-#include "party.h"
+#include "../party.h"
+
 #include "request_visitor.h"
 
 class Party;
