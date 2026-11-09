@@ -11,9 +11,9 @@
 
 #include <toml++/toml.hpp>
 
-#include "../common/configuration_structs.h"
-#include "../common/types_temp.h"
-#include "entities/npc_utils/npc_attributes.h"
+#include "../../common/configuration_structs.h"
+#include "../../common/types_temp.h"
+#include "../entities/npc_utils/npc_attributes.h"
 
 #include "toml_parser.h"
 

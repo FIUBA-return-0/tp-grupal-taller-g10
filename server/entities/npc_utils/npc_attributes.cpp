@@ -3,7 +3,7 @@
 #include <optional>
 #include <stdexcept>
 
-#include "../../configuration.h"
+#include "../../utils/configuration.h"
 
 NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs) {
     const NPCConfig& cfg = npcs.at(t);

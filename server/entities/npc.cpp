@@ -11,9 +11,12 @@ NPCType NonPlayableCharacter::getType() const { return type; }
 
 const std::string& NonPlayableCharacter::getName() const { return attributes.name; }
 
-const Catalog& NonPlayableCharacter::getCatalog() const { return attributes.catalog; }
+const std::unordered_map<ItemType, item_t> NonPlayableCharacter::getCatalog() const {
+    return attributes.catalog.getItems();
+}
 
-int NonPlayableCharacter::sellProduct(const ItemType& product, int balance, size_t ammount) const {
+int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance,
+                                      uint8_t ammount) const {
     std::string sell_command = "vender";
     if (!hasCommand(sell_command)) {
         throw std::runtime_error("no existe el comando para vender en este NPC");

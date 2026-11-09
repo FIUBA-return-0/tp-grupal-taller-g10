@@ -1,9 +1,10 @@
 #ifndef SERVER_H
 #define SERVER_H
 
+#include "utils/server_reader.h"
+
 #include "acceptor_protocol.h"
 #include "game_monitor.h"
-#include "server_reader.h"
 
 class Server {
 private:

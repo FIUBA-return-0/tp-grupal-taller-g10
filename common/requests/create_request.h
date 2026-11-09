@@ -11,7 +11,7 @@
 
 class CreateRequest: public IRequest, public PartyMessage {
 public:
-    CreateRequest(std::string party_name, std::string username);
+    CreateRequest(std::string party_name, std::string username, CharacterAppearance appearance);
     void accept(RequestVisitor& visitor) const override;
     static std::shared_ptr<CreateRequest> fromProtocol(Protocol& protocol);
 };
