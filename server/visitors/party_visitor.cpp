@@ -5,6 +5,7 @@
 #include "../party.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
@@ -32,3 +33,7 @@ void PartyVisitor::visit(const OpenChatRequest& request) {
 }
 
 void PartyVisitor::visit(const BuyItemRequest& request) { party.buyItem(request); }
+
+void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlearla*/
+    std::cout << request.x << std::endl;
+}

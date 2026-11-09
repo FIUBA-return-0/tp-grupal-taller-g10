@@ -11,7 +11,9 @@ NPCType NonPlayableCharacter::getType() const { return type; }
 
 const std::string& NonPlayableCharacter::getName() const { return attributes.name; }
 
-const Catalog& NonPlayableCharacter::getCatalog() const { return attributes.catalog; }
+const std::unordered_map<ItemType, item_t> NonPlayableCharacter::getCatalog() const {
+    return attributes.catalog.getItems();
+}
 
 int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance,
                                       uint8_t ammount) const {

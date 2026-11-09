@@ -20,6 +20,7 @@
 #include "common/responses/open_chat_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
+#include "common/responses/status_response.h"
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
@@ -205,10 +206,17 @@ void Party::buyItem(const BuyItemRequest& request) {
     try {
         auto new_balance =
                 npc_it->second.sellProduct(request.item, request.user_balance, request.amount);
+        std::cout << new_balance << std::endl;
     } catch (const std::exception& e /*TODO excepción adecuada*/) {
         auto fail_res = std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what());
+        try {
+            it->second->push(fail_res);
+        } catch (const ClosedQueue&) {}
     }
     auto success_res =
             std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Succesful transaction!");
+    try {
+        it->second->push(success_res);
+    } catch (const ClosedQueue&) {}
     /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
 }

@@ -1,5 +1,6 @@
 #include "buy_item_request.h"
 
+#include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
 BuyItemRequest::BuyItemRequest(const std::string& username, const NPCType& npc,
@@ -17,7 +18,8 @@ std::shared_ptr<BuyItemRequest> BuyItemRequest::fromProtocol(Protocol& proto) {
 }
 
 std::vector<char> BuyItemRequest::parse() {
-    auto buff = BufferConstructor(6);
+    auto buff = BufferConstructor(7);
+    buff.writeByte(Opcode::BUY_ITEM);
     buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(npc));

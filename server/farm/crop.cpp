@@ -1,7 +1,9 @@
+/*
 #include "crop.h"
 
 Crop::Crop(ItemType type, ItemType harvest_type):
-        crop_attributes(attributesOfCrop(type)), harvest_attributes(attributesOfHarvest(type)) {}
+        crop_attributes(attributesOfCrop(type)),
+harvest_attributes(attributesOfHarvest(harvest_type)) {}
 
 void Crop::water() { crop_attributes.times_watered++; }
 
@@ -27,14 +29,18 @@ Harvest Crop::harvest() {
 }
 
 ItemQuality Crop::parseQuality(float quality_factor) {
-    if (0.6 <= quality_factor < 0.7) {
-        return ItemQuality::GOOD;
-    } else if (0.7 <= quality_factor < 0.8) {
-        return ItemQuality::EXCELLENT;
-    } else if (0.8 <= quality_factor < 0.9) {
-        return ItemQuality::INCREDIBLE;
-    } else if (quality_factor >= 0.9) {
+    if (quality_factor >= 0.9f) {
         return ItemQuality::PERFECT;
+    }
+    if (quality_factor >= 0.8f) {
+        return ItemQuality::INCREDIBLE;
+    }
+    if (quality_factor >= 0.7f) {
+        return ItemQuality::EXCELLENT;
+    }
+    if (quality_factor >= 0.6f) {
+        return ItemQuality::GOOD;
     }
     return ItemQuality::BASE;
 }
+*/

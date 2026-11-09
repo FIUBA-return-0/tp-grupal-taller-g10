@@ -7,6 +7,7 @@
 #include "common/parseable.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
@@ -33,6 +34,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return OpenChatRequest::fromProtocol(protocol);
         case BUY_ITEM:
             return BuyItemRequest::fromProtocol(protocol);
+        case FERTILIZE_EARTH:
+            return FertilizeEarthRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

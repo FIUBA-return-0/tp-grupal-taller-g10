@@ -1,7 +1,9 @@
+/*
 #ifndef HARVEST_ATTRIBUTES_H
 #define HARVEST_ATTRIBUTES_H
 
 #include <cstdint>
+#include <stdexcept>
 
 #include "../../common/item_type.h"
 
@@ -14,4 +16,9 @@ struct HarvestAttributes {
 
 HarvestAttributes attributesOfHarvest(ItemType type);
 
+HarvestAttributes attributesOfHarvest(ItemType) {
+    throw std::logic_error("attributesOfHarvest no implementado");
+}
+
 #endif
+*/
