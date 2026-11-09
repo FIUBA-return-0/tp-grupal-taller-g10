@@ -56,5 +56,5 @@ void LobbyVisitor::visit(const BuyItemRequest& request) {
 }
 
 void LobbyVisitor::visit(const FertilizeEarthRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + request.x);
+    throw std::runtime_error("cannot fullfill request for " + std::to_string(request.x));
 }
