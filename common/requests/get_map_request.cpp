@@ -1,8 +1,8 @@
 #include "get_map_request.h"
 
+#include "../../server/visitors/request_visitor.h"
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
-#include "server/request_visitor.h"
 
 GetMapRequest::GetMapRequest(uint8_t map_requested, const std::string& username):
         username(username), map_requested(static_cast<ScenarioType>(map_requested)) {}
