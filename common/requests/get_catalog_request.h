@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "../../server/request_visitor.h"
+#include "../../server/visitors/request_visitor.h"
 #include "../parseable.h"
 #include "common/protocol.h"
 

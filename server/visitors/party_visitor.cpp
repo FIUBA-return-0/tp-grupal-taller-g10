@@ -2,14 +2,13 @@
 
 #include <memory>
 
+#include "../party.h"
 #include "common/requests/create_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
-
-#include "party.h"
 
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
 

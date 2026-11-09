@@ -6,7 +6,7 @@
 
 #include <toml++/toml.hpp>
 
-#include "../common/configuration_structs.h"
+#include "../../common/configuration_structs.h"
 
 #include "config_parser.h"
 

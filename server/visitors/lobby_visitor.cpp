@@ -3,6 +3,7 @@
 #include <memory>
 #include <utility>
 
+#include "../game_monitor.h"
 #include "common/queues_types.h"
 #include "common/requests/create_request.h"
 #include "common/requests/get_catalog_request.h"
@@ -10,8 +11,6 @@
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
-
-#include "game_monitor.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}

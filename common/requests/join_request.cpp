@@ -4,9 +4,9 @@
 #include <utility>
 #include <vector>
 
+#include "../../server/visitors/request_visitor.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
-#include "server/request_visitor.h"
 
 
 JoinRequest::JoinRequest(std::string party_name, std::string username):
