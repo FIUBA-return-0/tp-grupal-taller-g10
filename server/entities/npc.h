@@ -18,7 +18,7 @@ public:
 
     const Catalog& getCatalog() const;
 
-    int sellProduct(const ItemType& product, int balance, size_t ammount) const;
+    int sellProduct(const ItemType& product, uint16_t balance, uint8_t ammount) const;
 
     bool buyProduct(const ItemType& product) const;
 

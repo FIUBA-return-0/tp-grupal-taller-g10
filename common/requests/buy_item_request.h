@@ -18,9 +18,10 @@ public:
     NPCType npc;
     ItemType item;
     uint8_t amount;
+    uint16_t user_balance;
 
     BuyItemRequest(const std::string& username, const NPCType& npc, const ItemType& item,
-                   const uint8_t amount);
+                   const uint8_t amount, const uint16_t user_balance);
 
     void accept(RequestVisitor& visitor) const override;
 

@@ -195,3 +195,20 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
         it->second->push(catalog_res);
     } catch (const ClosedQueue&) {}
 }
+
+void Party::buyItem(const BuyItemRequest& request) {
+    auto npc_it = npcs.find(request.npc);
+    if (npc_it == npcs.end()) {
+        throw std::invalid_argument("Ese NPC no existe");
+    }
+    auto it = senders.find(request.username);
+    try {
+        auto new_balance =
+                npc_it->second.sellProduct(request.item, request.user_balance, request.amount);
+    } catch (const std::exception& e /*TODO excepción adecuada*/) {
+        auto fail_res = std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what());
+    }
+    auto success_res =
+            std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Succesful transaction!");
+    /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
+}

@@ -10,6 +10,7 @@
 #include "../common/libs/thread.h"
 #include "common/configuration_structs.h"
 #include "common/queues_types.h"
+#include "common/requests/buy_item_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -57,7 +58,7 @@ public:
 
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
-    void BuyItem(const BuyItemRequest& request);
+    void buyItem(const BuyItemRequest& request);
 
     ~Party() override;
     void run() override;

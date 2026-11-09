@@ -31,6 +31,4 @@ void PartyVisitor::visit(const OpenChatRequest& request) {
     party.getChatHistory(request.getRequester());
 }
 
-void PartyVisitor::visit(const BuyItemRequest& request) {
-    std::cout << request.username << std::endl;
-}
+void PartyVisitor::visit(const BuyItemRequest& request) { party.buyItem(request); }
