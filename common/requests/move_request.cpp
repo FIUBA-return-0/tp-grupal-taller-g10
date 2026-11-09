@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-#include "../../server/request_visitor.h"
+#include "../../server/visitors/request_visitor.h"
 #include "../opcodes.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"

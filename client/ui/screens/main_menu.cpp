@@ -34,9 +34,9 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
 void MainMenu::exitGame() { ctx.should_keep_running = false; }
 
-void MainMenu::newGame() { ctx.navigate(ScreenId::CONFIG_NEW_GAME_SCREEN); }
+void MainMenu::newGame() { ctx.navigate(ScreenId::CREATE_CUSTOMIZATION_SCREEN); }
 
-void MainMenu::loadGame() { ctx.navigate(ScreenId::PARTY_JOIN_SCREEN); }
+void MainMenu::loadGame() { ctx.navigate(ScreenId::JOIN_CUSTOMIZATION_SCREEN); }
 
 // TODO
 void MainMenu::coop() { std::cout << "co-op" << std::endl; }

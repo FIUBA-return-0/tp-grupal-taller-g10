@@ -82,32 +82,46 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_left.png", 64, 128, 4);
     ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_right.png", 64, 128, 4);
 
+    ctx.textures.load(renderer, TextureID::HAIRS, "assets/hairs.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::SHIRTS, "assets/shirts.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::PANTS, "assets/pants.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::EXTRAS, "assets/extras.png", 64, 128, 4);
+
+
     ctx.textures.load(renderer, TextureID::NPC_PIERRE, "assets/npc_pierre.png");
     ctx.textures.load(renderer, TextureID::NPC_CLINT, "assets/npc_clint.png");
     ctx.textures.load(renderer, TextureID::NPC_MARNIE, "assets/npc_marnie.png");
     ctx.textures.load(renderer, TextureID::NPC_ROBIN, "assets/npc_robin.png");
 
     ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
+    ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
+    ctx.textures.load(renderer, TextureID::CHAT_BACKGROUND, "assets/chat_background.png");
+    ctx.textures.load(renderer, TextureID::CHAT_IB_BACKGROUND, "assets/chat_input_background.png");
     ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
                       "assets/connection_screen_background.png");
+    ctx.textures.load(renderer, TextureID::CUSTOMIZATION_SCREEN_BACKGROUND,
+                      "assets/customization_screen_background.png");
+    ctx.textures.load(renderer, TextureID::PLAYER_CUSTOMIZATION_BACKGROUND,
+                      "assets/player_customization_background.png");
+
+    ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
     ctx.textures.load(renderer, TextureID::INPUT_BOX, "assets/input_box.png");
     ctx.textures.load(renderer, TextureID::BUTTON_CONNECT, "assets/button_connect.png");
     ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/button_new.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CREATE, "assets/button_create.png");
     ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/button_load.png");
     ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");
     ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
-    ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
-    ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_LEFT, "assets/button_left.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_RIGHT, "assets/button_right.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_OK, "assets/button_ok.png");
+
     ctx.textures.load(renderer, TextureID::HEALTH_BAR, "assets/health_bar.png");
     ctx.textures.load(renderer, TextureID::ENERGY_BAR, "assets/energy_bar.png");
-    ctx.textures.load(renderer, TextureID::CHAT_BACKGROUND, "assets/chat_background.png");
-    ctx.textures.load(renderer, TextureID::CHAT_IB_BACKGROUND, "assets/chat_input_background.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_CREATE, "assets/button_create.png");
 
     ctx.textures.load(renderer, TextureID::PICKAXE, "assets/pickaxe.png");
     ctx.textures.load(renderer, TextureID::SHOVEL, "assets/shovel.png");
     ctx.textures.load(renderer, TextureID::SWORD, "assets/sword.png");
-
 
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));

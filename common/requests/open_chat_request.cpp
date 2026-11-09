@@ -1,9 +1,9 @@
 #include "open_chat_request.h"
 
+#include "../../server/visitors/request_visitor.h"
 #include "common/opcodes.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
-#include "server/request_visitor.h"
 
 const std::string& OpenChatRequest::getRequester() const { return requester_username; }
 

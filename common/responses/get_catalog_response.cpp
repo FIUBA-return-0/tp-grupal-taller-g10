@@ -3,10 +3,12 @@
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-GetCatalogResponse::GetCatalogResponse(const std::unordered_map<ItemType, item_t>& catalog):
-        catalog(catalog) {}
+GetCatalogResponse::GetCatalogResponse(const NPCType& npc,
+                                       const std::unordered_map<ItemType, item_t>& catalog):
+        npc(npc), catalog(catalog) {}
 
 std::shared_ptr<GetCatalogResponse> GetCatalogResponse::fromProtocol(Protocol& protocol) {
+    NPCType npc = static_cast<NPCType>(protocol.readByte());
     std::unordered_map<ItemType, item_t> catalog;
     uint16_t size = protocol.readInt16();
     for (int i = 0; i < size; i++) {
@@ -21,12 +23,13 @@ std::shared_ptr<GetCatalogResponse> GetCatalogResponse::fromProtocol(Protocol& p
         item.buy_price = protocol.readInt16();
         catalog.try_emplace(static_cast<ItemType>(type), item);
     }
-    return std::make_shared<GetCatalogResponse>(catalog);
+    return std::make_shared<GetCatalogResponse>(npc, catalog);
 }
 
 std::vector<char> GetCatalogResponse::parse() {
     auto buffer = BufferConstructor(catalog.size());
     buffer.writeByte(Opcode::GET_CATALOG);
+    buffer.writeByte(static_cast<uint8_t>(npc));
     buffer.writeInt16(catalog.size());
     for (auto& [type, item]: catalog) {
         buffer.writeByte(static_cast<uint8_t>(type));

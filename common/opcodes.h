@@ -13,7 +13,9 @@ enum Opcode {
     RECEIVE_MESSAGE,
     GET_CATALOG,
     NPC_INTERACT,
-    OPEN_CHAT
+    OPEN_CHAT,
+    BUY_ITEM,
+    FERTILIZE_EARTH
 };
 
 #endif
