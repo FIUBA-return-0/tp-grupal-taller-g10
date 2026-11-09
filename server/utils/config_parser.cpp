@@ -187,7 +187,7 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     EnemiesConfig cfg;
 
     for (const auto& name: parseStringArray("global_config.enemies.enemies")) {
-        Enemy enemy = parseEnemy(name);
+        EnemyType enemy = parseEnemy(name);
         cfg.enemies.push_back(enemy);
         cfg.enemies_hp[enemy] =
                 requireInRange<float>("global_config.enemies.enemies_hp." + name, 0.0f, 700.0f);
@@ -197,11 +197,11 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     return cfg;
 }
 
-Enemy ConfigParser::parseEnemy(const std::string& s) const {
-    const std::unordered_map<std::string, Enemy> names = {{"skeleton", Enemy::skeleton},
-                                                          {"orc", Enemy::orc},
-                                                          {"vampire", Enemy::vampire},
-                                                          {"skull", Enemy::skull}};
+EnemyType ConfigParser::parseEnemy(const std::string& s) const {
+    const std::unordered_map<std::string, EnemyType> names = {{"skeleton", EnemyType::skeleton},
+                                                              {"orc", EnemyType::orc},
+                                                              {"vampire", EnemyType::vampire},
+                                                              {"skull", EnemyType::skull}};
 
     auto it = names.find(s);
     if (it == names.end()) {

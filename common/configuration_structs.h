@@ -14,7 +14,7 @@
 
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
 
-enum class Enemy { skeleton = 0, orc = 1, vampire = 2, skull = 3 };
+enum class EnemyType { skeleton = 0, orc = 1, vampire = 2, skull = 3 };
 
 /* TODO: Sumar los productos, son muchos */
 
@@ -25,9 +25,9 @@ struct PlayerConfig {
 };
 
 struct EnemiesConfig {
-    std::vector<Enemy> enemies;
-    std::map<Enemy, float> enemies_hp;
-    std::map<Enemy, float> enemies_dmg;
+    std::vector<EnemyType> enemies;
+    std::map<EnemyType, float> enemies_hp;
+    std::map<EnemyType, float> enemies_dmg;
 };
 
 struct NPCConfig {
