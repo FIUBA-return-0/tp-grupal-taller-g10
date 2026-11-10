@@ -132,6 +132,18 @@ void Application::loadPreloadedResources() {
     ctx.textures.load(renderer, TextureID::SHOVEL, "assets/shovel.png");
     ctx.textures.load(renderer, TextureID::SWORD, "assets/sword.png");
 
+    ctx.textures.load(renderer, TextureID::COW, "assets/cow.png");
+    ctx.textures.load(renderer, TextureID::CHICKEN, "assets/chicken.png");
+
+    ctx.textures.load(renderer, TextureID::STRAWBERRY_SEEDS, "assets/strawberry_seeds.png");
+    ctx.textures.load(renderer, TextureID::SPRING_ONION_SEEDS, "assets/spring_onion_seeds.png");
+    ctx.textures.load(renderer, TextureID::POTATO_SEEDS, "assets/potato_seeds.png");
+    ctx.textures.load(renderer, TextureID::PUMPKIN_SEEDS, "assets/pumpkin_seeds.png");
+
+    ctx.textures.load(renderer, TextureID::CHEST, "assets/chest.png");
+    ctx.textures.load(renderer, TextureID::CHAIR, "assets/chair.png");
+    ctx.textures.load(renderer, TextureID::TABLE, "assets/table.png");
+
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }

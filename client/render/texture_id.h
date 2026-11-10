@@ -70,7 +70,12 @@ enum class TextureID {
     PICTURE_PIERRE,
     PICTURE_MARNIE,
     PICTURE_CLINT,
-    PICTURE_ROBIN
+    PICTURE_ROBIN,
+
+    COW,
+    CHICKEN,
+    CHAIR,
+    TABLE
 };
 
 #endif

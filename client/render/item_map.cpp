@@ -1,7 +1,9 @@
 #include "item_map.h"
 
 ItemMap::ItemMap():
-        textures({{ItemType::PICKAXE, TextureID::PICKAXE},
+        textures({{ItemType::COW, TextureID::COW},
+                  {ItemType::CHICKEN, TextureID::CHICKEN},
+                  {ItemType::PICKAXE, TextureID::PICKAXE},
                   {ItemType::WATERING_CAN, TextureID::WATERING_CAN},
                   {ItemType::SHOVEL, TextureID::SHOVEL},
                   {ItemType::SWORD, TextureID::SWORD},
@@ -19,7 +21,9 @@ ItemMap::ItemMap():
                   {ItemType::PUMPKIN, TextureID::PUMPKIN},
                   {ItemType::MILK, TextureID::MILK},
                   {ItemType::EGG, TextureID::EGG},
-                  {ItemType::CHEST, TextureID::CHEST}}),
+                  {ItemType::CHEST, TextureID::CHEST},
+                  {ItemType::CHAIR, TextureID::CHAIR},
+                  {ItemType::TABLE, TextureID::TABLE}}),
 
         names({{ItemType::NONE, "No product"},
 

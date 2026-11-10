@@ -2,6 +2,7 @@
 #define GAME_SCREEN_H
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -33,6 +34,7 @@
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
+#include "../hud/shop_view.h"
 #include "../hud/status_bar.h"
 #include "../i_focusable.h"
 #include "../world/npc_view.h"
@@ -45,6 +47,8 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     ChatView* chat_p;
+    ShopView* shop_p;
+    std::optional<NPCType> requested_npc;
     GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
     Label clock_label;
@@ -59,6 +63,11 @@ private:
 
     void addHotbarPanel();
     void addChatPanel();
+    void addShopPanel();
+
+    void interactWithNPC(NPCType npc);
+    void openShop(NPCType npc);
+    void closeShop();
 
     void openChat();
     void closeChat();

@@ -1,6 +1,7 @@
 #ifndef WORLD_VIEW_H
 #define WORLD_VIEW_H
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -23,6 +24,7 @@ private:
     const std::string& my_username;
     GameState& game_state;
     TextureManager& textures;
+    std::function<void(NPCType)> on_npc_interact;
 
     Camera camera;
     MapView map_view;
@@ -37,7 +39,7 @@ private:
 
 public:
     WorldView(const std::string& my_username, GameState& game_state,
-              TextureManager& texture_manager);
+              TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact);
 
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;

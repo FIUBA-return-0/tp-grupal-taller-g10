@@ -1,10 +1,9 @@
 #ifndef SHOP_VIEW_H
 #define SHOP_VIEW_H
 
-#include <cstdint>
 #include <functional>
 #include <memory>
-#include <optional>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -27,24 +26,15 @@ private:
 
     Image background;
     Image seller_image;
-    Image money_icon;
 
     MultilineLabel welcome_label;
     Label message_label;
-    Label money_label;
-    Label buy_label;
-
-    Button confirm_button;
     Button cancel_button;
 
     std::vector<std::unique_ptr<ShopItemRow>> rows;
-    std::optional<ItemType> selected_item;
+    NPCType npc = NPCType::Pierre;
 
     void updateLayout();
-
-    void selectItem(ItemType item);
-
-    void confirmPurchase();
 
     void closeShop();
 
@@ -54,9 +44,11 @@ public:
 
     void setNPC(NPCType npc);
 
+    NPCType getNPC() const;
+
     void setCatalog(const std::unordered_map<ItemType, item_t>& catalog);
 
-    void setMoney(std::uint32_t money);
+    void showMessage(std::string message);
 
     void setPosition(int x, int y) override;
 

@@ -16,19 +16,15 @@ private:
     Image icon;
     Image coin;
 
-    bool selected = false;
-    std::function<void(ItemType)> on_select;
+    bool hovered = false;
+    std::function<void(ItemType)> on_buy;
 
     void updateLayout();
 
 public:
     ShopItemRow(int x, int y, int width, int height, const item_t& product,
                 TextureManager& textures, TextManager& texts, const ItemMap& item_map,
-                std::function<void(ItemType)> on_select);
-
-    ItemType getItem() const;
-
-    void setSelected(bool selected);
+                std::function<void(ItemType)> on_buy);
 
     void setPosition(int x, int y) override;
 

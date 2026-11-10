@@ -1,16 +1,19 @@
 #include "world_view.h"
 
+#include <utility>
+
 namespace {
 constexpr int PLAYER_WIDTH = 64;
 constexpr int PLAYER_HEIGHT = 128;
 }  // namespace
 
 WorldView::WorldView(const std::string& my_username, GameState& game_state,
-                     TextureManager& texture_manager):
+                     TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         game_state(game_state),
         textures(texture_manager),
+        on_npc_interact(std::move(on_npc_interact)),
         map_view(texture_manager, camera) {}
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
@@ -68,8 +71,9 @@ void WorldView::updateNPCsViewData() {
             if (!texture.has_value())
                 continue;
 
-            npcs_views.emplace(type, std::make_unique<NPCView>(textures, texture.value(),
-                                                               position.x, position.y));
+            npcs_views.emplace(type,
+                               std::make_unique<NPCView>(textures, texture.value(), position.x,
+                                                         position.y, type, on_npc_interact));
         } else {
             // TODO
             //  auto screen_pos = this->camera.fromWorldToScreenPosition(
