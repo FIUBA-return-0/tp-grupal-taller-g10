@@ -15,7 +15,8 @@ enum Opcode {
     NPC_INTERACT,
     OPEN_CHAT,
     BUY_ITEM,
-    FERTILIZE_EARTH
+    FERTILIZE_EARTH,
+    NEW_PLAYER
 };
 
 #endif
