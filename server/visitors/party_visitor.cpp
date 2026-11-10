@@ -11,6 +11,7 @@
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
+#include "common/requests/quit_party_request.h"
 
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
 
@@ -36,4 +37,8 @@ void PartyVisitor::visit(const BuyItemRequest& request) { party.buyItem(request)
 
 void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlearla*/
     std::cout << request.x << std::endl;
+}
+
+void PartyVisitor::visit(const QuitPartyRequest&) {
+    // party.quitParty(request.getRequester());
 }

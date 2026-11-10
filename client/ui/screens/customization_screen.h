@@ -14,7 +14,7 @@
 
 #include "screen.h"
 
-class CustomizationScreen: public Screen {
+class CustomizationScreen: public Screen, public IResponseHandler {
 private:
     static constexpr int HAIR_COUNT = CharacterAppearance::HAIR_COUNT;
     static constexpr int SHIRT_COUNT = CharacterAppearance::SHIRT_COUNT;
@@ -64,6 +64,10 @@ public:
     explicit CustomizationScreen(Context& ctx, bool is_creating_game);
 
     void draw(SDL2pp::Renderer& renderer) override;
+
+    void handleResponse(const IResponse& response) override;
+
+    IResponseHandler* asResponseHandler() override;
 };
 
 #endif

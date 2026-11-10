@@ -218,3 +218,5 @@ void Party::buyItem(const BuyItemRequest& request) {
     } catch (const ClosedQueue&) {}
     /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
 }
+
+void quitParty(const std::string&) {}

@@ -60,6 +60,8 @@ public:
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
 
+    void quitParty(const std::string& username);  // todo implementarlo
+
     ~Party() override;
     void run() override;
 

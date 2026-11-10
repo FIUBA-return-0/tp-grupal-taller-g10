@@ -9,6 +9,7 @@
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/panel.h"
+#include "common/responses/status_response.h"
 
 CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
         Screen(ctx), is_creating_game(is_creating_game) {
@@ -177,6 +178,29 @@ void CustomizationScreen::draw(SDL2pp::Renderer& renderer) {
     drawLayer(renderer, TextureID::EXTRAS, selected_extra);
 }
 
+IResponseHandler* CustomizationScreen::asResponseHandler() { return this; }
+
+void CustomizationScreen::handleResponse(const IResponse& response) {
+    const auto* status = dynamic_cast<const StatusResponse*>(&response);
+
+    if (!status)
+        return;
+
+    const Opcode expected_opcode = is_creating_game ? Opcode::CREATE : Opcode::JOIN;
+
+    // StatusResponse se usa para BUY_ITEM | QUIT_PARTY -> nos interesan las de CREATE y JOIN
+    if (status->getOpcode() != expected_opcode)
+        return;
+
+    if (status->getStatus() != 0) {
+        error_label->setText(std::string(status->getMessage()));
+        return;
+    }
+
+    error_label->setText("");
+}
+
+
 void CustomizationScreen::acceptCustomization() {
     const std::string& character_name = character_name_field->getText();
     const std::string& farm_name = farm_name_field->getText();
@@ -217,7 +241,7 @@ void CustomizationScreen::acceptCustomization() {
         error_label->setText("Connection closed.");
         return;
     }
-
+    // todo check de que llega bien la response del status
     ctx.my_username = character_name;
     ctx.navigate(ScreenId::GAME_SCREEN);
 }
