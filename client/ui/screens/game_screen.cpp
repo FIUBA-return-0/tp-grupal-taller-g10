@@ -2,13 +2,12 @@
 
 #include <format>
 
-// TODO ver el namespace con estas constantes
+#include "../../../common/requests/get_catalog_request.h"
+#include "../../../common/requests/npc_interact_request.h"
+
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
-constexpr int PLAYER_WIDTH = 64;
-constexpr int PLAYER_HEIGHT = 128;
 
-// TODO ver donde dejar esto (UIConstants¿?)
 constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
 constexpr int BAR_GAP = 10;
@@ -20,17 +19,19 @@ constexpr uint8_t MAX_ENERGY = 100;
 constexpr int ENERGY_BAR_X = UIConstants::SCREEN_WIDTH - BAR_WIDTH - RIGHT_MARGIN;
 constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
 constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
-// TODO ver donde dejar esto (UIConstants¿?)
 }  // namespace
 
 GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(),
         chat_p(nullptr),
+        shop_p(nullptr),
         response_visitor(game_state),
-        response_ui_visitor(chat_p),
+        response_ui_visitor(chat_p, shop_p, [this](NPCType npc) { openShop(npc); }),
         clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         keybinder(this->ctx),
+        world_view(ctx.my_username, game_state, this->ctx.textures,
+                   [this](NPCType npc) { this->interactWithNPC(npc); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::HEALTH_BAR, MAX_HP,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::ENERGY_BAR, MAX_ENERGY,
@@ -48,6 +49,7 @@ GameScreen::GameScreen(Context& ctx):
 
     addHotbarPanel();
     addChatPanel();
+    addShopPanel();
 
     InventoryDTO test_inventory{};
     test_inventory.slots[0].type = ItemType::PICKAXE;
@@ -62,8 +64,7 @@ GameScreen::GameScreen(Context& ctx):
 }
 
 void GameScreen::addHotbarPanel() {
-    auto hotbar =
-            std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_textures);
+    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
@@ -93,62 +94,66 @@ void GameScreen::addChatPanel() {
     this->addPanel(std::move(panel));
 }
 
-void GameScreen::draw(SDL2pp::Renderer& renderer) {
-    for (auto& [id, view]: player_views) {
-        view->draw(renderer);
-    }
-    for (auto& [type, view]: npcs_views) {
-        // TODO change name
-        view->draw(renderer);
-    }
+void GameScreen::addShopPanel() {
+    auto shop = std::make_unique<ShopView>(
+            0, 0, ctx.textures, ctx.texts, ctx.item_map,
+            [this](ItemType) { shop_p->showMessage("Purchases pending player money"); },
+            [this] { closeShop(); });
+    shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2,
+                      (UIConstants::SCREEN_HEIGHT - shop->getHeight()) / 2);
+    shop_p = shop.get();
 
+    auto panel =
+            std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+    panel->addComponent(std::move(shop));
+    addPanel(std::move(panel));
+}
+
+void GameScreen::interactWithNPC(NPCType npc) {
+    auto request = std::make_shared<NPCInteractRequest>(ctx.my_username, npc);
+    if (ctx.send(request))
+        requested_npc = npc;
+}
+
+void GameScreen::openShop(NPCType npc) {
+    if (!requested_npc || *requested_npc != npc)
+        return;
+
+    if (chat_p->isVisible())
+        closeChat();
+
+    shop_p->setNPC(npc);
+    shop_p->setVisible(true);
+    focusManager.transitionFocus(shop_p, shop_p);
+
+    if (!ctx.send(std::make_shared<GetCatalogRequest>(ctx.my_username, npc)))
+        shop_p->showMessage("Unable to request catalog");
+}
+
+void GameScreen::closeShop() {
+    shop_p->setVisible(false);
+    requested_npc.reset();
+    focusManager.transitionFocus(&keybinder, &keybinder);
+}
+
+void GameScreen::draw(SDL2pp::Renderer& renderer) {
+    this->world_view.draw(renderer);
     Screen::draw(renderer);
     clock_label.draw(renderer);
     health_bar.draw(renderer);
     energy_bar.draw(renderer);
 }
 
-void GameScreen::updatePlayerViewData() {
-    for (const auto& [id, dto]: game_state.getPlayers()) {
-        if (player_views.contains(id))
-            continue;
-
-        player_views.emplace(
-                id, std::make_unique<PlayerView>(ctx.textures, dto, PLAYER_WIDTH, PLAYER_HEIGHT));
-    }
-}
-
-void GameScreen::updateNPCsViewData() {
-    for (const auto& [type, position]: game_state.getNPCs()) {
-        auto it = npcs_views.find(type);
-
-        if (it == npcs_views.end()) {
-            auto texture = this->npcs_texture_map.get(type);
-            if (!texture.has_value())
-                continue;
-
-            npcs_views.emplace(type, std::make_unique<NPCView>(ctx.textures, texture.value(),
-                                                               position.x, position.y));
-        } else {
-            it->second->updatePosition(position.x, position.y);
-        }
-    }
-}
-
 IUpdatable* GameScreen::asUpdatable() { return this; }
 
 void GameScreen::update(float delta_time) {
-    this->updatePlayerViewData();
-    this->updateNPCsViewData();
+    this->world_view.update(delta_time);
 
-    for (auto& [id, view]: player_views) {
-        view->update(delta_time);
-    }
     auto p = game_state.getPlayers().find(ctx.my_username);
     if (p != game_state.getPlayers().end()) {
         this->energy_bar.setValue(p->second.energy);
     }
-    // std::cout << static_cast<int>(p->second.energy) << std::endl;
+
     const auto& time = game_state.getTime();
     clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
     clock_label.setPosition(UIConstants::SCREEN_WIDTH - clock_label.getWidth(), 10);
@@ -165,10 +170,8 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (focusManager.handleEvent(event))
         return true;
 
-    for (auto& [type, view]: npcs_views) {
-        if (view->handleEvent(event))
-            return true;
-    }
+    if (this->world_view.handleEvent(event))
+        return true;
 
     if (Screen::handleEvent(event))  // buttons, etc. TODO change
         return true;
@@ -176,6 +179,10 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
 }
 
 void GameScreen::openChat() {
+    if (shop_p->isVisible())
+        closeShop();
+    requested_npc.reset();
+
     this->ctx.send(std::make_shared<OpenChatRequest>(ctx.my_username));
 
     this->chat_p->setVisible(true);

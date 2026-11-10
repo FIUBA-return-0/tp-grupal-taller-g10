@@ -17,9 +17,9 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
-    panel->addComponent(
-            std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT,
-                                    TextureID::CONNECTION_SCREEN_BACKGROUND, ctx.textures));
+    panel->addComponent(std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH,
+                                                UIConstants::SCREEN_HEIGHT,
+                                                TextureID::CLOUD_SCREEN_BACKGROUND, ctx.textures));
 
     panel->addComponent(std::make_unique<Image>(
             240, 40, 1440, 1000, TextureID::CUSTOMIZATION_SCREEN_BACKGROUND, ctx.textures));

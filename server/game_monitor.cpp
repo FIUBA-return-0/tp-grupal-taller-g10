@@ -16,7 +16,8 @@ GameMonitor::GameMonitor():
 
 std::shared_ptr<RecvQueue> GameMonitor::create_party(
         const std::string& username, const std::string& party_name,
-        const std::shared_ptr<SenderQueue>& player_queue) {
+        const std::shared_ptr<SenderQueue>& player_queue,
+        const CharacterAppearance& character_appearance) {
     /*
      *que hago cuando creo una party?
      *ahora creo el jugador, la cola que va a usar para comunicarse con el servidor y nada mas
@@ -41,8 +42,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
     existing_codes.try_emplace(new_code, party_name);
     persistence.registerParty(new_code, party_name);
-    persistence.registerPlayer(username, new_code);
-    new_party->send_npcs(player_queue);
+    persistence.registerPlayer(username, new_code, character_appearance);
     new_party->start();
 
     return recv_queue;
@@ -50,7 +50,8 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
 std::shared_ptr<RecvQueue> GameMonitor::join_player(
         const std::string& username, const std::string& code,
-        const std::shared_ptr<SenderQueue>& player_queue) {
+        const std::shared_ptr<SenderQueue>& player_queue,
+        const CharacterAppearance& character_appearance) {
     std::lock_guard<std::mutex> guard(lock);
     if (!existing_codes.contains(code)) {
         throw std::invalid_argument("party not found");
@@ -65,13 +66,12 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
     if (!party_it->second) {
         recv_queue = std::make_shared<RecvQueue>();
         const auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
-        new_party->send_npcs(player_queue);
         party_it->second = new_party;
         new_party->start();
     } else {
         recv_queue = party_it->second->connect(username, player_queue);
     }
 
-    persistence.registerPlayer(username, code);
+    persistence.registerPlayer(username, code, character_appearance);
     return recv_queue;
 }
