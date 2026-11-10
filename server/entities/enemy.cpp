@@ -16,7 +16,8 @@ Enemy::Enemy(const EnemyType type, const EnemyStats& stats, const EnemyBehavior&
         max_hp(stats.hp),
         damage(stats.damage),
         behavior(behavior),
-        position(spawn) {}
+        position(spawn),
+        prev_position(spawn) {}
 
 // en un tick un enemigo puede hacer una sola de tres: moverse,atacar o quedarse tieso
 EnemyAction Enemy::update(const std::vector<position_t>& targets) {
@@ -63,6 +64,7 @@ std::optional<size_t> Enemy::findNearestTarget(const std::vector<position_t>& ta
 }
 
 bool Enemy::stepTowards(const position_t& target) {
+    prev_position = position;
     const int dx = sign(target.x - position.x);
     const int dy = sign(target.y - position.y);
 
@@ -91,6 +93,8 @@ void Enemy::respawnAt(const position_t& pos) {
 
 EnemyType Enemy::getType() const { return type; }
 const position_t& Enemy::getPosition() const { return position; }
+const position_t& Enemy::getPrevPosition() const { return prev_position; }
+void Enemy::setPosition(const position_t& pos) { position = pos; }
 uint16_t Enemy::getHp() const { return hp; }
 uint16_t Enemy::getMaxHp() const { return max_hp; }
 uint16_t Enemy::getDamage() const { return damage; }

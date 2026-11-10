@@ -37,6 +37,15 @@ void Player::setEnergy(const int8_t diff) {
     }
 }
 
+void Player::takeDamage(uint16_t amount) {
+    if (amount >= current_hp) {
+        current_hp = 0;
+        setState(PlayerState::FAINTED);
+    } else {
+        current_hp -= amount;
+    }
+}
+
 void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 PlayerState Player::getState() const { return status; }

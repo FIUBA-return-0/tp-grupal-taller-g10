@@ -31,9 +31,37 @@ void GameState::updatePlayerStatus() {
     }
 }
 
+void GameState::updateEnemies() {
+    std::vector<position_t> targets;
+    std::vector<std::string> player_names;
+    for (const auto& [name, player]: players) {
+        if (player.getState() == PlayerState::ALIVE) {
+            targets.push_back(player.position);
+            player_names.push_back(name);
+        }
+    }
+
+    for (const auto& enemy: enemies) {
+        EnemyAction action = enemy->update(targets);
+
+        if (action.kind == EnemyActionType::ATTACK) {
+            const std::string& victim_name = player_names[action.target_idx];
+            Player& victim = players.at(victim_name);
+            victim.takeDamage(enemy->getDamage());
+            std::cout << "enemy " << (int)enemy->getType() << "attacked " << victim_name
+                      << std::endl;
+        } else if (action.kind == EnemyActionType::MOVE) {
+            if (!Map::can_move(enemy->getPosition())) {
+                enemy->setPosition(enemy->getPrevPosition());
+            }
+        }
+    }
+}
+
 std::shared_ptr<GameStateResponse> GameState::getGameState() {
     return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
 }
+
 void GameState::addPlayer(const std::string& username) {
     auto [it, _] = players.try_emplace(username, Player(username));
     public_player_info[username] = it->second.position;

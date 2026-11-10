@@ -42,6 +42,7 @@ protected:
     uint16_t damage;
     EnemyBehavior behavior;
     position_t position;
+    position_t prev_position;
     uint16_t move_timer = 0;
     uint16_t attack_timer = 0;
 
@@ -60,6 +61,8 @@ public:
 
     EnemyType getType() const;
     const position_t& getPosition() const;
+    const position_t& getPrevPosition() const;
+    void setPosition(const position_t& pos);
     uint16_t getHp() const;
     uint16_t getMaxHp() const;
     uint16_t getDamage() const;

@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "entities/enemy.h"
 #include "entities/player.h"
 
 #include "map.h"
@@ -22,12 +23,15 @@ class GameState {
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
     Map map;
+    std::vector<std::unique_ptr<Enemy>> enemies;
+
 
 public:
     Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
     void updateTime();
     void updatePlayerStatus();
+    void updateEnemies();
     std::shared_ptr<GameStateResponse> getGameState();
     void addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);
