@@ -8,7 +8,7 @@
 #include "../../common/parseable.h"
 #include "../../common/utils/response_parser.h"
 #include "../network/connection_status.h"
-#include "../render/item_texture_map.h"
+#include "../render/item_map.h"
 #include "../render/text_manager.h"
 #include "../render/texture_manager.h"
 #include "../ui/screens/screen_id.h"
@@ -17,7 +17,7 @@ class Context {
 public:
     TextureManager textures;
     TextManager texts;
-    ItemTextureMap item_textures;
+    ItemMap item_map;
     bool should_keep_running;
     std::string my_username;
     ConnectionStatus connection_status;

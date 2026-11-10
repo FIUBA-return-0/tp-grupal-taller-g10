@@ -2,6 +2,7 @@
 #define GAME_SCREEN_H
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -23,9 +24,6 @@
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
 #include "../../input/key_binder.h"
-#include "../../render/npc_view.h"
-#include "../../render/npcs_texture_map.h"
-#include "../../render/player_view.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
 #include "../components/image.h"
@@ -36,8 +34,12 @@
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
+#include "../hud/shop_view.h"
 #include "../hud/status_bar.h"
 #include "../i_focusable.h"
+#include "../world/npc_view.h"
+#include "../world/player_view.h"
+#include "../world/world_view.h"
 
 #include "screen.h"
 
@@ -45,27 +47,27 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     ChatView* chat_p;
+    ShopView* shop_p;
+    std::optional<NPCType> requested_npc;
     GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
-    std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
-    std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
     Label clock_label;
     KeyBinder keybinder;
     FocusManager focusManager;
+    WorldView world_view;
 
     StatusBar health_bar;
     StatusBar energy_bar;
 
-
     InventoryHotbar* hotbar_p;
-
-    NPCsTextureMap npcs_texture_map;
-
-    void updatePlayerViewData();
-    void updateNPCsViewData();
 
     void addHotbarPanel();
     void addChatPanel();
+    void addShopPanel();
+
+    void interactWithNPC(NPCType npc);
+    void openShop(NPCType npc);
+    void closeShop();
 
     void openChat();
     void closeChat();

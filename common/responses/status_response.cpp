@@ -15,6 +15,10 @@ std::vector<char> StatusResponse::parse() {
 
 uint8_t StatusResponse::getStatus() const { return status; }
 
+Opcode StatusResponse::getOpcode() const { return op; }
+
+const std::string& StatusResponse::getMessage() const { return message; }
+
 std::shared_ptr<StatusResponse> StatusResponse::fromProtocol(Protocol& protocol, const Opcode op) {
     const auto status = static_cast<uint8_t>(protocol.readByte());
     const auto message = protocol.readString();
