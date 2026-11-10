@@ -26,6 +26,8 @@ public:
     void visit(const OpenChatRequest& request) override;
     void visit(const GetCatalogRequest& request) override;
     void visit(const NPCInteractRequest& request) override;
+    void visit(const BuyItemRequest& request) override;
+    void visit(const FertilizeEarthRequest& request) override;
 };
 
 #endif

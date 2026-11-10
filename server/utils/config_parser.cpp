@@ -4,8 +4,8 @@
 #include <set>
 #include <utility>
 
-#include "../common/item_type.h"
-#include "../common/types_temp.h"
+#include "../../common/item_type.h"
+#include "../../common/types_temp.h"
 
 ConfigParser::ConfigParser(const std::string& path): TOMLParser(path) {}
 

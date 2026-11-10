@@ -2,7 +2,7 @@
 #define LOBBY_STATE_H
 #include <memory>
 
-#include "server/lobby_visitor.h"
+#include "../visitors/lobby_visitor.h"
 
 #include "state.h"
 

@@ -13,15 +13,16 @@
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/responses/game_state_response.h"
+#include "common/responses/get_catalog_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
-
-#include "configuration.h"
-#include "party_visitor.h"
+#include "common/responses/status_response.h"
+#include "utils/configuration.h"
+#include "visitors/party_visitor.h"
 
 
 // TODO pasar a constante
@@ -178,4 +179,42 @@ void Party::getChatHistory(const std::string& username) const {
     const auto history_res = std::make_shared<OpenChatResponse>(username, std::move(history));
 
     q->second->push(history_res);
+}
+
+void Party::getNPCCatalog(const GetCatalogRequest& request) {
+    auto npc_it = npcs.find(request.npc);
+    if (npc_it == npcs.end()) {
+        throw std::invalid_argument("Ese NPC no existe");
+    }
+    auto catalog = npc_it->second.getCatalog();
+    const auto catalog_res =
+            std::make_shared<GetCatalogResponse>(npc_it->second.getType(), catalog);
+    auto it = senders.find(request.username);
+    try {
+        it->second->push(catalog_res);
+    } catch (const ClosedQueue&) {}
+}
+
+void Party::buyItem(const BuyItemRequest& request) {
+    auto npc_it = npcs.find(request.npc);
+    if (npc_it == npcs.end()) {
+        throw std::invalid_argument("Ese NPC no existe");
+    }
+    auto it = senders.find(request.username);
+    try {
+        auto new_balance =
+                npc_it->second.sellProduct(request.item, request.user_balance, request.amount);
+        std::cout << new_balance << std::endl;
+    } catch (const std::exception& e /*TODO excepción adecuada*/) {
+        auto fail_res = std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what());
+        try {
+            it->second->push(fail_res);
+        } catch (const ClosedQueue&) {}
+    }
+    auto success_res =
+            std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Succesful transaction!");
+    try {
+        it->second->push(success_res);
+    } catch (const ClosedQueue&) {}
+    /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
 }

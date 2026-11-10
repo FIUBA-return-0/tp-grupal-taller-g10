@@ -3,7 +3,7 @@
 #include <optional>
 #include <stdexcept>
 
-#include "../../configuration.h"
+#include "../../utils/configuration.h"
 
 NPCAttributes::NPCAttributes(std::string name, Catalog catalog,
                              const std::set<std::string>& commands):
