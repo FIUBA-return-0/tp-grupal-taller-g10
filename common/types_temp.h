@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "common/item_type.h"
+
+// esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
 struct position_t {
     int x;
     int y;
