@@ -13,14 +13,16 @@ struct NPCConfig;
 
 enum class NPCType { Marnie, Pierre, Clint, Robin };
 
-struct NPCAttributes {
+class NPCAttributes {
+public:
+    NPCAttributes(std::string name, Catalog catalog, const std::set<std::string>& commands);
     std::string name;
     Catalog catalog;
     std::set<std::string> commands;
+    static NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs);
 };
 
 /* TODO: le creo una clase y lo hago static?*/
 
-NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs);
 
 #endif

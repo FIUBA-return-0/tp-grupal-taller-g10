@@ -6,7 +6,7 @@
 #include <memory>
 
 #include "../../network/inventory_dto.h"
-#include "../../render/item_texture_map.h"
+#include "../../render/item_map.h"
 #include "../components/ui_component.h"
 
 #include "inventory_slot.h"
@@ -18,7 +18,7 @@ private:
 
 public:
     InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,
-                    const ItemTextureMap& item_textures);
+                    const ItemMap& item_map);
 
     void setPosition(int x, int y) override;
     void updateChildrenPositions(int x, int y);

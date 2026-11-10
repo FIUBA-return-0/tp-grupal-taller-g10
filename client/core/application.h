@@ -20,7 +20,6 @@
 #include "../input/event_pumper.h"
 #include "../network/connection_status.h"
 #include "../network/server_connector.h"
-#include "../render/player_view.h"
 #include "../render/texture_manager.h"
 #include "../ui/screens/screen.h"
 #include "../ui/screens/screen_manager.h"

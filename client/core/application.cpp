@@ -74,58 +74,102 @@ void Application::run() {
 void Application::loadPreloadedResources() {
     auto& renderer = this->window.getRenderer();
 
-    ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player_down.png", 64, 128, 4);
-    ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player_up.png", 64, 128, 4);
-    ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player_left.png", 64, 128, 4);
-    ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player_right.png", 64, 128, 4);
+    // TODO ver como cargarlo
+    ctx.textures.load(renderer, TextureID::MAP_MOCK, "assets/maps/map_mock.png", 64, 128, 4);
 
-    ctx.textures.load(renderer, TextureID::HAIRS, "assets/hairs.png", 64, 128, 4);
-    ctx.textures.load(renderer, TextureID::SHIRTS, "assets/shirts.png", 64, 128, 4);
-    ctx.textures.load(renderer, TextureID::PANTS, "assets/pants.png", 64, 128, 4);
-    ctx.textures.load(renderer, TextureID::EXTRAS, "assets/extras.png", 64, 128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_DOWN, "assets/player/sprites/player_down.png", 64,
+                      128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_UP, "assets/player/sprites/player_up.png", 64,
+                      128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_LEFT, "assets/player/sprites/player_left.png", 64,
+                      128, 4);
+    ctx.textures.load(renderer, TextureID::PLAYER_RIGHT, "assets/player/sprites/player_right.png",
+                      64, 128, 4);
+
+    ctx.textures.load(renderer, TextureID::HAIRS, "assets/player/customization/hairs.png", 64, 128,
+                      4);
+    ctx.textures.load(renderer, TextureID::SHIRTS, "assets/player/customization/shirts.png", 64,
+                      128, 4);
+    ctx.textures.load(renderer, TextureID::PANTS, "assets/player/customization/pants.png", 64, 128,
+                      4);
+    ctx.textures.load(renderer, TextureID::EXTRAS, "assets/player/customization/extras.png", 64,
+                      128, 4);
 
 
-    ctx.textures.load(renderer, TextureID::NPC_PIERRE, "assets/npc_pierre.png");
-    ctx.textures.load(renderer, TextureID::NPC_CLINT, "assets/npc_clint.png");
-    ctx.textures.load(renderer, TextureID::NPC_MARNIE, "assets/npc_marnie.png");
-    ctx.textures.load(renderer, TextureID::NPC_ROBIN, "assets/npc_robin.png");
+    ctx.textures.load(renderer, TextureID::NPC_PIERRE, "assets/npcs/sprites/npc_pierre.png");
+    ctx.textures.load(renderer, TextureID::NPC_CLINT, "assets/npcs/sprites/npc_clint.png");
+    ctx.textures.load(renderer, TextureID::NPC_MARNIE, "assets/npcs/sprites/npc_marnie.png");
+    ctx.textures.load(renderer, TextureID::NPC_ROBIN, "assets/npcs/sprites/npc_robin.png");
 
-    ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND, "assets/main_menu_background.png");
-    ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND, "assets/hotbar_background.png");
-    ctx.textures.load(renderer, TextureID::CHAT_BACKGROUND, "assets/chat_background.png");
-    ctx.textures.load(renderer, TextureID::CHAT_IB_BACKGROUND, "assets/chat_input_background.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_PIERRE,
+                      "assets/npcs/portraits/picture_pierre.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_MARNIE,
+                      "assets/npcs/portraits/picture_marnie.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_CLINT,
+                      "assets/npcs/portraits/picture_clint.png");
+    ctx.textures.load(renderer, TextureID::PICTURE_ROBIN,
+                      "assets/npcs/portraits/picture_robin.png");
+
+    ctx.textures.load(renderer, TextureID::MAIN_MENU_BACKGROUND,
+                      "assets/ui/backgrounds/main_menu_background.png");
+    ctx.textures.load(renderer, TextureID::HOTBAR_BACKGROUND,
+                      "assets/ui/backgrounds/hotbar_background.png");
+    ctx.textures.load(renderer, TextureID::CHAT_BACKGROUND,
+                      "assets/ui/backgrounds/chat_background.png");
+    ctx.textures.load(renderer, TextureID::CHAT_IB_BACKGROUND,
+                      "assets/ui/backgrounds/chat_input_background.png");
+    ctx.textures.load(renderer, TextureID::SHOP_BACKGROUND,
+                      "assets/ui/backgrounds/shop_menu_background.png");
+    ctx.textures.load(renderer, TextureID::COIN, "assets/ui/icons/coin.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CONFIRM, "assets/ui/buttons/confirm.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CANCEL, "assets/ui/buttons/cancel.png");
     ctx.textures.load(renderer, TextureID::CONNECTION_SCREEN_BACKGROUND,
-                      "assets/connection_screen_background.png");
+                      "assets/ui/backgrounds/connection_screen_background.png");
     ctx.textures.load(renderer, TextureID::CUSTOMIZATION_SCREEN_BACKGROUND,
-                      "assets/customization_screen_background.png");
+                      "assets/ui/backgrounds/customization_screen_background.png");
     ctx.textures.load(renderer, TextureID::PLAYER_CUSTOMIZATION_BACKGROUND,
-                      "assets/player_customization_background.png");
+                      "assets/ui/backgrounds/player_customization_background.png");
+    ctx.textures.load(renderer, TextureID::CLOUD_SCREEN_BACKGROUND,
+                      "assets/ui/backgrounds/cloud_screen_background.png");
 
-    ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/logo_big.png");
-    ctx.textures.load(renderer, TextureID::INPUT_BOX, "assets/input_box.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_CONNECT, "assets/button_connect.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/button_new.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_CREATE, "assets/button_create.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/button_load.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/button_coop.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/button_exit.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_LEFT, "assets/button_left.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_RIGHT, "assets/button_right.png");
-    ctx.textures.load(renderer, TextureID::BUTTON_OK, "assets/button_ok.png");
+    ctx.textures.load(renderer, TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png");
+    ctx.textures.load(renderer, TextureID::INPUT_BOX, "assets/ui/backgrounds/input_box.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_NEW, "assets/ui/buttons/button_new.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_LOAD, "assets/ui/buttons/button_load.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_COOP, "assets/ui/buttons/button_coop.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_EXIT, "assets/ui/buttons/button_exit.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_LEFT, "assets/ui/buttons/button_left.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_RIGHT, "assets/ui/buttons/button_right.png");
+    ctx.textures.load(renderer, TextureID::BUTTON_OK, "assets/ui/buttons/button_ok.png");
 
-    ctx.textures.load(renderer, TextureID::HEALTH_BAR, "assets/health_bar.png");
-    ctx.textures.load(renderer, TextureID::ENERGY_BAR, "assets/energy_bar.png");
+    ctx.textures.load(renderer, TextureID::HEALTH_BAR, "assets/ui/bars/health_bar.png");
+    ctx.textures.load(renderer, TextureID::ENERGY_BAR, "assets/ui/bars/energy_bar.png");
 
-    ctx.textures.load(renderer, TextureID::PICKAXE, "assets/pickaxe.png");
-    ctx.textures.load(renderer, TextureID::SHOVEL, "assets/shovel.png");
-    ctx.textures.load(renderer, TextureID::SWORD, "assets/sword.png");
+    ctx.textures.load(renderer, TextureID::PICKAXE, "assets/items/tools/pickaxe.png");
+    ctx.textures.load(renderer, TextureID::SHOVEL, "assets/items/tools/shovel.png");
+    ctx.textures.load(renderer, TextureID::SWORD, "assets/items/tools/sword.png");
+
+    ctx.textures.load(renderer, TextureID::COW, "assets/items/animals/cow.png");
+    ctx.textures.load(renderer, TextureID::CHICKEN, "assets/items/animals/chicken.png");
+
+    ctx.textures.load(renderer, TextureID::STRAWBERRY_SEEDS,
+                      "assets/items/seeds/strawberry_seeds.png");
+    ctx.textures.load(renderer, TextureID::SPRING_ONION_SEEDS,
+                      "assets/items/seeds/spring_onion_seeds.png");
+    ctx.textures.load(renderer, TextureID::POTATO_SEEDS, "assets/items/seeds/potato_seeds.png");
+    ctx.textures.load(renderer, TextureID::PUMPKIN_SEEDS, "assets/items/seeds/pumpkin_seeds.png");
+
+    ctx.textures.load(renderer, TextureID::CHEST, "assets/items/furniture/chest.png");
+    ctx.textures.load(renderer, TextureID::CHAIR, "assets/items/furniture/chair.png");
+    ctx.textures.load(renderer, TextureID::TABLE, "assets/items/furniture/table.png");
 
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }
 
-    ctx.texts.loadFont(FontID::BODY, "assets/geist_pixel.ttf", 35);
-    ctx.texts.loadFont(FontID::SLOT, "assets/fira_code_bold.ttf", 23);
+    ctx.texts.loadFont(FontID::BODY, "assets/fonts/geist_pixel.ttf", 35);
+    ctx.texts.loadFont(FontID::SLOT, "assets/fonts/fira_code_bold.ttf", 23);
 }
 
 void Application::setGlobalKeyBindings() {
