@@ -94,11 +94,9 @@ GameConfig ConfigParser::parseGameConfig() const {
 
 PlayerConfig ConfigParser::parsePlayerConfig() const {
     PlayerConfig cfg;
-    cfg.default_energy =
-            requireInRange<uint16_t>("global_config.player.default_energy", 0.0f, 1000.0f);
-    cfg.default_hp = requireInRange<uint16_t>("global_config.player.default_hp", 0.0f, 1000.0f);
-    cfg.default_weapon_dmg =
-            requireInRange<uint16_t>("global_config.player.weapon_damage", 0.0f, 200.0f);
+    cfg.default_energy = requireInRange<uint16_t>("global_config.player.default_energy", 0, 1000);
+    cfg.default_hp = requireInRange<uint16_t>("global_config.player.default_hp", 0, 1000);
+    cfg.default_weapon_dmg = requireInRange<uint16_t>("global_config.player.weapon_damage", 0, 200);
     return cfg;
 }
 
@@ -109,9 +107,8 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     for (const auto& name: parseStringArray(base + "enemies")) {
         const Enemy enemy = parseEnemy(name);
         cfg.enemies.push_back(enemy);
-        cfg.enemies_hp[enemy] = requireInRange<uint16_t>(base + "enemies_hp." + name, 0.0f, 700.0f);
-        cfg.enemies_dmg[enemy] =
-                requireInRange<uint16_t>(base + "enemies_damage." + name, 0.0f, 150.0f);
+        cfg.enemies_hp[enemy] = requireInRange<uint16_t>(base + "enemies_hp." + name, 0, 700);
+        cfg.enemies_dmg[enemy] = requireInRange<uint16_t>(base + "enemies_damage." + name, 0, 150);
     }
     return cfg;
 }
@@ -192,11 +189,9 @@ item_t ConfigParser::parseItem(const std::string& path) const {
 
 std::array<float, 5> ConfigParser::parseQualityMultipliers() const {
     const std::string base = "global_config.quality_multipliers.";
-    return {requireInRange<float>(base + "base", 0.0f, 100.0f),
-            requireInRange<float>(base + "good", 0.0f, 100.0f),
-            requireInRange<float>(base + "excellent", 0.0f, 100.0f),
-            requireInRange<float>(base + "incredible", 0.0f, 100.0f),
-            requireInRange<float>(base + "perfect", 0.0f, 100.0f)};
+    return {require<float>(base + "base"), require<float>(base + "good"),
+            require<float>(base + "excellent"), require<float>(base + "incredible"),
+            require<float>(base + "perfect")};
 }
 
 std::map<ItemType, CropConfig> ConfigParser::parseCrops() const {

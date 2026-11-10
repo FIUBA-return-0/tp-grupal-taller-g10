@@ -33,7 +33,8 @@ void PersistenceParser::registerParty(const std::string& code, const std::string
     party_file << "[joined_players]\n";
 }
 
-void PersistenceParser::registerPlayer(const std::string& player_name, const std::string& code) {
+void PersistenceParser::registerPlayer(const std::string& player_name, const std::string& code,
+                                       const CharacterAppearance& character_appearance) {
     const std::string party_path = "parties/" + code + ".toml";
 
     try {
@@ -50,5 +51,9 @@ void PersistenceParser::registerPlayer(const std::string& player_name, const std
     if (!party_file) {
         throw std::runtime_error("could not open " + party_path);
     }
-    party_file << '"' << player_name << "\" = true\n";
+    party_file << "\n[joined_players.\"" << player_name << "\"]\n"
+               << "shirt = " << static_cast<int>(character_appearance.shirt) << '\n'
+               << "pants = " << static_cast<int>(character_appearance.pants) << '\n'
+               << "extra = " << static_cast<int>(character_appearance.extra) << '\n'
+               << "hair = " << static_cast<int>(character_appearance.hair) << '\n';
 }
