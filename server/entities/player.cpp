@@ -6,7 +6,7 @@
 #include "../utils/configuration.h"
 #include "common/responses/player_status_response.h"
 Player::Player(const std::string& username):
-        position(position_t{10, 10}),
+        position(position_t{0, 0}),
         status(PlayerState::ALIVE),
         current_hp(100),
         username(username),

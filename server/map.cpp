@@ -1,5 +1,5 @@
 #include "map.h"
-#define DIM 100
+#define DIM 10
 #include <utility>
 
 Map::Map() {
