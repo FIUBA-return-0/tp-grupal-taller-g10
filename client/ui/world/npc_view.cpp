@@ -11,8 +11,3 @@ NPCView::NPCView(TextureManager& textures, TextureID texture, int x, int y, NPCT
                  std::function<void(NPCType)> on_npc_interact):
         Button(x, y, NPCS_SPRITES_WIDTH, NPCS_SPRITES_HEIHGT, textures, texture,
                [npc, on_npc_interact = std::move(on_npc_interact)] { on_npc_interact(npc); }) {}
-
-void NPCView::updatePosition(int x, int y) {
-    this->x = x;
-    this->y = y;
-}

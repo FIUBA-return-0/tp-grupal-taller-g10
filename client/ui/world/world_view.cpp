@@ -74,11 +74,12 @@ void WorldView::updateNPCsViewData() {
             npcs_views.emplace(type,
                                std::make_unique<NPCView>(textures, texture.value(), position.x,
                                                          position.y, type, on_npc_interact));
-        } else {
-            // TODO
-            //  auto screen_pos = this->camera.fromWorldToScreenPosition(
-            //          {static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
-            //  it->second->updatePosition(screen_pos.x, screen_pos.y);
         }
+
+        auto world_asset_pos = this->camera.fromWorldtoWorldAssetSpritePossition(
+                {static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
+        auto screen_pos = camera.fromWorldAssetToScreenPosition(world_asset_pos);
+
+        npcs_views.at(type)->setPosition(screen_pos.x, screen_pos.y);
     }
 }

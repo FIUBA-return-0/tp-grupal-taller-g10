@@ -15,8 +15,6 @@ class NPCView: public Button {
 public:
     NPCView(TextureManager& textures, TextureID texture, int x, int y, NPCType npc,
             std::function<void(NPCType)> on_npc_interact);
-
-    void updatePosition(int x, int y);
 };
 
 #endif
