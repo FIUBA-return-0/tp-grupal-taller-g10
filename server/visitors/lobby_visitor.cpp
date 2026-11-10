@@ -58,3 +58,7 @@ void LobbyVisitor::visit(const BuyItemRequest& request) {
 void LobbyVisitor::visit(const FertilizeEarthRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + std::to_string(request.x));
 }
+
+void LobbyVisitor::visit(const QuitPartyRequest&) {
+    throw std::runtime_error("you are not in a party.");
+}
