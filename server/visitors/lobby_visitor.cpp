@@ -18,14 +18,14 @@ LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueu
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}
 
 void LobbyVisitor::visit(const CreateRequest& request) {
-    party_queue =
-            game_monitor.create_party(request.getUsername(), request.getPartyName(), sender_queue);
+    party_queue = game_monitor.create_party(request.getUsername(), request.getPartyName(),
+                                            sender_queue, request.getAppearance());
 }
 
 void LobbyVisitor::visit(const JoinRequest& request) {
     // todo cambiar a game.monitor_joinParty()
-    party_queue =
-            game_monitor.join_player(request.getUsername(), request.getPartyName(), sender_queue);
+    party_queue = game_monitor.join_player(request.getUsername(), request.getPartyName(),
+                                           sender_queue, request.getAppearance());
 }
 
 void LobbyVisitor::visit(const MoveRequest& request) {
