@@ -1,7 +1,7 @@
 #include "map_view.h"
 
 namespace {
-constexpr int16_t TILE_TO_PX = 16;
+// constexpr int16_t TILE_TO_PX = 16;
 }
 
 MapView::MapView(TextureManager& texture_manager, Camera& camera):
