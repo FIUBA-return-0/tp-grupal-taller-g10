@@ -21,6 +21,8 @@ public:
     void follow(WorldAssetPosition player_pos_interp);
     ScreenPosition fromWorldAssetToScreenPosition(WorldAssetPosition p) const;
     WorldAssetPosition fromWorldtoWorldAssetPossition(WorldPosition pos) const;
+
+    // Centrado con los pies sobre la tile y no en la esquina sup-izq.
     WorldAssetPosition fromWorldtoWorldAssetSpritePossition(WorldPosition pos) const;
 
     bool isVisible(ScreenPosition pos, int16_t w, int16_t h);
