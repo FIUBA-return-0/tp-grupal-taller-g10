@@ -232,8 +232,6 @@ void Party::buyItem(const BuyItemRequest& request) {
 }
 
 void Party::quitParty(const QuitPartyRequest& request) {
-    std::lock_guard<std::mutex> guard(mtx);
-
     const auto it = senders.find(request.username);
     if (it == senders.end()) {
         return;

@@ -62,7 +62,7 @@ public:
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
 
-    void quitParty(const QuitPartyRequest& request);  // todo implementarlo
+    void quitParty(const QuitPartyRequest& request);
 
     ~Party() override;
     void run() override;
