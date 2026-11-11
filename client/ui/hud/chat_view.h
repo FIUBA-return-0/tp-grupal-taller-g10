@@ -1,14 +1,9 @@
 #ifndef CHAT_VIEW_H
 #define CHAT_VIEW_H
 
-#include <cstdint>
-#include <memory>
+#include <functional>
 #include <string>
-#include <tuple>
-#include <utility>
-#include <vector>
 
-#include "../../../common/requests/send_message_request.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_manager.h"
 #include "../components/image.h"
@@ -25,19 +20,15 @@ private:
     MultilineLabel* chat_history_label_p;
     Panel* history_panel_p;
     InputBox* chat_ib_p;
-    std::string history = "";
 
-    std::function<bool(std::shared_ptr<SendMessageRequest>)> send_message;
+    std::function<bool(const std::string&)> on_send;
     std::function<void()> close_chat;
-    const std::string& username;
 
-    void clearIBAndSend();
-    std::string parseHistory(const std::vector<message_t>& hist);
+    void submit(const std::string& text);
 
 public:
     ChatView(int x, int y, TextureManager& textures, TextManager& texts,
-             std::function<bool(std::shared_ptr<SendMessageRequest>)> send_message,
-             const std::string& username, std::function<void()> close_chat);
+             std::function<bool(const std::string&)> on_send, std::function<void()> close_chat);
 
     void draw(SDL2pp::Renderer& renderer) override;
 
@@ -46,8 +37,7 @@ public:
     void getFocus() override;
     void looseFocus() override;
 
-    void setHistory(const std::vector<message_t>& hist);
-    void addNewMessage(const std::string& sender, const std::string& msg);
+    void setHistoryText(std::string text);
 };
 
 #endif

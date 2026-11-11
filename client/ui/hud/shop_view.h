@@ -4,22 +4,19 @@
 #include <functional>
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
-#include "../../render/npcs_map.h"
 #include "../components/button.h"
 #include "../components/multiline_label.h"
 #include "../i_focusable.h"
 
+#include "shop_item_data.h"
 #include "shop_item_row.h"
 
 class ShopView: public UIComponent, public IFocusable {
 private:
     TextureManager& textures;
     TextManager& texts;
-
-    const ItemMap& item_map;
 
     std::function<void(ItemType)> on_buy;
     std::function<void()> on_close;
@@ -32,21 +29,16 @@ private:
     Button cancel_button;
 
     std::vector<std::unique_ptr<ShopItemRow>> rows;
-    NPCType npc = NPCType::Pierre;
 
     void updateLayout();
 
-    void closeShop();
-
 public:
-    ShopView(int x, int y, TextureManager& textures, TextManager& texts, const ItemMap& item_map,
+    ShopView(int x, int y, TextureManager& textures, TextManager& texts,
              std::function<void(ItemType)> on_buy, std::function<void()> on_close);
 
-    void setNPC(NPCType npc);
+    void showLoading(TextureID portrait);
 
-    NPCType getNPC() const;
-
-    void setCatalog(const std::unordered_map<ItemType, item_t>& catalog);
+    void setCatalog(const std::vector<ShopItemData>& items);
 
     void showMessage(std::string message);
 

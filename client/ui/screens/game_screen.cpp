@@ -7,11 +7,7 @@
 #include <utility>
 
 #include "../../../common/libs/queue.h"
-#include "../../../common/requests/get_catalog_request.h"
-#include "../../../common/requests/npc_interact_request.h"
-#include "../../../common/requests/open_chat_request.h"
 #include "../../../common/requests/quit_party_request.h"
-#include "../../../common/requests/send_message_request.h"
 #include "../../input/commands/callback_command.h"
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
@@ -50,16 +46,15 @@ GameScreen::GameScreen(Context& ctx):
                     [this] { quitParty(); }),
         quit_message(QUIT_BUTTON_X, QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10, "Leave party",
                      TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
-        response_ui_visitor(
-                chat_p, shop_p, requested_npc, waiting_quit_response, quit_message,
-                [this](NPCType npc) { openShop(npc); }, [this] { returnToMainMenu(); }),
+        response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
         world_view(ctx.my_username, game_state, this->ctx.textures,
                    [this](NPCType npc) { this->interactWithNPC(npc); }),
-        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::HEALTH_BAR, MAX_HP,
+        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
                    ctx.textures),
-        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::ENERGY_BAR, MAX_ENERGY,
-                   ctx.textures) {
+        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
+                   ctx.textures),
+        status_bar_controller(game_state, ctx.my_username, health_bar, energy_bar) {
 
     configureControls();
     createPanels();
@@ -87,16 +82,6 @@ void GameScreen::createPanels() {
     addShopPanel();
 }
 
-void GameScreen::loadDemoData() {
-    InventoryDTO test_inventory{};
-    test_inventory.slots[0].type = ItemType::PICKAXE;
-    test_inventory.slots[1].type = ItemType::SHOVEL;
-    test_inventory.slots[2].type = ItemType::SWORD;
-    hotbar_p->updateSlots(test_inventory, 0);
-
-    game_state.updateNPC(NPCType::Marnie, {(rand() % 10) * 95 + 487, ((rand() % 10) + 1) * 95});
-}
-
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
 
@@ -112,30 +97,38 @@ void GameScreen::addHotbarPanel() {
 
 void GameScreen::addChatPanel() {
     constexpr int CHAT_HEIGHT = 659 + 92 + 10;
+    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
+                                         CHAT_HEIGHT);
 
     auto chat = std::make_unique<ChatView>(
             10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
-            [this](std::shared_ptr<SendMessageRequest> req) { return ctx.send(req); },
-            ctx.my_username, [this] { this->closeChat(); });
+            [this](const std::string& text) { return chat_controller->sendMessage(text); },
+            [this] { this->closeChat(); });
 
     chat->setVisible(false);
     this->chat_p = chat.get();
 
-    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
-                                         CHAT_HEIGHT);
-    panel->addComponent(std::move(chat));
+    chat_controller = std::make_unique<ChatController>(
+            *chat_p, ctx.my_username, ctx.send, [this] { onChatOpened(); },
+            [this] { onChatClosed(); });
+    response_ui_visitor.setChatController(*chat_controller);
 
+    panel->addComponent(std::move(chat));
     this->addPanel(std::move(panel));
 }
 
 void GameScreen::addShopPanel() {
     auto shop = std::make_unique<ShopView>(
-            0, 0, ctx.textures, ctx.texts, ctx.item_map,
-            [this](ItemType) { shop_p->showMessage("Purchases pending player money"); },
+            0, 0, ctx.textures, ctx.texts, [this](ItemType item) { shop_controller->buy(item); },
             [this] { closeShop(); });
     shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2,
                       (UIConstants::SCREEN_HEIGHT - shop->getHeight()) / 2);
     shop_p = shop.get();
+
+    shop_controller = std::make_unique<ShopController>(
+            *shop_p, ctx.item_map, ctx.my_username, ctx.send, [this] { onShopOpened(); },
+            [this] { onShopClosed(); });
+    response_ui_visitor.setShopController(*shop_controller);
 
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
@@ -143,63 +136,20 @@ void GameScreen::addShopPanel() {
     addPanel(std::move(panel));
 }
 
-void GameScreen::interactWithNPC(NPCType npc) {
-    auto request = std::make_shared<NPCInteractRequest>(ctx.my_username, npc);
-    if (ctx.send(request))
-        requested_npc = npc;
-}
+void GameScreen::loadDemoData() {
+    InventoryDTO test_inventory{};
+    test_inventory.slots[0].type = ItemType::PICKAXE;
+    test_inventory.slots[1].type = ItemType::SHOVEL;
+    test_inventory.slots[2].type = ItemType::SWORD;
+    hotbar_p->updateSlots(test_inventory, 0);
 
-void GameScreen::openShop(NPCType npc) {
-    if (chat_p->isVisible())
-        closeChat();
-
-    shop_p->setNPC(npc);
-    shop_p->setVisible(true);
-    focusManager.transitionFocus(shop_p, shop_p);
-
-    if (!ctx.send(std::make_shared<GetCatalogRequest>(ctx.my_username, npc)))
-        shop_p->showMessage("Unable to request catalog");
-}
-
-void GameScreen::closeShop() {
-    shop_p->setVisible(false);
-    requested_npc.reset();
-    focusManager.transitionFocus(&keybinder, &keybinder);
-}
-
-void GameScreen::quitParty() {
-    if (waiting_quit_response)
-        return;
-
-    try {
-        if (!ctx.send(std::make_shared<QuitPartyRequest>(ctx.my_username))) {
-            quit_message.setText("Could not leave. Try again.");
-            return;
-        }
-    } catch (const ClosedQueue&) {
-        quit_message.setText("Connection closed.");
-        return;
-    }
-
-    waiting_quit_response = true;
-    quit_message.setText("Leaving party...");
-}
-
-void GameScreen::returnToMainMenu() {
-    if (chat_p->isVisible())
-        closeChat();
-
-    if (shop_p->isVisible())
-        closeShop();
-
-    ctx.party_name.clear();
-    ctx.my_appearance = {};
-    ctx.navigate(ScreenId::MAIN_MENU);
+    game_state.updateNPC(NPCType::Marnie, {(rand() % 10) * 95 + 487, ((rand() % 10) + 1) * 95});
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->world_view.draw(renderer);
     Screen::draw(renderer);
+
     clock_label.draw(renderer);
     health_bar.draw(renderer);
     energy_bar.draw(renderer);
@@ -212,11 +162,9 @@ IUpdatable* GameScreen::asUpdatable() { return this; }
 void GameScreen::update(float delta_time) {
     this->world_view.update(delta_time);
 
-    auto p = game_state.getPlayers().find(ctx.my_username);
-    if (p != game_state.getPlayers().end()) {
-        this->energy_bar.setValue(p->second.energy);
-    }
+    status_bar_controller.updateStatusBar();
 
+    //! mover a un controller
     const auto& time = game_state.getTime();
     clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
     clock_label.setPosition(QUIT_BUTTON_X - clock_label.getWidth() - RIGHT_MARGIN, 10);
@@ -249,25 +197,56 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     return false;
 }
 
-void GameScreen::openChat() {
-    if (shop_p->isVisible())
-        closeShop();
-    requested_npc.reset();
+void GameScreen::interactWithNPC(NPCType npc) { shop_controller->requestInteraction(npc); }
 
-    this->ctx.send(std::make_shared<OpenChatRequest>(ctx.my_username));
+void GameScreen::onShopOpened() {
+    if (chat_p->isVisible())
+        closeChat();
 
-    this->chat_p->setVisible(true);
+    focusManager.transitionFocus(shop_p, shop_p);
+}
+
+void GameScreen::onShopClosed() { focusManager.transitionFocus(&keybinder, &keybinder); }
+
+void GameScreen::closeShop() { shop_controller->close(); }
+
+void GameScreen::quitParty() {
+    if (waiting_quit_response)
+        return;
+
+    try {
+        if (!ctx.send(std::make_shared<QuitPartyRequest>(ctx.my_username))) {
+            quit_message.setText("Could not leave. Try again.");
+            return;
+        }
+    } catch (const ClosedQueue&) {
+        quit_message.setText("Connection closed.");
+        return;
+    }
+
+    waiting_quit_response = true;
+    quit_message.setText("Leaving party...");
+}
+
+void GameScreen::returnToMainMenu() {
+    if (chat_p->isVisible())
+        closeChat();
+
+    closeShop();
+
+    ctx.party_name.clear();
+    ctx.my_appearance = {};
+    ctx.navigate(ScreenId::MAIN_MENU);
+}
+
+void GameScreen::onChatOpened() {
+    closeShop();
+
     this->focusManager.transitionFocus(chat_p, chat_p);
 }
 
-void GameScreen::closeChat() {
-    this->chat_p->setVisible(false);
-    this->focusManager.transitionFocus(&keybinder, &keybinder);
-}
+void GameScreen::onChatClosed() { this->focusManager.transitionFocus(&keybinder, &keybinder); }
 
-void GameScreen::toggleChat() {
-    if (this->chat_p->isVisible())
-        this->closeChat();
-    else
-        this->openChat();
-}
+void GameScreen::closeChat() { chat_controller->close(); }
+
+void GameScreen::toggleChat() { chat_controller->toggle(); }
