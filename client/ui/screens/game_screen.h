@@ -1,7 +1,8 @@
 #ifndef GAME_SCREEN_H
 #define GAME_SCREEN_H
 
-#include <optional>
+#include <memory>
+#include <string>
 
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/context.h"
@@ -10,12 +11,15 @@
 #include "../../input/key_binder.h"
 #include "../components/button.h"
 #include "../components/label.h"
+#include "../controllers/chat_controller.h"
+#include "../controllers/shop_controller.h"
+#include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
 #include "../hud/shop_view.h"
-#include "../hud/status_bar.h"
+#include "../hud/status_bar_view.h"
 #include "../i_response_handler.h"
 #include "../i_updatable.h"
 #include "../world/world_view.h"
@@ -27,7 +31,8 @@ private:
     GameState game_state;
     ChatView* chat_p;
     ShopView* shop_p;
-    std::optional<NPCType> requested_npc;
+    std::unique_ptr<ChatController> chat_controller;
+    std::unique_ptr<ShopController> shop_controller;
     bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
     Label clock_label;
@@ -40,6 +45,7 @@ private:
 
     StatusBar health_bar;
     StatusBar energy_bar;
+    StatusBarController status_bar_controller;
 
     InventoryHotbar* hotbar_p;
 
@@ -52,13 +58,15 @@ private:
     void addShopPanel();
 
     void interactWithNPC(NPCType npc);
-    void openShop(NPCType npc);
+    void onShopOpened();
+    void onShopClosed();
     void closeShop();
 
     void quitParty();
     void returnToMainMenu();
 
-    void openChat();
+    void onChatOpened();
+    void onChatClosed();
     void closeChat();
     void toggleChat();
 
