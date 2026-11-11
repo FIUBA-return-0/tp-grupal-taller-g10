@@ -37,8 +37,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
     persistence.registerParty(new_code, party_name);
     persistence.registerPlayer(username, new_code, character_appearance);
-    auto success_res = std::make_shared<StatusResponse>(Opcode::CREATE, 0, "Succesfully created!");
-    player_queue->push(success_res);
+    player_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 0, "Succesfully created!"));
     player_queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
                                                        character_appearance));
 
@@ -68,20 +67,38 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
     }
 
     persistence.registerPlayer(username, code, character_appearance);
-    auto success_res = std::make_shared<StatusResponse>(Opcode::JOIN, 0, "Succesfully joined!");
-    player_queue->push(success_res);
+    player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "Succesfully joined!"));
     player_queue->push(std::make_shared<PartyResponse>(username, code_it->second,
                                                        Opcode::NEW_PLAYER, character_appearance));
 
+    auto& party = party_it->second;
     std::shared_ptr<RecvQueue> recv_queue;
-    if (!party_it->second) {
+
+    if (party) {
+        recv_queue = party->connect(username, player_queue);
+        if (!recv_queue) {
+            party->join();
+            party.reset();
+        }
+    }
+
+    if (!party) {
         recv_queue = std::make_shared<RecvQueue>();
-        const auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
-        party_it->second = new_party;
-        new_party->start();
-    } else {
-        recv_queue = party_it->second->connect(username, player_queue);
+        party = std::make_shared<Party>(recv_queue, player_queue, username);
+        party->start();
     }
 
     return recv_queue;
+}
+
+void GameMonitor::shutdown() {
+    std::lock_guard<std::mutex> guard(lock);
+
+    for (auto& [code, party]: parties) {
+        if (party) {
+            party->stop();
+            party->join();
+            party.reset();
+        }
+    }
 }

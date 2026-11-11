@@ -14,6 +14,7 @@
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
+#include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
 #include "common/requests/send_message_request.h"
 #include "common/types_temp.h"
@@ -41,6 +42,7 @@ private:
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
     int64_t now();
     std::mutex mtx;
+    bool closed = false;
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
@@ -60,7 +62,7 @@ public:
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
 
-    void quitParty(const std::string& username);  // todo implementarlo
+    void quitParty(const QuitPartyRequest& request);  // todo implementarlo
 
     ~Party() override;
     void run() override;
