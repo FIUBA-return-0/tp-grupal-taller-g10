@@ -1,9 +1,8 @@
-/*
 #include "crop.h"
 
-Crop::Crop(ItemType type, ItemType harvest_type):
-        crop_attributes(attributesOfCrop(type)),
-harvest_attributes(attributesOfHarvest(harvest_type)) {}
+Crop::Crop(ItemType type, ItemType harvest_type, const std::map<ItemType, CropConfig>& crops):
+        crop_attributes(CropAttributes::attributesOfCrop(type, crops)),
+        harvest_attributes(HarvestAttributes::attributesOfHarvest(harvest_type, crops)) {}
 
 void Crop::water() { crop_attributes.times_watered++; }
 
@@ -43,4 +42,3 @@ ItemQuality Crop::parseQuality(float quality_factor) {
     }
     return ItemQuality::BASE;
 }
-*/
