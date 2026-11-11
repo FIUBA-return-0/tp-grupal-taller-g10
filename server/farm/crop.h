@@ -16,7 +16,7 @@ private:
     std::unordered_map<ItemQuality, uint8_t> quality_multipliers;
 
 public:
-    Crop(ItemType type, ItemType harvest_type, const std::map<ItemType, CropConfig>& crops);
+    Crop(ItemType type, const std::map<ItemType, CropConfig>& crops);
     void water();
     Harvest harvest();
     void update();

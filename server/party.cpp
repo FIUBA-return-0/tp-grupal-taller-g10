@@ -24,7 +24,6 @@
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
-
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
 using std::chrono::duration_cast;
@@ -217,4 +216,12 @@ void Party::buyItem(const BuyItemRequest& request) {
         it->second->push(success_res);
     } catch (const ClosedQueue&) {}
     /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
+}
+
+std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
+    const auto it = configuration.crops.find(seed_type);
+    if (it == configuration.crops.end()) {
+        return std::nullopt;  // no es una semilla
+    }
+    return Crop(seed_type, configuration.crops);
 }
