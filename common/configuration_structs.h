@@ -43,6 +43,9 @@ struct CropConfig {
     uint16_t base_price;
     uint8_t waterings_per_day;
     uint8_t days_to_harvest;
+    float care_rate;
+    float time_rate;
+    float extra_units_per_day;
 };
 
 struct GameConfig {

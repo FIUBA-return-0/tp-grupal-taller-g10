@@ -3,7 +3,7 @@
 CropAttributes::CropAttributes(ItemType type, float care_factor, float time_factor,
                                float luck_factor, uint8_t needed_water_per_day,
                                uint8_t times_watered, uint8_t days_to_harvest, uint8_t days_planted,
-                               float care_rate, float time_rate, uint8_t extra_units_per_day,
+                               float care_rate, float time_rate, float extra_units_per_day,
                                uint16_t seed_price):
         type(type),
         care_factor(care_factor),
@@ -21,7 +21,16 @@ CropAttributes::CropAttributes(ItemType type, float care_factor, float time_fact
 CropAttributes CropAttributes::attributesOfCrop(ItemType type,
                                                 const std::map<ItemType, CropConfig>& crops) {
     auto config = crops.at(type);
-    // falta sacar del parser los rate y las extra_units_per_day
-    return {type, 1, 1, 1, config.waterings_per_day, 0, config.days_to_harvest,
-            0,    0, 0, 0, config.seed_price};
+    return {type,
+            1,
+            1,
+            1,
+            config.waterings_per_day,
+            0,
+            config.days_to_harvest,
+            0,
+            config.care_rate,
+            config.time_rate,
+            config.extra_units_per_day,
+            config.seed_price};
 }
