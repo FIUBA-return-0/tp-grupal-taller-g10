@@ -213,6 +213,9 @@ CropConfig ConfigParser::parseCrop(const std::string& id) const {
     crop.base_price = require<uint16_t>(base + ".base_price");
     crop.waterings_per_day = requireInRange<int>(base + ".waterings_per_day", 0, 100);
     crop.days_to_harvest = requireInRange<int>(base + ".days_to_harvest", 0, 100);
+    crop.care_rate = require<float>(base + ".care_rate");
+    crop.time_rate = require<float>(base + ".time_rate");
+    crop.extra_units_per_day = require<float>(base + ".extra_units_per_day");
     return crop;
 }
 
