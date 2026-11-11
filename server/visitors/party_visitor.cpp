@@ -39,6 +39,4 @@ void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlea
     std::cout << request.x << std::endl;
 }
 
-void PartyVisitor::visit(const QuitPartyRequest&) {
-    // party.quitParty(request.getRequester());
-}
+void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(request); }
