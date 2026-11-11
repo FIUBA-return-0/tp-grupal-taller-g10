@@ -25,6 +25,7 @@ private:
 public:
     void update();
     void requestTransition(ScreenId target_screen);
+    bool hasPendingTransition() const;
     Screen& getActualScreen();
 
     explicit ScreenManager(Context& ctx);

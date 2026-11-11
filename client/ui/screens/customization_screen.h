@@ -29,6 +29,8 @@ private:
             TextureID::PLAYER_DOWN};
 
     const bool is_creating_game;
+    bool waiting_response = false;
+    bool entry_accepted = false;
 
     int selected_hair = NONE;
     int selected_extra = NONE;

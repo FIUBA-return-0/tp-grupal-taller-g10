@@ -48,7 +48,7 @@ void Application::run() {
         auto asResponseHandler = screen_manager.getActualScreen().asResponseHandler();
         if (asResponseHandler) {
             std::shared_ptr<IParseable> response;
-            while (responses->try_pop(response)) {
+            while (!screen_manager.hasPendingTransition() && responses->try_pop(response)) {
                 const auto parsed_response = dynamic_pointer_cast<const IResponse>(response);
                 asResponseHandler->handleResponse(*parsed_response);
             }

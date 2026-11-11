@@ -9,12 +9,7 @@ PartyResponse::PartyResponse(const std::string& username, const std::string& par
 std::shared_ptr<PartyResponse> PartyResponse::fromProtocol(Protocol& protocol) {
     const auto username = protocol.readString();
     const auto party_name = protocol.readString();
-
-    CharacterAppearance appearance;
-    appearance.shirt = protocol.readByte();
-    appearance.pants = protocol.readByte();
-    appearance.extra = protocol.readByte();
-    appearance.hair = protocol.readByte();
+    const auto appearance = readAppearance(protocol);
 
     return std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER, appearance);
 }

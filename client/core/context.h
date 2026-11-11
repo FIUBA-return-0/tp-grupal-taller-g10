@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "../../common/character_appearance.h"
 #include "../../common/libs/queue.h"
 #include "../../common/parseable.h"
 #include "../../common/utils/response_parser.h"
@@ -20,6 +21,8 @@ public:
     ItemMap item_map;
     bool should_keep_running;
     std::string my_username;
+    std::string party_name;
+    CharacterAppearance my_appearance{};
     ConnectionStatus connection_status;
 
     std::function<bool(std::shared_ptr<IParseable>)> send;  // no bloqueante
