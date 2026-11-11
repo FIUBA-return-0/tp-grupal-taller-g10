@@ -1,44 +1,23 @@
 #ifndef GAME_SCREEN_H
 #define GAME_SCREEN_H
 
-#include <memory>
 #include <optional>
-#include <string>
-#include <unordered_map>
-#include <utility>
 
-#include "../../../common/parseable.h"
-#include "../../../common/protocol.h"
-#include "../../../common/receiver.h"
-#include "../../../common/requests/move_request.h"
-#include "../../../common/requests/open_chat_request.h"
-#include "../../../common/requests/request.h"
-#include "../../../common/responses/move_response.h"
-#include "../../../common/responses/player_status_response.h"
-#include "../../../common/sender.h"
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
 #include "../../core/game_state_visitor.h"
-#include "../../input/commands/callback_command.h"
-#include "../../input/commands/key_down_command.h"
-#include "../../input/key_action.h"
 #include "../../input/key_binder.h"
-#include "../../ui/constants.h"
 #include "../components/button.h"
-#include "../components/image.h"
-#include "../components/input_box.h"
 #include "../components/label.h"
-#include "../components/linear_layout.h"
 #include "../focus_manager.h"
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
 #include "../hud/shop_view.h"
 #include "../hud/status_bar.h"
-#include "../i_focusable.h"
-#include "../world/npc_view.h"
-#include "../world/player_view.h"
+#include "../i_response_handler.h"
+#include "../i_updatable.h"
 #include "../world/world_view.h"
 
 #include "screen.h"
@@ -49,9 +28,12 @@ private:
     ChatView* chat_p;
     ShopView* shop_p;
     std::optional<NPCType> requested_npc;
+    bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
-    GameUIVisitor response_ui_visitor;
     Label clock_label;
+    Button quit_button;
+    Label quit_message;
+    GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
     FocusManager focusManager;
     WorldView world_view;
@@ -61,6 +43,10 @@ private:
 
     InventoryHotbar* hotbar_p;
 
+    void configureControls();
+    void createPanels();
+    void loadDemoData();
+
     void addHotbarPanel();
     void addChatPanel();
     void addShopPanel();
@@ -69,9 +55,12 @@ private:
     void openShop(NPCType npc);
     void closeShop();
 
+    void quitParty();
+    void returnToMainMenu();
+
     void openChat();
     void closeChat();
-    void toogleChat();
+    void toggleChat();
 
 public:
     explicit GameScreen(Context& ctx);
