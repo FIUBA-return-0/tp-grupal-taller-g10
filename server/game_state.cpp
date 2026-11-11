@@ -59,7 +59,7 @@ void GameState::updateEnemies() {
                       << std::endl;
         } else if (action.kind == EnemyActionType::MOVE) {
             position_t next_pos = enemy->getPosition();
-            bool occupied = std::any_of(enemies.begin(), enemies.end(), [&](const auto& other) {
+            bool occupied = std::ranges::any_of(enemies, [&](const auto& other) {
                 return other != enemy && other->getPosition().x == next_pos.x &&
                        other->getPosition().y == next_pos.y;
             });
