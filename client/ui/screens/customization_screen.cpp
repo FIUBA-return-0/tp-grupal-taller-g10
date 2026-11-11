@@ -9,6 +9,7 @@
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/panel.h"
+#include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
 
 CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
@@ -181,27 +182,46 @@ void CustomizationScreen::draw(SDL2pp::Renderer& renderer) {
 IResponseHandler* CustomizationScreen::asResponseHandler() { return this; }
 
 void CustomizationScreen::handleResponse(const IResponse& response) {
-    const auto* status = dynamic_cast<const StatusResponse*>(&response);
-
-    if (!status)
+    if (!waiting_response)
         return;
 
-    const Opcode expected_opcode = is_creating_game ? Opcode::CREATE : Opcode::JOIN;
+    if (const auto* status = dynamic_cast<const StatusResponse*>(&response)) {
+        const Opcode expected_opcode = is_creating_game ? Opcode::CREATE : Opcode::JOIN;
 
-    // StatusResponse se usa para BUY_ITEM | QUIT_PARTY -> nos interesan las de CREATE y JOIN
-    if (status->getOpcode() != expected_opcode)
-        return;
+        if (status->getOpcode() != expected_opcode)
+            return;
 
-    if (status->getStatus() != 0) {
-        error_label->setText(std::string(status->getMessage()));
+        if (status->getStatus() != 0) {
+            waiting_response = false;
+            entry_accepted = false;
+            error_label->setText(std::string(status->getMessage()));
+            return;
+        }
+
+        entry_accepted = true;
+        error_label->setText("");
         return;
     }
 
-    error_label->setText("");
+    if (const auto* party = dynamic_cast<const PartyResponse*>(&response)) {
+        if (!entry_accepted)
+            return;
+
+        ctx.my_username = party->getUsername();
+        ctx.party_name = party->getPartyName();
+        ctx.my_appearance = party->getAppearance();
+
+        waiting_response = false;
+        entry_accepted = false;
+        ctx.navigate(ScreenId::GAME_SCREEN);
+    }
 }
 
 
 void CustomizationScreen::acceptCustomization() {
+    if (waiting_response)
+        return;
+
     const std::string& character_name = character_name_field->getText();
     const std::string& farm_name = farm_name_field->getText();
 
@@ -241,7 +261,6 @@ void CustomizationScreen::acceptCustomization() {
         error_label->setText("Connection closed.");
         return;
     }
-    // todo check de que llega bien la response del status
-    ctx.my_username = character_name;
-    ctx.navigate(ScreenId::GAME_SCREEN);
+    entry_accepted = false;
+    waiting_response = true;
 }
