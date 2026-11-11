@@ -75,7 +75,7 @@ void Party::run() {
                 } catch (const ClosedQueue&) {}
             }
 
-            game_state.updateTime();
+            game_state.update();
         }
         sleep_and_calc_next_it(t1, tick);
     }

@@ -9,6 +9,8 @@
 
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
+#include "utils/configuration.h"
+#include "utils/enemy_factory.h"
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -21,6 +23,11 @@ Player& GameState::getPlayer(const std::string& username) {
 GameState::GameState(const uint8_t game_speed): time(game_speed) {}
 
 void GameState::updateTime() { time.updateTick(); }
+
+void GameState::update() {
+    time.updateTick();
+    updateEnemies();
+}
 
 void GameState::updatePlayerStatus() {
     // de momento agrego que cada 5 minutos in game le saque 10 de energia.
@@ -41,7 +48,7 @@ void GameState::updateEnemies() {
         }
     }
 
-    for (const auto& enemy: enemies) {
+    for (auto& enemy: enemies) {
         EnemyAction action = enemy->update(targets);
 
         if (action.kind == EnemyActionType::ATTACK) {
@@ -51,7 +58,13 @@ void GameState::updateEnemies() {
             std::cout << "enemy " << (int)enemy->getType() << "attacked " << victim_name
                       << std::endl;
         } else if (action.kind == EnemyActionType::MOVE) {
-            if (!Map::can_move(enemy->getPosition())) {
+            position_t next_pos = enemy->getPosition();
+            bool occupied = std::any_of(enemies.begin(), enemies.end(), [&](const auto& other) {
+                return other != enemy && other->getPosition().x == next_pos.x &&
+                       other->getPosition().y == next_pos.y;
+            });
+
+            if (occupied || !Map::can_move(next_pos)) {
                 enemy->setPosition(enemy->getPrevPosition());
             }
         }
