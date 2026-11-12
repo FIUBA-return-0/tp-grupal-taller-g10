@@ -5,6 +5,7 @@
 #include <tuple>
 #include <vector>
 
+#include "common/enemy_type.h"
 #include "common/item_type.h"
 
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
@@ -38,6 +39,12 @@ struct message_t {
     std::string content;
 };
 
+struct enemy_t {
+    EnemyType type;
+    uint16_t hp;
+    uint16_t max_hp;
+    position_t pos;
+};
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
 
 #endif

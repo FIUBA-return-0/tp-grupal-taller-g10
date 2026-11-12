@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../../common/configuration_structs.h"
+#include "../../common/enemy_type.h"
 #include "../entities/enemy.h"
 #include "../entities/skull.h"
 

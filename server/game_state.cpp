@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <ranges>
 #include <stdexcept>
@@ -73,12 +74,27 @@ void GameState::updateEnemies() {
 }
 
 std::shared_ptr<GameStateResponse> GameState::getGameState() {
-    return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
+    std::vector<std::shared_ptr<enemy_t>> protocolEnemies;
+    protocolEnemies.reserve(enemies.size());
+    std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocolEnemies),
+                   [](const auto& enemy) {
+                       return std::make_shared<enemy_t>(enemy->getType(), enemy->getHp(),
+                                                        enemy->getMaxHp(), enemy->getPosition());
+                   });
+    return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime(),
+                                               protocolEnemies);
 }
 
 void GameState::addPlayer(const std::string& username) {
     auto [it, _] = players.try_emplace(username, Player(username));
     public_player_info[username] = it->second.position;
+    if (enemies.empty()) {
+        GameConfig config = Configuration::getInstance()->getGameConfig();
+        enemies.push_back(EnemyFactory::createSkeleton(config, {5, 5}));
+        enemies.push_back(EnemyFactory::createOrc(config, {10, 10}));
+        auto pair = EnemyFactory::createVampirePair(config, {15, 15});
+        enemies.insert(enemies.end(), pair.begin(), pair.end());
+    }
 }
 
 position_t GameState::move(const MoveRequest& movereq) {
