@@ -21,6 +21,9 @@ excellent = 2.0
 incredible = 4.0
 perfect = 8.0
 
+[global_config.crops]
+crops = ["strawberry", "spring_onion", "potato", "pumpkin"]
+
 [global_config.crops.strawberry]
 type = "strawberry"
 seed_type = "strawberry seeds"
