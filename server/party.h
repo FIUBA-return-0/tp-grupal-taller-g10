@@ -11,6 +11,7 @@
 #include "common/configuration_structs.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -61,7 +62,7 @@ public:
     void getMap(const GetMapRequest& request);
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;
-
+    void fertilizeEarth(const FertilizeEarthRequest& request);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);

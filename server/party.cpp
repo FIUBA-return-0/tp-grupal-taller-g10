@@ -257,6 +257,8 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     player.selected_slot = request.getSlotIndex();
 }
 
+void Party::fertilizeEarth(const FertilizeEarthRequest& request) { game_state.fertilize(request); }
+
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
     if (it == configuration.crops.end()) {

@@ -7,8 +7,10 @@
 #include <string>
 #include <utility>
 
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
+#include "common/types_temp.h"
 GameState::GameState(const uint8_t game_speed): time(game_speed) {}
 
 Player& GameState::getPlayer(const std::string& username) {
@@ -49,4 +51,10 @@ position_t GameState::move(const MoveRequest& movereq) {
     const position_t pos = map[current_map].move_player(p, movereq.offsetX(), movereq.offsetY());
     public_player_info[movereq.getUsername()] = pos;
     return pos;
+}
+
+void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
+    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
+    position_t pos = position_t{fertilizereq.x, fertilizereq.y};
+    farm.fertilize(pos);
 }

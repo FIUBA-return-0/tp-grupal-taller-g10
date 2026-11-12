@@ -46,14 +46,15 @@ struct TileCell {
 
 struct TileDefinition {
     bool can_be_farmed;
+    bool can_be_fertilized;
     bool is_collisionable;
 };
 
-inline const std::unordered_map<TileId, TileDefinition> tiles = {{0, {true, false}},
-                                                                 {1, {true, false}},
-                                                                 {2, {false, true}},
-                                                                 {3, {false, true}},
-                                                                 {4, {false, false}}};
+inline const std::unordered_map<TileId, TileDefinition> tiles = {{0, {false, true, false}},
+                                                                 {1, {true, false, false}},
+                                                                 {2, {false, false, true}},
+                                                                 {3, {false, false, true}},
+                                                                 {4, {false, false, false}}};
 
 enum class ScenarioType : uint8_t { FARM, DUNGEON, CENTER };
 

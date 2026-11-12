@@ -31,6 +31,18 @@ bool Map::can_move(const position_t& new_pos) const {
     return !collides;
 }
 
+bool Map::can_fertilize(const position_t& pos) const {
+    const bool is_in_lower_bound = pos.x >= 0 && pos.y >= 0;
+    const bool is_in_upper_bound = pos.x < width && pos.y < height;
+
+    if (!is_in_lower_bound || !is_in_upper_bound)
+        return false;
+
+    const bool res = cells[pos.y][pos.x].can_be_fertilized;
+
+    return res;
+}
+
 position_t Map::move_player(Player& player, const int offset_x, const int offset_y) const {
     const position_t new_pos = player.position + position_t{offset_x, offset_y};
 
@@ -41,4 +53,12 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
     // cells[new_pos.y][new_pos.x] = std::move(cells[player.position.y][player.position.x]);
     player.position = new_pos;
     return new_pos;
+}
+
+void Map::fertilize(const position_t& pos) {
+    if (!can_fertilize(pos)) {
+        return;
+    }
+    cells[pos.y][pos.x].can_be_farmed = true;
+    cells[pos.y][pos.x].can_be_fertilized = false;
 }
