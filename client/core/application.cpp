@@ -168,6 +168,8 @@ void Application::loadPreloadedResources() {
     ctx.textures.loadTexture(renderer, TextureID::CHAIR, "assets/items/furniture/chair.png");
     ctx.textures.loadTexture(renderer, TextureID::TABLE, "assets/items/furniture/table.png");
 
+    ctx.textures.load(renderer, TextureID::FARM_LAND, "assets/tiles/farmland.png");
+
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }

@@ -19,8 +19,9 @@ public:
     Camera();
 
     void follow(WorldAssetPosition player_pos_interp);
-    ScreenPosition fromWorldAssetToScreenPosition(WorldAssetPosition p) const;
+    ScreenPosition fromWorldAssetToScreenPosition(WorldAssetPosition pos) const;
     WorldAssetPosition fromWorldtoWorldAssetPossition(WorldPosition pos) const;
+    ScreenPosition fromWorldtoScreenPossition(WorldPosition pos) const;
 
     // Centrado con los pies sobre la tile y no en la esquina sup-izq.
     WorldAssetPosition fromWorldtoWorldAssetSpritePossition(WorldPosition pos) const;

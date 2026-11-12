@@ -76,7 +76,9 @@ enum class TextureID {
     COW,
     CHICKEN,
     CHAIR,
-    TABLE
+    TABLE,
+
+    FARM_LAND
 };
 
 #endif
