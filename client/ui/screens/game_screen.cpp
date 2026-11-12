@@ -111,8 +111,7 @@ void GameScreen::createPanels() {
 }
 
 void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
-    // TODO, no hay request
-    std::cout << "seleccionaste " << static_cast<int>(selected_slot) << std::endl;
+    ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
 }
 
 void GameScreen::addHotbarPanel() {

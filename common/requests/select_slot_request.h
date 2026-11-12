@@ -1,10 +1,11 @@
-/*
 #ifndef SELECT_SLOT_REQUEST_H
 #define SELECT_SLOT_REQUEST_H
 
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "common/opcodes.h"
 #include "common/parseable.h"
@@ -12,23 +13,22 @@
 
 #include "request.h"
 
-class SelectSlotRequest : public IRequest, public IParseable {
-    private:
-        std::string username;
-        uint8_t slot_index;
+class SelectSlotRequest: public IRequest, public IParseable {
+private:
+    std::string username;
+    uint8_t slot_index;
 
-    public:
-        SelectSlotRequest(std::string username, uint8_t slot);
+public:
+    SelectSlotRequest(std::string username, uint8_t slot);
 
-        const std::string& getUsername() const;
-        uint8_t getSlotIndex() const;
+    const std::string& getUsername() const;
+    uint8_t getSlotIndex() const;
 
-        // void accept(RequestVisitor& visitor) const override;
+    void accept(RequestVisitor& visitor) const override;
 
-        std::vector<char> parse() override;
+    std::vector<char> parse() override;
 
-        static std::shared_ptr<SelectSlotRequest> fromProtocol(Protocol& protocol);
+    static std::shared_ptr<SelectSlotRequest> fromProtocol(Protocol& protocol);
 };
 
 #endif
-*/

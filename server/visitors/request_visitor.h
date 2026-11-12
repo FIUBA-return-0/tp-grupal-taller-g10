@@ -16,6 +16,7 @@ class NPCInteractRequest;
 class BuyItemRequest;
 class FertilizeEarthRequest;
 class QuitPartyRequest;
+class SelectSlotRequest;
 
 class RequestVisitor {
 public:
@@ -26,6 +27,7 @@ public:
     virtual void visit(const OpenChatRequest& request) = 0;
     virtual void visit(const NPCInteractRequest& request) = 0;
     virtual void visit(const GetCatalogRequest& request) = 0;
+    virtual void visit(const SelectSlotRequest& request) = 0;
     virtual void visit(const BuyItemRequest& request) = 0;
     virtual void visit(const FertilizeEarthRequest& request) = 0;
     virtual void visit(const QuitPartyRequest& request) = 0;

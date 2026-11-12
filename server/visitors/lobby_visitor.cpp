@@ -51,6 +51,10 @@ void LobbyVisitor::visit(const NPCInteractRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);
 }
 
+void LobbyVisitor::visit(const SelectSlotRequest&) {
+    throw std::runtime_error("cannot fullfill SelectSlot request");
+}
+
 void LobbyVisitor::visit(const OpenChatRequest&) {
     throw std::runtime_error("cannot fullfill request  ");
 }
