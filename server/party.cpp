@@ -27,6 +27,8 @@
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
+#include "json_parser.h"
+
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
 using std::chrono::duration_cast;
@@ -43,6 +45,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
+    auto [scenario] = JsonParser::parseWorld("./mock.json");
+    game_state.setMap(scenario);
 }
 
 Party::~Party() = default;

@@ -6,15 +6,17 @@
 #include "common/utils/buffer_constructor.h"
 
 Map::Map(const map_t& map_reference):
-        width(map_reference.tiles[0].size()),
-        height(map_reference.tiles.size()),
-        m_refence(map_reference) {
+        width(map_reference.width), height(map_reference.height), m_refence(map_reference) {
+    if (map_reference.tiles.empty()) {
+        return;
+    }
     for (const auto& row: map_reference.tiles) {
         std::vector<TileDefinition> aux;
         aux.reserve(row.size());
-        std::ranges::transform(row, aux.begin(),
-                               [](const auto& cell) { return tiles.at(cell.id); });
-        cells.emplace_back(aux);
+        for (const auto& cell: row) {
+            aux.push_back(tiles.at(cell.id));
+        }
+        cells.emplace_back(std::move(aux));
     }
 }
 const map_t& Map::getMapInfo() { return m_refence; }
