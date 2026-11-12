@@ -74,12 +74,45 @@ void GameScreen::configureControls() {
                               std::make_unique<KeyDownCommand>(0, -1));
     keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
                               std::make_unique<CallbackCommand>([this] { toggleChat(); }));
+
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_1, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(1); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_2, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(2); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_3, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(3); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_4, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(4); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_5, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(5); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_6, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(6); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_7, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(7); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_8, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(8); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_9, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(9); }));
 }
 
 void GameScreen::createPanels() {
     addHotbarPanel();
     addChatPanel();
     addShopPanel();
+}
+
+void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
+    // TODO, no hay request
+    std::cout << "seleccionaste " << static_cast<int>(selected_slot) << std::endl;
 }
 
 void GameScreen::addHotbarPanel() {

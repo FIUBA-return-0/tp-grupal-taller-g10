@@ -71,6 +71,7 @@ private:
     void toggleChat();
 
     void updateHotbar();
+    void sendSelectSlotRequest(uint8_t selected_slot);
 
 public:
     explicit GameScreen(Context& ctx);

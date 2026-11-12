@@ -41,6 +41,8 @@ void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t select
     this->selected_slot = selected_slot;
 }
 
+void GameState::updateSelectedSlot(uint8_t selected_slot) { this->selected_slot = selected_slot; }
+
 void GameState::updateTime(const daytime_t& new_time) { game_time = new_time; }
 
 const daytime_t& GameState::getTime() const { return this->game_time; }

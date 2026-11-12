@@ -32,6 +32,8 @@ public:
 
     void updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot);
 
+    void updateSelectedSlot(uint8_t selected_slot);
+
     const std::unordered_map<std::string, PlayerDTO>& getPlayers() const;
 
     const std::unordered_map<NPCType, position_t>& getNPCs() const;
