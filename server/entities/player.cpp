@@ -1,5 +1,6 @@
 #include "player.h"
 
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 
@@ -12,7 +13,8 @@ Player::Player(const std::string& username):
         current_hp(100),
         username(username),
         hotbar(std::array<item_t, 9>()),
-        current_energy(100) {
+        current_energy(100),
+        gold(std::rand() % 101) {
     // current_hp(Configuration::getInstance()->getGameConfig().player_config.default_hp),
     // current_energy(Configuration::getInstance()->getGameConfig().player_config.default_energy) {
 }
@@ -53,3 +55,9 @@ void Player::selectSlot(const uint8_t slot) {
     }
     selected_slot = slot;
 }
+
+void Player::updateGold(uint16_t amount) { gold += amount; }
+
+uint16_t Player::getGold() { return gold; }
+
+void Player::setGold(uint16_t new_gold) { gold = new_gold; }
