@@ -22,6 +22,14 @@ map_t GameState::getMapInfo(ScenarioType requested) {
     return map[static_cast<uint8_t>(requested)].getMapInfo();
 }
 
+void GameState::setMap(const std::vector<scenario>& maps) {
+    if (map.empty()) {
+        map.resize(scenarioType.size(), Map({0, 0, {}}));
+    }
+    for (const auto& s: maps) {
+        map.at(static_cast<uint8_t>(s.type)) = Map(s.map);
+    }
+}
 
 void GameState::updateTime() { time.updateTick(); }
 
@@ -46,7 +54,7 @@ void GameState::addPlayer(const std::string& username) {
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
     const uint8_t current_map = p.getCurrentMap();
-    const position_t pos = map[current_map].move_player(p, movereq.offsetX(), movereq.offsetY());
+    const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
     public_player_info[movereq.getUsername()] = pos;
     return pos;
 }
