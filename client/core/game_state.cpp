@@ -29,6 +29,16 @@ void GameState::updateNPC(NPCType type, position_t position) {
     }
 }
 
+void GameState::updateAddEmemy(EnemyType type, WorldPosition position) {
+    auto it = this->enemies.find(type);
+
+    if (it == this->enemies.end()) {
+        this->enemies.emplace(type, position);
+    } else {
+        this->enemies.at(type) = position;
+    }
+}
+
 void GameState::updateStatus(const std::string& username, const uint8_t hp, const uint8_t energy) {
     PlayerDTO& dto = players[username];
     dto.username = username;
@@ -45,3 +55,7 @@ const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const 
 }
 
 const std::unordered_map<NPCType, position_t>& GameState::getNPCs() const { return this->npcs; }
+
+const std::unordered_map<EnemyType, WorldPosition>& GameState::getEnemies() const {
+    return this->enemies;
+}

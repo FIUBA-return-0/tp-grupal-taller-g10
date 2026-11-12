@@ -12,6 +12,7 @@
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
+#include "../world/enemy_view.h"
 #include "../world/npc_view.h"
 #include "../world/player_view.h"
 
@@ -31,11 +32,13 @@ private:
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
+    std::unordered_map<EnemyType, std::unique_ptr<EnemyView>> enemies_views;
 
     NPCsMap npcs_map;
 
     void updatePlayerViewData();
     void updateNPCsViewData();
+    void updateEnemiesViewData();
 
 public:
     WorldView(const std::string& my_username, GameState& game_state,
