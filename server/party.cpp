@@ -17,6 +17,7 @@
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/move_response.h"
+#include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
@@ -257,7 +258,13 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     player.selected_slot = request.getSlotIndex();
 }
 
-void Party::fertilizeEarth(const FertilizeEarthRequest& request) { game_state.fertilize(request); }
+void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
+    game_state.fertilize(request);
+    position_t pos = position_t{request.x, request.y};
+    for (auto& [username, sender_queue]: senders) {
+        sender_queue->push(std::make_shared<NewTileResponse>(pos, 1));
+    }
+}
 
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
