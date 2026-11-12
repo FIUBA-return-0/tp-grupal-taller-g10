@@ -253,10 +253,8 @@ void Party::quitParty(const QuitPartyRequest& request) {
 }
 
 void Party::selectSlot(const SelectSlotRequest& request) {
-    auto player = game_state.getPlayer(request.getUsername());
-    std::cout << "previous slot" << player.selected_slot;
+    auto& player = game_state.getPlayer(request.getUsername());
     player.selected_slot = request.getSlotIndex();
-    std::cout << "new slot" << player.selected_slot;
 }
 
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
