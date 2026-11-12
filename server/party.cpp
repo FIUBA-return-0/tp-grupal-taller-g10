@@ -243,6 +243,13 @@ void Party::quitParty(const QuitPartyRequest& request) {
                                                       "Successfully left the party!"));
 }
 
+void Party::selectSlot(const SelectSlotRequest& request) {
+    auto player = game_state.getPlayer(request.getUsername());
+    std::cout << "previous slot" << player.selected_slot;
+    player.selected_slot = request.getSlotIndex();
+    std::cout << "new slot" << player.selected_slot;
+}
+
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
     if (it == configuration.crops.end()) {

@@ -23,9 +23,7 @@ void PartyVisitor::visit(const JoinRequest& request) {
     throw std::runtime_error("cannto fullfill request for " + request.getPartyName());
 }
 
-void PartyVisitor::visit(const SelectSlotRequest&) {
-    throw std::runtime_error("cannto fullfill request SelectSlot");
-}
+void PartyVisitor::visit(const SelectSlotRequest& request) { party.selectSlot(request); }
 
 void PartyVisitor::visit(const MoveRequest& request) { party.move(request); }
 

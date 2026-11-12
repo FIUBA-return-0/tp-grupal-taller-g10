@@ -15,7 +15,7 @@
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/quit_party_request.h"
-#include "common/requests/request.h"
+#include "common/requests/select_slot_request.h"
 #include "common/requests/send_message_request.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
@@ -66,6 +66,7 @@ public:
     void buyItem(const BuyItemRequest& request);
 
     void quitParty(const QuitPartyRequest& request);
+    void selectSlot(const SelectSlotRequest& request);
 
     ~Party() override;
     void run() override;
