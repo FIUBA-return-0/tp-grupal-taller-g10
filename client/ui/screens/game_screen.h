@@ -70,6 +70,8 @@ private:
     void closeChat();
     void toggleChat();
 
+    void updateHotbar();
+
 public:
     explicit GameScreen(Context& ctx);
 

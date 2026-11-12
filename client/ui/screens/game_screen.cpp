@@ -157,10 +157,28 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     quit_message.draw(renderer);
 }
 
+void GameScreen::updateHotbar() {
+    InventoryDTO dto;
+
+    auto hotbar = this->game_state.getHotbar();
+    for (int i = 0; i < 9; i++) {
+        dto.slots[i].quality = hotbar[i].quality;
+        dto.slots[i].type = hotbar[i].type;
+
+        if (hotbar[i].quantity.has_value())
+            dto.slots[i].quantity = hotbar[i].quantity.value();
+        else
+            dto.slots[i].quantity = 1;
+    }
+
+    this->hotbar_p->updateSlots(dto, this->game_state.getSelectedSlot());
+}
+
 IUpdatable* GameScreen::asUpdatable() { return this; }
 
 void GameScreen::update(float delta_time) {
     this->world_view.update(delta_time);
+    this->updateHotbar();
 
     status_bar_controller.updateStatusBar();
 

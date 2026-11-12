@@ -23,4 +23,10 @@ void TextureManager::loadTexture(SDL2pp::Renderer& renderer, TextureID texture_i
     sprites.emplace(texture_id, Sprite(std::move(texture), w, h, 1));
 }
 
-Sprite& TextureManager::get(TextureID texture_id) { return this->sprites.at(texture_id); }
+Sprite& TextureManager::get(TextureID texture_id) {
+    if (this->sprites.count(texture_id))
+        return this->sprites.at(texture_id);
+
+    else
+        return this->sprites.at(TextureID::MISSING_TEXTURE);
+}
