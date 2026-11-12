@@ -30,7 +30,7 @@ void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
 
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
     return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
-                                                  selected_slot);
+                                                  selected_slot, gold);
 }
 
 void Player::setEnergy(const int8_t diff) {
