@@ -19,6 +19,7 @@
 #include "common/requests/send_message_request.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
+#include "farm/crop.h"
 
 #include "chatlog.h"
 #include "game_state.h"
@@ -43,6 +44,8 @@ private:
     int64_t now();
     std::mutex mtx;
     bool closed = false;
+
+    std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,

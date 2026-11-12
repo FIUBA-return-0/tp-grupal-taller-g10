@@ -24,7 +24,6 @@
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
-
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
 using std::chrono::duration_cast;
@@ -242,4 +241,10 @@ void Party::quitParty(const QuitPartyRequest& request) {
 
     user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
                                                       "Successfully left the party!"));
+std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
+    const auto it = configuration.crops.find(seed_type);
+    if (it == configuration.crops.end()) {
+        return std::nullopt;  // no es una semilla
+    }
+    return Crop(seed_type, configuration.crops);
 }
