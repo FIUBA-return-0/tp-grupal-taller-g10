@@ -13,9 +13,10 @@ Map::Map(const map_t& map_reference):
     for (const auto& row: map_reference.tiles) {
         std::vector<TileDefinition> aux;
         aux.reserve(row.size());
-        std::ranges::transform(row, aux.begin(),
-                               [](const auto& cell) { return tiles.at(cell.id); });
-        cells.emplace_back(aux);
+        for (const auto& cell: row) {
+            aux.push_back(tiles.at(cell.id));
+        }
+        cells.emplace_back(std::move(aux));
     }
 }
 const map_t& Map::getMapInfo() { return m_refence; }
