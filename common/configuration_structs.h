@@ -8,13 +8,12 @@
 #include <vector>
 
 #include "../server/entities/npc_utils/npc_attributes.h"
+#include "common/enemy_type.h"
 
 #include "item_type.h"
 #include "types_temp.h"
 
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
-
-enum class Enemy { skeleton = 0, orc = 1, vampire = 2, skull = 3 };
 
 /* TODO: Sumar los productos, son muchos */
 
@@ -25,9 +24,9 @@ struct PlayerConfig {
 };
 
 struct EnemiesConfig {
-    std::vector<Enemy> enemies;
-    std::map<Enemy, uint16_t> enemies_hp;
-    std::map<Enemy, uint16_t> enemies_dmg;
+    std::vector<EnemyType> enemies;
+    std::map<EnemyType, uint16_t> enemies_hp;
+    std::map<EnemyType, uint16_t> enemies_dmg;
 };
 
 struct NPCConfig {

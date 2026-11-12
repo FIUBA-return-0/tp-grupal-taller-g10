@@ -29,7 +29,7 @@ private:
     item_t parseKitItem(const std::string& name) const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
-    Enemy parseEnemy(const std::string& s) const;
+    EnemyType parseEnemy(const std::string& s) const;
     std::map<NPCType, NPCConfig> parseNPCs() const;
     NPCConfig parseNPC(const std::string& id) const;
     item_t parseItem(const std::string& path) const;

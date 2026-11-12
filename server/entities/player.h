@@ -20,6 +20,7 @@ public:
     void fillHotbar(const std::array<item_t, 9>& hbar);
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
     void setEnergy(int8_t diff);
+    void takeDamage(uint16_t amount);
     PlayerState getState() const;
     uint8_t getCurrentMap() const;
 

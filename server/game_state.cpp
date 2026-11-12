@@ -1,6 +1,8 @@
 #include "game_state.h"
 
+#include <algorithm>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <ranges>
 #include <stdexcept>
@@ -9,6 +11,8 @@
 
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
+#include "utils/configuration.h"
+#include "utils/enemy_factory.h"
 GameState::GameState(const uint8_t game_speed): time(game_speed) {}
 
 Player& GameState::getPlayer(const std::string& username) {
@@ -33,6 +37,11 @@ void GameState::setMap(const std::vector<scenario>& maps) {
 
 void GameState::updateTime() { time.updateTick(); }
 
+void GameState::update() {
+    time.updateTick();
+    updateEnemies();
+}
+
 void GameState::updatePlayerStatus() {
     // de momento agrego que cada 5 minutos in game le saque 10 de energia.
     for (auto& p: players | std::views::values) {
@@ -42,12 +51,62 @@ void GameState::updatePlayerStatus() {
     }
 }
 
-std::shared_ptr<GameStateResponse> GameState::getGameState() {
-    return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime());
+void GameState::updateEnemies() {
+    std::vector<position_t> targets;
+    std::vector<std::string> player_names;
+    for (const auto& [name, player]: players) {
+        if (player.getState() == PlayerState::ALIVE) {
+            targets.push_back(player.position);
+            player_names.push_back(name);
+        }
+    }
+
+    for (auto& enemy: enemies) {
+        EnemyAction action = enemy->update(targets);
+
+        if (action.kind == EnemyActionType::ATTACK) {
+            const std::string& victim_name = player_names[action.target_idx];
+            Player& victim = players.at(victim_name);
+            victim.takeDamage(enemy->getDamage());
+            std::cout << "enemy " << (int)enemy->getType() << "attacked " << victim_name
+                      << std::endl;
+        } else if (action.kind == EnemyActionType::MOVE) {
+            position_t next_pos = enemy->getPosition();
+            bool occupied = std::any_of(enemies.begin(), enemies.end(), [&](const auto& other) {
+                return other != enemy && other->getPosition().x == next_pos.x &&
+                       other->getPosition().y == next_pos.y;
+            });
+
+            // esta harcodeado pero deberia corresponder al dungeon.
+            if (occupied || !map.at(static_cast<uint8_t>(ScenarioType::FARM)).can_move(next_pos)) {
+                enemy->setPosition(enemy->getPrevPosition());
+            }
+        }
+    }
 }
+
+std::shared_ptr<GameStateResponse> GameState::getGameState() {
+    std::vector<std::shared_ptr<enemy_t>> protocolEnemies;
+    protocolEnemies.reserve(enemies.size());
+    std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocolEnemies),
+                   [](const auto& enemy) {
+                       return std::make_shared<enemy_t>(enemy->getType(), enemy->getHp(),
+                                                        enemy->getMaxHp(), enemy->getPosition());
+                   });
+    return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime(),
+                                               protocolEnemies);
+}
+
 void GameState::addPlayer(const std::string& username) {
     auto [it, _] = players.try_emplace(username, Player(username));
     public_player_info[username] = it->second.position;
+    if (enemies.empty()) {
+        GameConfig config = Configuration::getInstance()->getGameConfig();
+        enemies.push_back(EnemyFactory::createSkeleton(config, {5, 5}));
+        enemies.push_back(EnemyFactory::createOrc(config, {10, 10}));
+        auto pair = EnemyFactory::createVampirePair(config, {15, 15});
+        enemies.insert(enemies.end(), pair.begin(), pair.end());
+    }
 }
 
 
