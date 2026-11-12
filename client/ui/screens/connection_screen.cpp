@@ -16,8 +16,8 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx) {
     centered_form->addComponent(
             std::make_unique<Image>(0, 0, 750, 250, TextureID::LOGO_BIG, ctx.textures));
 
-    auto username = std::make_unique<FormField>(0, 0, 500, 32 + 80, "Who are you?", ctx.textures,
-                                                ctx.texts);
+    auto username =
+            std::make_unique<FormField>(0, 0, 500, 32 + 80, "Username", ctx.textures, ctx.texts);
     username_field = username.get();
     centered_form->addComponent(std::move(username));
 
@@ -30,8 +30,10 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx) {
     port_field = port.get();
     centered_form->addComponent(std::move(port));
 
+    const auto& connect_sprite = ctx.textures.get(TextureID::BUTTON_CONNECT);
     centered_form->addComponent(std::make_unique<Button>(
-            0, 0, 227, 100, ctx.textures, TextureID::BUTTON_CONNECT, [this]() {
+            0, 0, connect_sprite.getFrameW(), connect_sprite.getFrameH(), ctx.textures,
+            TextureID::BUTTON_CONNECT, [this]() {
                 this->ctx.connect(username_field->getText(), hostname_field->getText(),
                                   port_field->getText());
             }));

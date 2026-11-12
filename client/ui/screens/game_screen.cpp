@@ -48,7 +48,7 @@ GameScreen::GameScreen(Context& ctx):
                      TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
-        world_view(ctx.my_username, game_state, this->ctx.textures,
+        world_view(ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                    [this](NPCType npc) { this->interactWithNPC(npc); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
                    ctx.textures),

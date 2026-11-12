@@ -6,7 +6,8 @@
 #include <string>
 #include <unordered_map>
 
-#include "../../../server/entities/npc_utils/npc_attributes.h"
+#include "../../../common/character_appearance.h"
+#include "../../../server/entities/npc_utils/npc_attributes.h"  // TODO SACAR ESTO
 #include "../../core/game_state.h"
 #include "../../render/npcs_map.h"
 #include "../../render/texture_manager.h"
@@ -24,6 +25,7 @@ class WorldView: public UIComponent, public IUpdatable {
 private:
     // TODO needed?
     const std::string& my_username;
+    CharacterAppearance my_appearance;
     GameState& game_state;
     TextureManager& textures;
     std::function<void(NPCType)> on_npc_interact;
@@ -41,7 +43,7 @@ private:
     void updateNPCsViewData();
 
 public:
-    WorldView(const std::string& my_username, GameState& game_state,
+    WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
               TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact);
 
     void draw(SDL2pp::Renderer& renderer) override;

@@ -23,6 +23,7 @@ enum class TextureID {
     BUTTON_LEFT,
     BUTTON_RIGHT,
     BUTTON_OK,
+    BUTTON_BACK,
     INPUT_BOX,
 
     LOGO_BIG,
