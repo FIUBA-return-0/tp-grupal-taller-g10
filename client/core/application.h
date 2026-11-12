@@ -17,6 +17,7 @@
 #include "../../common/responses/move_response.h"
 #include "../../common/responses/player_status_response.h"
 #include "../../common/utils/response_parser.h"
+#include "../input/commands/callback_command.h"
 #include "../input/event_pumper.h"
 #include "../network/connection_status.h"
 #include "../network/server_connector.h"

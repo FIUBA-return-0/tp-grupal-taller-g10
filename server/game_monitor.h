@@ -29,6 +29,7 @@ public:
     GameMonitor& operator=(const GameMonitor&) = delete;
 
 private:
+    void shutdown();
     std::mutex lock;
     std::unordered_map<std::string, std::shared_ptr<Party>> parties;
     PersistenceParser persistence;
