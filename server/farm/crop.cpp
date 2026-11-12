@@ -1,8 +1,8 @@
 #include "crop.h"
 
-Crop::Crop(ItemType type, ItemType harvest_type, const std::map<ItemType, CropConfig>& crops):
+Crop::Crop(ItemType type, const std::map<ItemType, CropConfig>& crops):
         crop_attributes(CropAttributes::attributesOfCrop(type, crops)),
-        harvest_attributes(HarvestAttributes::attributesOfHarvest(harvest_type, crops)) {}
+        harvest_attributes(HarvestAttributes::attributesOfHarvest(type, crops)) {}
 
 void Crop::water() { crop_attributes.times_watered++; }
 

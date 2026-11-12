@@ -7,5 +7,5 @@ HarvestAttributes HarvestAttributes::attributesOfHarvest(
         ItemType type, const std::map<ItemType, CropConfig>& crops) {
     auto config = crops.at(type);
 
-    return {type, config.base_price};
+    return {config.crop_type, config.base_price};
 }
