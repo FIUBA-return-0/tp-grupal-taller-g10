@@ -21,9 +21,10 @@ class GameState {
     // tiempo que la otra y me sirve para no recorrer todo players cada vez que quiero parsear
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
-    Map map;
+    std::vector<Map> map;
 
 public:
+    map_t getMapInfo(ScenarioType requested);
     Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
     void updateTime();

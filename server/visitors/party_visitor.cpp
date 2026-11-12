@@ -34,6 +34,7 @@ void PartyVisitor::visit(const NPCInteractRequest& request) { party.interactWith
 void PartyVisitor::visit(const OpenChatRequest& request) {
     party.getChatHistory(request.getRequester());
 }
+void PartyVisitor::visit(const GetMapRequest& request) { party.getMap(request); }
 
 void PartyVisitor::visit(const BuyItemRequest& request) { party.buyItem(request); }
 

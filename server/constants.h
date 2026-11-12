@@ -1,5 +1,6 @@
 #ifndef CONSTANTS_H
 #define CONSTANTS_H
+#include "common/types_temp.h"
 
 const int SHUT_RDWR = 2;
 

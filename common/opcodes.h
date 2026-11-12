@@ -14,6 +14,7 @@ enum Opcode {
     GET_CATALOG,
     NPC_INTERACT,
     OPEN_CHAT,
+    GET_MAP,
     BUY_ITEM,
     FERTILIZE_EARTH,
     QUIT_PARTY,

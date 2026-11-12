@@ -1,6 +1,8 @@
 #ifndef RESPONSE_VISITOR_H
 #define RESPONSE_VISITOR_H
 
+
+class GetMapResponse;
 class MoveResponse;
 class StatusResponse;
 class PlayerStatusResponse;
@@ -23,6 +25,7 @@ public:
     virtual void visit(const ReceiveMessageResponse&) {}
     virtual void visit(const GetCatalogResponse&) {}
     virtual void visit(const NPCInteractResponse&) {}
+    virtual void visit(const GetMapResponse&) {}
     virtual void visit(const PartyResponse&) {}
 
     virtual ~ResponseVisitor() = default;

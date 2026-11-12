@@ -9,6 +9,7 @@
 
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
+GameState::GameState(const uint8_t game_speed): time(game_speed) {}
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -17,8 +18,10 @@ Player& GameState::getPlayer(const std::string& username) {
     }
     return it->second;
 }
+map_t GameState::getMapInfo(ScenarioType requested) {
+    return map[static_cast<uint8_t>(requested)].getMapInfo();
+}
 
-GameState::GameState(const uint8_t game_speed): time(game_speed) {}
 
 void GameState::updateTime() { time.updateTick(); }
 
@@ -39,9 +42,11 @@ void GameState::addPlayer(const std::string& username) {
     public_player_info[username] = it->second.position;
 }
 
+
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
-    const position_t pos = map.move_player(p, movereq.offsetX(), movereq.offsetY());
+    const uint8_t current_map = p.getCurrentMap();
+    const position_t pos = map[current_map].move_player(p, movereq.offsetX(), movereq.offsetY());
     public_player_info[movereq.getUsername()] = pos;
     return pos;
 }

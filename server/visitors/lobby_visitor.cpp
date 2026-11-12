@@ -10,6 +10,7 @@
 #include "common/requests/create_request.h"
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -49,6 +50,9 @@ void LobbyVisitor::visit(const SendMessageRequest& request) {
 
 void LobbyVisitor::visit(const NPCInteractRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);
+}
+void LobbyVisitor::visit(const GetMapRequest& request) {
+    throw std::runtime_error("cannot fullfill request for: " + request.username);
 }
 
 void LobbyVisitor::visit(const SelectSlotRequest&) {
