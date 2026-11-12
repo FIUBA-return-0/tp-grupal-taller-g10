@@ -1,6 +1,5 @@
 #include "shop_view.h"
 
-#include <algorithm>
 #include <string>
 #include <utility>
 
@@ -27,12 +26,10 @@ const TextStyle SMALL_STYLE{FontID::SLOT, {65, 35, 20, 255}};
 }  // namespace
 
 ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts,
-                   const ItemMap& item_map, std::function<void(ItemType)> on_buy,
-                   std::function<void()> on_close):
+                   std::function<void(ItemType)> on_buy, std::function<void()> on_close):
         UIComponent(x, y, WIDTH, HEIGHT),
         textures(textures),
         texts(texts),
-        item_map(item_map),
         on_buy(std::move(on_buy)),
         on_close(std::move(on_close)),
         background(0, 0, WIDTH, HEIGHT, TextureID::SHOP_BACKGROUND, textures),
@@ -40,7 +37,7 @@ ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts,
         welcome_label(0, 0, WELCOME_TEXT, BODY_STYLE, texts),
         message_label(0, 0, LOADING_TEXT, SMALL_STYLE, texts),
         cancel_button(0, 0, CANCEL_SIZE, CANCEL_SIZE, textures, TextureID::BUTTON_CANCEL,
-                      [this] { closeShop(); }) {
+                      [this] { this->on_close(); }) {
     setVisible(false);
     updateLayout();
 }
@@ -65,45 +62,28 @@ void ShopView::setPosition(int new_x, int new_y) {
     updateLayout();
 }
 
-void ShopView::setNPC(NPCType npc) {
-    this->npc = npc;
-    seller_image.setTextureID(NPCsMap().getPortrait(npc));
+void ShopView::showLoading(TextureID portrait) {
+    seller_image.setTextureID(portrait);
 
     rows.clear();
     message_label.setText(LOADING_TEXT);
-    updateLayout();
 }
 
-NPCType ShopView::getNPC() const { return npc; }
-
-void ShopView::setCatalog(const std::unordered_map<ItemType, item_t>& catalog) {
+void ShopView::setCatalog(const std::vector<ShopItemData>& items) {
     rows.clear();
 
-    std::vector<ItemType> items;
-    for (const auto& [type, product]: catalog) {
-        if (type != ItemType::NONE && product.sell_price && *product.sell_price > 0 &&
-            item_map.getTexture(type))
-            items.push_back(type);
-    }
-    std::sort(items.begin(), items.end());
-
-    for (const auto type: items) {
+    for (const auto& product: items) {
         if (rows.size() >= MAX_ROWS)
             break;
 
-        const auto& product = catalog.at(type);
         rows.push_back(std::make_unique<ShopItemRow>(0, 0, width - CATALOG_X - CATALOG_RIGHT_MARGIN,
-                                                     ROW_HEIGHT, product, textures, texts, item_map,
-                                                     on_buy));
+                                                     ROW_HEIGHT, product, textures, texts, on_buy));
     }
 
-    message_label.setText(rows.empty() ? "No products available" : "Click an item to buy one");
     updateLayout();
 }
 
 void ShopView::showMessage(std::string message) { message_label.setText(std::move(message)); }
-
-void ShopView::closeShop() { on_close(); }
 
 void ShopView::draw(SDL2pp::Renderer& renderer) {
     if (!isVisible())
@@ -125,7 +105,7 @@ bool ShopView::handleEvent(const SDL_Event& event) {
         return false;
 
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
-        closeShop();
+        on_close();
         return true;
     }
 

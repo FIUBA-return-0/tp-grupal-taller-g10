@@ -10,10 +10,12 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
+#include "common/responses/get_map_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
@@ -24,6 +26,7 @@
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
+#include "json_parser.h"
 
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
@@ -41,6 +44,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
+    auto [scenario] = JsonParser::parseWorld("./mock.json");
+    game_state.setMap(scenario);
 }
 
 Party::~Party() = default;
@@ -62,17 +67,25 @@ void Party::run() {
                 }
             }
 
+            if (senders.empty()) {
+                closed = true;
+                break;
+            }
+
             const auto current_state = game_state.getGameState();
             if (++frames_since_call >= 210) {
                 frames_since_call = 0;
                 game_state.updatePlayerStatus();
             }
-            for (const auto& [player_usr, player_queue]: senders) {
+            for (auto it = senders.begin(); it != senders.end();) {
                 try {
-                    auto player_status = game_state.getPlayer(player_usr).getCurrentStatus();
-                    player_queue->push(current_state);
-                    player_queue->push(player_status);
-                } catch (const ClosedQueue&) {}
+                    auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
+                    it->second->push(current_state);
+                    it->second->push(player_status);
+                    ++it;
+                } catch (const ClosedQueue&) {
+                    it = senders.erase(it);
+                }
             }
 
             game_state.update();
@@ -104,6 +117,10 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
     std::lock_guard<std::mutex> guard(mtx);
 
+    if (closed) {
+        return nullptr;
+    }
+
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
         game_state.addPlayer(username);
@@ -127,6 +144,13 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
     }
+}
+
+void Party::getMap(const GetMapRequest& request) {
+    auto map_res = game_state.getMapInfo(request.map_requested);
+    const auto res = std::make_shared<GetMapResponse>(map_res);
+    const auto q = senders.find(request.username);
+    q->second->push(res);
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {
@@ -217,4 +241,30 @@ void Party::buyItem(const BuyItemRequest& request) {
         it->second->push(success_res);
     } catch (const ClosedQueue&) {}
     /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
+}
+
+void Party::quitParty(const QuitPartyRequest& request) {
+    const auto it = senders.find(request.username);
+    if (it == senders.end()) {
+        return;
+    }
+
+    const auto user_queue = it->second;
+    senders.erase(it);
+
+    user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
+                                                      "Successfully left the party!"));
+}
+
+void Party::selectSlot(const SelectSlotRequest& request) {
+    auto& player = game_state.getPlayer(request.getUsername());
+    player.selected_slot = request.getSlotIndex();
+}
+
+std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
+    const auto it = configuration.crops.find(seed_type);
+    if (it == configuration.crops.end()) {
+        return std::nullopt;  // no es una semilla
+    }
+    return Crop(seed_type, configuration.crops);
 }

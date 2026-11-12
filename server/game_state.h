@@ -22,13 +22,15 @@ class GameState {
     // tiempo que la otra y me sirve para no recorrer todo players cada vez que quiero parsear
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
-    Map map;
     std::vector<std::shared_ptr<Enemy>> enemies;
 
 public:
     void updateTime();
     void updateEnemies();
     void updatePlayerStatus();  // de momento en public
+    std::vector<Map> map;
+    map_t getMapInfo(ScenarioType requested);
+    void setMap(const std::vector<scenario>& maps);
     Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
     void update();

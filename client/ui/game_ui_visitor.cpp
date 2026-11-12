@@ -1,32 +1,48 @@
 #include "game_ui_visitor.h"
 
+#include <string>
 #include <utility>
 
-GameUIVisitor::GameUIVisitor(ChatView*& chat, ShopView*& shop,
-                             std::function<void(NPCType)> open_shop):
-        chat(chat), shop(shop), open_shop(std::move(open_shop)) {}
+#include "controllers/chat_controller.h"
+#include "controllers/shop_controller.h"
 
-void GameUIVisitor::visit(const OpenChatResponse& r) {
-    if (chat)
-        chat->setHistory(r.history);
+GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, Label& quit_message,
+                             std::function<void()> return_to_menu):
+        waiting_quit_response(waiting_quit_response),
+        quit_message(quit_message),
+        return_to_menu(std::move(return_to_menu)) {}
+
+void GameUIVisitor::setChatController(ChatController& controller) { chat_controller = &controller; }
+
+void GameUIVisitor::setShopController(ShopController& controller) { shop_controller = &controller; }
+
+void GameUIVisitor::visit(const OpenChatResponse& r) { chat_controller->handleHistory(r); }
+
+void GameUIVisitor::visit(const ReceiveMessageResponse& r) { chat_controller->handleMessage(r); }
+
+void GameUIVisitor::visit(const NPCInteractResponse& response) {
+    if (!waiting_quit_response)
+        shop_controller->handleInteraction(response);
 }
 
-void GameUIVisitor::visit(const ReceiveMessageResponse& r) {
-    if (chat)
-        chat->addNewMessage(r.sender, r.content);
-}
+void GameUIVisitor::visit(const GetCatalogResponse& r) { shop_controller->handleCatalog(r); }
 
-void GameUIVisitor::visit(const NPCInteractResponse& r) {
-    if (shop && r.commands.contains("consultar-catalogo"))
-        open_shop(r.npc);
-}
+void GameUIVisitor::visit(const StatusResponse& response) {
+    if (response.getOpcode() == Opcode::QUIT_PARTY) {
+        if (!waiting_quit_response)
+            return;
 
-void GameUIVisitor::visit(const GetCatalogResponse& r) {
-    if (shop && shop->isVisible() && shop->getNPC() == r.npc)
-        shop->setCatalog(r.catalog);
-}
+        waiting_quit_response = false;
 
-void GameUIVisitor::visit(const StatusResponse& r) {
-    if (shop && shop->isVisible() && r.getOpcode() == Opcode::BUY_ITEM)
-        shop->showMessage(r.getMessage());
+        if (response.getStatus() != 0) {
+            quit_message.setText(std::string(response.getMessage()));
+            return;
+        }
+
+        return_to_menu();
+        return;
+    }
+
+    if (response.getOpcode() == Opcode::BUY_ITEM)
+        shop_controller->handleStatus(response);
 }

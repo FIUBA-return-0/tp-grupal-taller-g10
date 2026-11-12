@@ -1,21 +1,40 @@
 #include "map.h"
-#define DIM 10
+
+#include <algorithm>
 #include <utility>
 
-Map::Map() {
-    // cells.resize(10);
-    //
-    // for (auto& row: cells) {
-    //     row.resize(10);
-    // }
+#include "common/utils/buffer_constructor.h"
+
+Map::Map(const map_t& map_reference):
+        width(map_reference.width), height(map_reference.height), m_refence(map_reference) {
+    if (map_reference.tiles.empty()) {
+        return;
+    }
+    for (const auto& row: map_reference.tiles) {
+        std::vector<TileDefinition> aux;
+        aux.reserve(row.size());
+        for (const auto& cell: row) {
+            aux.push_back(tiles.at(cell.id));
+        }
+        cells.emplace_back(std::move(aux));
+    }
+}
+const map_t& Map::getMapInfo() { return m_refence; }
+
+bool Map::can_move(const position_t& new_pos) const {
+    const bool is_in_lower_bound = new_pos.x >= 0 && new_pos.y >= 0;
+    const bool is_in_upper_bound = new_pos.x < width && new_pos.y < height;
+
+    if (!is_in_lower_bound || !is_in_upper_bound)
+        return false;
+
+    const bool collides = cells[new_pos.y][new_pos.x].is_collisionable;
+
+    return !collides;
 }
 
-bool Map::can_move(const position_t& new_pos) {
-    return new_pos.x >= 0 && new_pos.y >= 0 && new_pos.x < DIM && new_pos.y < DIM;
-}
-
-position_t Map::move_player(Player& player, const int offset_x, const int offset_y) {
-    position_t new_pos = player.position + position_t{offset_x, offset_y};
+position_t Map::move_player(Player& player, const int offset_x, const int offset_y) const {
+    const position_t new_pos = player.position + position_t{offset_x, offset_y};
 
     if (!can_move(new_pos)) {
         return player.position;

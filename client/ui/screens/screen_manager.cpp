@@ -24,6 +24,8 @@ void ScreenManager::requestTransition(ScreenId target_screen) {
     this->pending_transition = target_screen;
 }
 
+bool ScreenManager::hasPendingTransition() const { return pending_transition.has_value(); }
+
 void ScreenManager::update() {
     if (!pending_transition)
         return;

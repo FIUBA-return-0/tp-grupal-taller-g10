@@ -39,6 +39,10 @@ WorldAssetPosition Camera::fromWorldtoWorldAssetPossition(WorldPosition pos) con
     return {static_cast<float>(pos.x * TILE_TO_PX), static_cast<float>(pos.y * TILE_TO_PX)};
 }
 
+ScreenPosition Camera::fromWorldtoScreenPossition(WorldPosition pos) const {
+    return this->fromWorldAssetToScreenPosition(this->fromWorldtoWorldAssetPossition(pos));
+}
+
 WorldAssetPosition Camera::fromWorldtoWorldAssetSpritePossition(WorldPosition pos) const {
     return {static_cast<float>((pos.x + .5f) * TILE_TO_PX),
             static_cast<float>((pos.y + 1.0f) * TILE_TO_PX)};

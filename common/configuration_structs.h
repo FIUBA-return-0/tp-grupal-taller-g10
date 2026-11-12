@@ -40,8 +40,11 @@ struct CropConfig {
     ItemType seed_type;
     uint16_t seed_price;
     uint16_t base_price;
-    uint16_t waterings_per_day;
-    uint16_t days_to_harvest;
+    uint8_t waterings_per_day;
+    uint8_t days_to_harvest;
+    float care_rate;
+    float time_rate;
+    float extra_units_per_day;
 };
 
 struct GameConfig {

@@ -14,10 +14,12 @@ WorldView::WorldView(const std::string& my_username, GameState& game_state,
         game_state(game_state),
         textures(texture_manager),
         on_npc_interact(std::move(on_npc_interact)),
-        map_view(texture_manager, camera) {}
+        map_view(texture_manager, camera),
+        patch_layer(texture_manager, camera) {}
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
+    this->patch_layer.draw(renderer);
 
     for (auto& [type, view]: enemies_views) {
         view->draw(renderer);
@@ -97,10 +99,11 @@ void WorldView::updateNPCsViewData() {
                                                          position.y, type, on_npc_interact));
         }
 
-        auto world_asset_pos = this->camera.fromWorldtoWorldAssetSpritePossition(
+        auto screen_pos = camera.fromWorldtoScreenPossition(
                 {static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
-        auto screen_pos = camera.fromWorldAssetToScreenPosition(world_asset_pos);
 
         npcs_views.at(type)->setPosition(screen_pos.x, screen_pos.y);
     }
 }
+
+void WorldView::patch(Patch patch) { this->patch_layer.patch(patch); }

@@ -1,6 +1,5 @@
 #include "shop_item_row.h"
 
-#include <string>
 #include <utility>
 
 namespace {
@@ -10,16 +9,14 @@ constexpr int COIN_SIZE = 48;
 constexpr int PRICE_GAP = 8;
 }  // namespace
 
-ShopItemRow::ShopItemRow(int x, int y, int width, int height, const item_t& product,
-                         TextureManager& textures, TextManager& texts, const ItemMap& item_map,
+ShopItemRow::ShopItemRow(int x, int y, int width, int height, const ShopItemData& product,
+                         TextureManager& textures, TextManager& texts,
                          std::function<void(ItemType)> on_buy):
         UIComponent(x, y, width, height),
         item(product.type),
-        name_label(0, 0, item_map.getName(product.type), TextStyle{FontID::BODY, {65, 35, 20, 255}},
-                   texts),
-        price_label(0, 0, product.sell_price ? std::to_string(*product.sell_price) : "--",
-                    TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
-        icon(0, 0, ICON_SIZE, ICON_SIZE, item_map.getTexture(product.type).value(), textures),
+        name_label(0, 0, product.name, TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
+        price_label(0, 0, product.price, TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
+        icon(0, 0, ICON_SIZE, ICON_SIZE, product.texture, textures),
         coin(0, 0, COIN_SIZE, COIN_SIZE, TextureID::COIN, textures),
         on_buy(std::move(on_buy)) {
     updateLayout();
@@ -45,6 +42,14 @@ void ShopItemRow::draw(SDL2pp::Renderer& renderer) {
     if (!isVisible())
         return;
 
+    drawFrame(renderer);
+    icon.draw(renderer);
+    name_label.draw(renderer);
+    price_label.draw(renderer);
+    coin.draw(renderer);
+}
+
+void ShopItemRow::drawFrame(SDL2pp::Renderer& renderer) {
     renderer.SetDrawColor(hovered ? SDL2pp::Color(165, 65, 20, 255) :
                                     SDL2pp::Color(103, 53, 23, 255));
     renderer.FillRect(SDL2pp::Rect(x, y, width, height));
@@ -58,11 +63,6 @@ void ShopItemRow::draw(SDL2pp::Renderer& renderer) {
     renderer.SetDrawColor(hovered ? SDL2pp::Color(255, 183, 88, 255) :
                                     SDL2pp::Color(255, 213, 144, 255));
     renderer.FillRect(SDL2pp::Rect(x + 6, y + 6, width - 12, height - 12));
-
-    icon.draw(renderer);
-    name_label.draw(renderer);
-    price_label.draw(renderer);
-    coin.draw(renderer);
 }
 
 bool ShopItemRow::handleEvent(const SDL_Event& event) {

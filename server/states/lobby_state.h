@@ -8,6 +8,8 @@
 
 class LobbyState: public State {
 private:
+    GameMonitor& game_monitor;
+    std::shared_ptr<SenderQueue> sender_queue;
     LobbyVisitor visitor;
 
 public:

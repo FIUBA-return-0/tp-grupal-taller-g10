@@ -3,8 +3,8 @@
 GameStateVisitor::GameStateVisitor(GameState& game_state): game_state(game_state) {}
 
 void GameStateVisitor::visit(const PlayerStatusResponse& response) {
-    // TODO agregar lo del inventario/hotbar
     game_state.updateStatus(response.username, response.hp, response.energy);
+    game_state.updateHotbar(response.hotbar, response.selected_slot);
 }
 
 void GameStateVisitor::visit(const MoveResponse& response) {

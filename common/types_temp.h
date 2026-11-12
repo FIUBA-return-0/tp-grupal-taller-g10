@@ -3,12 +3,14 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 #include "common/enemy_type.h"
 #include "common/item_type.h"
 
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
+using TileId = uint16_t;
 struct position_t {
     int x;
     int y;
@@ -46,5 +48,42 @@ struct enemy_t {
     position_t pos;
 };
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
+
+struct TileCell {
+    TileId id;
+};
+
+struct TileDefinition {
+    bool can_be_farmed;
+    bool is_collisionable;
+};
+
+inline const std::unordered_map<TileId, TileDefinition> tiles = {{0, {true, false}},
+                                                                 {1, {true, false}},
+                                                                 {2, {false, true}},
+                                                                 {3, {false, true}},
+                                                                 {4, {false, false}}};
+
+enum class ScenarioType : uint8_t { FARM, DUNGEON, CENTER };
+
+inline const std::unordered_map<std::string, ScenarioType> scenarioType = {
+        {"farm", ScenarioType::FARM},
+        {"dungeon", ScenarioType::DUNGEON},
+        {"center", ScenarioType::CENTER}};
+
+struct map_t {
+    uint8_t width = 0;
+    uint8_t height = 0;
+    std::vector<std::vector<TileCell>> tiles;
+};
+
+struct scenario {
+    ScenarioType type;
+    map_t map;
+};
+
+struct world {
+    std::vector<scenario> scenarios;
+};
 
 #endif

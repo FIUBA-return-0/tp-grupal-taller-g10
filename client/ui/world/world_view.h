@@ -18,6 +18,8 @@
 
 #include "camera.h"
 #include "map_view.h"
+#include "patch.h"
+#include "patch_layer.h"
 
 class WorldView: public UIComponent, public IUpdatable {
 private:
@@ -29,6 +31,7 @@ private:
 
     Camera camera;
     MapView map_view;
+    PatchLayer patch_layer;
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
@@ -47,6 +50,8 @@ public:
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;
     bool handleEvent(const SDL_Event& event) override;
+
+    void patch(Patch patch);
 };
 
 #endif

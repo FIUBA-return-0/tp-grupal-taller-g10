@@ -3,10 +3,11 @@
 
 #include <functional>
 
-#include "../../../common/types_temp.h"
-#include "../../render/item_map.h"
 #include "../components/image.h"
 #include "../components/label.h"
+#include "../components/ui_component.h"
+
+#include "shop_item_data.h"
 
 class ShopItemRow: public UIComponent {
 private:
@@ -21,10 +22,11 @@ private:
 
     void updateLayout();
 
+    void drawFrame(SDL2pp::Renderer& renderer);
+
 public:
-    ShopItemRow(int x, int y, int width, int height, const item_t& product,
-                TextureManager& textures, TextManager& texts, const ItemMap& item_map,
-                std::function<void(ItemType)> on_buy);
+    ShopItemRow(int x, int y, int width, int height, const ShopItemData& product,
+                TextureManager& textures, TextManager& texts, std::function<void(ItemType)> on_buy);
 
     void setPosition(int x, int y) override;
 

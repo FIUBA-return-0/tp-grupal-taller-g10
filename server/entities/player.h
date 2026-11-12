@@ -15,9 +15,6 @@ class Player {
 public:
     explicit Player(const std::string& username);
     uint8_t getEnergy() const;
-    // uint8_t getHP() const;
-    // uint8_t getEnergy() const;
-    // const std::array<item_t, 9>& getHotbar() const;
     position_t position;
     uint8_t selected_slot = 0;
     void fillHotbar(const std::array<item_t, 9>& hbar);
@@ -25,13 +22,13 @@ public:
     void setEnergy(int8_t diff);
     void takeDamage(uint16_t amount);
     PlayerState getState() const;
+    uint8_t getCurrentMap() const;
 
 private:
+    ScenarioType current_map;
     void setState(PlayerState new_state);
     PlayerState status;
-    // cppcheck-suppress unusedPrivateFunction
     uint8_t getSelectedSlot() const;
-    // cppcheck-suppress unusedPrivateFunction
     void selectSlot(uint8_t slot);
     uint8_t current_hp;
     std::string username;

@@ -33,5 +33,4 @@ void BufferConstructor::writeVector(const std::vector<char>& value) {
     writeString(std::string(value.begin(), value.end()));
 }
 
-
 std::vector<char> BufferConstructor::getBuffer() { return std::move(buffer); }
