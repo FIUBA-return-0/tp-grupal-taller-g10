@@ -241,6 +241,8 @@ void Party::quitParty(const QuitPartyRequest& request) {
 
     user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
                                                       "Successfully left the party!"));
+}
+
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
     if (it == configuration.crops.end()) {
