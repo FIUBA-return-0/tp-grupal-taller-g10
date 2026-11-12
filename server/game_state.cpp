@@ -77,7 +77,8 @@ void GameState::updateEnemies() {
                        other->getPosition().y == next_pos.y;
             });
 
-            if (occupied || !Map::can_move(next_pos)) {
+            // esta harcodeado pero deberia corresponder al dungeon.
+            if (occupied || !map.at(static_cast<uint8_t>(ScenarioType::FARM)).can_move(next_pos)) {
                 enemy->setPosition(enemy->getPrevPosition());
             }
         }
