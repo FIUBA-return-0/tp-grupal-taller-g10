@@ -12,7 +12,6 @@ void GameStateVisitor::visit(const MoveResponse& response) {
                              static_cast<uint16_t>(response.posY())});
 }
 
-#include <iostream>
 void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.updateTime(response.time);
 
@@ -21,7 +20,6 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
                 {username, static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
     }
 
-    std::cout << response.enemies[0]->pos.x << ", " << response.enemies[0]->pos.y << std::endl;
     for (const auto& enemy: response.enemies) {
         game_state.updateAddEmemy(enemy->type, {static_cast<uint16_t>(enemy->pos.x),
                                                 static_cast<uint16_t>(enemy->pos.y)});

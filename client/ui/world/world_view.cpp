@@ -36,6 +36,7 @@ void WorldView::update(float delta_time) {
     this->updateEnemiesViewData();
 
     for (auto& [id, view]: player_views) view->update(delta_time);
+    for (auto& [id, view]: enemies_views) view->update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
