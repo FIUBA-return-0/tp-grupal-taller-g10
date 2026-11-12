@@ -6,7 +6,7 @@ constexpr uint8_t INITIAL_HOUR = 6;
 constexpr uint8_t INITIAL_MINUTE = 0;
 };  // namespace
 
-GameState::GameState(): game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE} {}
+GameState::GameState(): game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE}, selected_slot(0) {}
 
 void GameState::updatePlayer(const PlayerDTO& dto) {
     auto it = this->players.find(dto.username);
@@ -36,6 +36,13 @@ void GameState::updateStatus(const std::string& username, const uint8_t hp, cons
     dto.energy = energy;
 }
 
+void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
+    this->hotbar = hotbar;
+    this->selected_slot = selected_slot;
+}
+
+void GameState::updateSelectedSlot(uint8_t selected_slot) { this->selected_slot = selected_slot; }
+
 void GameState::updateTime(const daytime_t& new_time) { game_time = new_time; }
 
 const daytime_t& GameState::getTime() const { return this->game_time; }
@@ -45,3 +52,6 @@ const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const 
 }
 
 const std::unordered_map<NPCType, position_t>& GameState::getNPCs() const { return this->npcs; }
+
+const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }
+uint8_t GameState::getSelectedSlot() const { return this->selected_slot; }

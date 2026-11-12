@@ -16,6 +16,7 @@
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
+#include "common/requests/select_slot_request.h"
 #include "common/requests/send_message_request.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
@@ -55,7 +56,8 @@ public:
                                        const std::shared_ptr<SenderQueue>& user_queue);
 
     void move(const MoveRequest& move_req);
-
+    void selectSlot(const SelectSlotRequest& request);
+    void quitParty(const QuitPartyRequest& request);
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
 
     void sendMessage(const SendMessageRequest& message);
@@ -64,8 +66,6 @@ public:
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
-
-    void quitParty(const QuitPartyRequest& request);
 
     ~Party() override;
     void run() override;

@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/requests/select_slot_request.h"
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
@@ -69,6 +70,9 @@ private:
     void onChatClosed();
     void closeChat();
     void toggleChat();
+
+    void updateHotbar();
+    void sendSelectSlotRequest(uint8_t selected_slot);
 
 public:
     explicit GameScreen(Context& ctx);

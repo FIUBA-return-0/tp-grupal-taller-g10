@@ -75,6 +75,8 @@ void Application::loadPreloadedResources() {
     auto& renderer = this->window.getRenderer();
 
     // TODO ver como cargarlo
+    ctx.textures.loadTexture(renderer, TextureID::MISSING_TEXTURE, "assets/ui/missing_texture.png");
+
     ctx.textures.loadTexture(renderer, TextureID::MAP_MOCK, "assets/maps/map_mock.png", 64, 128, 4);
 
     ctx.textures.loadTexture(renderer, TextureID::PLAYER_DOWN,
@@ -168,7 +170,7 @@ void Application::loadPreloadedResources() {
     ctx.textures.loadTexture(renderer, TextureID::CHAIR, "assets/items/furniture/chair.png");
     ctx.textures.loadTexture(renderer, TextureID::TABLE, "assets/items/furniture/table.png");
 
-    ctx.textures.load(renderer, TextureID::FARM_LAND, "assets/tiles/farmland.png");
+    ctx.textures.loadTexture(renderer, TextureID::FARM_LAND, "assets/tiles/farmland.png");
 
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));

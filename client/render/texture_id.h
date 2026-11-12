@@ -2,6 +2,8 @@
 #define SPRITE_TYPE_H
 
 enum class TextureID {
+    MISSING_TEXTURE,
+
     MAP_MOCK,  // TEMP
     PLAYER_UP,
     PLAYER_DOWN,
