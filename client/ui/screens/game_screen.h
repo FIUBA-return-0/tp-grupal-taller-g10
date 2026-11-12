@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/requests/select_slot_request.h"
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
