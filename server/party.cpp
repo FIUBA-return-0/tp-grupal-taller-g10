@@ -26,7 +26,6 @@
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
-
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
 using std::chrono::duration_cast;
@@ -40,9 +39,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2) {
     connect(player_name, starter_player_queue);
-    senders.try_emplace(player_name, starter_player_queue);
     for (auto& [type, config]: configuration.npcs) {
-        std::cout << config.name << std::endl;
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
 }
@@ -66,17 +63,25 @@ void Party::run() {
                 }
             }
 
+            if (senders.empty()) {
+                closed = true;
+                break;
+            }
+
             const auto current_state = game_state.getGameState();
             if (++frames_since_call >= 210) {
                 frames_since_call = 0;
                 game_state.updatePlayerStatus();
             }
-            for (const auto& [player_usr, player_queue]: senders) {
+            for (auto it = senders.begin(); it != senders.end();) {
                 try {
-                    auto player_status = game_state.getPlayer(player_usr).getCurrentStatus();
-                    player_queue->push(current_state);
-                    player_queue->push(player_status);
-                } catch (const ClosedQueue&) {}
+                    auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
+                    it->second->push(current_state);
+                    it->second->push(player_status);
+                    ++it;
+                } catch (const ClosedQueue&) {
+                    it = senders.erase(it);
+                }
             }
 
             game_state.updateTime();
@@ -107,6 +112,10 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
                                           const std::shared_ptr<SenderQueue>& user_queue) {
     std::lock_guard<std::mutex> guard(mtx);
+
+    if (closed) {
+        return nullptr;
+    }
 
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
@@ -228,4 +237,25 @@ void Party::buyItem(const BuyItemRequest& request) {
         it->second->push(success_res);
     } catch (const ClosedQueue&) {}
     /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
+}
+
+void Party::quitParty(const QuitPartyRequest& request) {
+    const auto it = senders.find(request.username);
+    if (it == senders.end()) {
+        return;
+    }
+
+    const auto user_queue = it->second;
+    senders.erase(it);
+
+    user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
+                                                      "Successfully left the party!"));
+}
+
+std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
+    const auto it = configuration.crops.find(seed_type);
+    if (it == configuration.crops.end()) {
+        return std::nullopt;  // no es una semilla
+    }
+    return Crop(seed_type, configuration.crops);
 }

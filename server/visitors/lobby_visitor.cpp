@@ -1,6 +1,7 @@
 #include "lobby_visitor.h"
 
 #include <memory>
+#include <stdexcept>
 #include <utility>
 
 #include "../game_monitor.h"
@@ -14,19 +15,28 @@
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
+#include "common/responses/status_response.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}
 
 void LobbyVisitor::visit(const CreateRequest& request) {
-    party_queue =
-            game_monitor.create_party(request.getUsername(), request.getPartyName(), sender_queue);
+    try {
+        party_queue = game_monitor.create_party(request.getUsername(), request.getPartyName(),
+                                                sender_queue, request.getAppearance());
+    } catch (const std::exception& e) {
+        sender_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 1, e.what()));
+    }
 }
 
 void LobbyVisitor::visit(const JoinRequest& request) {
     // todo cambiar a game.monitor_joinParty()
-    party_queue =
-            game_monitor.join_player(request.getUsername(), request.getPartyName(), sender_queue);
+    try {
+        party_queue = game_monitor.join_player(request.getUsername(), request.getPartyName(),
+                                               sender_queue, request.getAppearance());
+    } catch (const std::exception& e) {
+        sender_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 1, e.what()));
+    }
 }
 
 void LobbyVisitor::visit(const MoveRequest& request) {
@@ -61,4 +71,8 @@ void LobbyVisitor::visit(const BuyItemRequest& request) {
 
 void LobbyVisitor::visit(const FertilizeEarthRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + std::to_string(request.x));
+}
+
+void LobbyVisitor::visit(const QuitPartyRequest&) {
+    throw std::runtime_error("you are not in a party.");
 }

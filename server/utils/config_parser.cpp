@@ -7,22 +7,77 @@
 #include "../../common/item_type.h"
 #include "../../common/types_temp.h"
 
-/* TODO: ParseException */
-
 ConfigParser::ConfigParser(const std::string& path): TOMLParser(path) {}
 
+// TODO: Eliminar los que llaman parseEnum
+
 DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
-    const std::unordered_map<std::string, DayVelocity> names = {
+    static const std::unordered_map<std::string, DayVelocity> names = {
             {"slow", DayVelocity::slow},
             {"medium", DayVelocity::medium},
             {"fast", DayVelocity::fast},
     };
+    return parseEnum(s, names, "day_velocity");
+}
 
-    auto it = names.find(s);
-    if (it == names.end()) {
-        throw std::runtime_error("day_velocity inválido en config.toml: " + s);
-    }
-    return it->second;
+Enemy ConfigParser::parseEnemy(const std::string& s) const {
+    static const std::unordered_map<std::string, Enemy> names = {
+            {"skeleton", Enemy::skeleton},
+            {"orc", Enemy::orc},
+            {"vampire", Enemy::vampire},
+            {"skull", Enemy::skull},
+    };
+    return parseEnum(s, names, "enemigo");
+}
+
+NPCType ConfigParser::parseNPCType(const std::string& s) const {
+    static const std::unordered_map<std::string, NPCType> names = {
+            {"marnie", NPCType::Marnie},
+            {"pierre", NPCType::Pierre},
+            {"clint", NPCType::Clint},
+            {"robin", NPCType::Robin},
+    };
+    return parseEnum(s, names, "NPC");
+}
+
+ItemCategory ConfigParser::parseCategory(const std::string& s) const {
+    static const std::unordered_map<std::string, ItemCategory> names = {
+            {"Animal", ItemCategory::Animal},   {"Seed", ItemCategory::Seed},
+            {"Crop", ItemCategory::Crop},       {"AnimalProducts", ItemCategory::AnimalProducts},
+            {"Mineral", ItemCategory::Mineral}, {"Decoration", ItemCategory::Decoration},
+            {"Tool", ItemCategory::Tool},
+    };
+    return parseEnum(s, names, "categoría");
+}
+
+ItemType ConfigParser::parseType(const std::string& s) const {
+    static const std::unordered_map<std::string, ItemType> names = {
+            {"cow", ItemType::COW},
+            {"chicken", ItemType::CHICKEN},
+            {"pickaxe", ItemType::PICKAXE},
+            {"shovel", ItemType::SHOVEL},
+            {"sword", ItemType::SWORD},
+            {"watering pot", ItemType::WATERING_CAN},
+            {"coal", ItemType::COAL},
+            {"lapis lazuli", ItemType::LAPIS_LAZULI},
+            {"silver", ItemType::SILVER},
+            {"gold", ItemType::GOLD},
+            {"strawberry seeds", ItemType::STRAWBERRY_SEEDS},
+            {"spring onion seeds", ItemType::SPRING_ONION_SEEDS},
+            {"potato seeds", ItemType::POTATO_SEEDS},
+            {"pumpkin seeds", ItemType::PUMPKIN_SEEDS},
+            {"strawberry", ItemType::STRAWBERRY},
+            {"spring onion", ItemType::SPRING_ONION},
+            {"potato", ItemType::POTATO},
+            {"pumpkin", ItemType::PUMPKIN},
+            {"milk", ItemType::MILK},
+            {"egg", ItemType::EGG},
+            {"chest", ItemType::CHEST},
+            {"bed", ItemType::BED},
+            {"table", ItemType::TABLE},
+            {"chair", ItemType::CHAIR},
+    };
+    return parseEnum(s, names, "ItemType");
 }
 
 GameConfig ConfigParser::parseGameConfig() const {
@@ -32,35 +87,59 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.enemies_config = parseEnemiesConfig();
     cfg.npcs = parseNPCs();
     cfg.initial_kit = parseInitialKit();
+    cfg.quality_multipliers = parseQualityMultipliers();
+    cfg.crops = parseCrops();
     return cfg;
 }
 
+PlayerConfig ConfigParser::parsePlayerConfig() const {
+    PlayerConfig cfg;
+    cfg.default_energy = requireInRange<uint16_t>("global_config.player.default_energy", 0, 1000);
+    cfg.default_hp = requireInRange<uint16_t>("global_config.player.default_hp", 0, 1000);
+    cfg.default_weapon_dmg = requireInRange<uint16_t>("global_config.player.weapon_damage", 0, 200);
+    return cfg;
+}
+
+EnemiesConfig ConfigParser::parseEnemiesConfig() const {
+    const std::string base = "global_config.enemies.";
+    EnemiesConfig cfg;
+
+    for (const auto& name: parseStringArray(base + "enemies")) {
+        const Enemy enemy = parseEnemy(name);
+        cfg.enemies.push_back(enemy);
+        cfg.enemies_hp[enemy] = requireInRange<uint16_t>(base + "enemies_hp." + name, 0, 700);
+        cfg.enemies_dmg[enemy] = requireInRange<uint16_t>(base + "enemies_damage." + name, 0, 150);
+    }
+    return cfg;
+}
+
+item_t ConfigParser::parseKitItem(const std::string& name) const {
+    const int quality = requireKey<int>("global_config.initial_kit_states", name);
+    if (quality < 0 || quality > static_cast<int>(ItemQuality::PERFECT)) {
+        throw std::runtime_error("Calidad fuera de rango para '" + name +
+                                 "' en initial_kit_states");
+    }
+
+    item_t item{};
+    item.type = parseType(name);
+    item.category =
+            parseCategory(requireKey<std::string>("global_config.initial_kit_categories", name));
+    item.quality = static_cast<ItemQuality>(quality);
+    item.quantity = 1;
+    item.buy_price = std::nullopt;
+    item.sell_price = std::nullopt;
+    return item;
+}
+
 std::array<item_t, 9> ConfigParser::parseInitialKit() const {
+    const auto names = parseStringArray("global_config.initial_kit");
+    if (names.size() > 9) {
+        throw std::runtime_error("initial_kit tiene más de 9 ítems");
+    }
+
     std::array<item_t, 9> res{};
-    size_t index = 0;
-
-    for (const auto& name: parseStringArray("global_config.initial_kit")) {
-        if (index >= res.size())
-            throw std::runtime_error("initial_kit tiene más de 9 ítems");
-
-        auto quality = tbl["global_config"]["initial_kit_states"][name].value<int>();
-        if (!quality || *quality < 0 || *quality > static_cast<int>(ItemQuality::PERFECT))
-            throw std::runtime_error("Calidad faltante o fuera de rango para '" + name +
-                                     "' en initial_kit_states");
-
-        auto category = tbl["global_config"]["initial_kit_categories"][name].value<std::string>();
-        if (!category)
-            throw std::runtime_error("Categoría faltante para '" + name +
-                                     "' en initial_kit_categories");
-
-        item_t item{};
-        item.type = parseType(name);
-        item.category = parseCategory(*category);
-        item.quality = static_cast<ItemQuality>(*quality);
-        item.quantity = 1;
-        item.buy_price = std::nullopt;
-        item.sell_price = std::nullopt;
-        res[index++] = item;
+    for (size_t i = 0; i < names.size(); ++i) {
+        res[i] = parseKitItem(names[i]);
     }
     return res;
 }
@@ -75,68 +154,30 @@ std::map<NPCType, NPCConfig> ConfigParser::parseNPCs() const {
 
 NPCConfig ConfigParser::parseNPC(const std::string& id) const {
     const std::string base = "global_config.npcs." + id;
-
-    std::string name = require<std::string>(base + ".name");
-    auto commands = parseStringArray(base + ".commands");
-
-    std::vector<item_t> items;
+    const auto commands = parseStringArray(base + ".commands");
     const auto products = parseStringArray(base + ".products");
 
+    std::vector<item_t> items;
     items.reserve(products.size());
     std::transform(
             products.begin(), products.end(), std::back_inserter(items),
             [&](const std::string& product) { return parseItem(base + ".catalog." + product); });
 
-    return NPCConfig{std::move(name), std::set<std::string>(commands.begin(), commands.end()),
-                     std::move(items)};
-}
-
-ItemType ConfigParser::parseType(const std::string& name) const {
-    const std::unordered_map<std::string, ItemType> types = {
-            // animals
-            {"cow", ItemType::COW},
-            {"chicken", ItemType::CHICKEN},
-            // tools
-            {"pickaxe", ItemType::PICKAXE},
-            {"shovel", ItemType::SHOVEL},
-            {"sword", ItemType::SWORD},
-            {"watering pot", ItemType::WATERING_CAN},
-            // ores
-            {"coal", ItemType::COAL},
-            {"lapis lazuli", ItemType::LAPIS_LAZULI},
-            {"silver", ItemType::SILVER},
-            {"gold", ItemType::GOLD},
-            // seeds
-            {"strawberry seeds", ItemType::STRAWBERRY_SEEDS},
-            {"spring onion seeds", ItemType::SPRING_ONION_SEEDS},
-            {"potato seeds", ItemType::POTATO_SEEDS},
-            {"pumpkin seeds", ItemType::PUMPKIN_SEEDS},
-            // products
-            {"strawberry", ItemType::STRAWBERRY},
-            {"spring onion", ItemType::SPRING_ONION},
-            {"potato", ItemType::POTATO},
-            {"pumpkin", ItemType::PUMPKIN},
-            {"milk", ItemType::MILK},
-            {"egg", ItemType::EGG},
-            // structures
-            {"chest", ItemType::CHEST},
-            {"bed", ItemType::BED},
-            {"table", ItemType::TABLE},
-            {"chair", ItemType::CHAIR},
-    };
-
-    auto it = types.find(name);
-    if (it == types.end())
-        throw std::runtime_error("ItemType desconocido: '" + name + "'");
-    return it->second;
+    return NPCConfig{require<std::string>(base + ".name"),
+                     std::set<std::string>(commands.begin(), commands.end()), std::move(items)};
 }
 
 item_t ConfigParser::parseItem(const std::string& path) const {
+    const ItemCategory category = parseCategory(require<std::string>(path + ".category"));
+    if (category == ItemCategory::Seed || category == ItemCategory::Crop) {
+        return parseCropProduct(path, category);
+    }
+
     item_t item{};
-    item.category = parseCategory(require<std::string>(path + ".category"));
+    item.category = category;
     item.type = parseType(require<std::string>(path + ".type"));
-    item.quality = ItemQuality::BASE;  // los ítems de NPC no tienen calidad propia
-    item.quantity = std::nullopt;      // ilimitados
+    item.quality = ItemQuality::BASE;
+    item.quantity = std::nullopt;
     item.buy_price = require<uint16_t>(path + ".buy_price");
     item.sell_price = require<uint16_t>(path + ".sell_price");
 
@@ -146,66 +187,53 @@ item_t ConfigParser::parseItem(const std::string& path) const {
     return item;
 }
 
-NPCType ConfigParser::parseNPCType(const std::string& s) const {
-    const std::unordered_map<std::string, NPCType> names = {{"marnie", NPCType::Marnie},
-                                                            {"pierre", NPCType::Pierre},
-                                                            {"clint", NPCType::Clint},
-                                                            {"robin", NPCType::Robin}};
-
-    auto it = names.find(s);
-    if (it == names.end()) {
-        throw std::runtime_error("NPC inválido en config.toml: " + s);
-    }
-    return it->second;
+std::array<float, 5> ConfigParser::parseQualityMultipliers() const {
+    const std::string base = "global_config.quality_multipliers.";
+    return {require<float>(base + "base"), require<float>(base + "good"),
+            require<float>(base + "excellent"), require<float>(base + "incredible"),
+            require<float>(base + "perfect")};
 }
 
-ItemCategory ConfigParser::parseCategory(const std::string& s) const {
-    const std::unordered_map<std::string, ItemCategory> names = {
-            {"Animal", ItemCategory::Animal},   {"Seed", ItemCategory::Seed},
-            {"Crop", ItemCategory::Crop},       {"AnimalProducts", ItemCategory::AnimalProducts},
-            {"Mineral", ItemCategory::Mineral}, {"Decoration", ItemCategory::Decoration},
-            {"Tool", ItemCategory::Tool}};
-
-    auto it = names.find(s);
-    if (it == names.end()) {
-        throw std::runtime_error("categoría inválida en config.toml: " + s);
+std::map<ItemType, CropConfig> ConfigParser::parseCrops() const {
+    std::map<ItemType, CropConfig> result;
+    for (const auto& id: parseStringArray("global_config.crops.crops")) {
+        const CropConfig crop = parseCrop(id);
+        result.emplace(crop.seed_type, crop);
     }
-    return it->second;
+    return result;
 }
 
-PlayerConfig ConfigParser::parsePlayerConfig() const {
-    PlayerConfig cfg;
-    cfg.default_energy =
-            requireInRange<float>("global_config.player.default_energy", 0.0f, 1000.0f);
-    cfg.default_hp = requireInRange<float>("global_config.player.default_hp", 0.0f, 1000.0f);
-    cfg.default_weapon_dmg =
-            requireInRange<float>("global_config.player.weapon_damage", 0.0f, 200.0f);
-    return cfg;
+CropConfig ConfigParser::parseCrop(const std::string& id) const {
+    const std::string base = "global_config.crops." + id;
+
+    CropConfig crop;
+    crop.crop_type = parseType(require<std::string>(base + ".type"));
+    crop.seed_type = parseType(require<std::string>(base + ".seed_type"));
+    crop.seed_price = require<uint16_t>(base + ".seed_price");
+    crop.base_price = require<uint16_t>(base + ".base_price");
+    crop.waterings_per_day = requireInRange<uint8_t>(base + ".waterings_per_day", 0, 100);
+    crop.days_to_harvest = requireInRange<uint8_t>(base + ".days_to_harvest", 0, 100);
+    crop.care_rate = require<float>(base + ".care_rate");
+    crop.time_rate = require<float>(base + ".time_rate");
+    crop.extra_units_per_day = require<float>(base + ".extra_units_per_day");
+    return crop;
 }
 
-EnemiesConfig ConfigParser::parseEnemiesConfig() const {
-    EnemiesConfig cfg;
+item_t ConfigParser::parseCropProduct(const std::string& path, ItemCategory category) const {
+    const CropConfig crop = parseCrop(require<std::string>(path + ".crop"));
 
-    for (const auto& name: parseStringArray("global_config.enemies.enemies")) {
-        Enemy enemy = parseEnemy(name);
-        cfg.enemies.push_back(enemy);
-        cfg.enemies_hp[enemy] =
-                requireInRange<float>("global_config.enemies.enemies_hp." + name, 0.0f, 700.0f);
-        cfg.enemies_dmg[enemy] =
-                requireInRange<float>("global_config.enemies.enemies_damage." + name, 0.0f, 150.0f);
+    item_t item{};
+    item.category = category;
+    item.quality = ItemQuality::BASE;
+    item.quantity = std::nullopt;
+    if (category == ItemCategory::Seed) {
+        item.type = crop.seed_type;
+        item.buy_price = 0;
+        item.sell_price = crop.seed_price;
+    } else {
+        item.type = crop.crop_type;
+        item.buy_price = crop.base_price;
+        item.sell_price = 0;
     }
-    return cfg;
-}
-
-Enemy ConfigParser::parseEnemy(const std::string& s) const {
-    const std::unordered_map<std::string, Enemy> names = {{"skeleton", Enemy::skeleton},
-                                                          {"orc", Enemy::orc},
-                                                          {"vampire", Enemy::vampire},
-                                                          {"skull", Enemy::skull}};
-
-    auto it = names.find(s);
-    if (it == names.end()) {
-        throw std::runtime_error("enemigo inválido en config.toml: " + s);
-    }
-    return it->second;
+    return item;
 }

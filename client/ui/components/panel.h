@@ -20,9 +20,9 @@ public:
 
     void draw(SDL2pp::Renderer& renderer) override;
 
-    virtual void updateLayout();
-
     bool handleEvent(const SDL_Event& event) override;
+
+    virtual void updateLayout();
 };
 
 #endif

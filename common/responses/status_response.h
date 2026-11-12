@@ -26,6 +26,10 @@ public:
 
     uint8_t getStatus() const;
 
+    Opcode getOpcode() const;
+
+    const std::string& getMessage() const;
+
     static std::shared_ptr<StatusResponse> fromProtocol(Protocol& protocol, Opcode op);
 
     void accept(ResponseVisitor& visitor) const override;

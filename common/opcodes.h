@@ -16,7 +16,9 @@ enum Opcode {
     OPEN_CHAT,
     GET_MAP,
     BUY_ITEM,
-    FERTILIZE_EARTH
+    FERTILIZE_EARTH,
+    QUIT_PARTY,
+    NEW_PLAYER
 };
 
 #endif

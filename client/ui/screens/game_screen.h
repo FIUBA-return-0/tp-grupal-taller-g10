@@ -3,41 +3,26 @@
 
 #include <memory>
 #include <string>
-#include <unordered_map>
-#include <utility>
 
-#include "../../../common/parseable.h"
-#include "../../../common/protocol.h"
-#include "../../../common/receiver.h"
-#include "../../../common/requests/move_request.h"
-#include "../../../common/requests/open_chat_request.h"
-#include "../../../common/requests/request.h"
-#include "../../../common/responses/move_response.h"
-#include "../../../common/responses/player_status_response.h"
-#include "../../../common/sender.h"
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
 #include "../../core/game_state_visitor.h"
-#include "../../input/commands/callback_command.h"
-#include "../../input/commands/key_down_command.h"
-#include "../../input/key_action.h"
 #include "../../input/key_binder.h"
-#include "../../render/npc_view.h"
-#include "../../render/npcs_texture_map.h"
-#include "../../render/player_view.h"
-#include "../../ui/constants.h"
 #include "../components/button.h"
-#include "../components/image.h"
-#include "../components/input_box.h"
 #include "../components/label.h"
-#include "../components/linear_layout.h"
+#include "../controllers/chat_controller.h"
+#include "../controllers/shop_controller.h"
+#include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
 #include "../hud/inventory_hotbar.h"
-#include "../hud/status_bar.h"
-#include "../i_focusable.h"
+#include "../hud/shop_view.h"
+#include "../hud/status_bar_view.h"
+#include "../i_response_handler.h"
+#include "../i_updatable.h"
+#include "../world/world_view.h"
 
 #include "screen.h"
 
@@ -45,31 +30,45 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     ChatView* chat_p;
+    ShopView* shop_p;
+    std::unique_ptr<ChatController> chat_controller;
+    std::unique_ptr<ShopController> shop_controller;
+    bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
-    GameUIVisitor response_ui_visitor;
-    std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
-    std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
     Label clock_label;
+    Button quit_button;
+    Label quit_message;
+    GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
     FocusManager focusManager;
+    WorldView world_view;
 
     StatusBar health_bar;
     StatusBar energy_bar;
-
+    StatusBarController status_bar_controller;
 
     InventoryHotbar* hotbar_p;
 
-    NPCsTextureMap npcs_texture_map;
-
-    void updatePlayerViewData();
-    void updateNPCsViewData();
+    void configureControls();
+    void createPanels();
+    void loadDemoData();
 
     void addHotbarPanel();
     void addChatPanel();
+    void addShopPanel();
 
-    void openChat();
+    void interactWithNPC(NPCType npc);
+    void onShopOpened();
+    void onShopClosed();
+    void closeShop();
+
+    void quitParty();
+    void returnToMainMenu();
+
+    void onChatOpened();
+    void onChatClosed();
     void closeChat();
-    void toogleChat();
+    void toggleChat();
 
 public:
     explicit GameScreen(Context& ctx);

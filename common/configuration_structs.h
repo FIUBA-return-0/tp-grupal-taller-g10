@@ -19,15 +19,15 @@ enum class Enemy { skeleton = 0, orc = 1, vampire = 2, skull = 3 };
 /* TODO: Sumar los productos, son muchos */
 
 struct PlayerConfig {
-    float default_energy;
-    float default_hp;
-    float default_weapon_dmg;
+    uint16_t default_energy;
+    uint16_t default_hp;
+    uint16_t default_weapon_dmg;
 };
 
 struct EnemiesConfig {
     std::vector<Enemy> enemies;
-    std::map<Enemy, float> enemies_hp;
-    std::map<Enemy, float> enemies_dmg;
+    std::map<Enemy, uint16_t> enemies_hp;
+    std::map<Enemy, uint16_t> enemies_dmg;
 };
 
 struct NPCConfig {
@@ -36,12 +36,26 @@ struct NPCConfig {
     std::vector<item_t> items;
 };
 
+struct CropConfig {
+    ItemType crop_type;
+    ItemType seed_type;
+    uint16_t seed_price;
+    uint16_t base_price;
+    uint8_t waterings_per_day;
+    uint8_t days_to_harvest;
+    float care_rate;
+    float time_rate;
+    float extra_units_per_day;
+};
+
 struct GameConfig {
     DayVelocity day_velocity;
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
     std::array<item_t, 9> initial_kit;
+    std::array<float, 5> quality_multipliers;
+    std::map<ItemType, CropConfig> crops;
 };
 
 #endif
