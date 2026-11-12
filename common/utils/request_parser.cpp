@@ -1,5 +1,6 @@
 #include "request_parser.h"
 
+#include <iostream>
 #include <memory>
 #include <stdexcept>
 
@@ -14,6 +15,7 @@
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
 #include "common/requests/quit_party_request.h"
+#include "common/requests/select_slot_request.h"
 #include "common/requests/send_message_request.h"
 
 std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
@@ -38,6 +40,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return FertilizeEarthRequest::fromProtocol(protocol);
         case QUIT_PARTY:
             return QuitPartyRequest::fromProtocol(protocol);
+        case SELECT_SLOT:
+            return SelectSlotRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));
