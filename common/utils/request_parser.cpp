@@ -10,6 +10,7 @@
 #include "common/requests/create_request.h"
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -30,6 +31,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return SendMessageRequest::fromProtocol(protocol);
         case GET_CATALOG:
             return GetCatalogRequest::fromProtocol(protocol);
+        case GET_MAP:
+            return GetMapRequest::fromProtocol(protocol);
         case NPC_INTERACT:
             return NPCInteractRequest::fromProtocol(protocol);
         case OPEN_CHAT:

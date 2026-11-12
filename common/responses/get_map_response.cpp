@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "client/network/response_visitor.h"
+#include "common/opcodes.h"
 #include "common/protocol.h"
 #include "common/types_temp.h"
 #include "common/utils/buffer_constructor.h"
@@ -10,8 +11,9 @@
 GetMapResponse::GetMapResponse(const map_t& ref): map(ref) {}
 
 std::vector<char> GetMapResponse::parse() {
-    auto buff = BufferConstructor(map.height * map.width);
+    auto buff = BufferConstructor(3 + 2 * map.height * map.width);
 
+    buff.writeByte(Opcode::GET_MAP);
     buff.writeByte(map.width);
     buff.writeByte(map.height);
 
@@ -27,7 +29,7 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
     map_t res;
     res.width = protocol.readByte();
     res.height = protocol.readByte();
-    map.tiles.reserve(res.height);
+    res.tiles.reserve(res.height);
 
     for (uint8_t y = 0; y < res.height; ++y) {
         std::vector<TileCell> row;
@@ -38,7 +40,7 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
             row.push_back(TileCell{id});
         }
 
-        map.tiles.push_back(std::move(row));
+        res.tiles.push_back(std::move(row));
     }
 
     return std::make_shared<GetMapResponse>(res);

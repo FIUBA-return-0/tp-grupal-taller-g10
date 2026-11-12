@@ -15,7 +15,7 @@ public:
     map_t map;
     explicit GetMapResponse(const map_t& ref);
     std::vector<char> parse() override;
-    std::shared_ptr<GetMapResponse> fromProtocol(Protocol& protocol);
+    static std::shared_ptr<GetMapResponse> fromProtocol(Protocol& protocol);
     void accept(ResponseVisitor& visitor) const override;
 };
 
