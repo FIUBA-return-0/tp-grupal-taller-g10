@@ -146,6 +146,7 @@ void Application::loadPreloadedResources() {
     ctx.textures.loadTexture(renderer, TextureID::BUTTON_RIGHT,
                              "assets/ui/buttons/button_right.png");
     ctx.textures.loadTexture(renderer, TextureID::BUTTON_OK, "assets/ui/buttons/button_ok.png");
+    ctx.textures.loadTexture(renderer, TextureID::BUTTON_BACK, "assets/ui/buttons/button_back.png");
 
     ctx.textures.loadTexture(renderer, TextureID::HEALTH_BAR, "assets/ui/bars/health_bar.png");
     ctx.textures.loadTexture(renderer, TextureID::ENERGY_BAR, "assets/ui/bars/energy_bar.png");

@@ -12,6 +12,14 @@
 #include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
 
+namespace {
+constexpr int BACK_BUTTON_WIDTH = 198;
+constexpr int BACK_BUTTON_HEIGHT = 81;
+constexpr int BACK_BUTTON_MARGIN = 20;
+constexpr int BACK_BUTTON_X = UIConstants::SCREEN_WIDTH - BACK_BUTTON_WIDTH - BACK_BUTTON_MARGIN;
+constexpr int BACK_BUTTON_Y = UIConstants::SCREEN_HEIGHT - BACK_BUTTON_HEIGHT - BACK_BUTTON_MARGIN;
+}  // namespace
+
 CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
         Screen(ctx), is_creating_game(is_creating_game) {
 
@@ -77,6 +85,10 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
     auto error = std::make_unique<Label>(1000, 520, "", error_style, ctx.texts);
     error_label = error.get();
     panel->addComponent(std::move(error));
+
+    panel->addComponent(std::make_unique<Button>(
+            BACK_BUTTON_X, BACK_BUTTON_Y, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT, ctx.textures,
+            TextureID::BUTTON_BACK, [this] { returnToMainMenu(); }));
 
     //! boton para aceptar la customization
     panel->addComponent(std::make_unique<Button>(1314, 860, 96, 96, ctx.textures,
@@ -263,4 +275,11 @@ void CustomizationScreen::acceptCustomization() {
     }
     entry_accepted = false;
     waiting_response = true;
+}
+
+void CustomizationScreen::returnToMainMenu() {
+    if (waiting_response)
+        return;
+
+    ctx.navigate(ScreenId::MAIN_MENU);
 }
