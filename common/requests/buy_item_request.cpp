@@ -4,17 +4,16 @@
 #include "common/utils/buffer_constructor.h"
 
 BuyItemRequest::BuyItemRequest(const std::string& username, const NPCType& npc,
-                               const ItemType& item, const uint8_t amount, const uint16_t balance):
-        username(username), npc(npc), item(item), amount(amount), user_balance(balance) {}
+                               const ItemType& item, const uint8_t amount):
+        username(username), npc(npc), item(item), amount(amount) {}
 
 std::shared_ptr<BuyItemRequest> BuyItemRequest::fromProtocol(Protocol& proto) {
     auto username = proto.readString();
     auto npc = proto.readByte();
     auto item = proto.readByte();
     auto amount = proto.readByte();
-    auto balance = proto.readInt16();
     return std::make_shared<BuyItemRequest>(username, static_cast<NPCType>(npc),
-                                            static_cast<ItemType>(item), amount, balance);
+                                            static_cast<ItemType>(item), amount);
 }
 
 std::vector<char> BuyItemRequest::parse() {
@@ -25,7 +24,6 @@ std::vector<char> BuyItemRequest::parse() {
     buff.writeByte(static_cast<uint8_t>(npc));
     buff.writeByte(static_cast<uint8_t>(item));
     buff.writeByte(amount);
-    buff.writeInt16(user_balance);
     return buff.getBuffer();
 }
 

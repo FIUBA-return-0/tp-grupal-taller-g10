@@ -23,6 +23,9 @@ public:
     void takeDamage(uint16_t amount);
     PlayerState getState() const;
     uint8_t getCurrentMap() const;
+    void updateGold(uint16_t amount);
+    void setGold(uint16_t new_gold);
+    uint16_t getGold();
 
 private:
     ScenarioType current_map;
@@ -34,6 +37,7 @@ private:
     std::string username;
     std::array<item_t, 9> hotbar;
     uint8_t current_energy;
+    uint16_t gold;
 };
 
 #endif

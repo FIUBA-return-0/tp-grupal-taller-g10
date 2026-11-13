@@ -47,6 +47,8 @@ private:
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
 
+    void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
+
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
           const std::string& player_name);

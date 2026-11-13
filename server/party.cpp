@@ -219,28 +219,33 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
     } catch (const ClosedQueue&) {}
 }
 
+void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q) {
+    try {
+        q->push(msg);
+    } catch (const ClosedQueue&) {}
+}
+
 void Party::buyItem(const BuyItemRequest& request) {
     auto npc_it = npcs.find(request.npc);
     if (npc_it == npcs.end()) {
         throw std::invalid_argument("Ese NPC no existe");
     }
     auto it = senders.find(request.username);
+    auto& player = game_state.getPlayer(it->first);
+    uint16_t new_balance;
+
     try {
-        auto new_balance =
-                npc_it->second.sellProduct(request.item, request.user_balance, request.amount);
-        std::cout << new_balance << std::endl;
+        new_balance = npc_it->second.sellProduct(request.item, player.getGold(), request.amount);
     } catch (const std::exception& e /*TODO excepción adecuada*/) {
         auto fail_res = std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what());
-        try {
-            it->second->push(fail_res);
-        } catch (const ClosedQueue&) {}
+        sendToPlayer(fail_res, it->second);
+        return;
     }
+
+    player.setGold(new_balance);
     auto success_res =
             std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Succesful transaction!");
-    try {
-        it->second->push(success_res);
-    } catch (const ClosedQueue&) {}
-    /*TODO: BAJARLE EL SALDO Y METERLO EN LA HOTBAR*/
+    sendToPlayer(success_res, it->second);
 }
 
 void Party::quitParty(const QuitPartyRequest& request) {
