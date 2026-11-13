@@ -10,6 +10,7 @@
 #include "entities/enemy.h"
 #include "entities/player.h"
 #include "farm/crop.h"
+#include "utils/state_utils.h"
 
 #include "map.h"
 #include "time_of_day.h"
@@ -33,7 +34,6 @@ class GameState {
     std::unordered_map<position_t, Crop> crops;
 
 public:
-    void updateTime();
     void updateEnemies();
     void updatePlayerStatus();  // de momento en public
     std::vector<Map> map;
@@ -41,7 +41,11 @@ public:
     void setMap(const std::vector<scenario>& maps);
     Player& getPlayer(const std::string& username);
     explicit GameState(uint8_t game_speed);
-    void update();
+    DayChanges update();
+    DayChanges updateDay();
+    DayChanges updateCrops();
+    bool allPlayersSleeping() const;
+    void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState();
     void addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);

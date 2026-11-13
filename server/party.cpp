@@ -66,7 +66,9 @@ void Party::run() {
                 if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
                     try {
                         req->accept(*party_visitor);
-                    } catch (const std::exception&) {}
+                    } catch (const std::exception& e) {
+                        std::cerr << "Error procesando request: " << e.what() << std::endl;
+                    }
                 }
             }
 
@@ -80,6 +82,8 @@ void Party::run() {
                 frames_since_call = 0;
                 game_state.updatePlayerStatus();
             }
+
+            bool player_removed = false;
             for (auto it = senders.begin(); it != senders.end();) {
                 try {
                     auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
@@ -87,11 +91,16 @@ void Party::run() {
                     it->second->push(player_status);
                     ++it;
                 } catch (const ClosedQueue&) {
+                    game_state.removePlayer(it->first);
                     it = senders.erase(it);
+                    player_removed = true;
                 }
             }
+            if (player_removed) {
+                endDayIfAllSleeping();
+            }
 
-            game_state.update();
+            broadcastDayChanges(game_state.update());
         }
         sleep_and_calc_next_it(t1, tick);
     }
@@ -150,10 +159,12 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
 }
 
 void Party::getMap(const GetMapRequest& request) {
-    auto map_res = game_state.getMapInfo(request.map_requested);
-    const auto res = std::make_shared<GetMapResponse>(map_res);
-    const auto q = senders.find(request.username);
-    q->second->push(res);
+    auto q = senders.find(request.username);
+    if (q == senders.end()) {
+        throw std::invalid_argument("Player Not Found");
+    }
+    const auto res = std::make_shared<GetMapResponse>(game_state.getMapInfo(request.map_requested));
+    sendToPlayer(res, q->second);
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {
@@ -222,19 +233,16 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
     } catch (const ClosedQueue&) {}
 }
 
-void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q) {
-    try {
-        q->push(msg);
-    } catch (const ClosedQueue&) {}
-}
-
 void Party::buyItem(const BuyItemRequest& request) {
     auto npc_it = npcs.find(request.npc);
     if (npc_it == npcs.end()) {
         throw std::invalid_argument("Ese NPC no existe");
     }
     auto it = senders.find(request.username);
-    auto& player = game_state.getPlayer(it->first);
+    if (it == senders.end()) {
+        throw std::invalid_argument("Player Not Found");
+    }
+    auto& player = game_state.getPlayer(request.username);
     uint16_t new_balance;
 
     try {
@@ -259,12 +267,20 @@ void Party::quitParty(const QuitPartyRequest& request) {
 
     const auto user_queue = it->second;
     senders.erase(it);
+    game_state.removePlayer(request.username);
 
-    user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
-                                                      "Successfully left the party!"));
+    try {
+        user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
+                                                          "Successfully left the party!"));
+    } catch (const ClosedQueue&) {}
+
+    endDayIfAllSleeping();
 }
 
 void Party::selectSlot(const SelectSlotRequest& request) {
+    if (request.getSlotIndex() >= 9) {
+        throw std::invalid_argument("slot out of range");
+    }
     auto& player = game_state.getPlayer(request.getUsername());
     player.selected_slot = request.getSlotIndex();
 }
@@ -277,7 +293,7 @@ void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
         return;
     }
     const position_t pos{request.x, request.y};
-    broadcast(senders, std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
 }
 
 void Party::plantSeed(const PlantSeedRequest& request) {
@@ -292,7 +308,7 @@ void Party::plantSeed(const PlantSeedRequest& request) {
         return;
     }
 
-    broadcast(senders, std::make_shared<CropChangeResponse>(request.pos, request.seed, 0));
+    broadcast(std::make_shared<CropChangeResponse>(request.pos, request.seed, 0));
 }
 
 void Party::waterPlant(const WaterPlantRequest& request) {
@@ -301,7 +317,7 @@ void Party::waterPlant(const WaterPlantRequest& request) {
     } catch (const std::invalid_argument&) {
         return;
     }
-    broadcast(senders, std::make_shared<NewTileResponse>(request.pos, TileId::WATERED_EARTH));
+    broadcast(std::make_shared<NewTileResponse>(request.pos, TileId::WATERED_EARTH));
 }
 
 void Party::harvestCrop(const HarvestCropRequest& request) {
@@ -311,7 +327,7 @@ void Party::harvestCrop(const HarvestCropRequest& request) {
     } catch (const std::invalid_argument&) {
         return;
     }
-    broadcast(senders, std::make_shared<NewTileResponse>(request.pos, TileId::FERTILIZED_EARTH));
+    broadcast(std::make_shared<NewTileResponse>(request.pos, TileId::FERTILIZED_EARTH));
 }
 
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
@@ -320,4 +336,33 @@ std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
         return std::nullopt;
     }
     return Crop(seed_type, configuration.crops, configuration.quality_multipliers);
+}
+
+
+void Party::goToSleep(const std::string& username) {
+    game_state.getPlayer(username).setSleeping(true);
+    endDayIfAllSleeping();
+}
+
+void Party::endDayIfAllSleeping() {
+    if (!game_state.allPlayersSleeping()) {
+        return;
+    }
+    // TODO camas
+    broadcastDayChanges(game_state.updateDay());
+}
+
+void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q) {
+    try {
+        q->push(msg);
+    } catch (const ClosedQueue&) {}
+}
+
+void Party::broadcastDayChanges(const DayChanges& changes) {
+    for (const auto& pos: changes.dried) {
+        broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+    }
+    for (const auto& g: changes.grown) {
+        broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
+    }
 }

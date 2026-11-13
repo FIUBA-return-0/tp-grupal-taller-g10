@@ -49,6 +49,8 @@ private:
     bool closed = false;
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
+    void endDayIfAllSleeping();
+    void broadcastDayChanges(const DayChanges& changes);
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
 
@@ -73,6 +75,8 @@ public:
     void plantSeed(const PlantSeedRequest& request);
     void waterPlant(const WaterPlantRequest& request);
     void harvestCrop(const HarvestCropRequest& request);
+    void goToSleep(const std::string& username);
+
 
     ~Party() override;
     void run() override;
@@ -84,8 +88,8 @@ public:
     Party& operator=(Party&& other) = delete;
 
 
-    template <typename Senders, typename Response>
-    void broadcast(Senders& senders, const std::shared_ptr<Response>& res) {
+    template <typename Response>
+    void broadcast(const std::shared_ptr<Response>& res) {
         for (auto& [username, sender_queue]: senders) {
             try {
                 sender_queue->push(res);

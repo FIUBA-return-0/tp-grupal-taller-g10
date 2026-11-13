@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../common/types_temp.h"
+#include "farm/harvest.h"
 
 
 class PlayerStatusResponse;
@@ -29,6 +30,9 @@ public:
     void consumeItem(uint8_t slot);
     item_t* getSelected();
     void addItem(const item_t& item);
+    void setSleeping(bool value);
+    bool isSleeping() const;
+    void pickUp(const Harvest& harvest);
 
 private:
     ScenarioType current_map;
@@ -41,6 +45,7 @@ private:
     std::array<item_t, 9> hotbar;
     uint8_t current_energy;
     uint16_t gold;
+    bool sleeping = false;
 };
 
 #endif

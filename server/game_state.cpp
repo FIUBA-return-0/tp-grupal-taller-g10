@@ -40,11 +40,47 @@ void GameState::setMap(const std::vector<scenario>& maps) {
     }
 }
 
-void GameState::updateTime() { time.updateTick(); }
-
-void GameState::update() {
-    time.updateTick();
+DayChanges GameState::update() {
     updateEnemies();
+    if (time.updateTick()) {
+        return updateDay();
+    }
+    return {};
+}
+
+DayChanges GameState::updateDay() {
+    for (auto& player: players | std::views::values) {
+        player.setSleeping(false);
+    }
+    return updateCrops();
+}
+
+DayChanges GameState::updateCrops() {
+    DayChanges changes;
+    for (auto& [pos, crop]: crops) {
+        if (crop.getAttributes().times_watered > 0) {
+            changes.dried.push_back(pos);
+        }
+        crop.update();
+
+        const ItemType seed = crop.getAttributes().type;
+        if (crop.justBecameReady()) {
+            changes.grown.push_back({pos, seed, 2});
+        } else if (crop.isHalfGrown()) {
+            changes.grown.push_back({pos, seed, 1});
+        }
+    }
+    return changes;
+}
+
+bool GameState::allPlayersSleeping() const {
+    return !players.empty() && std::ranges::all_of(players | std::views::values,
+                                                   [](const Player& p) { return p.isSleeping(); });
+}
+
+void GameState::removePlayer(const std::string& username) {
+    players.erase(username);
+    public_player_info.erase(username);
 }
 
 void GameState::updatePlayerStatus() {
@@ -141,7 +177,7 @@ void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
     }
 
     Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    farm.plant(plantreq.pos);  // que tire invalid_argument si la tierra no está fertilizada
+    farm.plant(plantreq.pos);
 
     crops.emplace(plantreq.pos, std::move(crop));
     player.consumeItem(player.selected_slot);
@@ -161,33 +197,12 @@ void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
     if (it == crops.end()) {
         throw std::invalid_argument("no crop at that position");
     }
-
-    const Crop& crop = it->second;
-    if (!crop.isReady()) {
+    if (!it->second.isReady()) {
         throw std::invalid_argument("crop is not ready to harvest");
     }
 
-    const Harvest harvested = crop.harvest();
-    item_t* selected = player.getSelected();
-
-    if (selected == nullptr) {
-        item_t item{};
-        item.type = harvested.getType();
-        item.category = ItemCategory::Crop;
-        item.quality = harvested.getQuality();
-        item.quantity = harvested.getAmount();
-        player.addItem(item);
-    } else {
-        if (selected->type != harvested.getType()) {
-            throw std::invalid_argument("can't pick the crop up");
-        }
-        if (*selected->quantity + harvested.getAmount() > 50) {
-            throw std::invalid_argument("not enough room in the slot");
-        }
-        *selected->quantity += harvested.getAmount();
-    }
+    player.pickUp(it->second.harvest());
 
     crops.erase(it);
-    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    farm.harvest(harvestreq.pos);
+    map[static_cast<uint8_t>(ScenarioType::FARM)].harvest(harvestreq.pos);
 }

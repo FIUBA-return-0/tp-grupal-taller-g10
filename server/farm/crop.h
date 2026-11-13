@@ -26,6 +26,8 @@ public:
     uint8_t harvestAmount() const;
     ItemType getHarvestType() const;
     const CropAttributes& getAttributes() const;
+    bool isHalfGrown() const;
+    bool justBecameReady() const;
     Harvest harvest() const;
 };
 

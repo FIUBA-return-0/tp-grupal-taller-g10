@@ -66,3 +66,11 @@ ItemQuality Crop::parseQuality(float quality_factor) {
     }
     return ItemQuality::BASE;
 }
+
+bool Crop::isHalfGrown() const {
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest / 2;
+}
+
+bool Crop::justBecameReady() const {
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest;
+}
