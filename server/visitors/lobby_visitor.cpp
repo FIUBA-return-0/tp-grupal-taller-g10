@@ -80,3 +80,7 @@ void LobbyVisitor::visit(const FertilizeEarthRequest& request) {
 void LobbyVisitor::visit(const QuitPartyRequest&) {
     throw std::runtime_error("you are not in a party.");
 }
+
+void LobbyVisitor::visit(const PlantSeedRequest&) {
+    throw std::runtime_error("can't plant a seed");
+}

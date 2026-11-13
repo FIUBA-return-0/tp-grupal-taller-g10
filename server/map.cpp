@@ -1,9 +1,11 @@
 #include "map.h"
 
 #include <algorithm>
+#include <iostream>
 #include <utility>
 
 #include "common/utils/buffer_constructor.h"
+// cppcheck-suppress-begin useStlAlgorithm
 
 Map::Map(const map_t& map_reference):
         width(map_reference.width), height(map_reference.height), m_refence(map_reference) {
@@ -45,6 +47,18 @@ bool Map::can_fertilize(const position_t& pos) const {
     return res;
 }
 
+bool Map::can_plant(const position_t& pos) const {
+    const bool is_in_lower_bound = pos.x >= 0 && pos.y >= 0;
+    const bool is_in_upper_bound = pos.x < width && pos.y < height;
+
+    if (!is_in_lower_bound || !is_in_upper_bound)
+        return false;
+
+    const bool res = cells[pos.y][pos.x].can_be_planted;
+
+    return res;
+}
+
 position_t Map::move_player(Player& player, const int offset_x, const int offset_y) const {
     const position_t new_pos = player.position + position_t{offset_x, offset_y};
 
@@ -61,6 +75,17 @@ void Map::fertilize(const position_t& pos) {
     if (!can_fertilize(pos)) {
         return;
     }
-    cells[pos.y][pos.x].can_be_farmed = true;
+    cells[pos.y][pos.x].can_be_planted = true;
     cells[pos.y][pos.x].can_be_fertilized = false;
 }
+
+void Map::plant(const position_t& pos, ItemType seed) {
+    if (!can_plant(pos)) {
+        return;
+    }
+    /*TODO: meterlo en la segunda matriz*/
+    cells[pos.y][pos.x].can_be_planted = false;
+    std::cout << static_cast<uint8_t>(seed) << std::endl;
+}
+
+// cppcheck-suppress-end useStlAlgorithm

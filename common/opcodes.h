@@ -19,7 +19,8 @@ enum Opcode {
     FERTILIZE_EARTH,
     QUIT_PARTY,
     NEW_PLAYER,
-    NEW_TILE
+    NEW_TILE,
+    PLANT_SEED
 };
 
 #endif

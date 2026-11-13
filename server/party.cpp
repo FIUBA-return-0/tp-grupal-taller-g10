@@ -270,6 +270,13 @@ void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
     }
 }
 
+void Party::plantSeed(const PlantSeedRequest& request) {
+    game_state.plant(request);
+    for (auto& [username, sender_queue]: senders) {
+        sender_queue->push(std::make_shared<NewTileResponse>(pos, 1));
+    }
+}
+
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
     if (it == configuration.crops.end()) {

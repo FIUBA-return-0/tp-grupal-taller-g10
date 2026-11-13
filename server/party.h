@@ -15,6 +15,7 @@
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
+#include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
 #include "common/requests/select_slot_request.h"
@@ -66,6 +67,7 @@ public:
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
+    void plantSeed(const PlantSeedRequest& request);
 
     ~Party() override;
     void run() override;

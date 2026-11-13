@@ -18,6 +18,7 @@ class BuyItemRequest;
 class FertilizeEarthRequest;
 class QuitPartyRequest;
 class SelectSlotRequest;
+class PlantSeedRequest;
 
 class RequestVisitor {
 public:
@@ -33,6 +34,7 @@ public:
     virtual void visit(const FertilizeEarthRequest& request) = 0;
     virtual void visit(const GetMapRequest& request) = 0;
     virtual void visit(const QuitPartyRequest& request) = 0;
+    virtual void visit(const PlantSeedRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

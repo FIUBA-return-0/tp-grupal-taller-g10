@@ -31,6 +31,7 @@ public:
     void visit(const BuyItemRequest& request) override;
     void visit(const FertilizeEarthRequest& request) override;
     void visit(const QuitPartyRequest& request) override;
+    void visit(const PlantSeedRequest& request) override;
 };
 
 #endif

@@ -16,6 +16,7 @@ class GameStateResponse;
 // ¿por qué forward declaration en vez de importarlo?
 class MoveRequest;
 class FertilizeEarthRequest;
+class PlantSeedRequest;
 class GameState {
     std::unordered_map<std::string, Player> players;
 
@@ -36,6 +37,7 @@ public:
     void addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);
     void fertilize(const FertilizeEarthRequest& fertilizereq);
+    void plant(const PlantSeedRequest& plantreq);
 };
 
 #endif

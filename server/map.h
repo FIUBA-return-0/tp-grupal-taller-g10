@@ -13,6 +13,7 @@ private:
     std::vector<char> parsed;
     bool can_move(const position_t& new_pos) const;
     bool can_fertilize(const position_t& pos) const;
+    bool can_plant(const position_t& pos) const;
     int width;
     int height;
     std::vector<std::vector<TileDefinition>> cells;
@@ -23,6 +24,7 @@ public:
     const map_t& getMapInfo();
     position_t move_player(Player& player, int offset_x, int offset_y) const;
     void fertilize(const position_t& pos);
+    void plant(const position_t& pos, ItemType seed);
 };
 
 #endif
