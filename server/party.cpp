@@ -133,7 +133,7 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
         game_state.addPlayer(username);
         game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
     }
-    chat_history.logMessage({});  // creo q no lo necesito
+    // chat_history.logMessage({});  // creo q no lo necesito
     send_npcs(user_queue);
     return recv_queue;
 }
@@ -303,7 +303,9 @@ void Party::selectSlot(const SelectSlotRequest& request) {
 
 
 void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
-    // TODO: aplicar canAct(request.username) cuando la request incluya el usuario.
+    if (!canAct(request.username)) {
+        return;
+    }
     try {
         game_state.fertilize(request);
     } catch (const std::invalid_argument&) {
@@ -332,7 +334,9 @@ void Party::plantSeed(const PlantSeedRequest& request) {
 }
 
 void Party::waterPlant(const WaterPlantRequest& request) {
-    // TODO: aplicar canAct(request.username) cuando la request incluya el usuario.
+    if (!canAct(request.username)) {
+        return;
+    }
     try {
         game_state.water(request);
     } catch (const std::invalid_argument&) {
