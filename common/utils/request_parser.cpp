@@ -11,6 +11,7 @@
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -51,6 +52,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return PlantSeedRequest::fromProtocol(protocol);
         case WATER_PLANT:
             return WaterPlantRequest::fromProtocol(protocol);
+        case HARVEST_CROP:
+            return HarvestCropRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

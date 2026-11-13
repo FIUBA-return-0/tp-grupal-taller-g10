@@ -51,6 +51,4 @@ void PartyVisitor::visit(const PlantSeedRequest& request) { party.plantSeed(requ
 
 void PartyVisitor::visit(const WaterPlantRequest& request) { party.waterPlant(request); }
 
-void PartyVisitor::visit(const HarvestCropRequest& request) {
-    std::cout << request.pos.x << std::endl;
-}
+void PartyVisitor::visit(const HarvestCropRequest& request) { party.harvestCrop(request); }

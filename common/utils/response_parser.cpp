@@ -48,8 +48,6 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return NewTileResponse::fromProtocol(protocol);
         case Opcode::NPC_INTERACT:
             return NPCInteractResponse::fromProtocol(protocol);
-        case Opcode::NEW_TILE:
-            return NewTileResponse::fromProtocol(protocol);
         case Opcode::CROP_CHANGE:
             return CropChangeResponse::fromProtocol(protocol);
         default:
