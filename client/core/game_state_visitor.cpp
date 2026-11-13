@@ -19,6 +19,11 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
         game_state.updatePlayer(
                 {username, static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
     }
+
+    for (const auto& enemy: response.enemies) {
+        game_state.updateAddEmemy(enemy->type, {static_cast<uint16_t>(enemy->pos.x),
+                                                static_cast<uint16_t>(enemy->pos.y)});
+    }
 }
 
 void GameStateVisitor::visit(const StatusResponse&) {

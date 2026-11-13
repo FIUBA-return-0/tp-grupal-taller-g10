@@ -7,6 +7,7 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../../common/character_appearance.h"
 #include "../../network/player_dto.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
@@ -21,6 +22,7 @@ private:
     TextureManager& texture_manager;
 
     std::string username;
+    CharacterAppearance appearance;
     WorldAssetPosition target_pos;
     WorldAssetPosition current_pos;
     TextureID facing = TextureID::PLAYER_DOWN;
@@ -30,10 +32,11 @@ private:
 
     void updateFacing(float dx, float dy);
     void updateAnimation(float delta_time);
+    void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
 
 public:
     PlayerView(TextureManager& textures, WorldAssetPosition pos, int width, int height,
-               std::string username);
+               std::string username, CharacterAppearance appearance);
 
     void setTarget(WorldAssetPosition pos);
     WorldAssetPosition getCurrentPos() const;

@@ -20,12 +20,12 @@ DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     return parseEnum(s, names, "day_velocity");
 }
 
-Enemy ConfigParser::parseEnemy(const std::string& s) const {
-    static const std::unordered_map<std::string, Enemy> names = {
-            {"skeleton", Enemy::skeleton},
-            {"orc", Enemy::orc},
-            {"vampire", Enemy::vampire},
-            {"skull", Enemy::skull},
+EnemyType ConfigParser::parseEnemy(const std::string& s) const {
+    static const std::unordered_map<std::string, EnemyType> names = {
+            {"skeleton", EnemyType::skeleton},
+            {"orc", EnemyType::orc},
+            {"vampire", EnemyType::vampire},
+            {"skull", EnemyType::skull},
     };
     return parseEnum(s, names, "enemigo");
 }
@@ -105,7 +105,7 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     EnemiesConfig cfg;
 
     for (const auto& name: parseStringArray(base + "enemies")) {
-        const Enemy enemy = parseEnemy(name);
+        const EnemyType enemy = parseEnemy(name);
         cfg.enemies.push_back(enemy);
         cfg.enemies_hp[enemy] = requireInRange<uint16_t>(base + "enemies_hp." + name, 0, 700);
         cfg.enemies_dmg[enemy] = requireInRange<uint16_t>(base + "enemies_damage." + name, 0, 150);

@@ -1,0 +1,23 @@
+#ifndef VAMPIRE_H
+#define VAMPIRE_H
+#include <memory>
+#include <vector>
+
+#include "enemy.h"
+
+class Vampire: public Enemy {
+    std::weak_ptr<Vampire> partner;
+    bool is_crazy = false;
+    bool is_female;
+    uint16_t respawn_check_timer = 0;
+
+public:
+    Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
+            bool female);
+    void setPartner(std::shared_ptr<Vampire> p);
+    void onDeath() override;
+    void becomeCrazy();
+    EnemyAction update(const std::vector<position_t>& targets) override;
+};
+
+#endif

@@ -21,6 +21,7 @@ private:
 
 public:
     explicit Map(const map_t& map_reference);
+    bool can_move(const position_t& new_pos) const;
     const map_t& getMapInfo();
     position_t move_player(Player& player, int offset_x, int offset_y) const;
     void fertilize(const position_t& pos);

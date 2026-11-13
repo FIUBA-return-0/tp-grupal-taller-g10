@@ -7,10 +7,12 @@ constexpr int PLAYER_WIDTH = 64;
 constexpr int PLAYER_HEIGHT = 128;
 }  // namespace
 
-WorldView::WorldView(const std::string& my_username, GameState& game_state,
-                     TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact):
+WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
+                     GameState& game_state, TextureManager& texture_manager,
+                     std::function<void(NPCType)> on_npc_interact):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
+        my_appearance(my_appearance),
         game_state(game_state),
         textures(texture_manager),
         on_npc_interact(std::move(on_npc_interact)),
@@ -21,10 +23,13 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
     this->patch_layer.draw(renderer);
 
-    for (auto& [id, view]: player_views) {
+    for (auto& [type, view]: enemies_views) {
         view->draw(renderer);
     }
     for (auto& [type, view]: npcs_views) {
+        view->draw(renderer);
+    }
+    for (auto& [id, view]: player_views) {
         view->draw(renderer);
     }
 }
@@ -32,8 +37,10 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
 void WorldView::update(float delta_time) {
     this->updatePlayerViewData();
     this->updateNPCsViewData();
+    this->updateEnemiesViewData();
 
     for (auto& [id, view]: player_views) view->update(delta_time);
+    for (auto& [id, view]: enemies_views) view->update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
@@ -43,16 +50,38 @@ void WorldView::update(float delta_time) {
         auto screen_pos = camera.fromWorldAssetToScreenPosition(view->getCurrentPos());
         view->setPosition(screen_pos.x, screen_pos.y);
     }
+
+    for (auto& [id, view]: enemies_views) {
+        auto screen_pos = camera.fromWorldAssetToScreenPosition(view->getCurrentPos());
+        view->setPosition(screen_pos.x, screen_pos.y);
+    }
 }
 
 void WorldView::updatePlayerViewData() {
     for (const auto& [id, dto]: game_state.getPlayers()) {
-        auto world_asset_pos = this->camera.fromWorldtoWorldAssetSpritePossition({dto.x, dto.y});
-        if (!player_views.contains(id))
-            player_views.emplace(id, std::make_unique<PlayerView>(this->textures, world_asset_pos,
-                                                                  PLAYER_WIDTH, PLAYER_HEIGHT, id));
+        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition({dto.x, dto.y});
+
+        if (!player_views.contains(id)) {
+            const CharacterAppearance appearance =
+                    id == my_username ? my_appearance : CharacterAppearance{};
+
+            player_views.emplace(
+                    id, std::make_unique<PlayerView>(textures, world_asset_pos, PLAYER_WIDTH,
+                                                     PLAYER_HEIGHT, id, appearance));
+        }
 
         player_views.at(id)->setTarget(world_asset_pos);
+    }
+}
+
+void WorldView::updateEnemiesViewData() {
+    for (const auto& [type, pos]: game_state.getEnemies()) {
+        auto world_asset_pos = this->camera.fromWorldtoWorldAssetSpritePossition(pos);
+        if (!enemies_views.contains(type))
+            enemies_views.emplace(type, std::make_unique<EnemyView>(this->textures, world_asset_pos,
+                                                                    PLAYER_WIDTH, PLAYER_HEIGHT));
+
+        enemies_views.at(type)->setTarget(world_asset_pos);
     }
 }
 

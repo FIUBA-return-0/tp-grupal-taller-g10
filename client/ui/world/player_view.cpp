@@ -6,10 +6,11 @@ constexpr float ANIM_FRAME_T = 0.1f;
 }  // namespace
 
 PlayerView::PlayerView(TextureManager& textures, WorldAssetPosition pos, int width, int height,
-                       std::string username):
+                       std::string username, CharacterAppearance appearance):
         UIComponent(0, 0, width, height),
         texture_manager(textures),
         username(username),
+        appearance(appearance),
         target_pos(pos),
         current_pos(pos) {}
 
@@ -70,8 +71,38 @@ void PlayerView::draw(SDL2pp::Renderer& renderer) {
     SDL2pp::Rect dst(this->x - this->width / 2, this->y - this->height, this->width, this->height);
 
     renderer.Copy(tex, src, dst);
+
+    drawLayer(renderer, TextureID::PANTS, appearance.pants);
+    drawLayer(renderer, TextureID::SHIRTS, appearance.shirt);
+    drawLayer(renderer, TextureID::HAIRS, appearance.hair);
+    drawLayer(renderer, TextureID::EXTRAS, appearance.extra);
 }
 
 const std::string& PlayerView::getUsername() const { return this->username; }
 
 WorldAssetPosition PlayerView::getCurrentPos() const { return this->current_pos; }
+
+void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant) {
+    if (variant == CharacterAppearance::NONE)
+        return;
+
+    int direction;
+    if (facing == TextureID::PLAYER_UP)
+        direction = 0;
+    else if (facing == TextureID::PLAYER_LEFT)
+        direction = 1;
+    else if (facing == TextureID::PLAYER_RIGHT)
+        direction = 2;
+    else
+        direction = 3;
+
+    Sprite& sprite = texture_manager.get(texture_id);
+    const int column = direction * sprite.getFrameCount() + current_frame;
+
+    SDL2pp::Rect src(column * sprite.getFrameW(), variant * sprite.getFrameH(), sprite.getFrameW(),
+                     sprite.getFrameH());
+
+    SDL2pp::Rect dst(x - width / 2, y - height, width, height);
+
+    renderer.Copy(sprite.getTexture(), src, dst);
+}

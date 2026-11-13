@@ -62,6 +62,8 @@ private:
 
     void acceptCustomization();
 
+    void returnToMainMenu();
+
 public:
     explicit CustomizationScreen(Context& ctx, bool is_creating_game);
 
