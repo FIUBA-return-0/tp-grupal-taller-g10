@@ -12,8 +12,6 @@
 
 #include "catalog.h"
 
-enum class NPCType { Marnie, Pierre, Clint, Robin };
-
 class NPCAttributes {
 public:
     NPCAttributes(std::string name, const std::vector<item_t>& products,

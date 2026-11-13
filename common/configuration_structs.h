@@ -7,13 +7,14 @@
 #include <string>
 #include <vector>
 
-#include "../server/entities/npc_utils/npc_attributes.h"
 #include "common/enemy_type.h"
 
 #include "item_type.h"
 #include "types_temp.h"
 
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
+
+enum class NPCType { Marnie, Pierre, Clint, Robin };
 
 /* TODO: Sumar los productos, son muchos */
 

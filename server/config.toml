@@ -74,6 +74,9 @@ care_rate = 0.15
 time_rate = 0.05
 extra_units_per_day = 0.0
 
+[global_config.animals]
+animals = ["cow", "chicken"]
+
 [global_config.animals.cow]
 type = "cow"
 product = "milk"
