@@ -2,8 +2,9 @@
 
 #include <utility>
 
-void TextureManager::load(SDL2pp::Renderer& renderer, TextureID texture_id, const std::string& path,
-                          uint16_t frame_w, uint16_t frame_h, uint16_t frame_count) {
+void TextureManager::loadTexture(SDL2pp::Renderer& renderer, TextureID texture_id,
+                                 const std::string& path, uint16_t frame_w, uint16_t frame_h,
+                                 uint16_t frame_count) {
     if (sprites.contains(texture_id)) {  //! la imagen ya estaba cargada, no leemos del disco
         return;
     }
@@ -11,8 +12,8 @@ void TextureManager::load(SDL2pp::Renderer& renderer, TextureID texture_id, cons
                     Sprite(SDL2pp::Texture(renderer, path), frame_w, frame_h, frame_count));
 }
 
-void TextureManager::load(SDL2pp::Renderer& renderer, TextureID texture_id,
-                          const std::string& path) {
+void TextureManager::loadTexture(SDL2pp::Renderer& renderer, TextureID texture_id,
+                                 const std::string& path) {
     if (sprites.contains(texture_id)) {
         return;
     }
@@ -22,4 +23,10 @@ void TextureManager::load(SDL2pp::Renderer& renderer, TextureID texture_id,
     sprites.emplace(texture_id, Sprite(std::move(texture), w, h, 1));
 }
 
-Sprite& TextureManager::get(TextureID texture_id) { return this->sprites.at(texture_id); }
+Sprite& TextureManager::get(TextureID texture_id) {
+    if (this->sprites.count(texture_id))
+        return this->sprites.at(texture_id);
+
+    else
+        return this->sprites.at(TextureID::MISSING_TEXTURE);
+}

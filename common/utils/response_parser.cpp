@@ -1,10 +1,20 @@
 #include "response_parser.h"
 
+#include <stdexcept>
+
 #include "common/opcodes.h"
+#include "common/responses/crop_change_response.h"
 #include "common/responses/game_state_response.h"
+#include "common/responses/get_catalog_response.h"
+#include "common/responses/get_map_response.h"
 #include "common/responses/move_response.h"
+#include "common/responses/new_tile_response.h"
+#include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
+#include "common/responses/open_chat_response.h"
+#include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
+#include "common/responses/receive_message_response.h"
 #include "common/responses/status_response.h"
 
 std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
@@ -14,14 +24,32 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return MoveResponse::fromProtocol(protocol);
         case Opcode::CREATE:
         case Opcode::JOIN:
-            // ambos responden al mismo formto, el opcode decide
+        case Opcode::BUY_ITEM:
+        case Opcode::QUIT_PARTY:
+            // Responden con estado y mensaje; el opcode identifica la operacion.
             return StatusResponse::fromProtocol(protocol, op);
+        case Opcode::NEW_PLAYER:
+            return PartyResponse::fromProtocol(protocol);
         case Opcode::PLAYER_STATUS:
             return PlayerStatusResponse::fromProtocol(protocol);
         case Opcode::NPC:
             return NPCResponse::fromProtocol(protocol);
         case Opcode::GAME_STATE:
             return GameStateResponse::fromProtocol(protocol);
+        case Opcode::OPEN_CHAT:
+            return OpenChatResponse::fromProtocol(protocol);
+        case Opcode::RECEIVE_MESSAGE:
+            return ReceiveMessageResponse::fromProtocol(protocol);
+        case Opcode::GET_CATALOG:
+            return GetCatalogResponse::fromProtocol(protocol);
+        case Opcode::GET_MAP:
+            return GetMapResponse::fromProtocol(protocol);
+        case Opcode::NEW_TILE:
+            return NewTileResponse::fromProtocol(protocol);
+        case Opcode::NPC_INTERACT:
+            return NPCInteractResponse::fromProtocol(protocol);
+        case Opcode::CROP_CHANGE:
+            return CropChangeResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

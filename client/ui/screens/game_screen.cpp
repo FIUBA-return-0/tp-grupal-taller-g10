@@ -1,18 +1,30 @@
 #include "game_screen.h"
 
+#include <cstdint>
+#include <cstdlib>
 #include <format>
+#include <memory>
+#include <utility>
 
-// TODO ver el namespace con estas constantes
+#include "../../../common/libs/queue.h"
+#include "../../../common/requests/quit_party_request.h"
+#include "../../input/commands/callback_command.h"
+#include "../../input/commands/key_down_command.h"
+#include "../../input/key_action.h"
+#include "../../network/inventory_dto.h"
+#include "../components/linear_layout.h"
+#include "../components/panel.h"
+#include "../constants.h"
+
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
-constexpr int PLAYER_WIDTH = 64;
-constexpr int PLAYER_HEIGHT = 128;
+constexpr int RIGHT_MARGIN = 20;
+constexpr int QUIT_BUTTON_X = UIConstants::SCREEN_WIDTH - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
+constexpr int QUIT_BUTTON_Y = 20;
 
-// TODO ver donde dejar esto (UIConstants¿?)
 constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
 constexpr int BAR_GAP = 10;
-constexpr int RIGHT_MARGIN = 20;
 
 constexpr uint8_t MAX_HP = 100;
 constexpr uint8_t MAX_ENERGY = 100;
@@ -20,16 +32,94 @@ constexpr uint8_t MAX_ENERGY = 100;
 constexpr int ENERGY_BAR_X = UIConstants::SCREEN_WIDTH - BAR_WIDTH - RIGHT_MARGIN;
 constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
 constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
-// TODO ver donde dejar esto (UIConstants¿?)
 }  // namespace
 
-void GameScreen::addHotbarPanel() {
-    auto hotbar =
-            std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_textures);
+GameScreen::GameScreen(Context& ctx):
+        Screen(ctx),
+        game_state(),
+        chat_p(nullptr),
+        shop_p(nullptr),
+        response_visitor(game_state),
+        clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
+        quit_button(QUIT_BUTTON_X, QUIT_BUTTON_Y, UIConstants::BUTTON_WIDTH,
+                    UIConstants::BUTTON_HEIGHT, ctx.textures, TextureID::BUTTON_EXIT,
+                    [this] { quitParty(); }),
+        quit_message(QUIT_BUTTON_X, QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10, "Leave party",
+                     TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
+        response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
+        keybinder(this->ctx),
+        world_view(ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                   [this](NPCType npc) { this->interactWithNPC(npc); }),
+        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
+                   ctx.textures),
+        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
+                   ctx.textures),
+        status_bar_controller(game_state, ctx.my_username, health_bar, energy_bar) {
 
-    auto panel = std::make_unique<CenteredLayout>(
+    configureControls();
+    createPanels();
+    loadDemoData();  //! para testear
+
+    focusManager.transitionFocus(&keybinder, &keybinder);
+}
+
+void GameScreen::configureControls() {
+    keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
+                              std::make_unique<KeyDownCommand>(-1, 0));
+    keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
+                              std::make_unique<KeyDownCommand>(1, 0));
+    keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
+                              std::make_unique<KeyDownCommand>(0, 1));
+    keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
+                              std::make_unique<KeyDownCommand>(0, -1));
+    keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
+                              std::make_unique<CallbackCommand>([this] { toggleChat(); }));
+
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_1, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(1); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_2, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(2); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_3, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(3); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_4, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(4); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_5, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(5); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_6, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(6); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_7, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(7); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_8, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(8); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_9, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(9); }));
+}
+
+void GameScreen::createPanels() {
+    addHotbarPanel();
+    addChatPanel();
+    addShopPanel();
+}
+
+void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
+    ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
+}
+
+void GameScreen::addHotbarPanel() {
+    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
+
+    auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
-            UIConstants::SCREEN_WIDTH, hotbar->getHeight());
+            UIConstants::SCREEN_WIDTH, hotbar->getHeight(), Axis::ROW, GapMode::EVENLY);
 
     this->hotbar_p = hotbar.get();
     panel->addComponent(std::move(hotbar));
@@ -37,79 +127,176 @@ void GameScreen::addHotbarPanel() {
     this->addPanel(std::move(panel));
 }
 
-GameScreen::GameScreen(Context& ctx):
-        Screen(ctx),
-        game_state(),
-        response_visitor(game_state),
-        clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
-        keybinder(this->ctx),
-        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::HEALTH_BAR, MAX_HP,
-                   ctx.textures),
-        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, TextureID::ENERGY_BAR, MAX_ENERGY,
-                   ctx.textures) {
-    this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(-1, 0));
-    this->keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(1, 0));
-    this->keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(0, 1));
-    this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(0, -1));
+void GameScreen::addChatPanel() {
+    constexpr int CHAT_HEIGHT = 659 + 92 + 10;
+    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
+                                         CHAT_HEIGHT);
 
-    addHotbarPanel();
+    auto chat = std::make_unique<ChatView>(
+            10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
+            [this](const std::string& text) { return chat_controller->sendMessage(text); },
+            [this] { this->closeChat(); });
 
+    chat->setVisible(false);
+    this->chat_p = chat.get();
+
+    chat_controller = std::make_unique<ChatController>(
+            *chat_p, ctx.my_username, ctx.send, [this] { onChatOpened(); },
+            [this] { onChatClosed(); });
+    response_ui_visitor.setChatController(*chat_controller);
+
+    panel->addComponent(std::move(chat));
+    this->addPanel(std::move(panel));
+}
+
+void GameScreen::addShopPanel() {
+    auto shop = std::make_unique<ShopView>(
+            0, 0, ctx.textures, ctx.texts, [this](ItemType item) { shop_controller->buy(item); },
+            [this] { closeShop(); });
+    shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2,
+                      (UIConstants::SCREEN_HEIGHT - shop->getHeight()) / 2);
+    shop_p = shop.get();
+
+    shop_controller = std::make_unique<ShopController>(
+            *shop_p, ctx.item_map, ctx.my_username, ctx.send, [this] { onShopOpened(); },
+            [this] { onShopClosed(); });
+    response_ui_visitor.setShopController(*shop_controller);
+
+    auto panel =
+            std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+    panel->addComponent(std::move(shop));
+    addPanel(std::move(panel));
+}
+
+void GameScreen::loadDemoData() {
     InventoryDTO test_inventory{};
     test_inventory.slots[0].type = ItemType::PICKAXE;
     test_inventory.slots[1].type = ItemType::SHOVEL;
     test_inventory.slots[2].type = ItemType::SWORD;
     hotbar_p->updateSlots(test_inventory, 0);
+
+    game_state.updateNPC(NPCType::Marnie, {(rand() % 10) * 95 + 487, ((rand() % 10) + 1) * 95});
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
-    for (auto& [id, view]: player_views) {
-        view->draw(renderer);
-    }
-
+    this->world_view.draw(renderer);
     Screen::draw(renderer);
+
     clock_label.draw(renderer);
     health_bar.draw(renderer);
     energy_bar.draw(renderer);
+    quit_button.draw(renderer);
+    quit_message.draw(renderer);
 }
 
-void GameScreen::updatePlayerViewData() {
-    for (const auto& [id, dto]: game_state.getPlayers()) {
-        auto it = player_views.find(id);
+void GameScreen::updateHotbar() {
+    InventoryDTO dto;
 
-        if (it == player_views.end()) {
-            player_views.emplace(
-                    id, std::make_unique<PlayerView>(ctx.textures, id, TextureID::PLAYER_DOWN, dto,
-                                                     PLAYER_WIDTH, PLAYER_HEIGHT));
-        } else {
-            it->second->updateFromDTO(dto);
-        }
+    auto hotbar = this->game_state.getHotbar();
+    for (int i = 0; i < 9; i++) {
+        dto.slots[i].quality = hotbar[i].quality;
+        dto.slots[i].type = hotbar[i].type;
+
+        if (hotbar[i].quantity.has_value())
+            dto.slots[i].quantity = hotbar[i].quantity.value();
+        else
+            dto.slots[i].quantity = 1;
     }
+
+    this->hotbar_p->updateSlots(dto, this->game_state.getSelectedSlot());
 }
 
 IUpdatable* GameScreen::asUpdatable() { return this; }
 
 void GameScreen::update(float delta_time) {
-    this->updatePlayerViewData();
+    this->world_view.update(delta_time);
+    this->updateHotbar();
 
-    for (auto& [id, view]: player_views) {
-        view->update(delta_time);
-    }
+    status_bar_controller.updateStatusBar();
 
+    //! mover a un controller
     const auto& time = game_state.getTime();
     clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
-    clock_label.setPosition(UIConstants::SCREEN_WIDTH - clock_label.getWidth(), 10);
+    clock_label.setPosition(QUIT_BUTTON_X - clock_label.getWidth() - RIGHT_MARGIN, 10);
+    quit_message.setPosition(UIConstants::SCREEN_WIDTH - quit_message.getWidth() - RIGHT_MARGIN,
+                             QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10);
 }
 
 IResponseHandler* GameScreen::asResponseHandler() { return this; }
 
-void GameScreen::handleResponse(const IResponse& response) { response.accept(response_visitor); }
+void GameScreen::handleResponse(const IResponse& response) {
+    response.accept(response_visitor);
+    response.accept(response_ui_visitor);
+}
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
-    if (this->keybinder.handleEvent(event))
+    if (waiting_quit_response)
+        return true;
+
+    if (quit_button.handleEvent(event))
+        return true;
+
+    if (focusManager.handleEvent(event))
+        return true;
+
+    if (this->world_view.handleEvent(event))
+        return true;
+
+    if (Screen::handleEvent(event))  // buttons, etc. TODO change
         return true;
     return false;
 }
+
+void GameScreen::interactWithNPC(NPCType npc) { shop_controller->requestInteraction(npc); }
+
+void GameScreen::onShopOpened() {
+    if (chat_p->isVisible())
+        closeChat();
+
+    focusManager.transitionFocus(shop_p, shop_p);
+}
+
+void GameScreen::onShopClosed() { focusManager.transitionFocus(&keybinder, &keybinder); }
+
+void GameScreen::closeShop() { shop_controller->close(); }
+
+void GameScreen::quitParty() {
+    if (waiting_quit_response)
+        return;
+
+    try {
+        if (!ctx.send(std::make_shared<QuitPartyRequest>(ctx.my_username))) {
+            quit_message.setText("Could not leave. Try again.");
+            return;
+        }
+    } catch (const ClosedQueue&) {
+        quit_message.setText("Connection closed.");
+        return;
+    }
+
+    waiting_quit_response = true;
+    quit_message.setText("Leaving party...");
+}
+
+void GameScreen::returnToMainMenu() {
+    if (chat_p->isVisible())
+        closeChat();
+
+    closeShop();
+
+    ctx.party_name.clear();
+    ctx.my_appearance = {};
+    ctx.navigate(ScreenId::MAIN_MENU);
+}
+
+void GameScreen::onChatOpened() {
+    closeShop();
+
+    this->focusManager.transitionFocus(chat_p, chat_p);
+}
+
+void GameScreen::onChatClosed() { this->focusManager.transitionFocus(&keybinder, &keybinder); }
+
+void GameScreen::closeChat() { chat_controller->close(); }
+
+void GameScreen::toggleChat() { chat_controller->toggle(); }

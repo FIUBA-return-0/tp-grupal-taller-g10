@@ -2,21 +2,27 @@
 #define NPC_ATTRIBUTES_H
 
 #include <map>
+#include <set>
 #include <string>
-#include <unordered_set>
 
 #include "catalog.h"
 
 struct NPCConfig;
 
+// TODO pasar a common
+
 enum class NPCType { Marnie, Pierre, Clint, Robin };
 
-struct NPCAttributes {
+class NPCAttributes {
+public:
+    NPCAttributes(std::string name, Catalog catalog, const std::set<std::string>& commands);
     std::string name;
     Catalog catalog;
-    std::unordered_set<std::string> commands;
+    std::set<std::string> commands;
+    static NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs);
 };
 
-NPCAttributes attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs);
+/* TODO: le creo una clase y lo hago static?*/
+
 
 #endif

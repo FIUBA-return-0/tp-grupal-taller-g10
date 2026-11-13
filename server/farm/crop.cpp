@@ -1,0 +1,76 @@
+#include "crop.h"
+
+#include <algorithm>
+#include <cmath>
+
+Crop::Crop(ItemType type, const std::map<ItemType, CropConfig>& crops,
+           const std::array<float, 5>& multipliers):
+        crop_attributes(CropAttributes::attributesOfCrop(type, crops)),
+        harvest_attributes(HarvestAttributes::attributesOfHarvest(type, crops)) {
+    for (size_t i = 0; i < multipliers.size(); ++i) {
+        quality_multipliers.emplace(static_cast<ItemQuality>(i), multipliers[i]);
+    }
+}
+
+void Crop::water() { crop_attributes.times_watered++; }
+
+void Crop::update() {
+    if (crop_attributes.needed_water_per_day > crop_attributes.times_watered) {
+        crop_attributes.care_factor -=
+                (crop_attributes.needed_water_per_day - crop_attributes.times_watered) *
+                crop_attributes.care_rate;
+    }
+    crop_attributes.times_watered = 0;
+    crop_attributes.days_planted += 1;
+}
+
+bool Crop::isReady() const {
+    return crop_attributes.days_planted >= crop_attributes.days_to_harvest;
+}
+
+uint8_t Crop::harvestAmount() const {
+    const int extra_days = std::max(0, static_cast<int>(crop_attributes.days_planted) -
+                                               static_cast<int>(crop_attributes.days_to_harvest));
+    return static_cast<uint8_t>(1 +
+                                static_cast<int>(extra_days * crop_attributes.extra_units_per_day));
+}
+
+ItemType Crop::getHarvestType() const { return harvest_attributes.type; }
+
+const CropAttributes& Crop::getAttributes() const { return crop_attributes; }
+
+Harvest Crop::harvest() const {
+    const float quality_factor = (crop_attributes.care_factor + crop_attributes.time_factor +
+                                  crop_attributes.luck_factor) /
+                                 3;
+    const ItemQuality quality = parseQuality(quality_factor);
+    const float multiplier = quality_multipliers.at(quality);
+    const auto price =
+            static_cast<uint16_t>(std::lround(harvest_attributes.standard_price * multiplier));
+
+    return Harvest(price, quality, harvest_attributes.type, harvestAmount());
+}
+
+ItemQuality Crop::parseQuality(float quality_factor) {
+    if (quality_factor >= 0.9f) {
+        return ItemQuality::PERFECT;
+    }
+    if (quality_factor >= 0.8f) {
+        return ItemQuality::INCREDIBLE;
+    }
+    if (quality_factor >= 0.7f) {
+        return ItemQuality::EXCELLENT;
+    }
+    if (quality_factor >= 0.6f) {
+        return ItemQuality::GOOD;
+    }
+    return ItemQuality::BASE;
+}
+
+bool Crop::isHalfGrown() const {
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest / 2;
+}
+
+bool Crop::justBecameReady() const {
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest;
+}

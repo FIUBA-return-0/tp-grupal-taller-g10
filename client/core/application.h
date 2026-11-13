@@ -17,10 +17,10 @@
 #include "../../common/responses/move_response.h"
 #include "../../common/responses/player_status_response.h"
 #include "../../common/utils/response_parser.h"
+#include "../input/commands/callback_command.h"
 #include "../input/event_pumper.h"
 #include "../network/connection_status.h"
 #include "../network/server_connector.h"
-#include "../render/player_view.h"
 #include "../render/texture_manager.h"
 #include "../ui/screens/screen.h"
 #include "../ui/screens/screen_manager.h"
@@ -38,6 +38,7 @@ private:
 
     Context ctx;
     ScreenManager screen_manager;
+    KeyBinder global_keybindings;
 
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> responses;
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> requests;
@@ -50,6 +51,7 @@ private:
     uint32_t last_ticks;
 
     void loadPreloadedResources();
+    void setGlobalKeyBindings();
     void startNetworkThreads();
 
 public:

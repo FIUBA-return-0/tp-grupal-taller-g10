@@ -4,7 +4,7 @@
 #include <optional>
 
 #include "../../network/inventory_dto.h"
-#include "../../render/item_texture_map.h"
+#include "../../render/item_map.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_manager.h"
 #include "../components/image.h"
@@ -16,7 +16,7 @@ private:
     bool selected = false;
 
     TextureManager& textures;
-    const ItemTextureMap& item_textures;
+    const ItemMap& item_map;
 
     std::optional<Image> item_image;
     Label quantity_label;
@@ -25,7 +25,7 @@ private:
 
 public:
     InventorySlot(int x, int y, TextureManager& textures, TextManager& texts,
-                  const ItemTextureMap& item_textures);
+                  const ItemMap& item_map);
 
     void setPosition(int x, int y) override;
 

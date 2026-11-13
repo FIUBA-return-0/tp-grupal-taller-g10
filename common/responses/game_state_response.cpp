@@ -1,8 +1,9 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const std::unordered_map<std::string, position_t>& players,
-                                     const daytime_t daytime):
-        players(players), time(daytime) {}
+                                     const daytime_t daytime,
+                                     const std::vector<std::shared_ptr<enemy_t>>& enemies):
+        players(players), time(daytime), enemies(enemies) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     daytime_t time{};
@@ -22,8 +23,22 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         player_positions[username] = position_t{x, y};
     }
 
+    const uint16_t enemy_count = protocol.readInt16();
+    std::vector<std::shared_ptr<enemy_t>> enemies;
 
-    return std::make_shared<GameStateResponse>(std::move(player_positions), time);
+    for (int i = 0; i < enemy_count; i++) {
+        auto type = static_cast<EnemyType>(protocol.readByte());
+        uint16_t hp = protocol.readInt16();
+        uint16_t max_hp = protocol.readInt16();
+        auto x = protocol.readInt16();
+        auto y = protocol.readInt16();
+        auto pos = position_t{x, y};
+        enemy_t enemy = enemy_t{type, hp, max_hp, pos};
+        enemies.push_back(std::make_shared<enemy_t>(enemy));
+    }
+
+
+    return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies);
 }
 
 std::vector<char> GameStateResponse::parse() {
@@ -43,6 +58,16 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeString(player.first);
         buff.writeInt16(player.second.x);
         buff.writeInt16(player.second.y);
+    }
+
+    buff.writeInt16(enemies.size());
+
+    for (const auto& enemy: enemies) {
+        buff.writeByte(static_cast<uint8_t>(enemy->type));
+        buff.writeInt16(enemy->hp);
+        buff.writeInt16(enemy->max_hp);
+        buff.writeInt16(enemy->pos.x);
+        buff.writeInt16(enemy->pos.y);
     }
 
     return buff.getBuffer();

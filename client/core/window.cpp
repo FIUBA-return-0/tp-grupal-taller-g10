@@ -5,7 +5,8 @@
 Window::Window(const std::string& title, int width, int height):
         window(title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, width, height,
                SDL_WINDOW_RESIZABLE),
-        renderer(window, -1, SDL_RENDERER_ACCELERATED) {
+        renderer(window, -1, SDL_RENDERER_ACCELERATED),
+        is_full_screen(true) {
     SDL_SetWindowFullscreen(this->window.Get(), SDL_WINDOW_FULLSCREEN_DESKTOP);
     renderer.SetLogicalSize(UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
@@ -19,3 +20,12 @@ void Window::clear() {
 void Window::present() { renderer.Present(); }
 
 SDL2pp::Renderer& Window::getRenderer() { return renderer; }
+
+void Window::toogleFullScreen() {
+    if (is_full_screen)
+        SDL_SetWindowFullscreen(this->window.Get(), 0);
+    else
+        SDL_SetWindowFullscreen(this->window.Get(), SDL_WINDOW_FULLSCREEN_DESKTOP);
+
+    this->is_full_screen = !this->is_full_screen;
+}

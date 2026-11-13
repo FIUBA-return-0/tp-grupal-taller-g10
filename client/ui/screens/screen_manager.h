@@ -6,6 +6,7 @@
 #include "../../core/context.h"
 
 #include "connection_screen.h"
+#include "customization_screen.h"
 #include "game_screen.h"
 #include "loading_screen.h"
 #include "main_menu.h"
@@ -24,6 +25,7 @@ private:
 public:
     void update();
     void requestTransition(ScreenId target_screen);
+    bool hasPendingTransition() const;
     Screen& getActualScreen();
 
     explicit ScreenManager(Context& ctx);

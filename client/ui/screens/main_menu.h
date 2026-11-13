@@ -6,15 +6,12 @@
 #include <utility>
 #include <vector>
 
-#include "../../../common/requests/create_request.h"
 #include "../../../common/requests/join_request.h"
 #include "../../core/context.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
-#include "../components/centered_column_layout.h"
-#include "../components/centered_gapped_row_layout.h"
-#include "../components/centered_layout.h"
 #include "../components/image.h"
+#include "../components/linear_layout.h"
 #include "../components/panel.h"
 
 #include "screen.h"

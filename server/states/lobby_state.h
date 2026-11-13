@@ -2,12 +2,14 @@
 #define LOBBY_STATE_H
 #include <memory>
 
-#include "server/lobby_visitor.h"
+#include "../visitors/lobby_visitor.h"
 
 #include "state.h"
 
 class LobbyState: public State {
 private:
+    GameMonitor& game_monitor;
+    std::shared_ptr<SenderQueue> sender_queue;
     LobbyVisitor visitor;
 
 public:

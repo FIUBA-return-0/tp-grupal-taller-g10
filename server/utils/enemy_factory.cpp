@@ -1,0 +1,65 @@
+#include "enemy_factory.h"
+
+#include "../entities/orc.h"
+#include "../entities/skeleton.h"
+#include "../entities/skull.h"
+#include "../entities/vampire.h"
+
+std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
+                                                    const position_t& spawn) {
+    EnemyStats stats = getStats(config, EnemyType::skeleton);
+    EnemyBehavior behavior = getBaseBehavior(EnemyType::skeleton);
+    uint16_t revive_ticks = 100;  // harcodeado ahora pero podria venir del toml
+    return std::make_shared<Skeleton>(stats, behavior, spawn, revive_ticks);
+}
+
+std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const position_t& spawn) {
+    EnemyStats stats = getStats(config, EnemyType::orc);
+    EnemyBehavior behavior = getBaseBehavior(EnemyType::orc);
+    return std::make_shared<Orc>(stats, behavior, spawn);
+}
+
+std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameConfig& config,
+                                                                    const position_t& spawn) {
+    EnemyStats stats = getStats(config, EnemyType::vampire);
+    EnemyBehavior behavior = getBaseBehavior(EnemyType::vampire);
+
+    auto v_male = std::make_shared<Vampire>(stats, behavior, spawn, false);
+    auto v_female =
+            std::make_shared<Vampire>(stats, behavior, position_t{spawn.x + 1, spawn.y}, true);
+
+    v_male->setPartner(v_female);
+    v_female->setPartner(v_male);
+
+    std::vector<std::shared_ptr<Enemy>> pair;
+    pair.push_back(v_male);
+    pair.push_back(v_female);
+
+    return pair;
+}
+
+std::shared_ptr<Enemy> EnemyFactory::createSkull(const GameConfig& config, const position_t& spawn,
+                                                 FlameType flame) {
+    EnemyStats stats = getStats(config, EnemyType::skull);
+    EnemyBehavior behavior = getBaseBehavior(EnemyType::skull);
+    return std::make_shared<Skull>(stats, behavior, spawn, flame);
+}
+
+EnemyStats EnemyFactory::getStats(const GameConfig& config, EnemyType type) {
+    return {config.enemies_config.enemies_hp.at(type), config.enemies_config.enemies_dmg.at(type)};
+}
+
+EnemyBehavior EnemyFactory::getBaseBehavior(EnemyType type) {
+    // remil harcodeado, traer del toml
+    switch (type) {
+        case EnemyType::skeleton:
+            return {CombatType::MELEE, 10, 1, 20, 40};
+        case EnemyType::orc:
+            return {CombatType::MELEE, 8, 1, 15, 30};
+        case EnemyType::vampire:
+            return {CombatType::MELEE, 12, 1, 10, 20};
+        case EnemyType::skull:
+            return {CombatType::RANGED, 15, 5, 25, 50};
+    }
+    return {CombatType::MELEE, 0, 0, 0, 0};
+}

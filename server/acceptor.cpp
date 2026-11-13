@@ -4,14 +4,13 @@
 #include <utility>
 
 #include "common/libs/liberror.h"
+#include "utils/server_printer.h"
 
 #include "constants.h"
-#include "server_printer.h"
 
 Acceptor::Acceptor(AcceptorProtocol&& protocol, GameMonitor& monitor):
         protocol(std::move(protocol)), monitor(monitor) {}
 
-//? maquina de estados.
 void Acceptor::run() {
     while (should_keep_running()) {
         try {

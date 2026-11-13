@@ -5,16 +5,14 @@
 
 SendMessageRequest::SendMessageRequest(const std::string& sender, const std::string& content,
                                        const std::string& receiver):
-        sender(sender), content(content), receiver(receiver) {
-    opcode = static_cast<int>(Opcode::SEND_MESSAGE);
-}
+        sender(sender), content(content), receiver(receiver) {}
 
 std::shared_ptr<SendMessageRequest> SendMessageRequest::fromProtocol(Protocol& proto) {
     auto sender = proto.readString();
     auto content = proto.readString();
-    auto is_collective = proto.readByte();
+    const auto has_receiver = proto.readByte();
     std::string receiver = "";
-    if (is_collective) {
+    if (has_receiver) {
         receiver = proto.readString();
     }
     return std::make_shared<SendMessageRequest>(sender, content, receiver);
@@ -27,6 +25,7 @@ std::vector<char> SendMessageRequest::parse() {
     buff.writeString(sender);
     buff.writeInt16(content.size());
     buff.writeString(content);
+    buff.writeByte(!receiver.empty());
     if (receiver.empty()) {
         return buff.getBuffer();
     }

@@ -11,6 +11,10 @@ int UIComponent::getWidth() const { return width; }
 
 int UIComponent::getHeight() const { return height; }
 
+void UIComponent::setVisible(bool visible) { this->visible = visible; }
+
+bool UIComponent::isVisible() const { return this->visible; }
+
 void UIComponent::setPosition(int x, int y) {
     this->x = x;
     this->y = y;

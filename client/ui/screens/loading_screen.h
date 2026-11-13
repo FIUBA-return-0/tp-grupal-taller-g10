@@ -6,9 +6,9 @@
 
 #include "../../network/connection_status.h"
 #include "../../ui/constants.h"
-#include "../components/centered_layout.h"
 #include "../components/image.h"
 #include "../components/label.h"
+#include "../components/linear_layout.h"
 #include "../i_updatable.h"
 
 #include "screen.h"

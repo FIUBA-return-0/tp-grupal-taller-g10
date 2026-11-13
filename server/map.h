@@ -10,13 +10,22 @@
 class Map {
 private:
     // std::vector<std::vector<std::unique_ptr<Player>>> cells;
-
-    static bool can_move(const position_t& new_pos);
+    std::vector<char> parsed;
+    bool can_fertilize(const position_t& pos) const;
+    bool can_plant(const position_t& pos) const;
+    int width;
+    int height;
+    std::vector<std::vector<TileDefinition>> cells;
+    map_t m_refence;
 
 public:
-    Map();
-
-    position_t move_player(Player& player, int offset_x, int offset_y);
+    explicit Map(const map_t& map_reference);
+    const map_t& getMapInfo();
+    bool can_move(const position_t& new_pos) const;
+    position_t move_player(Player& player, int offset_x, int offset_y) const;
+    void fertilize(const position_t& pos);
+    void plant(const position_t& pos);
+    void harvest(const position_t& pos);
 };
 
 #endif

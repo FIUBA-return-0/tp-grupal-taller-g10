@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "client/network/response_visitor.h"
+#include "common/configuration_structs.h"
 #include "common/opcodes.h"
 #include "common/parseable.h"
 #include "common/protocol.h"
@@ -20,9 +21,10 @@ class GameStateResponse: public IResponse, public IParseable {
 public:
     std::unordered_map<std::string, position_t> players;
     const daytime_t time;
+    const std::vector<std::shared_ptr<enemy_t>> enemies;
 
-    GameStateResponse(const std::unordered_map<std::string, position_t>& players,
-                      daytime_t daytime);
+    GameStateResponse(const std::unordered_map<std::string, position_t>& players, daytime_t daytime,
+                      const std::vector<std::shared_ptr<enemy_t>>& enemies);
 
     std::vector<char> parse() override;
 
