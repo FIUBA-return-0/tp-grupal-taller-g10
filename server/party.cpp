@@ -42,7 +42,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
-        game_state(2) {
+        game_state(2, configuration) {
     connect(player_name, starter_player_queue);
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));

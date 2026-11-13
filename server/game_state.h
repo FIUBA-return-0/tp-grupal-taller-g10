@@ -32,6 +32,7 @@ class GameState {
     TimeOfDay time;
     std::vector<std::shared_ptr<Enemy>> enemies;
     std::unordered_map<position_t, Crop> crops;
+    const GameConfig& config;
 
 public:
     void updateEnemies();
@@ -39,7 +40,7 @@ public:
     map_t getMapInfo(ScenarioType requested);
     void setMap(const std::vector<scenario>& maps);
     Player& getPlayer(const std::string& username);
-    explicit GameState(uint8_t game_speed);
+    GameState(uint8_t game_speed, const GameConfig& config);
     DayChanges update();
     DayChanges updateDay();
     DayChanges updateCrops();
