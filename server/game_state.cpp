@@ -140,7 +140,7 @@ std::shared_ptr<GameStateResponse> GameState::getGameState() {
 }
 
 void GameState::addPlayer(const std::string& username) {
-    auto [it, _] = players.try_emplace(username, Player(username));
+    auto [it, _] = players.try_emplace(username, Player(username, config.player_config));
     public_player_info[username] = it->second.position;
     if (enemies.empty()) {
         enemies.push_back(EnemyFactory::createSkeleton(config, {5, 5}));
