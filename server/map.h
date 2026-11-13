@@ -25,6 +25,7 @@ public:
     position_t move_player(Player& player, int offset_x, int offset_y) const;
     void fertilize(const position_t& pos);
     void plant(const position_t& pos);
+    void harvest(const position_t& pos);
 };
 
 #endif

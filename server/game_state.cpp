@@ -188,4 +188,6 @@ void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
     }
 
     crops.erase(it);
+    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
+    farm.harvest(harvestreq.pos);
 }

@@ -87,4 +87,6 @@ void Map::plant(const position_t& pos) {
     cells[pos.y][pos.x].can_be_planted = false;
 }
 
+void Map::harvest(const position_t& pos) { cells[pos.y][pos.x].can_be_planted = true; }
+
 // cppcheck-suppress-end useStlAlgorithm
