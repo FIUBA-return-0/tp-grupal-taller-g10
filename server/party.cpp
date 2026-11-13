@@ -278,6 +278,8 @@ void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
 
 void Party::plantSeed(const PlantSeedRequest& request) {
     game_state.plant(request, makeCropFromSeed(request.seed));
+    Player& player = game_state.getPlayer(request.username);
+    player.consumeItem(player.selected_slot);
     for (auto& [username, sender_queue]: senders) {
         sender_queue->push(std::make_shared<NewTileResponse>(request.pos, 1));
         sender_queue->push(std::make_shared<CropChangeResponse>(request.pos, request.seed, 0))

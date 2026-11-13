@@ -70,3 +70,11 @@ void Player::updateGold(uint16_t amount) { gold += amount; }
 uint16_t Player::getGold() { return gold; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
+
+void Player::consumeItem(uint8_t slot) {
+    item_t& item = hotbar[slot];
+    --*item.quantity;
+    if (*item.quantity == 0) {
+        item = item_t{};
+    }
+}

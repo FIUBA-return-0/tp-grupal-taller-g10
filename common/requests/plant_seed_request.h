@@ -16,10 +16,10 @@ class PlantSeedRequest: public IParseable, public IRequest {
 public:
     position_t pos;
     ItemType seed;
+    std::string username;
 
-    PlantSeedRequest(position_t pos, ItemType seed);
+    PlantSeedRequest(std::string& username, position_t pos, ItemType seed);
     std::vector<char> parse() override;
-    const std::string& getUsername() const;
     static std::shared_ptr<PlantSeedRequest> fromProtocol(Protocol& protocol);
     void accept(RequestVisitor& visitor) const override;
 };
