@@ -138,7 +138,16 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
     return recv_queue;
 }
 
-void Party::move(const MoveRequest& move_req) { game_state.move(move_req); }
+bool Party::canAct(const std::string& username) {
+    return game_state.getPlayer(username).getState() != PlayerState::FAINTED;
+}
+
+void Party::move(const MoveRequest& move_req) {
+    if (!canAct(move_req.getUsername())) {
+        return;
+    }
+    game_state.move(move_req);
+}
 
 int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
@@ -154,6 +163,9 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
 }
 
 void Party::getMap(const GetMapRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
     auto q = senders.find(request.username);
     if (q == senders.end()) {
         throw std::invalid_argument("Player Not Found");
@@ -187,6 +199,9 @@ void Party::sendMessage(const SendMessageRequest& message) {
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
     auto npc_it = npcs.find(request.npc);
     if (npc_it == npcs.end()) {
         throw std::invalid_argument("Ese NPC no existe");
@@ -215,6 +230,9 @@ void Party::getChatHistory(const std::string& username) const {
 }
 
 void Party::getNPCCatalog(const GetCatalogRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
     auto npc_it = npcs.find(request.npc);
     if (npc_it == npcs.end()) {
         throw std::invalid_argument("Ese NPC no existe");
@@ -229,6 +247,9 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
 }
 
 void Party::buyItem(const BuyItemRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
     auto& queue = senders.at(request.username);
     auto& npc = npcs.at(request.npc);
     auto& player = game_state.getPlayer(request.username);
@@ -270,6 +291,9 @@ void Party::quitParty(const QuitPartyRequest& request) {
 }
 
 void Party::selectSlot(const SelectSlotRequest& request) {
+    if (!canAct(request.getUsername())) {
+        return;
+    }
     if (request.getSlotIndex() >= 9) {
         throw std::invalid_argument("slot out of range");
     }
@@ -279,6 +303,7 @@ void Party::selectSlot(const SelectSlotRequest& request) {
 
 
 void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
+    // TODO: aplicar canAct(request.username) cuando la request incluya el usuario.
     try {
         game_state.fertilize(request);
     } catch (const std::invalid_argument&) {
@@ -289,6 +314,9 @@ void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
 }
 
 void Party::plantSeed(const PlantSeedRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
     const auto crop = makeCropFromSeed(request.seed);
     if (!crop) {
         return;  // no es una semilla
@@ -304,6 +332,7 @@ void Party::plantSeed(const PlantSeedRequest& request) {
 }
 
 void Party::waterPlant(const WaterPlantRequest& request) {
+    // TODO: aplicar canAct(request.username) cuando la request incluya el usuario.
     try {
         game_state.water(request);
     } catch (const std::invalid_argument&) {
@@ -313,6 +342,9 @@ void Party::waterPlant(const WaterPlantRequest& request) {
 }
 
 void Party::harvestCrop(const HarvestCropRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
     try {
         Player& player = game_state.getPlayer(request.username);
         game_state.harvest(request, player);
@@ -332,6 +364,9 @@ std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
 
 
 void Party::goToSleep(const std::string& username) {
+    if (!canAct(username)) {
+        return;
+    }
     game_state.getPlayer(username).setSleeping(true);
     endDayIfAllSleeping();
 }
