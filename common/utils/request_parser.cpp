@@ -19,6 +19,7 @@
 #include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/select_slot_request.h"
+#include "common/requests/sell_item_request.h"
 #include "common/requests/send_message_request.h"
 #include "common/requests/water_plant_request.h"
 
@@ -54,6 +55,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return WaterPlantRequest::fromProtocol(protocol);
         case HARVEST_CROP:
             return HarvestCropRequest::fromProtocol(protocol);
+        case SELL_ITEM:
+            return SellItemRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

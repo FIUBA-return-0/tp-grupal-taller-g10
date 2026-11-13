@@ -14,6 +14,7 @@
 #include "common/requests/open_chat_request.h"
 #include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
+#include "common/requests/sell_item_request.h"
 #include "common/requests/water_plant_request.h"
 
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
@@ -52,3 +53,5 @@ void PartyVisitor::visit(const PlantSeedRequest& request) { party.plantSeed(requ
 void PartyVisitor::visit(const WaterPlantRequest& request) { party.waterPlant(request); }
 
 void PartyVisitor::visit(const HarvestCropRequest& request) { party.harvestCrop(request); }
+
+void PartyVisitor::visit(const SellItemRequest& request) { party.sellItem(request); }

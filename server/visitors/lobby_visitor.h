@@ -34,6 +34,7 @@ public:
     void visit(const PlantSeedRequest& request) override;
     void visit(const WaterPlantRequest& request) override;
     void visit(const HarvestCropRequest& request) override;
+    void visit(const SellItemRequest& request) override;
 };
 
 #endif

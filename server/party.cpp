@@ -261,6 +261,7 @@ void Party::buyItem(const BuyItemRequest& request) {
     try {
         const item_t bought = npc.itemFor(request.item, request.amount);
         if (bought.category == ItemCategory::Animal) {
+            /*TODO: lo voy a llevar a la granja :)*/
             throw std::invalid_argument("animals don't go to the hotbar");
         }
         const auto new_balance = npc.sellProduct(request.item, player.getGold(), request.amount);
@@ -395,5 +396,46 @@ void Party::broadcastDayChanges(const DayChanges& changes) {
     }
     for (const auto& g: changes.grown) {
         broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
+    }
+}
+
+
+void Party::sellItem(const SellItemRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+
+    auto& queue = senders.at(request.username);
+    auto& npc = npcs.at(request.npc);
+    auto& player = game_state.getPlayer(request.username);
+
+    const auto reply = [&](const uint8_t code, const std::string& msg) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, code, msg), queue);
+    };
+
+    try {
+        if (request.amount == 0) {
+            throw std::invalid_argument("Amount must be greater than zero");
+        }
+
+        if (!npc.buyProduct(request.item)) {
+            throw std::invalid_argument("NPC doesn't buy this item");
+        }
+
+        const auto& catalog = npc.getCatalog();
+        const auto it = catalog.find(request.item);
+
+        const int price = *it->second.buy_price * request.amount;
+
+        if (player.getGold() + price > UINT16_MAX) {
+            throw std::overflow_error("Gold limit exceeded");
+        }
+
+        player.remove(request.item, request.amount);
+        player.setGold(player.getGold() + price);
+
+        reply(0, "Successful transaction!");
+    } catch (const std::exception& e) {
+        reply(1, e.what());
     }
 }
