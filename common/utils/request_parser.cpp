@@ -18,6 +18,7 @@
 #include "common/requests/quit_party_request.h"
 #include "common/requests/select_slot_request.h"
 #include "common/requests/send_message_request.h"
+#include "common/requests/water_plant_request.h"
 
 std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
     switch (opcode) {
@@ -45,6 +46,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return SelectSlotRequest::fromProtocol(protocol);
         case PLANT_SEED:
             return PlantSeedRequest::fromProtocol(protocol);
+        case WATER_PLANT:
+            return WaterPlantRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));
