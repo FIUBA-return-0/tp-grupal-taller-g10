@@ -21,6 +21,7 @@ class MoveRequest;
 class FertilizeEarthRequest;
 class PlantSeedRequest;
 class WaterPlantRequest;
+class HarvestCropRequest;
 class GameState {
     std::unordered_map<std::string, Player> players;
 
@@ -47,6 +48,7 @@ public:
     void fertilize(const FertilizeEarthRequest& fertilizereq);
     void plant(const PlantSeedRequest& plantreq, Crop crop);
     void water(const WaterPlantRequest& waterreq);
+    void harvest(const HarvestCropRequest& harvestreq, Player& player);
 };
 
 #endif

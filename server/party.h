@@ -13,6 +13,7 @@
 #include "common/requests/buy_item_request.h"
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/plant_seed_request.h"
@@ -71,6 +72,7 @@ public:
     void buyItem(const BuyItemRequest& request);
     void plantSeed(const PlantSeedRequest& request);
     void waterPlant(const WaterPlantRequest& request);
+    void harvestCrop(const HarvestCropRequest& request);
 
     ~Party() override;
     void run() override;
@@ -80,6 +82,16 @@ public:
 
     Party(Party&& other) = delete;
     Party& operator=(Party&& other) = delete;
+
+
+    template <typename Senders, typename Response>
+    void broadcast(Senders& senders, const std::shared_ptr<Response>& res) {
+        for (auto& [username, sender_queue]: senders) {
+            try {
+                sender_queue->push(res);
+            } catch (const ClosedQueue&) {}
+        }
+    }
 };
 
 #endif

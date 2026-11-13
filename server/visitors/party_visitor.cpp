@@ -7,6 +7,7 @@
 #include "common/requests/create_request.h"
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -48,6 +49,8 @@ void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(requ
 
 void PartyVisitor::visit(const PlantSeedRequest& request) { party.plantSeed(request); }
 
-void PartyVisitor::visit(const WaterPlantRequest& request) {
+void PartyVisitor::visit(const WaterPlantRequest& request) { party.waterPlant(request); }
+
+void PartyVisitor::visit(const HarvestCropRequest& request) {
     std::cout << request.pos.x << std::endl;
 }

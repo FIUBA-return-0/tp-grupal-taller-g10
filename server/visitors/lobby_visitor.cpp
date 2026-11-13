@@ -89,3 +89,7 @@ void LobbyVisitor::visit(const PlantSeedRequest&) {
 void LobbyVisitor::visit(const WaterPlantRequest&) {
     throw std::runtime_error("can't water the plant");
 }
+
+void LobbyVisitor::visit(const HarvestCropRequest&) {
+    throw std::runtime_error("can't harvest nothing here");
+}

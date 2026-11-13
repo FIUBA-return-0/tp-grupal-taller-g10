@@ -14,6 +14,9 @@ private:
 
 public:
     Harvest(uint16_t final_price, ItemQuality quality, ItemType type, uint8_t amount);
+    ItemQuality getQuality() const { return quality; }
+    ItemType getType() const { return type; }
+    uint8_t getAmount() const { return amount; }
 };
 
 #endif

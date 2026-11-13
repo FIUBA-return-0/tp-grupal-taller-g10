@@ -27,6 +27,8 @@ public:
     void setGold(uint16_t new_gold);
     uint16_t getGold();
     void consumeItem(uint8_t slot);
+    item_t* getSelected();
+    void addItem(const item_t& item);
 
 private:
     ScenarioType current_map;

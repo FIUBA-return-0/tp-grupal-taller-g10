@@ -269,29 +269,30 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     player.selected_slot = request.getSlotIndex();
 }
 
+
 void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
     try {
         game_state.fertilize(request);
     } catch (const std::invalid_argument&) {
         return;
     }
-    position_t pos = position_t{request.x, request.y};
-    for (auto& [username, sender_queue]: senders) {
-        sender_queue->push(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
-    }
+    const position_t pos{request.x, request.y};
+    broadcast(senders, std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
 }
 
 void Party::plantSeed(const PlantSeedRequest& request) {
+    const auto crop = makeCropFromSeed(request.seed);
+    if (!crop) {
+        return;  // no es una semilla
+    }
+
     try {
-        game_state.plant(request, makeCropFromSeed(request.seed).value());
+        game_state.plant(request, *crop);
     } catch (const std::invalid_argument&) {
         return;
     }
-    Player& player = game_state.getPlayer(request.username);
-    player.consumeItem(player.selected_slot);
-    for (auto& [username, sender_queue]: senders) {
-        sender_queue->push(std::make_shared<CropChangeResponse>(request.pos, request.seed, 0));
-    }
+
+    broadcast(senders, std::make_shared<CropChangeResponse>(request.pos, request.seed, 0));
 }
 
 void Party::waterPlant(const WaterPlantRequest& request) {
@@ -300,16 +301,23 @@ void Party::waterPlant(const WaterPlantRequest& request) {
     } catch (const std::invalid_argument&) {
         return;
     }
-    for (auto& [username, sender_queue]: senders) {
-        sender_queue->push(std::make_shared<NewTileResponse>(request.pos, TileId::WATERED_EARTH));
-    }
+    broadcast(senders, std::make_shared<NewTileResponse>(request.pos, TileId::WATERED_EARTH));
 }
 
+void Party::harvestCrop(const HarvestCropRequest& request) {
+    try {
+        Player& player = game_state.getPlayer(request.username);
+        game_state.harvest(request, player);
+    } catch (const std::invalid_argument&) {
+        return;
+    }
+    broadcast(senders, std::make_shared<NewTileResponse>(request.pos, TileId::FERTILIZED_EARTH));
+}
 
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
     if (it == configuration.crops.end()) {
-        return std::nullopt;  // no es una semilla
+        return std::nullopt;
     }
-    return Crop(seed_type, configuration.crops);
+    return Crop(seed_type, configuration.crops, configuration.quality_multipliers);
 }

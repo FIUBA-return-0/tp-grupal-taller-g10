@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "common/requests/fertilize_earth_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/plant_seed_request.h"
 #include "common/requests/water_plant_request.h"
@@ -129,9 +130,21 @@ void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
 }
 
 void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
+    Player& player = getPlayer(plantreq.username);
+
+    const item_t* selected = player.getSelected();
+    if (selected == nullptr || selected->type != plantreq.seed) {
+        throw std::invalid_argument("selected slot does not hold that seed");
+    }
+    if (crops.contains(plantreq.pos)) {
+        throw std::invalid_argument("there is already a crop here");
+    }
+
     Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    farm.plant(plantreq.pos);
-    crops.try_emplace(plantreq.pos, crop);
+    farm.plant(plantreq.pos);  // que tire invalid_argument si la tierra no está fertilizada
+
+    crops.emplace(plantreq.pos, std::move(crop));
+    player.consumeItem(player.selected_slot);
 }
 
 void GameState::water(const WaterPlantRequest& waterreq) {
@@ -141,4 +154,38 @@ void GameState::water(const WaterPlantRequest& waterreq) {
     }
     auto& crop = it->second;
     crop.water();
+}
+
+void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
+    const auto it = crops.find(harvestreq.pos);
+    if (it == crops.end()) {
+        throw std::invalid_argument("no crop at that position");
+    }
+
+    const Crop& crop = it->second;
+    if (!crop.isReady()) {
+        throw std::invalid_argument("crop is not ready to harvest");
+    }
+
+    const Harvest harvested = crop.harvest();
+    item_t* selected = player.getSelected();
+
+    if (selected == nullptr) {
+        item_t item{};
+        item.type = harvested.getType();
+        item.category = ItemCategory::Crop;
+        item.quality = harvested.getQuality();
+        item.quantity = harvested.getAmount();
+        player.addItem(item);
+    } else {
+        if (selected->type != harvested.getType()) {
+            throw std::invalid_argument("can't pick the crop up");
+        }
+        if (*selected->quantity + harvested.getAmount() > 50) {
+            throw std::invalid_argument("not enough room in the slot");
+        }
+        *selected->quantity += harvested.getAmount();
+    }
+
+    crops.erase(it);
 }

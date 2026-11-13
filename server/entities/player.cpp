@@ -78,3 +78,20 @@ void Player::consumeItem(uint8_t slot) {
         item = item_t{};
     }
 }
+
+item_t* Player::getSelected() {
+    item_t& item = hotbar[selected_slot];
+
+    if (!item.quantity.has_value() || *item.quantity == 0) {
+        return nullptr;
+    }
+
+    return &item;
+}
+
+void Player::addItem(const item_t& item) {
+    if (getSelected()) {
+        throw std::invalid_argument("can't pick up an item");
+    }
+    hotbar[selected_slot] = item;
+}
