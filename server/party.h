@@ -49,6 +49,7 @@ private:
     bool closed = false;
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
+    bool canAct(const std::string& username);
     void endDayIfAllSleeping();
     void broadcastDayChanges(const DayChanges& changes);
 

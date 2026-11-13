@@ -15,8 +15,9 @@ class FertilizeEarthRequest: public IParseable, public IRequest {
 public:
     int16_t x;
     int16_t y;
+    std::string username;
 
-    FertilizeEarthRequest(int16_t x, int16_t y);
+    FertilizeEarthRequest(int16_t x, int16_t y, const std::string& username);
     std::vector<char> parse() override;
     static std::shared_ptr<FertilizeEarthRequest> fromProtocol(Protocol& protocol);
     void accept(RequestVisitor& visitor) const override;

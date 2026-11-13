@@ -14,8 +14,9 @@
 class WaterPlantRequest: public IParseable, public IRequest {
 public:
     position_t pos;
+    std::string username;
 
-    explicit WaterPlantRequest(position_t pos);
+    explicit WaterPlantRequest(position_t pos, const std::string& username);
     std::vector<char> parse() override;
     static std::shared_ptr<WaterPlantRequest> fromProtocol(Protocol& protocol);
     void accept(RequestVisitor& visitor) const override;

@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
 #include "../farm/harvest.h"
 
@@ -14,13 +15,14 @@ class PlayerStatusResponse;
 
 class Player {
 public:
-    explicit Player(const std::string& username);
+    Player(const std::string& username, const PlayerConfig& player_config);
     uint8_t getEnergy() const;
     position_t position;
     uint8_t selected_slot = 0;
     void fillHotbar(const std::array<item_t, 9>& hbar);
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
-    void setEnergy(int8_t diff);
+    void setEnergy(int diff);
+    void recoverForNewDay();
     void takeDamage(uint16_t amount);
     PlayerState getState() const;
     uint8_t getCurrentMap() const;
@@ -48,6 +50,7 @@ private:
     uint8_t current_energy;
     uint16_t gold;
     bool sleeping = false;
+    PlayerConfig config;
 };
 
 #endif

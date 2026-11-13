@@ -1,24 +1,22 @@
 #include "player.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
 
 #include "../utils/configuration.h"
 #include "common/responses/player_status_response.h"
-Player::Player(const std::string& username):
+Player::Player(const std::string& username, const PlayerConfig& player_config):
         position(position_t{0, 0}),
         current_map(ScenarioType::FARM),
         status(PlayerState::ALIVE),
-        current_hp(100),
+        current_hp(static_cast<uint8_t>(player_config.default_hp)),
         username(username),
         hotbar(std::array<item_t, 9>()),
-        current_energy(100),
-        gold(std::rand() % 101) {
-    // current_hp(Configuration::getInstance()->getGameConfig().player_config.default_hp),
-    // current_energy(Configuration::getInstance()->getGameConfig().player_config.default_energy) {
-}
-
+        current_energy(static_cast<uint8_t>(player_config.default_energy)),
+        gold(std::rand() % 101),
+        config(player_config) {}
 
 // uint8_t Player::getHP() const { return current_hp; }
 //
@@ -33,14 +31,27 @@ std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
                                                   selected_slot, gold);
 }
 
-void Player::setEnergy(const int8_t diff) {
-    this->current_energy += diff;
+void Player::setEnergy(const int diff) {
+    current_energy = static_cast<uint8_t>(
+            std::clamp(int(current_energy) + diff, 0, int(config.default_energy)));
     if (current_energy == 0) {
         setState(PlayerState::FAINTED);
     }
 }
 
+void Player::recoverForNewDay() {
+    current_hp = config.default_hp;
+    current_energy = config.default_energy;
+    sleeping = false;
+    status = PlayerState::ALIVE;
+}
+
+
 void Player::takeDamage(uint16_t amount) {
+    if (status == PlayerState::FAINTED || amount == 0) {
+        return;
+    }
+    setEnergy(-config.damage_energy_cost);
     if (amount >= current_hp) {
         current_hp = 0;
         setState(PlayerState::FAINTED);
