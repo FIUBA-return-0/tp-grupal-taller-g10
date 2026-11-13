@@ -11,9 +11,12 @@
 #include "common/configuration_structs.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
+#include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
 #include "common/requests/select_slot_request.h"
@@ -46,6 +49,8 @@ private:
     bool closed = false;
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
+    void endDayIfAllSleeping();
+    void broadcastDayChanges(const DayChanges& changes);
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
 
@@ -63,10 +68,15 @@ public:
     void getMap(const GetMapRequest& request);
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;
-
+    void fertilizeEarth(const FertilizeEarthRequest& request);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
+    void plantSeed(const PlantSeedRequest& request);
+    void waterPlant(const WaterPlantRequest& request);
+    void harvestCrop(const HarvestCropRequest& request);
+    void goToSleep(const std::string& username);
+
 
     ~Party() override;
     void run() override;
@@ -76,6 +86,16 @@ public:
 
     Party(Party&& other) = delete;
     Party& operator=(Party&& other) = delete;
+
+
+    template <typename Response>
+    void broadcast(const std::shared_ptr<Response>& res) {
+        for (auto& [username, sender_queue]: senders) {
+            try {
+                sender_queue->push(res);
+            } catch (const ClosedQueue&) {}
+        }
+    }
 };
 
 #endif

@@ -17,12 +17,13 @@ public:
 
     const std::string& getName() const;
 
-    const std::unordered_map<ItemType, item_t> getCatalog() const;
+    const std::unordered_map<ItemType, item_t>& getCatalog() const;
 
     int sellProduct(const ItemType& product, uint16_t balance, uint8_t ammount) const;
 
     bool buyProduct(const ItemType& product) const;
 
+    item_t itemFor(const ItemType type, const uint16_t amount) const;
     std::set<std::string> onClick() const;
 
 private:

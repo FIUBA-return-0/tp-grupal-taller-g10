@@ -7,11 +7,14 @@
 #include "common/requests/create_request.h"
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
+#include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
+#include "common/requests/water_plant_request.h"
 
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
 
@@ -43,3 +46,9 @@ void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlea
 }
 
 void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(request); }
+
+void PartyVisitor::visit(const PlantSeedRequest& request) { party.plantSeed(request); }
+
+void PartyVisitor::visit(const WaterPlantRequest& request) { party.waterPlant(request); }
+
+void PartyVisitor::visit(const HarvestCropRequest& request) { party.harvestCrop(request); }

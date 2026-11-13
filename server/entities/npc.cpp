@@ -11,7 +11,7 @@ NPCType NonPlayableCharacter::getType() const { return type; }
 
 const std::string& NonPlayableCharacter::getName() const { return attributes.name; }
 
-const std::unordered_map<ItemType, item_t> NonPlayableCharacter::getCatalog() const {
+const std::unordered_map<ItemType, item_t>& NonPlayableCharacter::getCatalog() const {
     return attributes.catalog.getItems();
 }
 
@@ -49,4 +49,20 @@ bool NonPlayableCharacter::hasCommand(const std::string& command) const {
     return std::ranges::any_of(attributes.commands, [&](const std::string& c) {
         return c == command || c.starts_with(prefix);
     });
+}
+
+item_t NonPlayableCharacter::itemFor(const ItemType type, const uint16_t amount) const {
+    if (amount == 0) {
+        throw std::invalid_argument("amount must be greater than 0");
+    }
+    const auto items = getCatalog();
+    const auto it = items.find(type);
+    if (it == items.end()) {
+        throw std::invalid_argument(attributes.name + " no vende ese producto");
+    }
+    item_t result = it->second;
+    result.quantity = amount;
+    result.buy_price = std::nullopt;
+    result.sell_price = std::nullopt;
+    return result;
 }

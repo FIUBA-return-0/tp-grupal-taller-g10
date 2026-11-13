@@ -29,7 +29,9 @@ private:                                     // contamos minutos 86400 en el dia
 
 public:
     explicit TimeOfDay(uint8_t day_speed);
-    void updateTick();
+    bool updateTick();
+    void nextDay();
+    void recalculate();
     daytime_t getCurrentTime() const;
 };
 

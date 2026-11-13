@@ -6,7 +6,7 @@
 FertilizeEarthRequest::FertilizeEarthRequest(int16_t x, int16_t y): x(x), y(y) {}
 
 std::vector<char> FertilizeEarthRequest::parse() {
-    auto buff = BufferConstructor(2);
+    auto buff = BufferConstructor(5);
     buff.writeByte(Opcode::FERTILIZE_EARTH);
     buff.writeInt16(x);
     buff.writeInt16(y);

@@ -18,7 +18,6 @@ public:
 
     FertilizeEarthRequest(int16_t x, int16_t y);
     std::vector<char> parse() override;
-    const std::string& getUsername() const;
     static std::shared_ptr<FertilizeEarthRequest> fromProtocol(Protocol& protocol);
     void accept(RequestVisitor& visitor) const override;
 };

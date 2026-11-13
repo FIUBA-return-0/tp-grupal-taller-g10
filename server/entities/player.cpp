@@ -70,3 +70,52 @@ void Player::updateGold(uint16_t amount) { gold += amount; }
 uint16_t Player::getGold() { return gold; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
+
+void Player::consumeItem(uint8_t slot) {
+    item_t& item = hotbar[slot];
+    --*item.quantity;
+    if (*item.quantity == 0) {
+        item = item_t{};
+    }
+}
+
+item_t* Player::getSelected() {
+    item_t& item = hotbar[selected_slot];
+
+    if (!item.quantity.has_value() || *item.quantity == 0) {
+        return nullptr;
+    }
+
+    return &item;
+}
+
+void Player::addItem(const item_t& item) {
+    if (getSelected()) {
+        throw std::invalid_argument("can't pick up an item");
+    }
+    hotbar[selected_slot] = item;
+}
+
+void Player::setSleeping(const bool value) { sleeping = value; }
+bool Player::isSleeping() const { return sleeping; }
+
+void Player::pickUp(const Harvest& harvest) {
+    item_t item{};
+    item.type = harvest.getType();
+    item.category = ItemCategory::Crop;
+    item.quality = harvest.getQuality();
+    item.quantity = harvest.getAmount();
+    receive(item);
+}
+
+void Player::receive(const item_t& item) {
+    item_t* selected = getSelected();
+    if (selected == nullptr) {
+        hotbar[selected_slot] = item;
+        return;
+    }
+    if (selected->type != item.type || *selected->quantity + *item.quantity > MAX_STACK) {
+        throw std::invalid_argument("selected slot can't hold that item");
+    }
+    *selected->quantity += *item.quantity;
+}

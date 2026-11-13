@@ -1,14 +1,28 @@
 #include "time_of_day.h"
 
+#include <algorithm>
 #include <tuple>
 
 #include "common/types_temp.h"
 
 TimeOfDay::TimeOfDay(const uint8_t day_speed): speed(day_speed) {}
 
-void TimeOfDay::updateTick() {
-    total_ticks += speed;  // suma siempre el valor que le mande ( que va a depender del toml )
+bool TimeOfDay::updateTick() {
+    const auto previous_day = day;
 
+    total_ticks += speed;  // suma siempre el valor que le mande ( que va a depender del toml )
+    recalculate();
+
+    return day != previous_day;
+}
+
+void TimeOfDay::nextDay() {
+    total_ticks = static_cast<decltype(total_ticks)>(day) * CYCLE_LIMIT_MIN * TICKS_PER_GAME_MIN;
+    recalculate();
+}
+
+// private
+void TimeOfDay::recalculate() {
     // minutos totales desde el principio del juego
     const auto total_time = total_ticks / TICKS_PER_GAME_MIN;
 

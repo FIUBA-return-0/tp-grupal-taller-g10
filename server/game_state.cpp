@@ -9,8 +9,13 @@
 #include <string>
 #include <utility>
 
+#include "common/requests/fertilize_earth_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/move_request.h"
+#include "common/requests/plant_seed_request.h"
+#include "common/requests/water_plant_request.h"
 #include "common/responses/game_state_response.h"
+#include "common/types_temp.h"
 #include "utils/configuration.h"
 #include "utils/enemy_factory.h"
 GameState::GameState(const uint8_t game_speed): time(game_speed) {}
@@ -35,11 +40,47 @@ void GameState::setMap(const std::vector<scenario>& maps) {
     }
 }
 
-void GameState::updateTime() { time.updateTick(); }
-
-void GameState::update() {
-    time.updateTick();
+DayChanges GameState::update() {
     updateEnemies();
+    if (time.updateTick()) {
+        return updateDay();
+    }
+    return {};
+}
+
+DayChanges GameState::updateDay() {
+    for (auto& player: players | std::views::values) {
+        player.setSleeping(false);
+    }
+    return updateCrops();
+}
+
+DayChanges GameState::updateCrops() {
+    DayChanges changes;
+    for (auto& [pos, crop]: crops) {
+        if (crop.getAttributes().times_watered > 0) {
+            changes.dried.push_back(pos);
+        }
+        crop.update();
+
+        const ItemType seed = crop.getAttributes().type;
+        if (crop.justBecameReady()) {
+            changes.grown.push_back({pos, seed, 2});
+        } else if (crop.isHalfGrown()) {
+            changes.grown.push_back({pos, seed, 1});
+        }
+    }
+    return changes;
+}
+
+bool GameState::allPlayersSleeping() const {
+    return !players.empty() && std::ranges::all_of(players | std::views::values,
+                                                   [](const Player& p) { return p.isSleeping(); });
+}
+
+void GameState::removePlayer(const std::string& username) {
+    players.erase(username);
+    public_player_info.erase(username);
 }
 
 void GameState::updatePlayerStatus() {
@@ -116,4 +157,52 @@ position_t GameState::move(const MoveRequest& movereq) {
     const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
     public_player_info[movereq.getUsername()] = pos;
     return pos;
+}
+
+void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
+    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
+    position_t pos = position_t{fertilizereq.x, fertilizereq.y};
+    farm.fertilize(pos);
+}
+
+void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
+    Player& player = getPlayer(plantreq.username);
+
+    const item_t* selected = player.getSelected();
+    if (selected == nullptr || selected->type != plantreq.seed) {
+        throw std::invalid_argument("selected slot does not hold that seed");
+    }
+    if (crops.contains(plantreq.pos)) {
+        throw std::invalid_argument("there is already a crop here");
+    }
+
+    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
+    farm.plant(plantreq.pos);
+
+    crops.emplace(plantreq.pos, std::move(crop));
+    player.consumeItem(player.selected_slot);
+}
+
+void GameState::water(const WaterPlantRequest& waterreq) {
+    const auto it = crops.find(waterreq.pos);
+    if (it == crops.end()) {
+        throw std::invalid_argument("nothing to water here");
+    }
+    auto& crop = it->second;
+    crop.water();
+}
+
+void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
+    const auto it = crops.find(harvestreq.pos);
+    if (it == crops.end()) {
+        throw std::invalid_argument("no crop at that position");
+    }
+    if (!it->second.isReady()) {
+        throw std::invalid_argument("crop is not ready to harvest");
+    }
+
+    player.pickUp(it->second.harvest());
+
+    crops.erase(it);
+    map[static_cast<uint8_t>(ScenarioType::FARM)].harvest(harvestreq.pos);
 }

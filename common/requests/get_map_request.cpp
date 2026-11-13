@@ -10,8 +10,9 @@ GetMapRequest::GetMapRequest(uint8_t map_requested, const std::string& username)
 void GetMapRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
 
 std::vector<char> GetMapRequest::parse() {
-    auto buff = BufferConstructor(2);
+    auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::GET_MAP);
+    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(map_requested));
     return buff.getBuffer();

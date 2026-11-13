@@ -18,7 +18,12 @@ enum Opcode {
     BUY_ITEM,
     FERTILIZE_EARTH,
     QUIT_PARTY,
-    NEW_PLAYER
+    NEW_PLAYER,
+    NEW_TILE,
+    PLANT_SEED,
+    CROP_CHANGE,
+    WATER_PLANT,
+    HARVEST_CROP
 };
 
 #endif
