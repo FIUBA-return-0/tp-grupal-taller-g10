@@ -116,17 +116,48 @@ void Player::pickUp(const Harvest& harvest) {
     item.category = ItemCategory::Crop;
     item.quality = harvest.getQuality();
     item.quantity = harvest.getAmount();
+    item.buy_price = harvest.getFinalPrice();
+    item.sell_price = std::nullopt;
+
     receive(item);
 }
 
 void Player::receive(const item_t& item) {
+    if (!item.quantity.has_value() || *item.quantity == 0 || *item.quantity > MAX_STACK) {
+        throw std::invalid_argument("invalid item quantity");
+    }
+
     item_t* selected = getSelected();
+
     if (selected == nullptr) {
         hotbar[selected_slot] = item;
         return;
     }
-    if (selected->type != item.type || *selected->quantity + *item.quantity > MAX_STACK) {
+
+    if (selected->type != item.type || selected->quality != item.quality ||
+        selected->buy_price != item.buy_price || selected->sell_price != item.sell_price ||
+        *selected->quantity + *item.quantity > MAX_STACK) {
         throw std::invalid_argument("selected slot can't hold that item");
     }
+
     *selected->quantity += *item.quantity;
+}
+
+
+void Player::sellSelected(ItemType type, uint8_t amount) {
+    item_t* selected = getSelected();
+
+    if (!selected || selected->type != type) {
+        throw std::invalid_argument("Selected item doesn't match requested item");
+    }
+
+    if (amount == 0 || *selected->quantity < amount) {
+        throw std::invalid_argument("Not enough items to sell");
+    }
+
+    *selected->quantity -= amount;
+
+    if (*selected->quantity == 0) {
+        hotbar[selected_slot] = item_t{};
+    }
 }

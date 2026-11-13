@@ -422,17 +422,30 @@ void Party::sellItem(const SellItemRequest& request) {
             throw std::invalid_argument("NPC doesn't buy this item");
         }
 
-        const auto& catalog = npc.getCatalog();
-        const auto it = catalog.find(request.item);
+        item_t* selected = player.getSelected();
 
-        const int price = *it->second.buy_price * request.amount;
+        if (!selected || selected->type != request.item) {
+            throw std::invalid_argument("Item is not selected");
+        }
 
-        if (player.getGold() + price > UINT16_MAX) {
+        if (!selected->quantity.has_value() || *selected->quantity < request.amount) {
+            throw std::invalid_argument("Not enough items");
+        }
+
+        if (!selected->buy_price.has_value()) {
+            throw std::invalid_argument("Item has no selling price");
+        }
+
+        const uint32_t price = static_cast<uint32_t>(*selected->buy_price) * request.amount;
+
+        const uint32_t new_balance = player.getGold() + price;
+
+        if (new_balance > UINT16_MAX) {
             throw std::overflow_error("Gold limit exceeded");
         }
 
-        player.remove(request.item, request.amount);
-        player.setGold(player.getGold() + price);
+        player.sellSelected(request.item, request.amount);
+        player.setGold(static_cast<uint16_t>(new_balance));
 
         reply(0, "Successful transaction!");
     } catch (const std::exception& e) {

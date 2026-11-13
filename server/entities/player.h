@@ -36,6 +36,7 @@ public:
     bool isSleeping() const;
     void pickUp(const Harvest& harvest);
     void receive(const item_t& item);
+    void sellSelected(ItemType type, uint8_t amount);
 
 private:
     static constexpr uint16_t MAX_STACK = 50;
