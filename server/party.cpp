@@ -56,7 +56,6 @@ Party::~Party() = default;
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
-    int frames_since_call = 0;
     while (should_keep_running()) {
         {
             std::lock_guard<std::mutex> guard(mtx);
@@ -78,10 +77,6 @@ void Party::run() {
             }
 
             const auto current_state = game_state.getGameState();
-            if (++frames_since_call >= 210) {
-                frames_since_call = 0;
-                game_state.updatePlayerStatus();
-            }
 
             bool player_removed = false;
             for (auto it = senders.begin(); it != senders.end();) {

@@ -3,7 +3,8 @@
 Configuration* Configuration::instance = nullptr;
 std::mutex Configuration::lock;
 
-Configuration::Configuration(): config_file("config.toml"), parser(config_file) {}
+Configuration::Configuration():
+        config_file("config.toml"), parser(config_file), game_config(parser.parseGameConfig()) {}
 
 
 Configuration* Configuration::getInstance() {
@@ -14,4 +15,4 @@ Configuration* Configuration::getInstance() {
     return instance;
 }
 
-GameConfig Configuration::getGameConfig() { return parser.parseGameConfig(); }
+const GameConfig& Configuration::getGameConfig() const { return game_config; }

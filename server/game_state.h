@@ -35,7 +35,6 @@ class GameState {
 
 public:
     void updateEnemies();
-    void updatePlayerStatus();  // de momento en public
     std::vector<Map> map;
     map_t getMapInfo(ScenarioType requested);
     void setMap(const std::vector<scenario>& maps);

@@ -43,14 +43,21 @@ void GameState::setMap(const std::vector<scenario>& maps) {
 DayChanges GameState::update() {
     updateEnemies();
     if (time.updateTick()) {
+        for (auto& player: players | std::views::values) {
+            player.recoverForNewDay();
+        }
+        return updateCrops();
+    }
+    if (allPlayersSleeping()) {
         return updateDay();
     }
     return {};
 }
 
 DayChanges GameState::updateDay() {
+    time.nextDay();
     for (auto& player: players | std::views::values) {
-        player.setSleeping(false);
+        player.recoverForNewDay();
     }
     return updateCrops();
 }
@@ -74,22 +81,15 @@ DayChanges GameState::updateCrops() {
 }
 
 bool GameState::allPlayersSleeping() const {
-    return !players.empty() && std::ranges::all_of(players | std::views::values,
-                                                   [](const Player& p) { return p.isSleeping(); });
+    return !players.empty() &&
+           std::ranges::all_of(players | std::views::values, [](const Player& p) {
+               return p.isSleeping() || p.getState() == PlayerState::FAINTED;
+           });
 }
 
 void GameState::removePlayer(const std::string& username) {
     players.erase(username);
     public_player_info.erase(username);
-}
-
-void GameState::updatePlayerStatus() {
-    // de momento agrego que cada 5 minutos in game le saque 10 de energia.
-    for (auto& p: players | std::views::values) {
-        if (p.getState() == PlayerState::ALIVE) {
-            p.setEnergy(-10);
-        }
-    }
 }
 
 void GameState::updateEnemies() {
@@ -153,8 +153,13 @@ void GameState::addPlayer(const std::string& username) {
 
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
+    const auto previous = p.position;
     const uint8_t current_map = p.getCurrentMap();
+    // me resta un valor por cambiar de posicion -> viene del toml.
     const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
+    if (pos.x != previous.x || pos.y != previous.y) {
+        p.setEnergy(-Configuration::getInstance()->getGameConfig().player_config.move_energy_cost);
+    }
     public_player_info[movereq.getUsername()] = pos;
     return pos;
 }
@@ -181,6 +186,8 @@ void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
 
     crops.emplace(plantreq.pos, std::move(crop));
     player.consumeItem(player.selected_slot);
+    player.setEnergy(
+            -Configuration::getInstance()->getGameConfig().player_config.plant_energy_cost);
 }
 
 void GameState::water(const WaterPlantRequest& waterreq) {
@@ -203,6 +210,8 @@ void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
 
     player.pickUp(it->second.harvest());
 
+    player.setEnergy(
+            -Configuration::getInstance()->getGameConfig().player_config.harvest_energy_cost);
     crops.erase(it);
     map[static_cast<uint8_t>(ScenarioType::FARM)].harvest(harvestreq.pos);
 }

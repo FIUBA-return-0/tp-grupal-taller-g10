@@ -8,6 +8,12 @@ initial_kit_categories = {"pickaxe" = "Tool", "watering pot" = "Tool", "shovel" 
 default_energy = 100
 default_hp = 100
 weapon_damage = 10
+move_energy_cost = 1
+damage_energy_cost = 5
+fertilize_energy_cost = 3
+plant_energy_cost = 2
+water_energy_cost = 2
+harvest_energy_cost = 3
 
 [global_config.enemies]
 enemies = ["skeleton", "orc", "vampire", "skull"]
