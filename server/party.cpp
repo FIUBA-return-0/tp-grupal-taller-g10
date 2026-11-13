@@ -234,29 +234,26 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
 }
 
 void Party::buyItem(const BuyItemRequest& request) {
-    auto npc_it = npcs.find(request.npc);
-    if (npc_it == npcs.end()) {
-        throw std::invalid_argument("Ese NPC no existe");
-    }
-    auto it = senders.find(request.username);
-    if (it == senders.end()) {
-        throw std::invalid_argument("Player Not Found");
-    }
+    auto& queue = senders.at(request.username);
+    auto& npc = npcs.at(request.npc);
     auto& player = game_state.getPlayer(request.username);
-    uint16_t new_balance;
+
+    const auto reply = [&](const uint8_t code, const std::string& msg) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::BUY_ITEM, code, msg), queue);
+    };
 
     try {
-        new_balance = npc_it->second.sellProduct(request.item, player.getGold(), request.amount);
-    } catch (const std::exception& e /*TODO excepción adecuada*/) {
-        auto fail_res = std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what());
-        sendToPlayer(fail_res, it->second);
-        return;
+        const item_t bought = npc.itemFor(request.item, request.amount);
+        if (bought.category == ItemCategory::Animal) {
+            throw std::invalid_argument("animals don't go to the hotbar");
+        }
+        const auto new_balance = npc.sellProduct(request.item, player.getGold(), request.amount);
+        player.receive(bought);
+        player.setGold(new_balance);
+        reply(0, "Succesful transaction!");
+    } catch (const std::exception& e) {
+        reply(1, e.what());
     }
-
-    player.setGold(new_balance);
-    auto success_res =
-            std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Succesful transaction!");
-    sendToPlayer(success_res, it->second);
 }
 
 void Party::quitParty(const QuitPartyRequest& request) {

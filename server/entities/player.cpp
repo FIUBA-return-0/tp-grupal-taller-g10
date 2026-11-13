@@ -100,24 +100,22 @@ void Player::setSleeping(const bool value) { sleeping = value; }
 bool Player::isSleeping() const { return sleeping; }
 
 void Player::pickUp(const Harvest& harvest) {
-    constexpr uint16_t MAX_STACK = 50;
+    item_t item{};
+    item.type = harvest.getType();
+    item.category = ItemCategory::Crop;
+    item.quality = harvest.getQuality();
+    item.quantity = harvest.getAmount();
+    receive(item);
+}
 
+void Player::receive(const item_t& item) {
     item_t* selected = getSelected();
     if (selected == nullptr) {
-        item_t item{};
-        item.type = harvest.getType();
-        item.category = ItemCategory::Crop;
-        item.quality = harvest.getQuality();
-        item.quantity = harvest.getAmount();
-        addItem(item);
+        hotbar[selected_slot] = item;
         return;
     }
-
-    if (selected->type != harvest.getType()) {
-        throw std::invalid_argument("can't pick the crop up");
+    if (selected->type != item.type || *selected->quantity + *item.quantity > MAX_STACK) {
+        throw std::invalid_argument("selected slot can't hold that item");
     }
-    if (*selected->quantity + harvest.getAmount() > MAX_STACK) {
-        throw std::invalid_argument("not enough room in the slot");
-    }
-    *selected->quantity += harvest.getAmount();
+    *selected->quantity += *item.quantity;
 }

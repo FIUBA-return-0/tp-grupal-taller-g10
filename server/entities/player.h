@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "../../common/types_temp.h"
-#include "farm/harvest.h"
+#include "../farm/harvest.h"
 
 
 class PlayerStatusResponse;
@@ -33,8 +33,10 @@ public:
     void setSleeping(bool value);
     bool isSleeping() const;
     void pickUp(const Harvest& harvest);
+    void receive(const item_t& item);
 
 private:
+    static constexpr uint16_t MAX_STACK = 50;
     ScenarioType current_map;
     void setState(PlayerState new_state);
     PlayerState status;
