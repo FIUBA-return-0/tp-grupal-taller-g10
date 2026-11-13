@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <stdexcept>
 #include <utility>
 
 #include "common/utils/buffer_constructor.h"
@@ -72,7 +73,7 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
 
 void Map::fertilize(const position_t& pos) {
     if (!can_fertilize(pos)) {
-        return;
+        throw std::invalid_argument("can't plant there");
     }
     cells[pos.y][pos.x].can_be_planted = true;
     cells[pos.y][pos.x].can_be_fertilized = false;
@@ -84,7 +85,6 @@ void Map::plant(const position_t& pos, ItemType seed) {
     }
     /*TODO: meterlo en la segunda matriz*/
     cells[pos.y][pos.x].can_be_planted = false;
-    std::cout << static_cast<uint8_t>(seed) << std::endl;
 }
 
 // cppcheck-suppress-end useStlAlgorithm

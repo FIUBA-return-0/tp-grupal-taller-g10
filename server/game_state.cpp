@@ -127,7 +127,10 @@ void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
     farm.fertilize(pos);
 }
 
-void GameState::plant(const PlantSeedRequest& plantreq) {
-    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    farm.plant(plantreq.pos, plantreq.seed);
+void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
+    try {
+        Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
+        farm.plant(plantreq.pos, plantreq.seed);
+    } catch (const std::invalid_argument&) {}
+    crops.try_emplace(plantreq.pos, crop);
 }

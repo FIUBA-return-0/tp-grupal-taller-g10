@@ -20,7 +20,8 @@ enum Opcode {
     QUIT_PARTY,
     NEW_PLAYER,
     NEW_TILE,
-    PLANT_SEED
+    PLANT_SEED,
+    CROP_CHANGE
 };
 
 #endif

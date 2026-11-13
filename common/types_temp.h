@@ -11,12 +11,26 @@
 
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
 using TileId = uint16_t;
+#include <cstddef>
+#include <functional>
+
 struct position_t {
     int x;
     int y;
 
     position_t operator+(const position_t& other) const {
         return position_t{this->x + other.x, this->y + other.y};
+    }
+
+    bool operator==(const position_t& other) const { return x == other.x && y == other.y; }
+};
+
+template <>
+struct std::hash<position_t> {
+    size_t operator()(const position_t& p) const noexcept {
+        const size_t h1 = std::hash<int>{}(p.x);
+        const size_t h2 = std::hash<int>{}(p.y);
+        return h1 ^ (h2 + 0x9e3779b97f4a7c15ULL + (h1 << 6) + (h1 >> 2));
     }
 };
 
