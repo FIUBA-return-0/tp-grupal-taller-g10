@@ -12,6 +12,7 @@
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/plant_seed_request.h"
+#include "common/requests/water_plant_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
 #include "utils/configuration.h"
@@ -128,9 +129,16 @@ void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
 }
 
 void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
-    try {
-        Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-        farm.plant(plantreq.pos, plantreq.seed);
-    } catch (const std::invalid_argument&) {}
+    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
+    farm.plant(plantreq.pos);
     crops.try_emplace(plantreq.pos, crop);
+}
+
+void GameState::water(const WaterPlantRequest& waterreq) {
+    const auto it = crops.find(waterreq.pos);
+    if (it == crops.end()) {
+        throw std::invalid_argument("nothing to water here");
+    }
+    auto& crop = it->second;
+    crop.water();
 }

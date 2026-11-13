@@ -13,6 +13,7 @@
 #include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
+#include "common/requests/water_plant_request.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
@@ -269,22 +270,41 @@ void Party::selectSlot(const SelectSlotRequest& request) {
 }
 
 void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
-    game_state.fertilize(request);
+    try {
+        game_state.fertilize(request);
+    } catch (const std::invalid_argument&) {
+        return;
+    }
     position_t pos = position_t{request.x, request.y};
     for (auto& [username, sender_queue]: senders) {
-        sender_queue->push(std::make_shared<NewTileResponse>(pos, 1));
+        sender_queue->push(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
     }
 }
 
 void Party::plantSeed(const PlantSeedRequest& request) {
-    game_state.plant(request, makeCropFromSeed(request.seed));
+    try {
+        game_state.plant(request, makeCropFromSeed(request.seed).value());
+    } catch (const std::invalid_argument&) {
+        return;
+    }
     Player& player = game_state.getPlayer(request.username);
     player.consumeItem(player.selected_slot);
     for (auto& [username, sender_queue]: senders) {
-        sender_queue->push(std::make_shared<NewTileResponse>(request.pos, 1));
-        sender_queue->push(std::make_shared<CropChangeResponse>(request.pos, request.seed, 0))
+        sender_queue->push(std::make_shared<CropChangeResponse>(request.pos, request.seed, 0));
     }
 }
+
+void Party::waterPlant(const WaterPlantRequest& request) {
+    try {
+        game_state.water(request);
+    } catch (const std::invalid_argument&) {
+        return;
+    }
+    for (auto& [username, sender_queue]: senders) {
+        sender_queue->push(std::make_shared<NewTileResponse>(request.pos, TileId::WATERED_EARTH));
+    }
+}
+
 
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);

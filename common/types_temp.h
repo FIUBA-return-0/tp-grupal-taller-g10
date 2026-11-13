@@ -10,9 +10,16 @@
 #include "common/item_type.h"
 
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
-using TileId = uint16_t;
 #include <cstddef>
 #include <functional>
+
+enum TileId : uint16_t {
+    GRASS = 0,
+    FERTILIZED_EARTH,
+    WATERED_EARTH
+
+};
+
 
 struct position_t {
     int x;
@@ -73,11 +80,10 @@ struct TileDefinition {
     bool is_collisionable;
 };
 
-inline const std::unordered_map<TileId, TileDefinition> tiles = {{0, {false, true, false}},
-                                                                 {1, {true, false, false}},
-                                                                 {2, {false, false, true}},
-                                                                 {3, {false, false, true}},
-                                                                 {4, {false, false, false}}};
+inline const std::unordered_map<TileId, TileDefinition> tiles = {
+        {GRASS, {false, true, false}},
+        {FERTILIZED_EARTH, {true, false, false}},
+        {WATERED_EARTH, {false, false, false}}};
 
 enum class ScenarioType : uint8_t { FARM, DUNGEON, CENTER };
 

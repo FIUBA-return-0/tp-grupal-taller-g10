@@ -14,9 +14,9 @@
 
 class PlantSeedRequest: public IParseable, public IRequest {
 public:
+    std::string username;
     position_t pos;
     ItemType seed;
-    std::string username;
 
     PlantSeedRequest(std::string& username, position_t pos, ItemType seed);
     std::vector<char> parse() override;

@@ -70,6 +70,7 @@ public:
     void getNPCCatalog(const GetCatalogRequest& request);
     void buyItem(const BuyItemRequest& request);
     void plantSeed(const PlantSeedRequest& request);
+    void waterPlant(const WaterPlantRequest& request);
 
     ~Party() override;
     void run() override;

@@ -30,7 +30,7 @@ public:
     virtual void visit(const GetMapResponse&) {}
     virtual void visit(const PartyResponse&) {}
     virtual void visit(const NewTileResponse&) {}
-    virtual void visit(const CropChangeResponse) {}
+    virtual void visit(const CropChangeResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
 

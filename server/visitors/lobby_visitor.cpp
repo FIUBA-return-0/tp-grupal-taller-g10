@@ -15,6 +15,7 @@
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
+#include "common/requests/water_plant_request.h"
 #include "common/responses/status_response.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
@@ -83,4 +84,8 @@ void LobbyVisitor::visit(const QuitPartyRequest&) {
 
 void LobbyVisitor::visit(const PlantSeedRequest&) {
     throw std::runtime_error("can't plant a seed");
+}
+
+void LobbyVisitor::visit(const WaterPlantRequest&) {
+    throw std::runtime_error("can't water the plant");
 }

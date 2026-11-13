@@ -73,15 +73,15 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
 
 void Map::fertilize(const position_t& pos) {
     if (!can_fertilize(pos)) {
-        throw std::invalid_argument("can't plant there");
+        throw std::invalid_argument("can't fertilize here");
     }
     cells[pos.y][pos.x].can_be_planted = true;
     cells[pos.y][pos.x].can_be_fertilized = false;
 }
 
-void Map::plant(const position_t& pos, ItemType seed) {
+void Map::plant(const position_t& pos) {
     if (!can_plant(pos)) {
-        return;
+        throw std::invalid_argument("can't plant here");
     }
     /*TODO: meterlo en la segunda matriz*/
     cells[pos.y][pos.x].can_be_planted = false;

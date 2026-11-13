@@ -13,6 +13,7 @@
 #include "common/requests/open_chat_request.h"
 #include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
+#include "common/requests/water_plant_request.h"
 
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
 
@@ -45,6 +46,8 @@ void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlea
 
 void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(request); }
 
-void PartyVisitor::visit(const PlantSeedRequest& request) {
+void PartyVisitor::visit(const PlantSeedRequest& request) { party.plantSeed(request); }
+
+void PartyVisitor::visit(const WaterPlantRequest& request) {
     std::cout << request.pos.x << std::endl;
 }

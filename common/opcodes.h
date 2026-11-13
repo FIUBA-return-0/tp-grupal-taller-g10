@@ -21,7 +21,8 @@ enum Opcode {
     NEW_PLAYER,
     NEW_TILE,
     PLANT_SEED,
-    CROP_CHANGE
+    CROP_CHANGE,
+    WATER_PLANT
 };
 
 #endif
