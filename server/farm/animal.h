@@ -11,6 +11,7 @@ public:
     virtual std::optional<item_t> onClick() = 0;
     virtual void update() = 0;
     explicit Animal(const AnimalConfig& attributes);
+    ItemType getType() const;
 
 protected:
     AnimalConfig attributes;

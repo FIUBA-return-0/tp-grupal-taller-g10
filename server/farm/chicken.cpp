@@ -4,7 +4,7 @@ Chicken::Chicken(const AnimalConfig& attributes): Animal(attributes), stacked_it
 
 std::optional<item_t> Chicken::onClick() {
     if (days_since_produced >= attributes.days_per_product) {
-        auto res = item_t{ItemCategory::AnimalProducts, ItemType::EGG,
+        auto res = item_t{ItemCategory::AnimalProducts, attributes.product_type,
                           days_since_produced,          ItemQuality::BASE,
                           attributes.product_price,     std::nullopt};
         days_since_produced = 0;

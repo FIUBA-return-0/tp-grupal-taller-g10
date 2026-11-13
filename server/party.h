@@ -78,6 +78,10 @@ public:
     void waterPlant(const WaterPlantRequest& request);
     void harvestCrop(const HarvestCropRequest& request);
     void goToSleep(const std::string& username);
+    void processBuy(const BuyItemRequest& request);
+    void processSell(const SellItemRequest& request);
+    void sellAnimal(const SellItemRequest& request);
+    void sellInventoryItem(const SellItemRequest& request);
 
 
     ~Party() override;

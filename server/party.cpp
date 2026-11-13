@@ -246,33 +246,6 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
     } catch (const ClosedQueue&) {}
 }
 
-void Party::buyItem(const BuyItemRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    auto& queue = senders.at(request.username);
-    auto& npc = npcs.at(request.npc);
-    auto& player = game_state.getPlayer(request.username);
-
-    const auto reply = [&](const uint8_t code, const std::string& msg) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::BUY_ITEM, code, msg), queue);
-    };
-
-    try {
-        const item_t bought = npc.itemFor(request.item, request.amount);
-        if (bought.category == ItemCategory::Animal) {
-            /*TODO: lo voy a llevar a la granja :)*/
-            throw std::invalid_argument("animals don't go to the hotbar");
-        }
-        const auto new_balance = npc.sellProduct(request.item, player.getGold(), request.amount);
-        player.receive(bought);
-        player.setGold(new_balance);
-        reply(0, "Succesful transaction!");
-    } catch (const std::exception& e) {
-        reply(1, e.what());
-    }
-}
-
 void Party::quitParty(const QuitPartyRequest& request) {
     const auto it = senders.find(request.username);
     if (it == senders.end()) {
@@ -399,6 +372,97 @@ void Party::broadcastDayChanges(const DayChanges& changes) {
     }
 }
 
+void Party::processBuy(const BuyItemRequest& request) {
+    auto& npc = npcs.at(request.npc);
+    auto& player = game_state.getPlayer(request.username);
+
+    const item_t bought = npc.itemFor(request.item, request.amount);
+    const int balance = npc.sellProduct(request.item, player.getGold(), request.amount);
+
+    if (bought.category == ItemCategory::Animal) {
+        game_state.addAnimals(request.item, request.amount);
+    } else {
+        player.receive(bought);
+    }
+
+    player.setGold(static_cast<uint16_t>(balance));
+}
+
+void Party::buyItem(const BuyItemRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+
+    auto& queue = senders.at(request.username);
+
+    try {
+        processBuy(request);
+        sendToPlayer(
+                std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Successful transaction!"),
+                queue);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what()), queue);
+    }
+}
+
+void Party::processSell(const SellItemRequest& request) {
+    if (request.amount == 0) {
+        throw std::invalid_argument("Invalid amount");
+    }
+
+    const auto& npc = npcs.at(request.npc);
+
+    if (!npc.buyProduct(request.item)) {
+        throw std::invalid_argument("NPC doesn't buy this item");
+    }
+
+    const auto& item = npc.getCatalog().at(request.item);
+
+    if (item.category == ItemCategory::Animal) {
+        sellAnimal(request);
+    } else {
+        sellInventoryItem(request);
+    }
+}
+
+void Party::sellAnimal(const SellItemRequest& request) {
+    auto& player = game_state.getPlayer(request.username);
+    auto& npc = npcs.at(request.npc);
+
+    const uint32_t price =
+            static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *
+            request.amount;
+
+    const uint32_t balance = player.getGold() + price;
+
+    if (balance > UINT16_MAX) {
+        throw std::overflow_error("Gold limit exceeded");
+    }
+
+    game_state.removeAnimals(request.item, request.amount);
+    player.setGold(static_cast<uint16_t>(balance));
+}
+
+void Party::sellInventoryItem(const SellItemRequest& request) {
+    auto& player = game_state.getPlayer(request.username);
+    item_t* selected = player.getSelected();
+
+    if (!selected || selected->type != request.item || !selected->quantity ||
+        *selected->quantity < request.amount || !selected->buy_price || *selected->buy_price == 0) {
+        throw std::invalid_argument("Invalid item or amount");
+    }
+
+    const uint32_t price = static_cast<uint32_t>(*selected->buy_price) * request.amount;
+
+    const uint32_t balance = player.getGold() + price;
+
+    if (balance > UINT16_MAX) {
+        throw std::overflow_error("Gold limit exceeded");
+    }
+
+    player.sellSelected(request.item, request.amount);
+    player.setGold(static_cast<uint16_t>(balance));
+}
 
 void Party::sellItem(const SellItemRequest& request) {
     if (!canAct(request.username)) {
@@ -406,49 +470,13 @@ void Party::sellItem(const SellItemRequest& request) {
     }
 
     auto& queue = senders.at(request.username);
-    auto& npc = npcs.at(request.npc);
-    auto& player = game_state.getPlayer(request.username);
-
-    const auto reply = [&](const uint8_t code, const std::string& msg) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, code, msg), queue);
-    };
 
     try {
-        if (request.amount == 0) {
-            throw std::invalid_argument("Amount must be greater than zero");
-        }
-
-        if (!npc.buyProduct(request.item)) {
-            throw std::invalid_argument("NPC doesn't buy this item");
-        }
-
-        item_t* selected = player.getSelected();
-
-        if (!selected || selected->type != request.item) {
-            throw std::invalid_argument("Item is not selected");
-        }
-
-        if (!selected->quantity.has_value() || *selected->quantity < request.amount) {
-            throw std::invalid_argument("Not enough items");
-        }
-
-        if (!selected->buy_price.has_value()) {
-            throw std::invalid_argument("Item has no selling price");
-        }
-
-        const uint32_t price = static_cast<uint32_t>(*selected->buy_price) * request.amount;
-
-        const uint32_t new_balance = player.getGold() + price;
-
-        if (new_balance > UINT16_MAX) {
-            throw std::overflow_error("Gold limit exceeded");
-        }
-
-        player.sellSelected(request.item, request.amount);
-        player.setGold(static_cast<uint16_t>(new_balance));
-
-        reply(0, "Successful transaction!");
+        processSell(request);
+        sendToPlayer(
+                std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 0, "Successful transaction!"),
+                queue);
     } catch (const std::exception& e) {
-        reply(1, e.what());
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 1, e.what()), queue);
     }
 }

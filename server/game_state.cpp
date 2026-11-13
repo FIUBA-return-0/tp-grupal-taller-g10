@@ -18,8 +18,16 @@
 #include "common/types_temp.h"
 #include "utils/configuration.h"
 #include "utils/enemy_factory.h"
+
+#include "chicken.h"
+#include "cow.h"
 GameState::GameState(const uint8_t game_speed, const GameConfig& config):
-        time(game_speed), config(config) {}
+        time(game_speed),
+        config(config),
+        animal_configs(config.animals),
+        next_animal_id(0),
+        cows_amount(0),
+        chickens_amount(0) {}
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -212,4 +220,87 @@ void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
     player.setEnergy(-config.player_config.harvest_energy_cost);
     crops.erase(it);
     map[static_cast<uint8_t>(ScenarioType::FARM)].harvest(harvestreq.pos);
+}
+
+std::shared_ptr<Animal> GameState::createAnimal(ItemType type) const {
+    if (type == ItemType::COW) {
+        return std::make_shared<Cow>(config);
+    }
+
+    if (type == ItemType::CHICKEN) {
+        return std::make_shared<Chicken>(config);
+    }
+
+    throw std::invalid_argument("Invalid animal type");
+}
+
+uint8_t& GameState::animalCount(ItemType type) {
+    if (type == ItemType::COW) {
+        return cows_amount;
+    }
+
+    if (type == ItemType::CHICKEN) {
+        return chickens_amount;
+    }
+
+    throw std::invalid_argument("Invalid animal type");
+}
+
+void GameState::addAnimals(ItemType type, uint8_t amount) {
+    auto& count = animalCount(type);
+    const auto& animal_config = animal_configs.at(type);
+
+    if (amount == 0 || static_cast<unsigned>(count) + amount > animal_config.max_per_farm) {
+        throw std::invalid_argument("Not enough space in the farm");
+    }
+
+    auto updated = animals;
+    animal_id candidate = next_id;
+
+    for (unsigned i = 0; i < amount; ++i) {
+        const animal_id start = candidate;
+
+        while (updated.contains(candidate)) {
+            candidate = static_cast<animal_id>(candidate + 1);
+
+            if (candidate == start) {
+                throw std::overflow_error("No animal IDs available");
+            }
+        }
+
+        updated.emplace(candidate, createAnimal(type));
+        candidate = static_cast<animal_id>(candidate + 1);
+    }
+
+    animals.swap(updated);
+    next_id = candidate;
+    count += amount;
+}
+
+void GameState::removeAnimals(ItemType type, uint8_t amount) {
+    auto& count = animalCount(type);
+
+    if (amount == 0 || count < amount) {
+        throw std::invalid_argument("Not enough animals");
+    }
+
+    std::vector<animal_id> ids;
+
+    for (const auto& [id, animal]: animals) {
+        if (animal->getType() == type) {
+            ids.push_back(id);
+        }
+    }
+
+    if (ids.size() < amount) {
+        throw std::runtime_error("Inconsistent animal count");
+    }
+
+    std::sort(ids.begin(), ids.end());
+
+    for (unsigned i = 0; i < amount; ++i) {
+        animals.erase(ids[i]);
+    }
+
+    count -= amount;
 }
