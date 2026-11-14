@@ -95,6 +95,36 @@ product_price = 3
 days_per_product = 1
 max_per_farm = 10
 
+[global_config.minerals]
+minerals = ["coal", "lapis_lazuli", "silver", "gold"]
+
+[global_config.minerals.coal]
+type = "coal"
+price = 10
+spawn_weight = 50        # alta, muy común
+mining_seconds = 1.0        # poco tiempo
+
+[global_config.minerals.lapis_lazuli]
+type = "lapis lazuli"
+price = 40
+spawn_weight = 30        # media
+mining_seconds = 2.0       # medio
+break_chance = 15        # 15% de que se rompa
+
+[global_config.minerals.silver]
+type = "silver"
+price = 50
+spawn_weight = 15        # baja
+mining_seconds = 4.0       # alto
+orc_horde_chance = 10    # 10% de manada de orcos
+
+[global_config.minerals.gold]
+type = "gold"
+price = 80
+spawn_weight = 5         # muy baja, extremadamente raro
+mining_seconds = 6.0       # muy alto
+min_room = 5             # solo desde la 5ta sala
+
 [global_config.npcs]
 npcs = ["marnie", "pierre", "clint", "robin"]
 
@@ -137,10 +167,10 @@ commands = ["consultar-catalogo", "vender <producto> <cantidad>"]
 products = ["coal", "lapis_lazuli", "silver", "gold"]
 
 [global_config.npcs.clint.catalog]
-coal = { category = "Mineral", type = "coal", buy_price = 10, sell_price = 0 }
-lapis_lazuli = { category = "Mineral", type = "lapis lazuli", buy_price = 40, sell_price = 0 }
-silver = { category = "Mineral", type = "silver", buy_price = 50, sell_price = 0 }
-gold = { category = "Mineral", type = "gold", buy_price = 80, sell_price = 0 }
+coal = { category = "Mineral", mineral = "coal" }
+lapis_lazuli = { category = "Mineral", mineral = "lapis_lazuli" }
+silver = { category = "Mineral", mineral = "silver" }
+gold = { category = "Mineral", mineral = "gold" }
 
 # ---------------- Robin ----------------
 [global_config.npcs.robin]
