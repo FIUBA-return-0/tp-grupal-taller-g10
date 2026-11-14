@@ -5,10 +5,8 @@
 #include <tuple>
 #include <unordered_map>
 
+#include "common/day_cicle.h"
 #include "common/types_temp.h"
-#define HOURS_IN_DAY 24
-#define MINUTES_IN_HOUR 60
-#define STARTING_HOUR 6
 /*
 * std::unordered_map<std::string, uint16_t> numerators = {
             {"slow", 1},  // 1/84
@@ -20,9 +18,8 @@ class TimeOfDay {
 private:                                     // contamos minutos 86400 en el dia
     uint64_t total_ticks = 0;
     const uint64_t TICKS_PER_GAME_MIN = 84;  // mirar arriba pq
-    const uint64_t CYCLE_LIMIT_MIN = 1200;   // 20 horas * 60 minutos;
 
-    uint8_t hour = STARTING_HOUR;
+    uint8_t hour = DayCycle::START_HOUR;
     uint8_t minute = 0;
     uint16_t day = 1;
     uint8_t speed;

@@ -80,8 +80,9 @@ void Application::loadPreloadedResources() {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }
 
-    ctx.texts.loadFont(FontID::BODY, "assets/fonts/geist_pixel.ttf", 35);
+    ctx.texts.loadFont(FontID::BODY, "assets/fonts/fira_code_bold.ttf", 35);
     ctx.texts.loadFont(FontID::SLOT, "assets/fonts/fira_code_bold.ttf", 23);
+    ctx.texts.loadFont(FontID::HUD, "assets/fonts/fira_code_bold.ttf", 26);
 }
 
 void Application::setGlobalKeyBindings() {
