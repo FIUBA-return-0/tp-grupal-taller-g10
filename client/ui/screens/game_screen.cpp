@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <cstdlib>
-#include <format>
 #include <memory>
 #include <utility>
 
@@ -19,8 +18,12 @@
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
 constexpr int RIGHT_MARGIN = 20;
-constexpr int QUIT_BUTTON_X = UIConstants::SCREEN_WIDTH - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
-constexpr int QUIT_BUTTON_Y = 20;
+constexpr int TOP_MARGIN = 20;
+
+constexpr int CLOCK_X = UIConstants::SCREEN_WIDTH - ClockView::WIDTH - RIGHT_MARGIN;
+constexpr int CLOCK_Y = TOP_MARGIN;
+constexpr int QUIT_BUTTON_X = CLOCK_X - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
+constexpr int QUIT_BUTTON_Y = TOP_MARGIN;
 
 constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
@@ -40,7 +43,6 @@ GameScreen::GameScreen(Context& ctx):
         chat_p(nullptr),
         shop_p(nullptr),
         response_visitor(game_state),
-        clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         quit_button(QUIT_BUTTON_X, QUIT_BUTTON_Y, UIConstants::BUTTON_WIDTH,
                     UIConstants::BUTTON_HEIGHT, ctx.textures, TextureID::BUTTON_EXIT,
                     [this] { quitParty(); }),
@@ -54,7 +56,9 @@ GameScreen::GameScreen(Context& ctx):
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
                    ctx.textures),
-        status_bar_controller(game_state, health_bar, energy_bar) {
+        status_bar_controller(game_state, health_bar, energy_bar),
+        clock_view(CLOCK_X, CLOCK_Y, ctx.textures, ctx.texts),
+        clock_controller(game_state, clock_view) {
 
     configureControls();
     createPanels();
@@ -183,7 +187,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->world_view.draw(renderer);
     Screen::draw(renderer);
 
-    clock_label.draw(renderer);
+    clock_view.draw(renderer);
     health_bar.draw(renderer);
     energy_bar.draw(renderer);
     quit_button.draw(renderer);
@@ -215,11 +219,9 @@ void GameScreen::update(float delta_time) {
 
     status_bar_controller.updateStatusBar();
 
-    //! mover a un controller
-    const auto& time = game_state.getTime();
-    clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
-    clock_label.setPosition(QUIT_BUTTON_X - clock_label.getWidth() - RIGHT_MARGIN, 10);
-    quit_message.setPosition(UIConstants::SCREEN_WIDTH - quit_message.getWidth() - RIGHT_MARGIN,
+    clock_controller.updateClock();
+
+    quit_message.setPosition(QUIT_BUTTON_X + UIConstants::BUTTON_WIDTH - quit_message.getWidth(),
                              QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10);
 }
 

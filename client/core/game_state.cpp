@@ -21,9 +21,11 @@ void GameState::updateOnePlayer(const std::string& username, position_t position
     it->second.position = tile;
 }
 
-void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy) {
+void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy,
+                                      const uint16_t gold) {
     this->own_player_model.health = health;
     this->own_player_model.energy = energy;
+    this->own_player_model.gold = gold;
 }
 
 const OwnPlayerModel& GameState::getOwnPlayerModel() const { return this->own_player_model; }
@@ -111,4 +113,15 @@ const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& GameState::getMapPatc
 
 const std::map<std::pair<uint16_t, uint16_t>, CropModel>& GameState::getCrops() const {
     return this->crops;
+}
+
+float GameState::getDayProgress() const {
+    const int past_hours = (game_time.hour + DayCycle::HOURS_IN_DAY - DayCycle::START_HOUR) %
+                           DayCycle::HOURS_IN_DAY;
+
+    const int past_minutes = past_hours * DayCycle::MINUTES_IN_HOUR + game_time.minute;
+
+    const float day_progress = static_cast<float>(past_minutes) / DayCycle::LENGTH_MINUTES;
+
+    return std::clamp(day_progress, 0.0F, 1.0F);
 }

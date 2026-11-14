@@ -1,6 +1,7 @@
 #ifndef GAME_STATE_H
 #define GAME_STATE_H
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <map>
@@ -13,6 +14,7 @@
 #include "../../common/enemy_type.h"
 #include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
+#include "common/day_cicle.h"
 #include "models/crop_model.h"
 #include "models/enemy_model.h"
 #include "models/npc_model.h"
@@ -38,7 +40,7 @@ public:
     GameState();
 
     void updateOnePlayer(const std::string& username, position_t position);
-    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy);
+    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy, const uint16_t gold);
     void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
 
     void updateNPC(NPCType type, position_t position);
@@ -70,6 +72,8 @@ public:
     const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& getMapPatches() const;
 
     const std::map<std::pair<uint16_t, uint16_t>, CropModel>& getCrops() const;
+
+    float getDayProgress() const;
 };
 
 #endif

@@ -17,7 +17,8 @@ bool TimeOfDay::updateTick() {
 }
 
 void TimeOfDay::nextDay() {
-    total_ticks = static_cast<decltype(total_ticks)>(day) * CYCLE_LIMIT_MIN * TICKS_PER_GAME_MIN;
+    total_ticks =
+            static_cast<decltype(total_ticks)>(day) * DayCycle::LENGTH_MINUTES * TICKS_PER_GAME_MIN;
     recalculate();
 }
 
@@ -27,16 +28,16 @@ void TimeOfDay::recalculate() {
     const auto total_time = total_ticks / TICKS_PER_GAME_MIN;
 
     // minutos dentro de este ciclo
-    const auto minutes_in_cycle = total_time % CYCLE_LIMIT_MIN;
+    const auto minutes_in_cycle = total_time % DayCycle::LENGTH_MINUTES;
 
-    hour = STARTING_HOUR + (minutes_in_cycle / MINUTES_IN_HOUR);
+    hour = DayCycle::START_HOUR + (minutes_in_cycle / DayCycle::MINUTES_IN_HOUR);
 
-    day = static_cast<uint16_t>(total_time / CYCLE_LIMIT_MIN) + 1;
+    day = static_cast<uint16_t>(total_time / DayCycle::LENGTH_MINUTES) + 1;
 
-    if (hour >= HOURS_IN_DAY) {
-        hour -= HOURS_IN_DAY;
+    if (hour >= DayCycle::HOURS_IN_DAY) {
+        hour -= DayCycle::HOURS_IN_DAY;
     }
-    minute = minutes_in_cycle % MINUTES_IN_HOUR;
+    minute = minutes_in_cycle % DayCycle::MINUTES_IN_HOUR;
 }
 
 daytime_t TimeOfDay::getCurrentTime() const { return daytime_t{day, hour, minute}; }
