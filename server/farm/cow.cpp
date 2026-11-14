@@ -1,10 +1,12 @@
+
 #include "cow.h"
+
+#include <stdexcept>
 
 Cow::Cow(const AnimalConfig& attributes): Animal(attributes), ready(false) {}
 
-
 std::optional<item_t> Cow::availableMilk() const {
-    if (days_since_produced < attributes.days_per_product) {
+    if (!ready) {
         return std::nullopt;
     }
 
@@ -17,7 +19,7 @@ std::optional<item_t> Cow::availableMilk() const {
 }
 
 void Cow::collectMilk() {
-    if (days_since_produced < attributes.days_per_product) {
+    if (!ready) {
         throw std::runtime_error("Cow has no milk available");
     }
 
@@ -25,8 +27,20 @@ void Cow::collectMilk() {
     ready = false;
 }
 
+std::optional<item_t> Cow::onClick() {
+    auto milk = availableMilk();
+
+    if (milk) {
+        collectMilk();
+    }
+
+    return milk;
+}
+
 void Cow::update() {
-    days_since_produced++;
-    if (days_since_produced == attributes.days_per_product)
-        ready = true;
+    if (days_since_produced < attributes.days_per_product) {
+        ++days_since_produced;
+    }
+
+    ready = days_since_produced >= attributes.days_per_product;
 }

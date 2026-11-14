@@ -9,10 +9,10 @@
 
 #include "../../server/visitors/request_visitor.h"
 #include "../parseable.h"
+#include "../types_temp.h"
 #include "common/protocol.h"
 
 #include "request.h"
-#include "types_temp.h"
 
 class MilkCowRequest: public IParseable, public IRequest {
 public:
