@@ -17,11 +17,13 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         textures(texture_manager),
         on_npc_interact(std::move(on_npc_interact)),
         map_view(texture_manager, camera),
-        patch_layer(texture_manager, camera, this->game_state.getMapPatches()) {}
+        patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
+        crops_layer(texture_manager, camera, game_state.getCrops()) {}
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
     this->patch_layer.draw(renderer);
+    this->crops_layer.draw(renderer);
 
     for (auto& [type, view]: enemy_views) {
         view->draw(renderer);
