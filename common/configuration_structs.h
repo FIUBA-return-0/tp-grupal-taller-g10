@@ -65,6 +65,15 @@ struct CropConfig {
     float extra_units_per_day;
 };
 
+struct MineralConfig {
+    ItemType mineral_type;
+    uint16_t price;
+    uint16_t spawn_weight;
+    float mining_seconds;
+    uint8_t break_chance;
+    uint8_t orc_horde_chance;
+    uint8_t min_room;
+};
 
 struct GameConfig {
     DayVelocity day_velocity;
@@ -75,6 +84,7 @@ struct GameConfig {
     std::array<float, 5> quality_multipliers;
     std::map<ItemType, CropConfig> crops;
     std::map<ItemType, AnimalConfig> animals;
+    std::map<ItemType, MineralConfig> minerals;
 };
 
 #endif

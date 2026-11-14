@@ -1,3 +1,4 @@
+
 #ifndef MINERAL_H
 #define MINERAL_H
 
@@ -7,14 +8,8 @@
 #include <random>
 #include <string>
 
+#include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
-
-struct MineralConfig {
-    std::chrono::seconds mining_time;
-    uint16_t sell_price;
-    uint8_t break_percent = 0;
-    uint8_t orc_percent = 0;
-};
 
 enum class MiningState { IDLE, MINING, READY, BROKEN };
 
@@ -25,8 +20,10 @@ public:
     Mineral(ItemType type, MineralConfig config);
 
     void startMining(const std::string& username, const position_t& player_position);
+
     void update(const std::optional<position_t>& current_position, Clock::time_point now,
                 std::mt19937& generator);
+
     void cancel();
 
     MiningState getState() const;

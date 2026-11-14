@@ -11,9 +11,11 @@ void Mine::placeMineral(ItemType type, const position_t& position, unsigned room
         type != ItemType::GOLD) {
         throw std::invalid_argument("Invalid mineral type");
     }
-    if (type == ItemType::GOLD && room < 5) {
-        throw std::invalid_argument("Gold only appears from room 5");
+
+    if (room < config.min_room) {
+        throw std::invalid_argument("Mineral cannot appear in this room");
     }
+
     if (!minerals.try_emplace(position, type, config).second) {
         throw std::invalid_argument("Position already has a mineral");
     }
@@ -43,7 +45,7 @@ std::vector<MiningReady> Mine::update(
 
     for (auto it = minerals.begin(); it != minerals.end();) {
         auto& mineral = it->second;
-        if (mineral.getState() == MiningState::MINING || mineral.getState() == MiningState::READY) {
+        if (mineral.getState() == MiningState::MINING) {
             const auto player = player_positions.find(mineral.getMiner());
             std::optional<position_t> current;
             if (player != player_positions.end()) {

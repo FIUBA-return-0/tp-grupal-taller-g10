@@ -96,6 +96,7 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.quality_multipliers = parseQualityMultipliers();
     cfg.crops = parseCrops();
     cfg.animals = parseAnimals();
+    cfg.minerals = parseMinerals();
     return cfg;
 }
 
@@ -196,6 +197,10 @@ item_t ConfigParser::parseItem(const std::string& path) const {
         return parseAnimalProduct(path, category);
     }
 
+    if (category == ItemCategory::Mineral) {
+        return parseMineralProduct(path);
+    }
+
     item_t item{};
     item.category = category;
     item.type = parseType(require<std::string>(path + ".type"));
@@ -203,6 +208,7 @@ item_t ConfigParser::parseItem(const std::string& path) const {
     item.quantity = std::nullopt;
     item.buy_price = require<uint16_t>(path + ".buy_price");
     item.sell_price = require<uint16_t>(path + ".sell_price");
+
 
     if (*item.buy_price != 0 && *item.sell_price != 0 && *item.buy_price >= *item.sell_price) {
         throw std::runtime_error("buy_price debe ser < sell_price en '" + path + "'");
@@ -300,5 +306,45 @@ item_t ConfigParser::parseAnimalProduct(const std::string& path, ItemCategory ca
         item.buy_price = animal.product_price;  // el NPC paga esto
         item.sell_price = 0;
     }
+    return item;
+}
+
+std::map<ItemType, MineralConfig> ConfigParser::parseMinerals() const {
+    std::map<ItemType, MineralConfig> result;
+    for (const auto& id: parseStringArray("global_config.minerals.minerals")) {
+        const MineralConfig mineral = parseMineral(id);
+        result.emplace(mineral.mineral_type, mineral);
+    }
+    return result;
+}
+
+MineralConfig ConfigParser::parseMineral(const std::string& id) const {
+    const std::string base = "global_config.minerals." + id;
+
+    MineralConfig mineral{};
+
+    mineral.mineral_type = parseType(require<std::string>(base + ".type"));
+    mineral.price = require<uint16_t>(base + ".price");
+
+    mineral.spawn_weight = require<uint16_t>(base + ".spawn_weight");
+    mineral.mining_seconds = require<float>(base + ".mining_seconds");
+
+    mineral.break_chance = optionalInt(base + ".break_chance").value_or(0);
+    mineral.orc_horde_chance = optionalInt(base + ".orc_horde_chance").value_or(0);
+    mineral.min_room = optionalInt(base + ".min_room").value_or(1);
+
+    return mineral;
+}
+
+item_t ConfigParser::parseMineralProduct(const std::string& path) const {
+    const MineralConfig mineral = parseMineral(require<std::string>(path + ".mineral"));
+
+    item_t item{};
+    item.category = ItemCategory::Mineral;
+    item.type = mineral.mineral_type;
+    item.quality = ItemQuality::BASE;
+    item.quantity = std::nullopt;
+    item.buy_price = mineral.price;
+    item.sell_price = 0;
     return item;
 }
