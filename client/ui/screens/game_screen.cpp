@@ -54,7 +54,7 @@ GameScreen::GameScreen(Context& ctx):
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
                    ctx.textures),
-        status_bar_controller(game_state, ctx.my_username, health_bar, energy_bar) {
+        status_bar_controller(game_state, health_bar, energy_bar) {
 
     configureControls();
     createPanels();

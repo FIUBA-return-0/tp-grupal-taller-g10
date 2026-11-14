@@ -23,10 +23,10 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
     this->patch_layer.draw(renderer);
 
-    for (auto& [type, view]: enemies_views) {
+    for (auto& [type, view]: enemy_views) {
         view->draw(renderer);
     }
-    for (auto& [type, view]: npcs_views) {
+    for (auto& [type, view]: npc_views) {
         view->draw(renderer);
     }
     for (auto& [id, view]: player_views) {
@@ -35,82 +35,124 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
 }
 
 void WorldView::update(float delta_time) {
-    this->updatePlayerViewData();
-    this->updateNPCsViewData();
-    this->updateEnemiesViewData();
+    this->reconcilePlayerViews();
+    this->reconcileNPCViews();
+    this->reconcileEnemyViews();
 
     for (auto& [id, view]: player_views) view->update(delta_time);
-    for (auto& [id, view]: enemies_views) view->update(delta_time);
+    for (auto& [id, view]: enemy_views) view->update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
         this->camera.follow(it->second->getCurrentPos());
 
-    for (auto& [id, view]: player_views) {
-        auto screen_pos = camera.fromWorldAssetToScreenPosition(view->getCurrentPos());
-        view->setPosition(screen_pos.x, screen_pos.y);
-    }
-
-    for (auto& [id, view]: enemies_views) {
-        auto screen_pos = camera.fromWorldAssetToScreenPosition(view->getCurrentPos());
-        view->setPosition(screen_pos.x, screen_pos.y);
-    }
+    this->updatePlayerViewsScreenPosition();
+    this->updateEnemyViewsScreenPosition();
 }
 
-void WorldView::updatePlayerViewData() {
-    for (const auto& [id, dto]: game_state.getPlayers()) {
-        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition({dto.x, dto.y});
+void WorldView::reconcilePlayerViews() {
+    auto& models = this->game_state.getPlayersModels();
 
-        if (!player_views.contains(id)) {
+    for (const auto& [username, model]: models) {
+        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
+
+        if (!player_views.contains(username)) {
             const CharacterAppearance appearance =
-                    id == my_username ? my_appearance : CharacterAppearance{};
+                    username == my_username ? my_appearance : CharacterAppearance{};
 
             player_views.emplace(
-                    id, std::make_unique<PlayerView>(textures, world_asset_pos, PLAYER_WIDTH,
-                                                     PLAYER_HEIGHT, id, appearance));
+                    username, std::make_unique<PlayerView>(textures, world_asset_pos, PLAYER_WIDTH,
+                                                           PLAYER_HEIGHT, username, appearance));
         }
 
-        player_views.at(id)->setTarget(world_asset_pos);
+        player_views.at(username)->setTarget(world_asset_pos);
+    }
+
+    std::vector<std::string> to_remove;
+
+    for (const auto& [username, view]: this->player_views) {
+        if (!models.contains(username))
+            to_remove.push_back(username);
+    }
+
+    for (const auto& username: to_remove) {
+        player_views.erase(username);
     }
 }
 
-void WorldView::updateEnemiesViewData() {
-    for (const auto& [type, pos]: game_state.getEnemies()) {
-        auto world_asset_pos = this->camera.fromWorldtoWorldAssetSpritePossition(pos);
-        if (!enemies_views.contains(type))
-            enemies_views.emplace(type, std::make_unique<EnemyView>(this->textures, world_asset_pos,
-                                                                    PLAYER_WIDTH, PLAYER_HEIGHT));
+void WorldView::updatePlayerViewsScreenPosition() {
+    for (auto& [username, view]: player_views) {
+        view->setScreenPosition(camera);
+    }
+}
 
-        enemies_views.at(type)->setTarget(world_asset_pos);
+void WorldView::reconcileEnemyViews() {
+    auto& models = this->game_state.getEnemyModels();
+
+    for (const auto& [id, model]: models) {
+        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
+
+        this->enemy_views.try_emplace(
+                id, std::make_unique<EnemyView>(this->textures, world_asset_pos, PLAYER_WIDTH,
+                                                PLAYER_HEIGHT));
+
+        this->enemy_views.at(id)->setTarget(world_asset_pos);
+    }
+
+    std::vector<uint16_t> to_remove;
+
+    for (const auto& [id, view]: this->enemy_views) {
+        if (!models.contains(id))
+            to_remove.push_back(id);
+    }
+
+    for (const auto& id: to_remove) {
+        this->enemy_views.erase(id);
+    }
+}
+
+void WorldView::updateEnemyViewsScreenPosition() {
+    for (auto& [id, view]: enemy_views) {
+        view->setScreenPosition(camera);
     }
 }
 
 bool WorldView::handleEvent(const SDL_Event& event) {
-    for (auto& [type, view]: npcs_views) {
+    for (auto& [type, view]: npc_views) {
         if (view->handleEvent(event))
             return true;
     }
     return false;
 }
 
-void WorldView::updateNPCsViewData() {
-    for (const auto& [type, position]: game_state.getNPCs()) {
-        auto it = npcs_views.find(type);
+void WorldView::reconcileNPCViews() {
+    auto& models = this->game_state.getNPCModels();
 
-        if (it == npcs_views.end()) {
+    for (const auto& [type, model]: models) {
+        auto it = npc_views.find(type);
+
+        if (it == npc_views.end()) {
             auto texture = this->npcs_map.get(type);
             if (!texture.has_value())
                 continue;
 
-            npcs_views.emplace(type,
-                               std::make_unique<NPCView>(textures, texture.value(), position.x,
-                                                         position.y, type, on_npc_interact));
+            npc_views.emplace(type, std::make_unique<NPCView>(textures, texture.value(), 0, 0, type,
+                                                              on_npc_interact));
         }
 
-        auto screen_pos = camera.fromWorldtoScreenPossition(
-                {static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
+        auto screen_pos = camera.fromWorldtoScreenPossition(model.position);
+        npc_views.at(type)->setPosition(screen_pos.x, screen_pos.y);
+    }
 
-        npcs_views.at(type)->setPosition(screen_pos.x, screen_pos.y);
+    std::vector<NPCType> to_remove;
+
+    for (const auto& [type, view]: this->npc_views) {
+        if (!models.contains(type))
+            to_remove.push_back(type);
+    }
+
+    for (const auto& type: to_remove) {
+        this->npc_views.erase(type);
     }
 }
 

@@ -4,18 +4,17 @@
 #include <string>
 
 #include "../../core/game_state.h"
+#include "../../core/models/player_model.h"
 #include "../hud/status_bar_view.h"
 
 class StatusBarController {
 private:
     const GameState& game_state;
-    const std::string& username;
     StatusBar& health_bar;
     StatusBar& energy_bar;
 
 public:
-    StatusBarController(const GameState& game_state, const std::string& username,
-                        StatusBar& health_bar, StatusBar& energy_bar);
+    StatusBarController(const GameState& game_state, StatusBar& health_bar, StatusBar& energy_bar);
 
     void updateStatusBar();
 };

@@ -3,9 +3,8 @@
 
 #include <cstdint>
 
+#include "../../core/positions.h"
 #include "../../render/texture_id.h"
-
-#include "positions.h"
 
 struct Patch {
     WorldPosition pos;

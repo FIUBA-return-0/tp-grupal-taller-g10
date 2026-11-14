@@ -3,20 +3,26 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "../../common/enemy_type.h"
+#include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
-#include "../../server/entities/npc_utils/npc_attributes.h"
-#include "../network/player_dto.h"
-#include "../ui/world/positions.h"
+#include "models/enemy_model.h"
+#include "models/npc_model.h"
+#include "models/player_model.h"
+
+#include "positions.h"
 
 class GameState {
 private:
-    std::unordered_map<std::string, PlayerDTO> players;
-    std::unordered_map<NPCType, position_t> npcs;
-    std::unordered_map<EnemyType, WorldPosition> enemies;
+    OwnPlayerModel own_player_model;
+    std::unordered_map<std::string, PlayerModel> players_models;
+    std::unordered_map<NPCType, NPCModel> npcs;
+    std::unordered_map<uint16_t, EnemyModel> enemies;
     daytime_t game_time;
 
     std::array<item_t, 9> hotbar{};
@@ -25,13 +31,13 @@ private:
 public:
     GameState();
 
-    void updatePlayer(const PlayerDTO& dto);
+    void updateOnePlayer(const std::string& username, position_t position);
+    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy);
+    void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
 
     void updateNPC(NPCType type, position_t position);
 
-    void updateAddEmemy(EnemyType type, WorldPosition position);
-
-    void updateStatus(const std::string& username, uint8_t hp, uint8_t energy);
+    void reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies);
 
     void updateTime(const daytime_t& new_time);
 
@@ -39,11 +45,12 @@ public:
 
     void updateSelectedSlot(uint8_t selected_slot);
 
-    const std::unordered_map<std::string, PlayerDTO>& getPlayers() const;
+    const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
+    const OwnPlayerModel& getOwnPlayerModel() const;
 
-    const std::unordered_map<NPCType, position_t>& getNPCs() const;
+    const std::unordered_map<NPCType, NPCModel>& getNPCModels() const;
 
-    const std::unordered_map<EnemyType, WorldPosition>& getEnemies() const;
+    const std::unordered_map<uint16_t, EnemyModel>& getEnemyModels() const;
 
     const daytime_t& getTime() const;
 

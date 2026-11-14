@@ -5,22 +5,23 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "../../../common/character_appearance.h"
-#include "../../../server/entities/npc_utils/npc_attributes.h"  // TODO SACAR ESTO
 #include "../../core/game_state.h"
+#include "../../core/positions.h"
 #include "../../render/npcs_map.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
-#include "../world/enemy_view.h"
-#include "../world/npc_view.h"
-#include "../world/player_view.h"
 
 #include "camera.h"
+#include "enemy_view.h"
 #include "map_view.h"
+#include "npc_view.h"
 #include "patch.h"
 #include "patch_layer.h"
+#include "player_view.h"
 
 class WorldView: public UIComponent, public IUpdatable {
 private:
@@ -36,14 +37,16 @@ private:
     PatchLayer patch_layer;
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
-    std::unordered_map<NPCType, std::unique_ptr<NPCView>> npcs_views;
-    std::unordered_map<EnemyType, std::unique_ptr<EnemyView>> enemies_views;
+    std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;
+    std::unordered_map<uint16_t, std::unique_ptr<EnemyView>> enemy_views;
 
     NPCsMap npcs_map;
 
-    void updatePlayerViewData();
-    void updateNPCsViewData();
-    void updateEnemiesViewData();
+    void reconcilePlayerViews();
+    void updatePlayerViewsScreenPosition();
+    void reconcileNPCViews();
+    void reconcileEnemyViews();
+    void updateEnemyViewsScreenPosition();
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,

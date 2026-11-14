@@ -10,8 +10,10 @@
 struct NPCConfig;
 
 // TODO pasar a common
-
+#ifndef NPC_TYPE_H
+#define NPC_TYPE_H
 enum class NPCType { Marnie, Pierre, Clint, Robin };
+#endif
 
 class NPCAttributes {
 public:

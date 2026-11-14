@@ -3,13 +3,13 @@
 
 #include <cstdint>
 
+#include "../../core/positions.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
 
 #include "camera.h"
-#include "positions.h"
 
 class EnemyView: public UIComponent, public IUpdatable {
 private:
@@ -29,6 +29,7 @@ public:
     EnemyView(TextureManager& textures, WorldAssetPosition pos, int width, int height);
 
     void setTarget(WorldAssetPosition pos);
+    void setScreenPosition(const Camera& camera);
     WorldAssetPosition getCurrentPos() const;
 
     void update(float delta_time) override;

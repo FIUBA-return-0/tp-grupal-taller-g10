@@ -16,6 +16,11 @@ PlayerView::PlayerView(TextureManager& textures, WorldAssetPosition pos, int wid
 
 void PlayerView::setTarget(WorldAssetPosition n_pos) { this->target_pos = n_pos; }
 
+void PlayerView::setScreenPosition(const Camera& camera) {
+    auto screen_pos = camera.fromWorldAssetToScreenPosition(this->current_pos);
+    this->setPosition(screen_pos.x, screen_pos.y);
+}
+
 void PlayerView::updateFacing(float dx, float dy) {
     TextureID new_facing;
     if (std::abs(dx) >= std::abs(dy))

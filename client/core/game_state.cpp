@@ -6,44 +6,70 @@ constexpr uint8_t INITIAL_HOUR = 6;
 constexpr uint8_t INITIAL_MINUTE = 0;
 };  // namespace
 
-GameState::GameState(): game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE}, selected_slot(0) {}
+GameState::GameState():
+        own_player_model({0, 0}),
+        game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE},
+        selected_slot(0) {}
 
-void GameState::updatePlayer(const PlayerDTO& dto) {
-    auto it = this->players.find(dto.username);
+void GameState::updateOnePlayer(const std::string& username, position_t position) {
+    auto it = this->players_models.find(username);
 
-    if (it == this->players.end()) {
-        this->players.emplace(dto.username, dto);
-    } else {
-        this->players.at(dto.username).x = dto.x;
-        this->players.at(dto.username).y = dto.y;
+    if (it == this->players_models.end())
+        return;
+
+    const WorldPosition tile{static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)};
+    it->second.position = tile;
+}
+
+void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy) {
+    this->own_player_model.health = health;
+    this->own_player_model.energy = energy;
+}
+
+const OwnPlayerModel& GameState::getOwnPlayerModel() const { return this->own_player_model; }
+
+void GameState::reconcilePlayersModels(
+        const std::unordered_map<std::string, position_t>& net_players) {
+    for (const auto& [username, position]: net_players) {
+        const WorldPosition tile{static_cast<uint16_t>(position.x),
+                                 static_cast<uint16_t>(position.y)};
+
+        this->players_models.try_emplace(username, PlayerModel(username, tile));
+
+        this->players_models.at(username).position = tile;
+    }
+
+    std::vector<std::string> to_remove;
+
+    for (const auto& [username, model]: players_models) {
+        if (!net_players.contains(username))
+            to_remove.push_back(username);
+    }
+
+    for (const auto& username: to_remove) {
+        players_models.erase(username);
     }
 }
 
 void GameState::updateNPC(NPCType type, position_t position) {
-    auto it = this->npcs.find(type);
+    const WorldPosition tile{static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)};
 
-    if (it == this->npcs.end()) {
-        this->npcs.emplace(type, position);
-    } else {
-        this->npcs.at(type) = position;
-    }
+    this->npcs.try_emplace(type, NPCModel(type, tile));
+    this->npcs.at(type).position = tile;
 }
 
-void GameState::updateAddEmemy(EnemyType type, WorldPosition position) {
-    auto it = this->enemies.find(type);
+void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies) {
+    // TODO server no envia ids
+    this->enemies.clear();
+    uint16_t counter = 0;
 
-    if (it == this->enemies.end()) {
-        this->enemies.emplace(type, position);
-    } else {
-        this->enemies.at(type) = position;
+    for (const auto& enemy: net_enemies) {
+        const WorldPosition tile{static_cast<uint16_t>(enemy->pos.x),
+                                 static_cast<uint16_t>(enemy->pos.y)};
+        this->enemies.emplace(counter,
+                              EnemyModel(counter, enemy->type, tile, enemy->hp, enemy->max_hp));
+        counter++;
     }
-}
-
-void GameState::updateStatus(const std::string& username, const uint8_t hp, const uint8_t energy) {
-    PlayerDTO& dto = players[username];
-    dto.username = username;
-    dto.hp = hp;
-    dto.energy = energy;
 }
 
 void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
@@ -57,13 +83,13 @@ void GameState::updateTime(const daytime_t& new_time) { game_time = new_time; }
 
 const daytime_t& GameState::getTime() const { return this->game_time; }
 
-const std::unordered_map<std::string, PlayerDTO>& GameState::getPlayers() const {
-    return this->players;
+const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {
+    return this->players_models;
 }
 
-const std::unordered_map<NPCType, position_t>& GameState::getNPCs() const { return this->npcs; }
+const std::unordered_map<NPCType, NPCModel>& GameState::getNPCModels() const { return this->npcs; }
 
-const std::unordered_map<EnemyType, WorldPosition>& GameState::getEnemies() const {
+const std::unordered_map<uint16_t, EnemyModel>& GameState::getEnemyModels() const {
     return this->enemies;
 }
 const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }
