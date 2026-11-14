@@ -19,15 +19,8 @@
 #include "utils/configuration.h"
 #include "utils/enemy_factory.h"
 
-#include "chicken.h"
-#include "cow.h"
 GameState::GameState(const uint8_t game_speed, const GameConfig& config):
-        time(game_speed),
-        config(config),
-        animal_configs(config.animals),
-        next_animal_id(0),
-        cows_amount(0),
-        chickens_amount(0) {}
+        time(game_speed), farm(config.animals), config(config) {}
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -36,6 +29,7 @@ Player& GameState::getPlayer(const std::string& username) {
     }
     return it->second;
 }
+
 map_t GameState::getMapInfo(ScenarioType requested) {
     return map[static_cast<uint8_t>(requested)].getMapInfo();
 }
@@ -72,21 +66,7 @@ DayChanges GameState::updateDay() {
 }
 
 DayChanges GameState::updateCrops() {
-    DayChanges changes;
-    for (auto& [pos, crop]: crops) {
-        if (crop.getAttributes().times_watered > 0) {
-            changes.dried.push_back(pos);
-        }
-        crop.update();
-
-        const ItemType seed = crop.getAttributes().type;
-        if (crop.justBecameReady()) {
-            changes.grown.push_back({pos, seed, 2});
-        } else if (crop.isHalfGrown()) {
-            changes.grown.push_back({pos, seed, 1});
-        }
-    }
-    return changes;
+    return farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
 bool GameState::allPlayersSleeping() const {
@@ -113,7 +93,6 @@ void GameState::updateEnemies() {
 
     for (auto& enemy: enemies) {
         EnemyAction action = enemy->update(targets);
-
         if (action.kind == EnemyActionType::ATTACK) {
             const std::string& victim_name = player_names[action.target_idx];
             Player& victim = players.at(victim_name);
@@ -126,8 +105,6 @@ void GameState::updateEnemies() {
                 return other != enemy && other->getPosition().x == next_pos.x &&
                        other->getPosition().y == next_pos.y;
             });
-
-            // esta harcodeado pero deberia corresponder al dungeon.
             if (occupied || !map.at(static_cast<uint8_t>(ScenarioType::FARM)).can_move(next_pos)) {
                 enemy->setPosition(enemy->getPrevPosition());
             }
@@ -148,7 +125,8 @@ std::shared_ptr<GameStateResponse> GameState::getGameState() {
 }
 
 void GameState::addPlayer(const std::string& username) {
-    auto [it, _] = players.try_emplace(username, Player(username, config.player_config));
+    auto [it, inserted] = players.try_emplace(username, Player(username, config.player_config));
+    (void)inserted;
     public_player_info[username] = it->second.position;
     if (enemies.empty()) {
         enemies.push_back(EnemyFactory::createSkeleton(config, {5, 5}));
@@ -158,12 +136,10 @@ void GameState::addPlayer(const std::string& username) {
     }
 }
 
-
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
     const auto previous = p.position;
     const uint8_t current_map = p.getCurrentMap();
-    // me resta un valor por cambiar de posicion -> viene del toml.
     const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
     if (pos.x != previous.x || pos.y != previous.y) {
         p.setEnergy(-config.player_config.move_energy_cost);
@@ -172,135 +148,40 @@ position_t GameState::move(const MoveRequest& movereq) {
     return pos;
 }
 
-void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
-    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    position_t pos = position_t{fertilizereq.x, fertilizereq.y};
-    farm.fertilize(pos);
+void GameState::fertilize(const FertilizeEarthRequest& request) {
+    farm.fertilize({request.x, request.y}, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
-void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
-    Player& player = getPlayer(plantreq.username);
-
+void GameState::plant(const PlantSeedRequest& request, Crop crop) {
+    Player& player = getPlayer(request.username);
     const item_t* selected = player.getSelected();
-    if (selected == nullptr || selected->type != plantreq.seed) {
+    if (!selected || selected->type != request.seed) {
         throw std::invalid_argument("selected slot does not hold that seed");
     }
-    if (crops.contains(plantreq.pos)) {
-        throw std::invalid_argument("there is already a crop here");
-    }
 
-    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    farm.plant(plantreq.pos);
-
-    crops.emplace(plantreq.pos, std::move(crop));
+    farm.plant(request.pos, std::move(crop), map.at(static_cast<uint8_t>(ScenarioType::FARM)));
     player.consumeItem(player.selected_slot);
     player.setEnergy(-config.player_config.plant_energy_cost);
 }
 
-void GameState::water(const WaterPlantRequest& waterreq) {
-    const auto it = crops.find(waterreq.pos);
-    if (it == crops.end()) {
-        throw std::invalid_argument("nothing to water here");
-    }
-    auto& crop = it->second;
-    crop.water();
+void GameState::water(const WaterPlantRequest& request) {
+    farm.water(request.pos, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
-void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
-    const auto it = crops.find(harvestreq.pos);
-    if (it == crops.end()) {
-        throw std::invalid_argument("no crop at that position");
-    }
-    if (!it->second.isReady()) {
-        throw std::invalid_argument("crop is not ready to harvest");
-    }
-
-    player.pickUp(it->second.harvest());
-
+void GameState::harvest(const HarvestCropRequest& request, Player& player) {
+    Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+    const Harvest harvested = farm.harvestAt(request.pos);
+    player.pickUp(harvested);
+    farm.finishHarvest(request.pos, farm_map);
     player.setEnergy(-config.player_config.harvest_energy_cost);
-    crops.erase(it);
-    map[static_cast<uint8_t>(ScenarioType::FARM)].harvest(harvestreq.pos);
-}
-
-std::shared_ptr<Animal> GameState::createAnimal(ItemType type) const {
-    if (type == ItemType::COW) {
-        return std::make_shared<Cow>(config);
-    }
-
-    if (type == ItemType::CHICKEN) {
-        return std::make_shared<Chicken>(config);
-    }
-
-    throw std::invalid_argument("Invalid animal type");
-}
-
-uint8_t& GameState::animalCount(ItemType type) {
-    if (type == ItemType::COW) {
-        return cows_amount;
-    }
-
-    if (type == ItemType::CHICKEN) {
-        return chickens_amount;
-    }
-
-    throw std::invalid_argument("Invalid animal type");
 }
 
 void GameState::addAnimals(ItemType type, uint8_t amount) {
-    auto& count = animalCount(type);
-    const auto& animal_config = animal_configs.at(type);
-
-    if (amount == 0 || static_cast<unsigned>(count) + amount > animal_config.max_per_farm) {
-        throw std::invalid_argument("Not enough space in the farm");
-    }
-
-    auto updated = animals;
-    animal_id candidate = next_id;
-
-    for (unsigned i = 0; i < amount; ++i) {
-        const animal_id start = candidate;
-
-        while (updated.contains(candidate)) {
-            candidate = static_cast<animal_id>(candidate + 1);
-
-            if (candidate == start) {
-                throw std::overflow_error("No animal IDs available");
-            }
-        }
-
-        updated.emplace(candidate, createAnimal(type));
-        candidate = static_cast<animal_id>(candidate + 1);
-    }
-
-    animals.swap(updated);
-    next_id = candidate;
-    count += amount;
+    farm.addAnimals(type, amount, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
-void GameState::removeAnimals(ItemType type, uint8_t amount) {
-    auto& count = animalCount(type);
+void GameState::removeAnimals(ItemType type, uint8_t amount) { farm.removeAnimals(type, amount); }
 
-    if (amount == 0 || count < amount) {
-        throw std::invalid_argument("Not enough animals");
-    }
-
-    std::vector<animal_id> ids;
-
-    for (const auto& [id, animal]: animals) {
-        if (animal->getType() == type) {
-            ids.push_back(id);
-        }
-    }
-
-    if (ids.size() < amount) {
-        throw std::runtime_error("Inconsistent animal count");
-    }
-
-    std::sort(ids.begin(), ids.end());
-
-    for (unsigned i = 0; i < amount; ++i) {
-        animals.erase(ids[i]);
-    }
-
-    count -= amount;
+std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
+    return farm.getAnimal(position);
 }

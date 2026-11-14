@@ -1,0 +1,177 @@
+#include "farm.h"
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
+#include "farm/chicken.h"
+#include "farm/cow.h"
+#include "utils/state_utils.h"
+
+Farm::Farm(const std::map<ItemType, AnimalConfig>& configs):
+        animal_configs(configs),
+        free_animal_positions({{2, 2},
+                               {3, 2},
+                               {4, 2},
+                               {5, 2},
+                               {6, 2},
+                               {2, 3},
+                               {3, 3},
+                               {4, 3},
+                               {5, 3},
+                               {6, 3},
+                               {2, 4},
+                               {3, 4},
+                               {4, 4},
+                               {5, 4},
+                               {6, 4}}) {}
+
+void Farm::fertilize(const position_t& pos, Map& farm_map) {
+    if (animals.contains(pos)) {
+        throw std::invalid_argument("Animal occupies this position");
+    }
+    farm_map.fertilize(pos);
+}
+
+void Farm::plant(const position_t& pos, Crop crop, Map& farm_map) {
+    if (crops.contains(pos) || animals.contains(pos)) {
+        throw std::invalid_argument("position already occupied");
+    }
+    if (!farm_map.can_plant(pos)) {
+        throw std::invalid_argument("can't plant here");
+    }
+    auto [it, inserted] = crops.emplace(pos, std::move(crop));
+    (void)inserted;
+    try {
+        farm_map.plant(pos);
+    } catch (...) {
+        crops.erase(it);
+        throw;
+    }
+}
+
+void Farm::water(const position_t& pos, Map& farm_map) {
+    auto it = crops.find(pos);
+    if (it == crops.end()) {
+        throw std::invalid_argument("nothing to water here");
+    }
+    it->second.water();
+    farm_map.water(pos);
+}
+
+Harvest Farm::harvestAt(const position_t& pos) const {
+    const auto it = crops.find(pos);
+    if (it == crops.end()) {
+        throw std::invalid_argument("no crop at that position");
+    }
+    if (!it->second.isReady()) {
+        throw std::invalid_argument("crop is not ready to harvest");
+    }
+    return it->second.harvest();
+}
+
+void Farm::finishHarvest(const position_t& pos, Map& farm_map) {
+    farm_map.harvest(pos);
+    crops.erase(pos);
+}
+
+DayChanges Farm::updateDay(Map& farm_map) {
+    DayChanges changes;
+    for (auto& [pos, crop]: crops) {
+        if (crop.getAttributes().times_watered > 0) {
+            farm_map.dry(pos);
+            changes.dried.push_back(pos);
+        }
+        crop.update();
+        const ItemType seed = crop.getAttributes().type;
+        if (crop.justBecameReady()) {
+            changes.grown.push_back({pos, seed, 2});
+        } else if (crop.isHalfGrown()) {
+            changes.grown.push_back({pos, seed, 1});
+        }
+    }
+    for (auto& [pos, animal]: animals) {
+        animal->update();
+    }
+    return changes;
+}
+
+uint8_t& Farm::animalCount(ItemType type) {
+    if (type == ItemType::COW)
+        return cows_amount;
+    if (type == ItemType::CHICKEN)
+        return chickens_amount;
+    throw std::invalid_argument("Invalid animal type");
+}
+
+std::shared_ptr<Animal> Farm::createAnimal(ItemType type) const {
+    const AnimalConfig& attrs = animal_configs.at(type);
+    if (type == ItemType::COW)
+        return std::make_shared<Cow>(attrs);
+    if (type == ItemType::CHICKEN)
+        return std::make_shared<Chicken>(attrs);
+    throw std::invalid_argument("Invalid animal type");
+}
+
+void Farm::addAnimals(ItemType type, uint8_t amount, const Map& farm_map) {
+    auto& count = animalCount(type);
+    const auto& attrs = animal_configs.at(type);
+    if (amount == 0 || static_cast<unsigned>(count) + amount > attrs.max_per_farm) {
+        throw std::invalid_argument("Animal capacity exceeded");
+    }
+
+    std::vector<position_t> chosen;
+    for (auto it = free_animal_positions.rbegin(); it != free_animal_positions.rend(); ++it) {
+        if (farm_map.can_move(*it) && !crops.contains(*it)) {
+            chosen.push_back(*it);
+            if (chosen.size() == amount)
+                break;
+        }
+    }
+    if (chosen.size() != amount) {
+        throw std::invalid_argument("Not enough valid animal positions");
+    }
+
+    auto updated = animals;
+    std::erase_if(free_animal_positions, [&](const position_t& p) {
+        return std::ranges::find(chosen, p) != chosen.end();
+    });
+    animals.swap(updated);
+    for (const auto& pos: chosen) {
+        auto it = std::find(free_animal_positions.begin(), free_animal_positions.end(), pos);
+        free_animal_positions.erase(it);
+    }
+    count = static_cast<uint8_t>(count + amount);
+}
+
+void Farm::removeAnimals(ItemType type, uint8_t amount) {
+    auto& count = animalCount(type);
+    if (amount == 0 || count < amount) {
+        throw std::invalid_argument("Not enough animals");
+    }
+    std::vector<position_t> chosen;
+    for (const auto& [pos, animal]: animals) {
+        if (animal->getType() == type) {
+            chosen.push_back(pos);
+            if (chosen.size() == amount)
+                break;
+        }
+    }
+    if (chosen.size() != amount) {
+        throw std::runtime_error("Inconsistent animal count");
+    }
+    free_animal_positions.reserve(free_animal_positions.size() + chosen.size());
+    for (const auto& pos: chosen) {
+        free_animal_positions.push_back(pos);
+        animals.erase(pos);
+    }
+    count = static_cast<uint8_t>(count - amount);
+}
+
+std::shared_ptr<Animal> Farm::getAnimal(const position_t& pos) const {
+    auto it = animals.find(pos);
+    if (it == animals.end()) {
+        throw std::invalid_argument("No animal at this position");
+    }
+    return it->second;
+}

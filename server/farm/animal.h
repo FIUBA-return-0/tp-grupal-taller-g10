@@ -13,6 +13,8 @@ public:
     explicit Animal(const AnimalConfig& attributes);
     ItemType getType() const;
 
+    virtual ~Animal() = default;
+
 protected:
     AnimalConfig attributes;
     uint8_t days_since_produced;

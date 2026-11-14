@@ -73,7 +73,8 @@ public:
     void fertilizeEarth(const FertilizeEarthRequest& request);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
-    void sellItem(const SellItemRequest& request;) void buyItem(const BuyItemRequest& request);
+    void sellItem(const SellItemRequest& request);
+    void buyItem(const BuyItemRequest& request);
     void plantSeed(const PlantSeedRequest& request);
     void waterPlant(const WaterPlantRequest& request);
     void harvestCrop(const HarvestCropRequest& request);
