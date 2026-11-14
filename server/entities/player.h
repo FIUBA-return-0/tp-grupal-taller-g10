@@ -17,6 +17,7 @@ class Player {
 public:
     Player(const std::string& username, const PlayerConfig& player_config);
     uint8_t getEnergy() const;
+    const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
     void fillHotbar(const std::array<item_t, 9>& hbar);
@@ -37,8 +38,13 @@ public:
     void pickUp(const Harvest& harvest);
     void receive(const item_t& item);
     void sellSelected(ItemType type, uint8_t amount);
+    // temp
+    size_t getCurrentLevel() { return current_level; }
 
 private:
+    // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
+    // venir de ahi
+    size_t current_level = 0;
     static constexpr uint16_t MAX_STACK = 50;
     ScenarioType current_map;
     void setState(PlayerState new_state);

@@ -80,7 +80,14 @@ bool Enemy::stepTowards(const position_t& target) {
     return false;
 }
 
-void Enemy::takeDamage(uint16_t amount) { hp = (amount >= hp) ? 0 : hp - amount; }
+void Enemy::takeDamage(uint16_t amount) {
+    if (isDead() || amount == 0)
+        return;
+    hp = amount >= hp ? 0 : hp - amount;
+
+    if (isDead())
+        onDeath();
+}
 
 bool Enemy::isDead() const { return hp == 0; }
 
