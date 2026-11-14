@@ -1,6 +1,7 @@
 #ifndef ACTION_PARSER_H
 #define ACTION_PARSER_H
 
+#include "common/action_type.h"
 #include "common/requests/use_request.h"
 
 class Party;
@@ -12,7 +13,7 @@ private:
 public:
     explicit ActionParser(Party& party);
 
-    void dispatch(const UseRequest& request);
+    void dispatch(ActionType action, const UseRequest& request);
 };
 
 #endif
