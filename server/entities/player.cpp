@@ -178,3 +178,20 @@ void Player::sellSelected(const ItemType type, const uint8_t amount) {
     }
     removeFrom(selected_slot, amount);
 }
+
+uint8_t Player::take(const item_t& wanted, const uint8_t max) {
+    uint8_t taken = 0;
+    while (taken < max) {
+        item_t* slot = findItem(wanted);
+        if (slot == nullptr) {
+            break;
+        }
+        const auto amount = static_cast<uint8_t>(std::min<uint16_t>(*slot->quantity, max - taken));
+        taken += amount;
+        *slot->quantity -= amount;
+        if (*slot->quantity == 0) {
+            *slot = item_t{};
+        }
+    }
+    return taken;
+}
