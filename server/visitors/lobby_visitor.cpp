@@ -12,9 +12,11 @@
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
+#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
+#include "common/requests/sell_item_request.h"
 #include "common/requests/water_plant_request.h"
 #include "common/responses/status_response.h"
 
@@ -92,4 +94,12 @@ void LobbyVisitor::visit(const WaterPlantRequest&) {
 
 void LobbyVisitor::visit(const HarvestCropRequest&) {
     throw std::runtime_error("can't harvest nothing here");
+}
+
+void LobbyVisitor::visit(const SellItemRequest&) {
+    throw std::runtime_error("nothing to sell here");
+}
+
+void LobbyVisitor::visit(const MilkCowRequest&) {
+    throw std::runtime_error("nothing to sell here");
 }

@@ -7,13 +7,14 @@
 #include <string>
 #include <vector>
 
-#include "../server/entities/npc_utils/npc_attributes.h"
 #include "common/enemy_type.h"
 
 #include "item_type.h"
 #include "types_temp.h"
 
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
+
+enum class NPCType { Marnie, Pierre, Clint, Robin };
 
 /* TODO: Sumar los productos, son muchos */
 
@@ -35,10 +36,21 @@ struct EnemiesConfig {
     std::map<EnemyType, uint16_t> enemies_dmg;
 };
 
+struct AnimalConfig {
+    ItemType animal_type;
+    ItemType product_type;
+    uint16_t price;          // lo que paga el jugador por el animal
+    uint16_t buyback_price;  // lo que paga Marnie al recomprarlo (placeholder)
+    uint16_t product_price;  // lo que paga Pierre por el producto
+    uint8_t days_per_product;
+    uint8_t max_per_farm;
+};
+
 struct NPCConfig {
     std::string name;
     std::set<std::string> commands;
     std::vector<item_t> items;
+    uint8_t daily_items = 0;
 };
 
 struct CropConfig {
@@ -53,6 +65,7 @@ struct CropConfig {
     float extra_units_per_day;
 };
 
+
 struct GameConfig {
     DayVelocity day_velocity;
     PlayerConfig player_config;
@@ -61,6 +74,7 @@ struct GameConfig {
     std::array<item_t, 9> initial_kit;
     std::array<float, 5> quality_multipliers;
     std::map<ItemType, CropConfig> crops;
+    std::map<ItemType, AnimalConfig> animals;
 };
 
 #endif

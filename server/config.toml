@@ -74,27 +74,41 @@ care_rate = 0.15
 time_rate = 0.05
 extra_units_per_day = 0.0
 
-[global_config.npcs]
-npcs = ["marnie", "pierre", "robin"]
+[global_config.animals]
+animals = ["cow", "chicken"]
 
-# ---------------- Marnie ----------------
+[global_config.animals.cow]
+type = "cow"
+product = "milk"
+price = 80
+buyback_price = 40
+product_price = 30
+days_per_product = 2
+max_per_farm = 5
+
+[global_config.animals.chicken]
+type = "chicken"
+product = "egg"
+price = 20
+buyback_price = 10
+product_price = 3
+days_per_product = 1
+max_per_farm = 10
+
+[global_config.npcs]
+npcs = ["marnie", "pierre", "clint", "robin"]
+
+# ---------------- Marnie: compra y vende animales ----------------
 [global_config.npcs.marnie]
 name = "Marnie"
 commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
 products = ["chicken", "cow"]
 
-[global_config.npcs.marnie.catalog.chicken]
-category = "Animal"
-type = "chicken"
-buy_price = 400
-sell_price = 800
+[global_config.npcs.marnie.catalog]
+chicken = { category = "Animal", animal = "chicken" }
+cow = { category = "Animal", animal = "cow" }
 
-[global_config.npcs.marnie.catalog.cow]
-category = "Animal"
-type = "cow"
-buy_price = 750
-sell_price = 1500
-
+# ---------------- Pierre: vende semillas, compra productos de la granja ----------------
 [global_config.npcs.pierre]
 name = "Pierre"
 commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
@@ -105,8 +119,8 @@ products = [
 ]
 
 [global_config.npcs.pierre.catalog]
-milk = { category = "AnimalProducts", type = "milk", buy_price = 25, sell_price = 0 }
-egg = { category = "AnimalProducts", type = "egg", buy_price = 28, sell_price = 0 }
+milk = { category = "AnimalProducts", animal = "cow" }
+egg = { category = "AnimalProducts", animal = "chicken" }
 strawberry_seeds = { category = "Seed", crop = "strawberry" }
 spring_onion_seeds = { category = "Seed", crop = "spring_onion" }
 potato_seeds = { category = "Seed", crop = "potato" }
@@ -116,29 +130,35 @@ spring_onion = { category = "Crop", crop = "spring_onion" }
 potato = { category = "Crop", crop = "potato" }
 pumpkin = { category = "Crop", crop = "pumpkin" }
 
+# ---------------- Clint: solo compra minerales (precios placeholder) ----------------
+[global_config.npcs.clint]
+name = "Clint"
+commands = ["consultar-catalogo", "vender <producto> <cantidad>"]
+products = ["coal", "lapis_lazuli", "silver", "gold"]
+
+[global_config.npcs.clint.catalog]
+coal = { category = "Mineral", type = "coal", buy_price = 10, sell_price = 0 }
+lapis_lazuli = { category = "Mineral", type = "lapis lazuli", buy_price = 40, sell_price = 0 }
+silver = { category = "Mineral", type = "silver", buy_price = 50, sell_price = 0 }
+gold = { category = "Mineral", type = "gold", buy_price = 80, sell_price = 0 }
+
 # ---------------- Robin ----------------
 [global_config.npcs.robin]
 name = "Robin"
 commands = ["consultar-catalogo", "comprar <producto> <cantidad>"]
-products = ["chest", "chair", "table"]
+daily_items = 7
+products = ["chest", "chair", "table", "lamp", "rug", "bookshelf", "painting", "vase", "stool"]
 
-[global_config.npcs.robin.catalog.chest]
-category = "Decoration"
-type = "chest"
-buy_price = 0
-sell_price = 80
-
-[global_config.npcs.robin.catalog.chair]
-category = "Decoration"
-type = "chair"
-buy_price = 0
-sell_price = 170
-
-[global_config.npcs.robin.catalog.table]
-category = "Decoration"
-type = "table"
-buy_price = 0
-sell_price = 500
+[global_config.npcs.robin.catalog]
+chest = { category = "Decoration", type = "chest", buy_price = 0, sell_price = 80 }
+chair = { category = "Decoration", type = "chair", buy_price = 0, sell_price = 170 }
+table = { category = "Decoration", type = "table", buy_price = 0, sell_price = 500 }
+lamp = { category = "Decoration", type = "lamp", buy_price = 0, sell_price = 60 }
+rug = { category = "Decoration", type = "rug", buy_price = 0, sell_price = 120 }
+bookshelf = { category = "Decoration", type = "bookshelf", buy_price = 0, sell_price = 300 }
+painting = { category = "Decoration", type = "painting", buy_price = 0, sell_price = 200 }
+vase = { category = "Decoration", type = "vase", buy_price = 0, sell_price = 45 }
+stool = { category = "Decoration", type = "stool", buy_price = 0, sell_price = 90 }
 
 [party_config]
 max_players = 4

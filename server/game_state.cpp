@@ -11,15 +11,18 @@
 
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/harvest_crop_request.h"
+#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/plant_seed_request.h"
 #include "common/requests/water_plant_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
+#include "farm/cow.h"
 #include "utils/configuration.h"
 #include "utils/enemy_factory.h"
+
 GameState::GameState(const uint8_t game_speed, const GameConfig& config):
-        time(game_speed), config(config) {}
+        time(game_speed), farm(config.animals), config(config) {}
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -28,6 +31,7 @@ Player& GameState::getPlayer(const std::string& username) {
     }
     return it->second;
 }
+
 map_t GameState::getMapInfo(ScenarioType requested) {
     return map[static_cast<uint8_t>(requested)].getMapInfo();
 }
@@ -64,21 +68,7 @@ DayChanges GameState::updateDay() {
 }
 
 DayChanges GameState::updateCrops() {
-    DayChanges changes;
-    for (auto& [pos, crop]: crops) {
-        if (crop.getAttributes().times_watered > 0) {
-            changes.dried.push_back(pos);
-        }
-        crop.update();
-
-        const ItemType seed = crop.getAttributes().type;
-        if (crop.justBecameReady()) {
-            changes.grown.push_back({pos, seed, 2});
-        } else if (crop.isHalfGrown()) {
-            changes.grown.push_back({pos, seed, 1});
-        }
-    }
-    return changes;
+    return farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
 bool GameState::allPlayersSleeping() const {
@@ -105,7 +95,6 @@ void GameState::updateEnemies() {
 
     for (auto& enemy: enemies) {
         EnemyAction action = enemy->update(targets);
-
         if (action.kind == EnemyActionType::ATTACK) {
             const std::string& victim_name = player_names[action.target_idx];
             Player& victim = players.at(victim_name);
@@ -118,8 +107,6 @@ void GameState::updateEnemies() {
                 return other != enemy && other->getPosition().x == next_pos.x &&
                        other->getPosition().y == next_pos.y;
             });
-
-            // esta harcodeado pero deberia corresponder al dungeon.
             if (occupied || !map.at(static_cast<uint8_t>(ScenarioType::FARM)).can_move(next_pos)) {
                 enemy->setPosition(enemy->getPrevPosition());
             }
@@ -130,17 +117,20 @@ void GameState::updateEnemies() {
 std::shared_ptr<GameStateResponse> GameState::getGameState() {
     std::vector<std::shared_ptr<enemy_t>> protocolEnemies;
     protocolEnemies.reserve(enemies.size());
+
     std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocolEnemies),
                    [](const auto& enemy) {
                        return std::make_shared<enemy_t>(enemy->getType(), enemy->getHp(),
                                                         enemy->getMaxHp(), enemy->getPosition());
                    });
+
     return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime(),
-                                               protocolEnemies);
+                                               protocolEnemies, farm.getAnimalsInfo());
 }
 
 void GameState::addPlayer(const std::string& username) {
-    auto [it, _] = players.try_emplace(username, Player(username, config.player_config));
+    auto [it, inserted] = players.try_emplace(username, Player(username, config.player_config));
+    (void)inserted;
     public_player_info[username] = it->second.position;
     if (enemies.empty()) {
         enemies.push_back(EnemyFactory::createSkeleton(config, {5, 5}));
@@ -150,12 +140,10 @@ void GameState::addPlayer(const std::string& username) {
     }
 }
 
-
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
     const auto previous = p.position;
     const uint8_t current_map = p.getCurrentMap();
-    // me resta un valor por cambiar de posicion -> viene del toml.
     const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
     if (pos.x != previous.x || pos.y != previous.y) {
         p.setEnergy(-config.player_config.move_energy_cost);
@@ -164,52 +152,48 @@ position_t GameState::move(const MoveRequest& movereq) {
     return pos;
 }
 
-void GameState::fertilize(const FertilizeEarthRequest& fertilizereq) {
-    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    position_t pos = position_t{fertilizereq.x, fertilizereq.y};
-    farm.fertilize(pos);
+void GameState::fertilize(const FertilizeEarthRequest& request) {
+    farm.fertilize({request.x, request.y}, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
-void GameState::plant(const PlantSeedRequest& plantreq, Crop crop) {
-    Player& player = getPlayer(plantreq.username);
-
+void GameState::plant(const PlantSeedRequest& request, Crop crop) {
+    Player& player = getPlayer(request.username);
     const item_t* selected = player.getSelected();
-    if (selected == nullptr || selected->type != plantreq.seed) {
+    if (!selected || selected->type != request.seed) {
         throw std::invalid_argument("selected slot does not hold that seed");
     }
-    if (crops.contains(plantreq.pos)) {
-        throw std::invalid_argument("there is already a crop here");
-    }
 
-    Map& farm = map[static_cast<uint8_t>(ScenarioType::FARM)];
-    farm.plant(plantreq.pos);
-
-    crops.emplace(plantreq.pos, std::move(crop));
+    farm.plant(request.pos, std::move(crop), map.at(static_cast<uint8_t>(ScenarioType::FARM)));
     player.consumeItem(player.selected_slot);
     player.setEnergy(-config.player_config.plant_energy_cost);
 }
 
-void GameState::water(const WaterPlantRequest& waterreq) {
-    const auto it = crops.find(waterreq.pos);
-    if (it == crops.end()) {
-        throw std::invalid_argument("nothing to water here");
-    }
-    auto& crop = it->second;
-    crop.water();
+void GameState::water(const WaterPlantRequest& request) {
+    farm.water(request.pos, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
 
-void GameState::harvest(const HarvestCropRequest& harvestreq, Player& player) {
-    const auto it = crops.find(harvestreq.pos);
-    if (it == crops.end()) {
-        throw std::invalid_argument("no crop at that position");
-    }
-    if (!it->second.isReady()) {
-        throw std::invalid_argument("crop is not ready to harvest");
-    }
-
-    player.pickUp(it->second.harvest());
-
+void GameState::harvest(const HarvestCropRequest& request, Player& player) {
+    Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+    const Harvest harvested = farm.harvestAt(request.pos);
+    player.pickUp(harvested);
+    farm.finishHarvest(request.pos, farm_map);
     player.setEnergy(-config.player_config.harvest_energy_cost);
-    crops.erase(it);
-    map[static_cast<uint8_t>(ScenarioType::FARM)].harvest(harvestreq.pos);
+}
+
+void GameState::addAnimals(ItemType type, uint8_t amount) {
+    farm.addAnimals(type, amount, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+}
+
+void GameState::removeAnimals(ItemType type, uint8_t amount) { farm.removeAnimals(type, amount); }
+
+std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
+    return farm.getAnimal(position);
+}
+
+void GameState::milkCow(const MilkCowRequest& request) {
+    auto& player = getPlayer(request.username);
+    const position_t position{request.pos.x, request.pos.y};
+
+    player.receive(farm.getMilk(position));
+    farm.collectMilk(position);
 }
