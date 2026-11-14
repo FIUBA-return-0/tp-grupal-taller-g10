@@ -113,6 +113,12 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::POTATO_SEEDS, "assets/items/seeds/potato_seeds.png"},
         {TextureID::PUMPKIN_SEEDS, "assets/items/seeds/pumpkin_seeds.png"},
 
+        // plantas
+        {TextureID::STRAWBERRY_VIEW, "assets/crops/strawberry.png", 16, 16, 3},
+        {TextureID::SPRING_ONION_VIEW, "assets/crops/spring_onion.png", 16, 16, 3},
+        {TextureID::POTATO_VIEW, "assets/crops/potato.png", 16, 16, 3},
+        {TextureID::PUMPKIN_VIEW, "assets/crops/pumpkin.png", 16, 16, 3},
+
         // animales
         {TextureID::COW, "assets/items/animals/cow.png"},
         {TextureID::CHICKEN, "assets/items/animals/chicken.png"},

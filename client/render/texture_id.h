@@ -81,6 +81,12 @@ enum class TextureID {
     CHAIR,
     TABLE,
 
+    // crop_views
+    STRAWBERRY_VIEW,
+    SPRING_ONION_VIEW,
+    POTATO_VIEW,
+    PUMPKIN_VIEW,
+
     // tiles
     GRASS,
     FERTILIZED_DIRT,
