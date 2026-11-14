@@ -7,10 +7,10 @@
 #include <vector>
 
 #include "../../common/protocol.h"
-#include "../../server/entities/npc_utils/npc_attributes.h"
 #include "../opcodes.h"
 #include "../parseable.h"
 #include "client/network/response_visitor.h"
+#include "common/npc_type.h"
 #include "common/types_temp.h"
 #include "common/utils/buffer_constructor.h"
 

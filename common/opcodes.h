@@ -26,6 +26,8 @@ enum Opcode {
     HARVEST_CROP,
     SELL_ITEM,
     MILK_COW,
+    USE,
+    ACTION_RESULT
 };
 
 #endif

@@ -1,0 +1,9 @@
+#ifndef ACTION_TYPE_H
+#define ACTION_TYPE_H
+
+#include <cstdint>
+
+enum class ActionType : uint8_t { NONE = 0, FERTILIZE, PLANT, WATER, HARVEST, MILK_COW };
+enum class ClickButton : uint8_t { LEFT = 0, RIGHT = 1 };
+
+#endif

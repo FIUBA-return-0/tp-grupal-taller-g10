@@ -43,6 +43,9 @@ public:
     void removeAnimals(ItemType type, uint8_t amount);
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
     std::vector<animal_t> getAnimalsInfo() const;
+    bool hasCrop(const position_t& pos) const;
+    bool hasAnimal(const position_t& pos) const;
+    bool hasMilkableCow(const position_t& pos) const;
 };
 
 #endif
