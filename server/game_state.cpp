@@ -108,8 +108,7 @@ void GameState::updateDungeon() {
             level_players.at(player.getCurrentLevel()).push_back(&player);
     }
 
-    // Temporal: el mundo actual sólo proporciona un mapa de mazmorra.
-    // Al separar los mapas por piso, pasar aquí el mapa y spawns de cada nivel.
+    // temp todo aca lo que tenemos que hacer es despues pasar el mapa especifico del nivel tmb
     for (std::size_t index = 0; index < Dungeon::LEVEL_COUNT; ++index) {
         dungeon.updateLevel(index, level_players[index], map.at(dungeon_index),
                             dungeon_spawn_positions, config);
