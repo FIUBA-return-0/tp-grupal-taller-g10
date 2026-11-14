@@ -52,7 +52,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
     }
 
 
-    return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies);
+    return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies, animals);
 }
 
 std::vector<char> GameStateResponse::parse() {
