@@ -19,4 +19,10 @@ struct MetalsBundle {
     bool completed;
 };
 
+struct AnimalProductsBundle {
+    uint8_t milk_amount;
+    uint8_t eggs_amount;
+    bool completed;
+};
+
 #endif
