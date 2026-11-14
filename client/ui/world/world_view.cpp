@@ -17,7 +17,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         textures(texture_manager),
         on_npc_interact(std::move(on_npc_interact)),
         map_view(texture_manager, camera),
-        patch_layer(texture_manager, camera) {}
+        patch_layer(texture_manager, camera, this->game_state.getMapPatches()) {}
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
@@ -92,9 +92,12 @@ void WorldView::reconcileEnemyViews() {
     for (const auto& [id, model]: models) {
         auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
 
-        this->enemy_views.try_emplace(
-                id, std::make_unique<EnemyView>(this->textures, world_asset_pos, PLAYER_WIDTH,
-                                                PLAYER_HEIGHT));
+        auto it = this->enemy_views.find(id);
+        if (it == this->enemy_views.end()) {
+            this->enemy_views.try_emplace(
+                    id, std::make_unique<EnemyView>(this->textures, world_asset_pos, PLAYER_WIDTH,
+                                                    PLAYER_HEIGHT));
+        }
 
         this->enemy_views.at(id)->setTarget(world_asset_pos);
     }
@@ -155,5 +158,3 @@ void WorldView::reconcileNPCViews() {
         this->npc_views.erase(type);
     }
 }
-
-void WorldView::patch(Patch patch) { this->patch_layer.patch(patch); }
