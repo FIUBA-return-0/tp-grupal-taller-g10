@@ -5,6 +5,7 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <random>
 #include <ranges>
 #include <stdexcept>
 #include <string>
@@ -15,14 +16,17 @@
 #include "common/types_temp.h"
 #include "farm/cow.h"
 #include "utils/configuration.h"
-#include "utils/enemy_factory.h"
 
 namespace {
 constexpr int REACH = 1;
 }
 
 GameState::GameState(const uint8_t game_speed, const GameConfig& config):
-        time(game_speed), farm(config.animals), config(config) {}
+        time(game_speed),
+        dungeon(config.enemies_config.spawn_interval_ticks,
+                config.enemies_config.max_enemies_per_level, std::random_device{}()),
+        farm(config.animals),
+        config(config) {}
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -42,11 +46,21 @@ void GameState::setMap(const std::vector<scenario>& maps) {
     }
     for (const auto& s: maps) {
         map.at(static_cast<uint8_t>(s.type)) = Map(s.map);
+        if (s.type == ScenarioType::DUNGEON) {
+            dungeon_spawn_positions.clear();
+            const auto& dungeon_map = map.at(static_cast<uint8_t>(ScenarioType::DUNGEON));
+            for (int y = 0; y < s.map.height; ++y) {
+                for (int x = 0; x < s.map.width; ++x) {
+                    if (dungeon_map.can_move({x, y}))
+                        dungeon_spawn_positions.push_back({x, y});
+                }
+            }
+        }
     }
 }
 
 DayChanges GameState::update() {
-    updateEnemies();
+    updateDungeon();
     if (time.updateTick()) {
         for (auto& player: players | std::views::values) {
             player.recoverForNewDay();
@@ -83,61 +97,54 @@ void GameState::removePlayer(const std::string& username) {
     public_player_info.erase(username);
 }
 
-void GameState::updateEnemies() {
-    std::vector<position_t> targets;
-    std::vector<std::string> player_names;
-    for (const auto& [name, player]: players) {
-        if (player.getState() == PlayerState::ALIVE) {
-            targets.push_back(player.position);
-            player_names.push_back(name);
-        }
+void GameState::updateDungeon() {
+    const auto dungeon_index = static_cast<uint8_t>(ScenarioType::DUNGEON);
+    if (map.size() <= dungeon_index)
+        return;
+
+    std::array<std::vector<Player*>, Dungeon::LEVEL_COUNT> level_players;
+    for (auto& player: players | std::views::values) {
+        if (player.getCurrentMap() == dungeon_index)
+            level_players.at(player.getCurrentLevel()).push_back(&player);
     }
 
-    for (auto& enemy: enemies) {
-        EnemyAction action = enemy->update(targets);
-        if (action.kind == EnemyActionType::ATTACK) {
-            const std::string& victim_name = player_names[action.target_idx];
-            Player& victim = players.at(victim_name);
-            victim.takeDamage(enemy->getDamage());
-            std::cout << "enemy " << (int)enemy->getType() << "attacked " << victim_name
-                      << std::endl;
-        } else if (action.kind == EnemyActionType::MOVE) {
-            position_t next_pos = enemy->getPosition();
-            bool occupied = std::any_of(enemies.begin(), enemies.end(), [&](const auto& other) {
-                return other != enemy && other->getPosition().x == next_pos.x &&
-                       other->getPosition().y == next_pos.y;
-            });
-            if (occupied || !map.at(static_cast<uint8_t>(ScenarioType::FARM)).can_move(next_pos)) {
-                enemy->setPosition(enemy->getPrevPosition());
-            }
-        }
+    // Temporal: el mundo actual sólo proporciona un mapa de mazmorra.
+    // Al separar los mapas por piso, pasar aquí el mapa y spawns de cada nivel.
+    for (std::size_t index = 0; index < Dungeon::LEVEL_COUNT; ++index) {
+        dungeon.updateLevel(index, level_players[index], map.at(dungeon_index),
+                            dungeon_spawn_positions, config);
     }
 }
 
-std::shared_ptr<GameStateResponse> GameState::getGameState() {
-    std::vector<std::shared_ptr<enemy_t>> protocolEnemies;
-    protocolEnemies.reserve(enemies.size());
+std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& username) {
+    const Player& recipient = getPlayer(username);
+    std::unordered_map<std::string, position_t> visible_players;
+    for (const auto& [name, player]: players) {
+        if (player.getCurrentMap() == recipient.getCurrentMap() &&
+            (recipient.getCurrentMap() != static_cast<uint8_t>(ScenarioType::DUNGEON) ||
+             player.getCurrentLevel() == recipient.getCurrentLevel())) {
+            visible_players.emplace(name, player.position);
+        }
+    }
 
-    std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocolEnemies),
-                   [](const auto& enemy) {
-                       return std::make_shared<enemy_t>(enemy->getType(), enemy->getHp(),
-                                                        enemy->getMaxHp(), enemy->getPosition());
-                   });
-
-    return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime(),
-                                               protocolEnemies, farm.getAnimalsInfo());
+    std::vector<std::shared_ptr<enemy_t>> protocol_enemies;
+    if (recipient.getCurrentMap() == static_cast<uint8_t>(ScenarioType::DUNGEON)) {
+        const auto enemies = dungeon.getEnemiesInfo(recipient.getCurrentLevel());
+        protocol_enemies.reserve(enemies.size());
+        std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocol_enemies),
+                       [](const auto& enemy) { return std::make_shared<enemy_t>(enemy); });
+    }
+    const auto animals = recipient.getCurrentMap() == static_cast<uint8_t>(ScenarioType::FARM) ?
+                                 farm.getAnimalsInfo() :
+                                 std::vector<animal_t>{};
+    return std::make_shared<GameStateResponse>(visible_players, time.getCurrentTime(),
+                                               protocol_enemies, animals);
 }
 
 void GameState::addPlayer(const std::string& username) {
     auto [it, inserted] = players.try_emplace(username, Player(username, config.player_config));
     (void)inserted;
     public_player_info[username] = it->second.position;
-    if (enemies.empty()) {
-        enemies.push_back(EnemyFactory::createSkeleton(config, {5, 5}));
-        enemies.push_back(EnemyFactory::createOrc(config, {10, 10}));
-        auto pair = EnemyFactory::createVampirePair(config, {15, 15});
-        enemies.insert(enemies.end(), pair.begin(), pair.end());
-    }
 }
 
 position_t GameState::move(const MoveRequest& movereq) {

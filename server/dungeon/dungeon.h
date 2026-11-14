@@ -18,6 +18,7 @@ struct DungeonLevel {
 
 class Dungeon {
 public:
+    static constexpr std::size_t LEVEL_COUNT = 10;
     Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed);
 
     void updateLevel(size_t index, const std::vector<Player*>& players, const Map& map,
@@ -28,7 +29,7 @@ public:
     bool damageEnemy(size_t level_index, position_t pos, uint16_t dmg);
 
 private:
-    std::array<DungeonLevel, 10> levels;
+    std::array<DungeonLevel, LEVEL_COUNT> levels;
     EnemySpawner spawner;
     uint32_t spawn_interval;
     size_t max_enemies_per_level;

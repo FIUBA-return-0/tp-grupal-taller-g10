@@ -77,12 +77,11 @@ void Party::run() {
                 break;
             }
 
-            const auto current_state = game_state.getGameState();
-
             bool player_removed = false;
             for (auto it = senders.begin(); it != senders.end();) {
                 try {
                     auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
+                    const auto current_state = game_state.getGameState(it->first);
                     it->second->push(current_state);
                     it->second->push(player_status);
                     ++it;
@@ -371,7 +370,7 @@ void Party::processSell(const SellItemRequest& request) {
 
 void Party::sellAnimal(const SellItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
-    auto& npc = npcs.at(request.npc);
+    const auto& npc = npcs.at(request.npc);
 
     const uint32_t price =
             static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *

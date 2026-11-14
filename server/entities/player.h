@@ -39,7 +39,7 @@ public:
     void receive(const item_t& item);
     void sellSelected(ItemType type, uint8_t amount);
     // temp
-    size_t getCurrentLevel() { return current_level; }
+    size_t getCurrentLevel() const { return current_level; }
 
 private:
     // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
