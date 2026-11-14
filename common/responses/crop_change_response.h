@@ -1,41 +1,27 @@
-
-#ifndef GAME_STATE_RESPONSE_H
-#define GAME_STATE_RESPONSE_H
+#ifndef CROP_CHANGE_RESPONSE_H
+#define CROP_CHANGE_RESPONSE_H
 
 #include <memory>
 #include <string>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 
-#include "client/network/response_visitor.h"
-#include "common/configuration_structs.h"
-#include "common/opcodes.h"
-#include "common/parseable.h"
+#include "../../client/network/response_visitor.h"
+#include "../parseable.h"
+#include "../types_temp.h"
 #include "common/protocol.h"
-#include "common/types_temp.h"
-#include "common/utils/buffer_constructor.h"
 
 #include "response.h"
 
-class GameStateResponse: public IResponse, public IParseable {
+class CropChangeResponse: public IParseable, public IResponse {
 public:
-    std::unordered_map<std::string, position_t> players;
-    const daytime_t time;
-    const std::vector<std::shared_ptr<enemy_t>> enemies;
-    const std::vector<animal_t> animals;
+    position_t pos;
+    ItemType seed;
+    uint8_t state;
 
-    GameStateResponse(const std::unordered_map<std::string, position_t>& players, daytime_t daytime,
-                      const std::vector<std::shared_ptr<enemy_t>>& enemies,
-                      const std::vector<animal_t>& animals);
-
+    CropChangeResponse(position_t pos, ItemType seed, uint8_t state);
     std::vector<char> parse() override;
-
-    static std::shared_ptr<GameStateResponse> fromProtocol(Protocol& protocol);
-
+    static std::shared_ptr<CropChangeResponse> fromProtocol(Protocol& protocol);
     void accept(ResponseVisitor& visitor) const override;
-
-    ~GameStateResponse() override = default;
 };
 
 #endif
