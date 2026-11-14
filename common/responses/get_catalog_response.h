@@ -5,10 +5,10 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../../server/entities/npc_utils/npc_attributes.h"
 #include "../parseable.h"
 #include "../types_temp.h"
 #include "client/network/response_visitor.h"
+#include "common/npc_type.h"
 #include "common/protocol.h"
 
 #include "response.h"

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../../../common/configuration_structs.h"
+#include "../../../common/npc_type.h"
 
 #include "catalog.h"
 

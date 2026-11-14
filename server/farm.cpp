@@ -133,14 +133,17 @@ void Farm::addAnimals(ItemType type, uint8_t amount, const Map& farm_map) {
     }
 
     auto updated = animals;
+    const bool all_free = std::ranges::all_of(chosen, [&](const position_t& pos) {
+        return updated.emplace(pos, createAnimal(type)).second;
+    });
+    if (!all_free) {
+        throw std::runtime_error("Animal position already occupied");
+    }
+
+    animals.swap(updated);
     std::erase_if(free_animal_positions, [&](const position_t& p) {
         return std::ranges::find(chosen, p) != chosen.end();
     });
-    animals.swap(updated);
-    for (const auto& pos: chosen) {
-        auto it = std::find(free_animal_positions.begin(), free_animal_positions.end(), pos);
-        free_animal_positions.erase(it);
-    }
     count = static_cast<uint8_t>(count + amount);
 }
 
@@ -209,4 +212,17 @@ std::vector<animal_t> Farm::getAnimalsInfo() const {
     }
 
     return result;
+}
+
+bool Farm::hasCrop(const position_t& pos) const { return crops.contains(pos); }
+
+bool Farm::hasAnimal(const position_t& pos) const { return animals.contains(pos); }
+
+bool Farm::hasMilkableCow(const position_t& pos) const {
+    const auto it = animals.find(pos);
+    if (it == animals.end()) {
+        return false;
+    }
+    const auto cow = std::dynamic_pointer_cast<Cow>(it->second);
+    return cow && cow->availableMilk().has_value();
 }

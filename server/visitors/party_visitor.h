@@ -31,6 +31,7 @@ public:
     void visit(const HarvestCropRequest& request) override;
     void visit(const SellItemRequest& request) override;
     void visit(const MilkCowRequest& request) override;
+    void visit(const UseRequest& request) override;
 };
 
 #endif

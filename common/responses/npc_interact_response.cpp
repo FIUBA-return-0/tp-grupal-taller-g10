@@ -1,5 +1,6 @@
 #include "npc_interact_response.h"
 
+#include "common/npc_type.h"
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 

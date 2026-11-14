@@ -1,0 +1,28 @@
+#include "action_parser.h"
+
+#include "party.h"
+
+ActionParser::ActionParser(Party& party): party(party) {}
+
+void ActionParser::dispatch(const UseRequest& request) {
+    const ActionType action = party.resolveAction(request);
+    switch (action) {
+        case ActionType::FERTILIZE:
+            party.fertilizeEarth(request.username, request.pos);
+            break;
+        case ActionType::PLANT:
+            party.plantSeed(request.username, request.pos);
+            break;
+        case ActionType::WATER:
+            party.waterPlant(request.username, request.pos);
+            break;
+        case ActionType::HARVEST:
+            party.harvestCrop(request.username, request.pos);
+            break;
+        case ActionType::MILK_COW:
+            party.milkCow(request.username, request.pos);
+            break;
+        case ActionType::NONE:
+            break;
+    }
+}

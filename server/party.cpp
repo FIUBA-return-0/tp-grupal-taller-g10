@@ -14,6 +14,7 @@
 #include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
+#include "common/requests/use_request.h"
 #include "common/requests/water_plant_request.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/game_state_response.h"
@@ -41,6 +42,7 @@ using std::chrono::steady_clock;
 Party::Party(std::shared_ptr<RecvQueue> recv_queue,
              std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
+        action_parser(std::make_unique<ActionParser>(*this)),
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2, configuration) {
@@ -276,63 +278,6 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     player.selected_slot = request.getSlotIndex();
 }
 
-
-void Party::fertilizeEarth(const FertilizeEarthRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    try {
-        game_state.fertilize(request);
-    } catch (const std::invalid_argument&) {
-        return;
-    }
-    const position_t pos{request.x, request.y};
-    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
-}
-
-void Party::plantSeed(const PlantSeedRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    const auto crop = makeCropFromSeed(request.seed);
-    if (!crop) {
-        return;  // no es una semilla
-    }
-
-    try {
-        game_state.plant(request, *crop);
-    } catch (const std::invalid_argument&) {
-        return;
-    }
-
-    broadcast(std::make_shared<CropChangeResponse>(request.pos, request.seed, 0));
-}
-
-void Party::waterPlant(const WaterPlantRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    try {
-        game_state.water(request);
-    } catch (const std::invalid_argument&) {
-        return;
-    }
-    broadcast(std::make_shared<NewTileResponse>(request.pos, TileId::WATERED_EARTH));
-}
-
-void Party::harvestCrop(const HarvestCropRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    try {
-        Player& player = game_state.getPlayer(request.username);
-        game_state.harvest(request, player);
-    } catch (const std::invalid_argument&) {
-        return;
-    }
-    broadcast(std::make_shared<NewTileResponse>(request.pos, TileId::FERTILIZED_EARTH));
-}
-
 std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     const auto it = configuration.crops.find(seed_type);
     if (it == configuration.crops.end()) {
@@ -482,22 +427,50 @@ void Party::sellItem(const SellItemRequest& request) {
     }
 }
 
-
-void Party::milkCow(const MilkCowRequest& request) {
+void Party::useItem(const UseRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
 
-    auto& queue = senders.at(request.username);
-
-    const auto reply = [&](uint8_t code, const std::string& msg) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::MILK_COW, code, msg), queue);
-    };
+    const ActionType action =
+            game_state.resolveAction(request.username, request.pos, request.button);
+    if (action == ActionType::NONE) {
+        return;
+    }
 
     try {
-        game_state.milkCow(request);
-        reply(0, "Cow milked successfully!");
-    } catch (const std::exception& e) {
-        reply(1, e.what());
+        action_parser->dispatch(action, request);
+    } catch (const std::invalid_argument&) {
+        return;
     }
+    broadcast(std::make_shared<ActionResponse>(action, request.pos));
+}
+
+void Party::fertilizeEarth(const std::string& username, const position_t& pos) {
+    game_state.fertilize(username, pos);
+    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+}
+
+void Party::plantSeed(const std::string& username, const position_t& pos) {
+    const ItemType seed = game_state.heldItemType(username);
+    const auto crop = makeCropFromSeed(seed);
+    if (!crop) {
+        throw std::invalid_argument("not a seed");
+    }
+    game_state.plant(username, pos, *crop);
+    broadcast(std::make_shared<CropChangeResponse>(pos, seed, 0));
+}
+
+void Party::waterPlant(const std::string& username, const position_t& pos) {
+    game_state.water(username, pos);
+    broadcast(std::make_shared<NewTileResponse>(pos, TileId::WATERED_EARTH));
+}
+
+void Party::harvestCrop(const std::string& username, const position_t& pos) {
+    game_state.harvest(username, pos);
+    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+}
+
+void Party::milkCow(const std::string& username, const position_t& pos) {
+    game_state.milkCow(username, pos);
 }

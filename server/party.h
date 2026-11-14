@@ -9,6 +9,7 @@
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
 #include "common/configuration_structs.h"
+#include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/fertilize_earth_request.h"
@@ -31,11 +32,12 @@
 #include "map.h"
 
 class PartyVisitor;
-
+class ActionParser;
 
 class Party: public Thread {
 private:
     std::unique_ptr<PartyVisitor> party_visitor;
+    std::unique_ptr<ActionParser> action_parser;
     std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
     std::shared_ptr<RecvQueue> recv_queue;
     // bool is_collective(uint8_t opcode);
@@ -75,15 +77,17 @@ public:
     void getNPCCatalog(const GetCatalogRequest& request);
     void sellItem(const SellItemRequest& request);
     void buyItem(const BuyItemRequest& request);
-    void plantSeed(const PlantSeedRequest& request);
-    void waterPlant(const WaterPlantRequest& request);
-    void harvestCrop(const HarvestCropRequest& request);
+    void useItem(const UseRequest& request);
+    void fertilizeEarth(const std::string& username, const position_t& pos);
+    void plantSeed(const std::string& username, const position_t& pos);
+    void waterPlant(const std::string& username, const position_t& pos);
+    void harvestCrop(const std::string& username, const position_t& pos);
+    void milkCow(const std::string& username, const position_t& pos);
     void goToSleep(const std::string& username);
     void processBuy(const BuyItemRequest& request);
     void processSell(const SellItemRequest& request);
     void sellAnimal(const SellItemRequest& request);
     void sellInventoryItem(const SellItemRequest& request);
-    void milkCow(const MilkCowRequest& request);
 
 
     ~Party() override;
