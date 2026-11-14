@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "../../../common/libs/queue.h"
+#include "../../../common/requests/buy_item_request.h"
 #include "../../../common/requests/get_catalog_request.h"
 #include "../../../common/requests/npc_interact_request.h"
 
@@ -15,6 +16,7 @@ ShopController::ShopController(ShopView& view, const ItemMap& item_map, const st
         send_request(std::move(send_request)),
         on_open(std::move(on_open)),
         on_close(std::move(on_close)) {}
+
 
 std::vector<ShopItemData> ShopController::prepareCatalog(
         const std::unordered_map<ItemType, item_t>& catalog) const {
@@ -91,9 +93,13 @@ void ShopController::handleStatus(const StatusResponse& response) {
     view.showMessage(response.getMessage());
 }
 
-void ShopController::buy(ItemType) {
-    // TODO integrar el saldo y construir BuyItemRequest.
-    view.showMessage("Purchases pending player money");
+void ShopController::buy(ItemType item) {
+    if (!active_npc)
+        return;
+
+    auto request = std::make_shared<BuyItemRequest>(username, *active_npc, item, 1);
+    if (!sendRequest(std::move(request)))
+        view.showMessage("Unable to buy item");
 }
 
 void ShopController::close() {

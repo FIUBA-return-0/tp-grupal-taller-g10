@@ -30,6 +30,7 @@ constexpr double START_ANGLE = 180.0;
 constexpr double HAND_ROTATION = 180.0;
 
 const SDL2pp::Color TEXT_COLOR{91, 43, 42, 255};
+const SDL2pp::Color GOLD_COLOR{130, 0, 0, 255};
 constexpr int SPACE_WIDTH = 8;
 }  // namespace
 
@@ -56,8 +57,8 @@ void ClockView::setPosition(int x, int y) {
 void ClockView::draw(SDL2pp::Renderer& renderer) {
     frame.draw(renderer);
 
-    drawCenteredText(renderer, day_text, DAY_AREA);
-    drawCenteredText(renderer, time_text, TIME_AREA);
+    drawCenteredText(renderer, day_text, DAY_AREA, TEXT_COLOR);
+    drawCenteredText(renderer, time_text, TIME_AREA, TEXT_COLOR);
     drawGold(renderer);
     drawHand(renderer);
 }
@@ -77,7 +78,7 @@ void ClockView::drawHand(SDL2pp::Renderer& renderer) {
 
 //! se dibuja por caracter para reutilizar las texturas de los digitos y no cargar la cache
 void ClockView::drawCenteredText(SDL2pp::Renderer& renderer, const std::string& text,
-                                 const SDL2pp::Rect& area) {
+                                 const SDL2pp::Rect& area, const SDL2pp::Color& color) {
 
     //! primero calculamos el ancho total del texto en pixeles
     int text_width = 0;
@@ -100,7 +101,7 @@ void ClockView::drawCenteredText(SDL2pp::Renderer& renderer, const std::string& 
         }
 
         SDL2pp::Texture& texture =
-                texts.getText(renderer, FontID::HUD, TEXT_COLOR, std::string{character});
+                texts.getText(renderer, FontID::HUD, color, std::string{character});
 
         const int text_y = y + area.y + (area.h - texture.GetHeight()) / 2;
         const SDL2pp::Rect destination(text_x, text_y, texture.GetWidth(), texture.GetHeight());
@@ -119,6 +120,6 @@ void ClockView::drawGold(SDL2pp::Renderer& renderer) {
         const int cell_x = GOLD_X + (first_cell + i) * GOLD_STEP;
 
         drawCenteredText(renderer, std::string(1, gold_text[i]),
-                         SDL2pp::Rect(cell_x, GOLD_Y, GOLD_SLOT_W, GOLD_SLOT_H));
+                         SDL2pp::Rect(cell_x, GOLD_Y, GOLD_SLOT_W, GOLD_SLOT_H), GOLD_COLOR);
     }
 }
