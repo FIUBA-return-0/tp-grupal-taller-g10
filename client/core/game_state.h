@@ -13,6 +13,7 @@
 #include "../../common/enemy_type.h"
 #include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
+#include "models/crop_model.h"
 #include "models/enemy_model.h"
 #include "models/npc_model.h"
 #include "models/patch_model.h"
@@ -27,6 +28,7 @@ private:
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint16_t, EnemyModel> enemies;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
+    std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
     daytime_t game_time;
 
     std::array<item_t, 9> hotbar{};
@@ -51,6 +53,8 @@ public:
 
     void patchTile(position_t pos, TileId tile_id);
 
+    void putUpdateCrop(position_t pos, ItemType crop_type, uint8_t stage);
+
     const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
     const OwnPlayerModel& getOwnPlayerModel() const;
 
@@ -64,6 +68,8 @@ public:
     uint8_t getSelectedSlot() const;
 
     const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& getMapPatches() const;
+
+    const std::map<std::pair<uint16_t, uint16_t>, CropModel>& getCrops() const;
 };
 
 #endif
