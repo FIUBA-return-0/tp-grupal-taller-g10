@@ -77,31 +77,31 @@ void GameScreen::configureControls() {
 
     this->keybinder.registerCommand(
             SDL_SCANCODE_1, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(1); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(0); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_2, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(2); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(1); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_3, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(3); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(2); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_4, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(4); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(3); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_5, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(5); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(4); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_6, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(6); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(5); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_7, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(7); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(6); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_8, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(8); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(7); }));
     this->keybinder.registerCommand(
             SDL_SCANCODE_9, KeyAction::DOWN,
-            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(9); }));
+            std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(8); }));
 }
 
 void GameScreen::createPanels() {
@@ -110,8 +110,10 @@ void GameScreen::createPanels() {
     addShopPanel();
 }
 
+#include "../../../common/requests/water_plant_request.h"
 void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
+    this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));
 }
 
 void GameScreen::addHotbarPanel() {

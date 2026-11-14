@@ -1,6 +1,7 @@
 #include "game_state.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <iterator>
 #include <memory>
@@ -9,17 +10,17 @@
 #include <string>
 #include <utility>
 
-#include "common/requests/fertilize_earth_request.h"
-#include "common/requests/harvest_crop_request.h"
 #include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
-#include "common/requests/plant_seed_request.h"
-#include "common/requests/water_plant_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
 #include "farm/cow.h"
 #include "utils/configuration.h"
 #include "utils/enemy_factory.h"
+
+namespace {
+constexpr int REACH = 1;
+}
 
 GameState::GameState(const uint8_t game_speed, const GameConfig& config):
         time(game_speed), farm(config.animals), config(config) {}
@@ -152,34 +153,6 @@ position_t GameState::move(const MoveRequest& movereq) {
     return pos;
 }
 
-void GameState::fertilize(const FertilizeEarthRequest& request) {
-    farm.fertilize({request.x, request.y}, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
-}
-
-void GameState::plant(const PlantSeedRequest& request, Crop crop) {
-    Player& player = getPlayer(request.username);
-    const item_t* selected = player.getSelected();
-    if (!selected || selected->type != request.seed) {
-        throw std::invalid_argument("selected slot does not hold that seed");
-    }
-
-    farm.plant(request.pos, std::move(crop), map.at(static_cast<uint8_t>(ScenarioType::FARM)));
-    player.consumeItem(player.selected_slot);
-    player.setEnergy(-config.player_config.plant_energy_cost);
-}
-
-void GameState::water(const WaterPlantRequest& request) {
-    farm.water(request.pos, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
-}
-
-void GameState::harvest(const HarvestCropRequest& request, Player& player) {
-    Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
-    const Harvest harvested = farm.harvestAt(request.pos);
-    player.pickUp(harvested);
-    farm.finishHarvest(request.pos, farm_map);
-    player.setEnergy(-config.player_config.harvest_energy_cost);
-}
-
 void GameState::addAnimals(ItemType type, uint8_t amount) {
     farm.addAnimals(type, amount, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 }
@@ -190,10 +163,86 @@ std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
     return farm.getAnimal(position);
 }
 
-void GameState::milkCow(const MilkCowRequest& request) {
-    auto& player = getPlayer(request.username);
-    const position_t position{request.pos.x, request.pos.y};
 
-    player.receive(farm.getMilk(position));
-    farm.collectMilk(position);
+ItemType GameState::heldItemType(const std::string& username) {
+    const item_t* held = getPlayer(username).getSelected();
+    return held ? held->type : ItemType::NONE;
+}
+
+ActionType GameState::resolveAction(const std::string& username, const position_t& pos,
+                                    const ClickButton button) {
+    Player& player = getPlayer(username);
+    const Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+
+    if (std::abs(pos.x - player.position.x) > REACH ||
+        std::abs(pos.y - player.position.y) > REACH) {
+        return ActionType::NONE;
+    }
+
+    const item_t* held = player.getSelected();
+    const ItemType held_type = held ? held->type : ItemType::NONE;
+
+    if (button == ClickButton::LEFT) {
+        if (held_type == ItemType::SHOVEL && farm_map.can_fertilize(pos) && !farm.hasAnimal(pos)) {
+            return ActionType::FERTILIZE;
+        }
+        if (held_type == ItemType::WATERING_CAN && farm.hasCrop(pos)) {
+            return ActionType::WATER;
+        }
+        return ActionType::NONE;
+    }
+
+    if (held && held->category == ItemCategory::Seed && farm_map.can_plant(pos) &&
+        !farm.hasCrop(pos) && !farm.hasAnimal(pos)) {
+        return ActionType::PLANT;
+    }
+    if (farm.hasCrop(pos) && !(held && held->category == ItemCategory::Seed)) {
+        return ActionType::HARVEST;
+    }
+    if (farm.hasMilkableCow(pos)) {
+        return ActionType::MILK_COW;
+    }
+    return ActionType::NONE;
+}
+
+void GameState::spendEnergy(Player& player, const uint8_t cost) { player.setEnergy(-cost); }
+
+void GameState::fertilize(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    farm.fertilize(pos, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+    spendEnergy(player, config.player_config.fertilize_energy_cost);
+}
+
+void GameState::plant(const std::string& username, const position_t& pos, Crop crop) {
+    Player& player = getPlayer(username);
+    const item_t* selected = player.getSelected();
+    if (!selected || selected->category != ItemCategory::Seed) {
+        throw std::invalid_argument("selected slot does not hold a seed");
+    }
+
+    farm.plant(pos, std::move(crop), map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+    player.consumeItem(player.selected_slot);
+    spendEnergy(player, config.player_config.plant_energy_cost);
+}
+
+void GameState::water(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    farm.water(pos, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+    spendEnergy(player, config.player_config.water_energy_cost);
+}
+
+void GameState::harvest(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+
+    const Harvest harvested = farm.harvestAt(pos);
+    player.pickUp(harvested);  // lanza antes de tocar el mapa si no entra
+    farm.finishHarvest(pos, farm_map);
+    spendEnergy(player, config.player_config.harvest_energy_cost);
+}
+
+void GameState::milkCow(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    player.receive(farm.getMilk(pos));  // lanza si no entra, sin ordeñar
+    farm.collectMilk(pos);
 }

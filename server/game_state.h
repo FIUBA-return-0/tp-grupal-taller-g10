@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "../common/action_type.h"
 #include "../common/configuration_structs.h"
 #include "../common/types_temp.h"
 #include "entities/enemy.h"
@@ -34,6 +35,7 @@ private:
     std::vector<std::shared_ptr<Enemy>> enemies;
     Farm farm;
     const GameConfig& config;
+    void spendEnergy(Player& player, uint8_t cost);
 
 public:
     std::vector<Map> map;
@@ -52,14 +54,18 @@ public:
     void addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);
 
-    void fertilize(const FertilizeEarthRequest& request);
-    void plant(const PlantSeedRequest& request, Crop crop);
-    void water(const WaterPlantRequest& request);
-    void harvest(const HarvestCropRequest& request, Player& player);
+    ActionType resolveAction(const std::string& username, const position_t& pos,
+                             ClickButton button);
+    ItemType heldItemType(const std::string& username);
+
+    void fertilize(const std::string& username, const position_t& pos);
+    void plant(const std::string& username, const position_t& pos, Crop crop);
+    void water(const std::string& username, const position_t& pos);
+    void harvest(const std::string& username, const position_t& pos);
+    void milkCow(const std::string& username, const position_t& pos);
     void addAnimals(ItemType type, uint8_t amount);
     void removeAnimals(ItemType type, uint8_t amount);
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
-    void milkCow(const MilkCowRequest& request);
 };
 
 #endif

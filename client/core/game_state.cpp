@@ -81,6 +81,12 @@ void GameState::updateSelectedSlot(uint8_t selected_slot) { this->selected_slot 
 
 void GameState::updateTime(const daytime_t& new_time) { game_time = new_time; }
 
+void GameState::patchTile(position_t pos, TileId tile_id) {
+    const WorldPosition tile{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)};
+
+    this->map_patches.insert_or_assign({tile.x, tile.y}, PatchModel{tile, tile_id});
+}
+
 const daytime_t& GameState::getTime() const { return this->game_time; }
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {
@@ -94,3 +100,7 @@ const std::unordered_map<uint16_t, EnemyModel>& GameState::getEnemyModels() cons
 }
 const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }
 uint8_t GameState::getSelectedSlot() const { return this->selected_slot; }
+
+const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& GameState::getMapPatches() const {
+    return this->map_patches;
+}

@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
-#include "../../server/entities/npc_utils/npc_attributes.h"
 #include "../../server/visitors/request_visitor.h"
 #include "../parseable.h"
+#include "common/npc_type.h"
 #include "common/protocol.h"
 
 #include "request.h"

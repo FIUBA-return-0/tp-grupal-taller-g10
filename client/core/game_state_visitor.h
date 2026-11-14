@@ -7,6 +7,7 @@
 #include "../../common/npc_type.h"
 #include "../../common/responses/game_state_response.h"
 #include "../../common/responses/move_response.h"
+#include "../../common/responses/new_tile_response.h"
 #include "../../common/responses/npc_response.h"
 #include "../../common/responses/player_status_response.h"
 #include "../../common/responses/status_response.h"
@@ -26,6 +27,7 @@ public:
     void visit(const StatusResponse& response) override;
     void visit(const GameStateResponse& response) override;
     void visit(const NPCResponse& response) override;
+    void visit(const NewTileResponse&) override;
 };
 
 #endif

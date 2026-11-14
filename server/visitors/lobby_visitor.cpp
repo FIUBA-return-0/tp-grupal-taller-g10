@@ -103,3 +103,5 @@ void LobbyVisitor::visit(const SellItemRequest&) {
 void LobbyVisitor::visit(const MilkCowRequest&) {
     throw std::runtime_error("nothing to sell here");
 }
+
+void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error("nothing to use here"); }

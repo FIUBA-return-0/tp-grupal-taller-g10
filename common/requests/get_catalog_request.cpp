@@ -1,5 +1,6 @@
 #include "get_catalog_request.h"
 
+#include "common/npc_type.h"
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 

@@ -81,7 +81,10 @@ enum class TextureID {
     CHAIR,
     TABLE,
 
-    FARM_LAND
+    // tiles
+    GRASS,
+    FERTILIZED_DIRT,
+    WATERED_DIRT
 };
 
 #endif

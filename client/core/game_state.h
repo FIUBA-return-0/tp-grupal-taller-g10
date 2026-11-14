@@ -3,9 +3,11 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "../../common/enemy_type.h"
@@ -13,6 +15,7 @@
 #include "../../common/types_temp.h"
 #include "models/enemy_model.h"
 #include "models/npc_model.h"
+#include "models/patch_model.h"
 #include "models/player_model.h"
 
 #include "positions.h"
@@ -23,6 +26,7 @@ private:
     std::unordered_map<std::string, PlayerModel> players_models;
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint16_t, EnemyModel> enemies;
+    std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     daytime_t game_time;
 
     std::array<item_t, 9> hotbar{};
@@ -45,6 +49,8 @@ public:
 
     void updateSelectedSlot(uint8_t selected_slot);
 
+    void patchTile(position_t pos, TileId tile_id);
+
     const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
     const OwnPlayerModel& getOwnPlayerModel() const;
 
@@ -56,6 +62,8 @@ public:
 
     const std::array<item_t, 9>& getHotbar() const;
     uint8_t getSelectedSlot() const;
+
+    const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& getMapPatches() const;
 };
 
 #endif
