@@ -84,6 +84,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // logos e iconos
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
         {TextureID::COIN, "assets/ui/icons/coin.png"},
+        {TextureID::SLOT_SELECTED, "assets/ui/icons/slot_selected.png"},
 
         // botones
         {TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png"},

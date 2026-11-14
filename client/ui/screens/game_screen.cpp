@@ -22,8 +22,11 @@ constexpr int TOP_MARGIN = 20;
 
 constexpr int CLOCK_X = UIConstants::SCREEN_WIDTH - ClockView::WIDTH - RIGHT_MARGIN;
 constexpr int CLOCK_Y = TOP_MARGIN;
+
 constexpr int QUIT_BUTTON_X = CLOCK_X - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
 constexpr int QUIT_BUTTON_Y = TOP_MARGIN;
+
+constexpr int SHOP_Y = CLOCK_Y + ClockView::HEIGHT + 24;
 
 constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
@@ -158,8 +161,7 @@ void GameScreen::addShopPanel() {
     auto shop = std::make_unique<ShopView>(
             0, 0, ctx.textures, ctx.texts, [this](ItemType item) { shop_controller->buy(item); },
             [this] { closeShop(); });
-    shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2,
-                      (UIConstants::SCREEN_HEIGHT - shop->getHeight()) / 2);
+    shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2, SHOP_Y);
     shop_p = shop.get();
 
     shop_controller = std::make_unique<ShopController>(

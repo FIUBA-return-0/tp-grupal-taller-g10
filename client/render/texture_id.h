@@ -71,6 +71,8 @@ enum class TextureID {
     CHEST,
 
     COIN,
+    SLOT_SELECTED,
+
     BUTTON_CONFIRM,
     BUTTON_CANCEL,
 

@@ -24,7 +24,8 @@ private:
 
     void drawHand(SDL2pp::Renderer& renderer);
     void drawCenteredText(SDL2pp::Renderer& renderer, const std::string& text,
-                          const SDL2pp::Rect& area);
+                          const SDL2pp::Rect& area, const SDL2pp::Color& color);
+
     void drawGold(SDL2pp::Renderer& renderer);
 
 public:
