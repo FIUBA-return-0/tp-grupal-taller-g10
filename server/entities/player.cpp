@@ -4,9 +4,11 @@
 #include <cstdlib>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 
-#include "../utils/configuration.h"
 #include "common/responses/player_status_response.h"
+#include "farm/harvest.h"
+
 Player::Player(const std::string& username, const PlayerConfig& player_config):
         position(position_t{0, 0}),
         current_map(ScenarioType::FARM),
@@ -18,18 +20,7 @@ Player::Player(const std::string& username, const PlayerConfig& player_config):
         gold(std::rand() % 101),
         config(player_config) {}
 
-// uint8_t Player::getHP() const { return current_hp; }
-//
 uint8_t Player::getEnergy() const { return current_energy; }
-//
-// const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
-
-void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
-
-std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
-    return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
-                                                  selected_slot, gold);
-}
 
 void Player::setEnergy(const int diff) {
     current_energy = static_cast<uint8_t>(
@@ -45,7 +36,6 @@ void Player::recoverForNewDay() {
     sleeping = false;
     status = PlayerState::ALIVE;
 }
-
 
 void Player::takeDamage(uint16_t amount) {
     if (status == PlayerState::FAINTED || amount == 0) {
@@ -63,7 +53,17 @@ void Player::takeDamage(uint16_t amount) {
 void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 PlayerState Player::getState() const { return status; }
+
 uint8_t Player::getCurrentMap() const { return static_cast<uint8_t>(current_map); }
+
+void Player::setSleeping(const bool value) { sleeping = value; }
+
+bool Player::isSleeping() const { return sleeping; }
+
+std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
+    return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
+                                                  selected_slot, gold);
+}
 
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }
@@ -82,33 +82,80 @@ uint16_t Player::getGold() { return gold; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 
-void Player::consumeItem(uint8_t slot) {
-    item_t& item = hotbar[slot];
-    --*item.quantity;
+bool Player::isEmpty(const item_t& slot) {
+    return !slot.quantity.has_value() || *slot.quantity == 0;
+}
+
+bool Player::canStack(const item_t& slot, const item_t& item) {
+    return !isEmpty(slot) && slot.type == item.type && slot.quality == item.quality &&
+           slot.buy_price == item.buy_price && slot.sell_price == item.sell_price &&
+           *slot.quantity + *item.quantity <= MAX_STACK;
+}
+
+void Player::validateQuantity(const item_t& item) {
+    if (!item.quantity.has_value() || *item.quantity == 0 || *item.quantity > MAX_STACK) {
+        throw std::invalid_argument("invalid item quantity");
+    }
+}
+
+void Player::store(item_t& slot, const item_t& item) {
+    if (isEmpty(slot)) {
+        slot = item;
+    } else {
+        *slot.quantity += *item.quantity;
+    }
+}
+
+item_t* Player::findSlotFor(const item_t& item) {
+    auto it = std::ranges::find_if(hotbar, [&](const item_t& s) { return canStack(s, item); });
+    if (it == hotbar.end()) {
+        it = std::ranges::find_if(hotbar, [](const item_t& s) { return isEmpty(s); });
+    }
+    return it == hotbar.end() ? nullptr : &*it;
+}
+
+void Player::removeFrom(const uint8_t slot, const uint8_t amount) {
+    item_t& item = hotbar.at(slot);
+    if (isEmpty(item) || amount == 0 || *item.quantity < amount) {
+        throw std::invalid_argument("Not enough items");
+    }
+    *item.quantity -= amount;
     if (*item.quantity == 0) {
         item = item_t{};
     }
 }
 
+void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
+
 item_t* Player::getSelected() {
-    item_t& item = hotbar[selected_slot];
-
-    if (!item.quantity.has_value() || *item.quantity == 0) {
-        return nullptr;
-    }
-
-    return &item;
+    item_t& item = hotbar.at(selected_slot);
+    return isEmpty(item) ? nullptr : &item;
 }
 
 void Player::addItem(const item_t& item) {
     if (getSelected()) {
         throw std::invalid_argument("can't pick up an item");
     }
-    hotbar[selected_slot] = item;
+    hotbar.at(selected_slot) = item;
 }
 
-void Player::setSleeping(const bool value) { sleeping = value; }
-bool Player::isSleeping() const { return sleeping; }
+void Player::receive(const item_t& item) {
+    validateQuantity(item);
+    item_t& slot = hotbar.at(selected_slot);
+    if (!isEmpty(slot) && !canStack(slot, item)) {
+        throw std::invalid_argument("selected slot can't hold that item");
+    }
+    store(slot, item);
+}
+
+void Player::give(const item_t& item) {
+    validateQuantity(item);
+    item_t* target = findSlotFor(item);
+    if (target == nullptr) {
+        throw std::invalid_argument("hotbar is full");
+    }
+    store(*target, item);
+}
 
 void Player::pickUp(const Harvest& harvest) {
     item_t item{};
@@ -122,42 +169,12 @@ void Player::pickUp(const Harvest& harvest) {
     receive(item);
 }
 
-void Player::receive(const item_t& item) {
-    if (!item.quantity.has_value() || *item.quantity == 0 || *item.quantity > MAX_STACK) {
-        throw std::invalid_argument("invalid item quantity");
-    }
+void Player::consumeItem(const uint8_t slot) { removeFrom(slot, 1); }
 
-    item_t* selected = getSelected();
-
-    if (selected == nullptr) {
-        hotbar[selected_slot] = item;
-        return;
-    }
-
-    if (selected->type != item.type || selected->quality != item.quality ||
-        selected->buy_price != item.buy_price || selected->sell_price != item.sell_price ||
-        *selected->quantity + *item.quantity > MAX_STACK) {
-        throw std::invalid_argument("selected slot can't hold that item");
-    }
-
-    *selected->quantity += *item.quantity;
-}
-
-
-void Player::sellSelected(ItemType type, uint8_t amount) {
-    item_t* selected = getSelected();
-
+void Player::sellSelected(const ItemType type, const uint8_t amount) {
+    const item_t* selected = getSelected();
     if (!selected || selected->type != type) {
         throw std::invalid_argument("Selected item doesn't match requested item");
     }
-
-    if (amount == 0 || *selected->quantity < amount) {
-        throw std::invalid_argument("Not enough items to sell");
-    }
-
-    *selected->quantity -= amount;
-
-    if (*selected->quantity == 0) {
-        hotbar[selected_slot] = item_t{};
-    }
+    removeFrom(selected_slot, amount);
 }
