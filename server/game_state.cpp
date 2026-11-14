@@ -117,13 +117,15 @@ void GameState::updateEnemies() {
 std::shared_ptr<GameStateResponse> GameState::getGameState() {
     std::vector<std::shared_ptr<enemy_t>> protocolEnemies;
     protocolEnemies.reserve(enemies.size());
+
     std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocolEnemies),
                    [](const auto& enemy) {
                        return std::make_shared<enemy_t>(enemy->getType(), enemy->getHp(),
                                                         enemy->getMaxHp(), enemy->getPosition());
                    });
+
     return std::make_shared<GameStateResponse>(public_player_info, time.getCurrentTime(),
-                                               protocolEnemies);
+                                               protocolEnemies, farm.getAnimalsInfo());
 }
 
 void GameState::addPlayer(const std::string& username) {

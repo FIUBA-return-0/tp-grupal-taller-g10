@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "common/animal_type.h"
 #include "common/enemy_type.h"
 #include "common/item_type.h"
 
@@ -68,6 +69,12 @@ struct enemy_t {
     uint16_t max_hp;
     position_t pos;
 };
+
+struct animal_t {
+    AnimalType type;
+    position_t pos;
+};
+
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
 
 struct TileCell {

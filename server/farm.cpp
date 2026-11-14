@@ -196,3 +196,17 @@ void Farm::collectMilk(const position_t& position) {
     auto cow = std::dynamic_pointer_cast<Cow>(getAnimal(position));
     cow->collectMilk();
 }
+
+std::vector<animal_t> Farm::getAnimalsInfo() const {
+    std::vector<animal_t> result;
+    result.reserve(animals.size());
+
+    for (const auto& [pos, animal]: animals) {
+        const AnimalType type =
+                animal->getType() == ItemType::COW ? AnimalType::cow : AnimalType::chicken;
+
+        result.push_back({type, pos});
+    }
+
+    return result;
+}

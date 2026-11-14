@@ -1,9 +1,10 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const std::unordered_map<std::string, position_t>& players,
-                                     const daytime_t daytime,
-                                     const std::vector<std::shared_ptr<enemy_t>>& enemies):
-        players(players), time(daytime), enemies(enemies) {}
+                                     daytime_t daytime,
+                                     const std::vector<std::shared_ptr<enemy_t>>& enemies,
+                                     const std::vector<animal_t>& animals):
+        players(players), time(daytime), enemies(enemies), animals(animals) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     daytime_t time{};
@@ -37,6 +38,19 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         enemies.push_back(std::make_shared<enemy_t>(enemy));
     }
 
+    const uint16_t amount = protocol.readInt16();
+
+    std::vector<animal_t> animals;
+    animals.reserve(amount);
+
+    for (uint16_t i = 0; i < amount; ++i) {
+        const auto type = static_cast<AnimalType>(protocol.readByte());
+        const int16_t x = protocol.readInt16();
+        const int16_t y = protocol.readInt16();
+
+        animals.push_back({type, {x, y}});
+    }
+
 
     return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies);
 }
@@ -68,6 +82,14 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeInt16(enemy->max_hp);
         buff.writeInt16(enemy->pos.x);
         buff.writeInt16(enemy->pos.y);
+    }
+
+    buff.writeInt16(static_cast<uint16_t>(animals.size()));
+
+    for (const auto& animal: animals) {
+        buff.writeByte(static_cast<uint8_t>(animal.type));
+        buff.writeInt16(animal.pos.x);
+        buff.writeInt16(animal.pos.y);
     }
 
     return buff.getBuffer();
