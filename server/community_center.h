@@ -15,6 +15,7 @@ public:
     void donate_crops_bundle(Player& player);
     void donate_metals_bundle(Player& player);
     void donate_animal_products_bundle(Player& player);
+    void donate_money_bundle(Player& player);
     void collect_crops_bundle(Player& player);
 
 private:
@@ -31,6 +32,7 @@ private:
     CropsBundle crops_bundle;
     MetalsBundle metals_bundle;
     AnimalProductsBundle animal_products_bundle;
+    MoneyBundle money_bundle;
     std::unordered_set<ItemType> needed_crops;
     std::unordered_set<ItemType> needed_metals;
     std::unordered_set<ItemType> needed_animal_products;

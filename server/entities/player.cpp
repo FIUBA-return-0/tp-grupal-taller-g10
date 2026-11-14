@@ -201,3 +201,9 @@ item_t* Player::findItem(const item_t& item) {
             hotbar, [&](const item_t& slot) { return !isEmpty(slot) && slot == item; });
     return it == hotbar.end() ? nullptr : &*it;
 }
+
+uint16_t Player::takeGold(const uint16_t max) {
+    const uint16_t taken = std::min(gold, max);
+    gold -= taken;
+    return taken;
+}

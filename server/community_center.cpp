@@ -2,12 +2,14 @@
 
 namespace {
 constexpr uint8_t CROPS_REQUIRED = 3;
-}
+constexpr uint16_t MONEY_REQUIRED = 10000;
+}  // namespace
 
 CommunityCenter::CommunityCenter():
         crops_bundle{0, 0, 0, 0, false},
         metals_bundle{0, 0, 0, 0, false},
         animal_products_bundle{0, 0, false},
+        money_bundle{0, false},
         needed_crops{ItemType::STRAWBERRY, ItemType::SPRING_ONION, ItemType::POTATO,
                      ItemType::PUMPKIN},
         needed_metals{ItemType::COAL, ItemType::LAPIS_LAZULI, ItemType::SILVER, ItemType::GOLD},
@@ -144,4 +146,14 @@ void CommunityCenter::donate_animal_products_bundle(Player& player) {
     animal_products_bundle.completed =
             animal_products_bundle.milk_amount >= animalProductsRequired(ItemType::MILK) &&
             animal_products_bundle.eggs_amount >= animalProductsRequired(ItemType::EGG);
+}
+
+void CommunityCenter::donate_money_bundle(Player& player) {
+    if (money_bundle.completed) {
+        return;
+    }
+
+    const auto missing = static_cast<uint16_t>(MONEY_REQUIRED - money_bundle.gold_amount);
+    money_bundle.gold_amount += player.takeGold(missing);
+    money_bundle.completed = money_bundle.gold_amount >= MONEY_REQUIRED;
 }

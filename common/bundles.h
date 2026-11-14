@@ -25,4 +25,9 @@ struct AnimalProductsBundle {
     bool completed;
 };
 
+struct MoneyBundle {
+    uint16_t gold_amount;
+    bool completed;
+};
+
 #endif
