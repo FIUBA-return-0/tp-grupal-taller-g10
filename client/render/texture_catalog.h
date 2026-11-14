@@ -84,6 +84,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // logos e iconos
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
         {TextureID::COIN, "assets/ui/icons/coin.png"},
+        {TextureID::SLOT_SELECTED, "assets/ui/icons/slot_selected.png"},
 
         // botones
         {TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png"},
@@ -101,6 +102,8 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // barras
         {TextureID::HEALTH_BAR, "assets/ui/bars/health_bar.png"},
         {TextureID::ENERGY_BAR, "assets/ui/bars/energy_bar.png"},
+        {TextureID::CLOCK, "assets/ui/bars/clock.png"},
+        {TextureID::CLOCK_HAND, "assets/ui/bars/clock_hand.png"},
 
         // herramientas
         {TextureID::PICKAXE, "assets/items/tools/pickaxe.png"},

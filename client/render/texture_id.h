@@ -40,6 +40,9 @@ enum class TextureID {
     HEALTH_BAR,
     ENERGY_BAR,
 
+    CLOCK,
+    CLOCK_HAND,
+
     NPC_PIERRE,
     NPC_MARNIE,
     NPC_CLINT,
@@ -68,6 +71,8 @@ enum class TextureID {
     CHEST,
 
     COIN,
+    SLOT_SELECTED,
+
     BUTTON_CONFIRM,
     BUTTON_CANCEL,
 
