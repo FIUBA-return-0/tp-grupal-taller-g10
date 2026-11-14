@@ -52,6 +52,7 @@ private:
     static bool canStack(const item_t& slot, const item_t& item);
     static void validateQuantity(const item_t& item);
     static void store(item_t& slot, const item_t& item);
+    item_t* findItem(const item_t& item);
 
     item_t* findSlotFor(const item_t& item);
     void removeFrom(uint8_t slot, uint8_t amount);

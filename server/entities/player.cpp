@@ -195,3 +195,9 @@ uint8_t Player::take(const item_t& wanted, const uint8_t max) {
     }
     return taken;
 }
+
+item_t* Player::findItem(const item_t& item) {
+    const auto it = std::ranges::find_if(
+            hotbar, [&](const item_t& slot) { return !isEmpty(slot) && slot == item; });
+    return it == hotbar.end() ? nullptr : &*it;
+}

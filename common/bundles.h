@@ -11,4 +11,12 @@ struct CropsBundle {
     bool completed;
 };
 
+struct MetalsBundle {
+    uint8_t coal_amount;
+    uint8_t lapis_lazuli_amount;
+    uint8_t silver_amount;
+    uint8_t gold_amount;
+    bool completed;
+};
+
 #endif
