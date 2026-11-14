@@ -110,12 +110,11 @@ void GameScreen::createPanels() {
     addShopPanel();
 }
 
-#include "../../../common/requests/water_plant_request.h"
+/* #include "../../../common/requests/water_plant_request.h"*/
 void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
-    this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));
+    /*this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));*/
 }
-
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
 

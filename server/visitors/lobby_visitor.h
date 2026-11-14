@@ -29,13 +29,8 @@ public:
     void visit(const NPCInteractRequest& request) override;
     void visit(const GetMapRequest& request) override;
     void visit(const BuyItemRequest& request) override;
-    void visit(const FertilizeEarthRequest& request) override;
     void visit(const QuitPartyRequest& request) override;
-    void visit(const PlantSeedRequest& request) override;
-    void visit(const WaterPlantRequest& request) override;
-    void visit(const HarvestCropRequest& request) override;
     void visit(const SellItemRequest& request) override;
-    void visit(const MilkCowRequest& request) override;
     void visit(const UseRequest& request) override;
 };
 

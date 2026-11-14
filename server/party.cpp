@@ -11,11 +11,9 @@
 
 #include "common/receiver.h"
 #include "common/requests/get_map_request.h"
-#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/use_request.h"
-#include "common/requests/water_plant_request.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
