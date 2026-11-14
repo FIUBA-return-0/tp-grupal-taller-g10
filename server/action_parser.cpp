@@ -4,8 +4,7 @@
 
 ActionParser::ActionParser(Party& party): party(party) {}
 
-void ActionParser::dispatch(const UseRequest& request) {
-    const ActionType action = party.resolveAction(request);
+void ActionParser::dispatch(const ActionType action, const UseRequest& request) {
     switch (action) {
         case ActionType::FERTILIZE:
             party.fertilizeEarth(request.username, request.pos);

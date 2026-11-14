@@ -43,6 +43,9 @@ private:
     std::map<ItemType, AnimalConfig> parseAnimals() const;
     AnimalConfig parseAnimal(const std::string& id) const;
     item_t parseAnimalProduct(const std::string& path, ItemCategory category) const;
+    std::map<ItemType, MineralConfig> parseMinerals() const;
+    MineralConfig parseMineral(const std::string& id) const;
+    item_t parseMineralProduct(const std::string& path) const;
 };
 
 #endif

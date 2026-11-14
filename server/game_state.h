@@ -21,11 +21,6 @@
 
 class GameStateResponse;
 class MoveRequest;
-class FertilizeEarthRequest;
-class PlantSeedRequest;
-class WaterPlantRequest;
-class HarvestCropRequest;
-class MilkCowRequest;
 
 class GameState {
 private:

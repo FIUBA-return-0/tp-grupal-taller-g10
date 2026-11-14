@@ -10,7 +10,6 @@
 #include <string>
 #include <utility>
 
-#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"

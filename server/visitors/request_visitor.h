@@ -15,14 +15,9 @@ class SendMessageRequest;
 class GetCatalogRequest;
 class NPCInteractRequest;
 class BuyItemRequest;
-class FertilizeEarthRequest;
 class QuitPartyRequest;
 class SelectSlotRequest;
-class PlantSeedRequest;
-class WaterPlantRequest;
-class HarvestCropRequest;
 class SellItemRequest;
-class MilkCowRequest;
 class UseRequest;
 
 class RequestVisitor {
@@ -36,14 +31,9 @@ public:
     virtual void visit(const GetCatalogRequest& request) = 0;
     virtual void visit(const SelectSlotRequest& request) = 0;
     virtual void visit(const BuyItemRequest& request) = 0;
-    virtual void visit(const FertilizeEarthRequest& request) = 0;
     virtual void visit(const GetMapRequest& request) = 0;
     virtual void visit(const QuitPartyRequest& request) = 0;
-    virtual void visit(const PlantSeedRequest& request) = 0;
-    virtual void visit(const WaterPlantRequest& request) = 0;
-    virtual void visit(const HarvestCropRequest& request) = 0;
     virtual void visit(const SellItemRequest& request) = 0;
-    virtual void visit(const MilkCowRequest& request) = 0;
     virtual void visit(const UseRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };

@@ -8,16 +8,13 @@
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
-#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
-#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
 #include "common/requests/sell_item_request.h"
-#include "common/requests/water_plant_request.h"
 #include "common/responses/status_response.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
@@ -76,31 +73,11 @@ void LobbyVisitor::visit(const BuyItemRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);
 }
 
-void LobbyVisitor::visit(const FertilizeEarthRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + std::to_string(request.x));
-}
-
 void LobbyVisitor::visit(const QuitPartyRequest&) {
     throw std::runtime_error("you are not in a party.");
 }
 
-void LobbyVisitor::visit(const PlantSeedRequest&) {
-    throw std::runtime_error("can't plant a seed");
-}
-
-void LobbyVisitor::visit(const WaterPlantRequest&) {
-    throw std::runtime_error("can't water the plant");
-}
-
-void LobbyVisitor::visit(const HarvestCropRequest&) {
-    throw std::runtime_error("can't harvest nothing here");
-}
-
 void LobbyVisitor::visit(const SellItemRequest&) {
-    throw std::runtime_error("nothing to sell here");
-}
-
-void LobbyVisitor::visit(const MilkCowRequest&) {
     throw std::runtime_error("nothing to sell here");
 }
 

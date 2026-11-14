@@ -12,21 +12,20 @@
 #include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
-#include "common/requests/fertilize_earth_request.h"
 #include "common/requests/get_catalog_request.h"
-#include "common/requests/harvest_crop_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
-#include "common/requests/plant_seed_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
 #include "common/requests/select_slot_request.h"
 #include "common/requests/sell_item_request.h"
 #include "common/requests/send_message_request.h"
+#include "common/responses/action_response.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
 #include "farm/crop.h"
 
+#include "action_parser.h"
 #include "chatlog.h"
 #include "game_state.h"
 #include "map.h"
@@ -72,7 +71,6 @@ public:
     void getMap(const GetMapRequest& request);
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;
-    void fertilizeEarth(const FertilizeEarthRequest& request);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void sellItem(const SellItemRequest& request);
