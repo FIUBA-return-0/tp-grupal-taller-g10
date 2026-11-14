@@ -40,6 +40,9 @@ private:
     std::map<ItemType, CropConfig> parseCrops() const;
     CropConfig parseCrop(const std::string& id) const;
     item_t parseCropProduct(const std::string& path, ItemCategory category) const;
+    std::map<ItemType, AnimalConfig> parseAnimals() const;
+    AnimalConfig parseAnimal(const std::string& id) const;
+    item_t parseAnimalProduct(const std::string& path, ItemCategory category) const;
 };
 
 #endif

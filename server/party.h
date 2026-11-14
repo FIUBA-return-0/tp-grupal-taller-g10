@@ -20,6 +20,7 @@
 #include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
 #include "common/requests/select_slot_request.h"
+#include "common/requests/sell_item_request.h"
 #include "common/requests/send_message_request.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
@@ -72,11 +73,17 @@ public:
     void fertilizeEarth(const FertilizeEarthRequest& request);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
+    void sellItem(const SellItemRequest& request);
     void buyItem(const BuyItemRequest& request);
     void plantSeed(const PlantSeedRequest& request);
     void waterPlant(const WaterPlantRequest& request);
     void harvestCrop(const HarvestCropRequest& request);
     void goToSleep(const std::string& username);
+    void processBuy(const BuyItemRequest& request);
+    void processSell(const SellItemRequest& request);
+    void sellAnimal(const SellItemRequest& request);
+    void sellInventoryItem(const SellItemRequest& request);
+    void milkCow(const MilkCowRequest& request);
 
 
     ~Party() override;

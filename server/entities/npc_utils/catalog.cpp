@@ -1,39 +1,43 @@
+
 #include "catalog.h"
 
 #include <stdexcept>
-#include <string>
 
 void Catalog::add(const item_t& item) { items.insert_or_assign(item.type, item); }
 
+void Catalog::clear() { items.clear(); }
+
 const item_t* Catalog::find(const ItemType& name) const {
-    auto it = items.find(name);
+    const auto it = items.find(name);
     return it == items.end() ? nullptr : &it->second;
 }
 
 bool Catalog::sells(const ItemType& name) const {
-    const item_t* i = find(name);
-    return i && i->sell_price;
+    const item_t* item = find(name);
+
+    return item && item->sell_price.has_value() && *item->sell_price > 0;
 }
 
 bool Catalog::buys(const ItemType& name) const {
-    const item_t* i = find(name);
-    return i && i->buy_price;
+    const item_t* item = find(name);
+
+    return item && item->buy_price.has_value() && *item->buy_price > 0;
 }
 
 int Catalog::sellPriceOf(const ItemType& name) const {
-    const item_t* i = find(name);
-    if (!i || !i->sell_price) {
-        throw std::runtime_error("no se vende: el item enviado");
+    if (!sells(name)) {
+        throw std::runtime_error("El NPC no vende ese producto");
     }
-    return *i->sell_price;
+
+    return *find(name)->sell_price;
 }
 
 int Catalog::buyPriceOf(const ItemType& name) const {
-    const item_t* i = find(name);
-    if (!i || !i->buy_price) {
-        throw std::runtime_error("no se compra: el item enviado");
+    if (!buys(name)) {
+        throw std::runtime_error("El NPC no compra ese producto");
     }
-    return *i->buy_price;
+
+    return *find(name)->buy_price;
 }
 
 const std::unordered_map<ItemType, item_t>& Catalog::getItems() const { return items; }
