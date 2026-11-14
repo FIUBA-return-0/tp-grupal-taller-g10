@@ -11,11 +11,13 @@
 
 #include "common/requests/fertilize_earth_request.h"
 #include "common/requests/harvest_crop_request.h"
+#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/plant_seed_request.h"
 #include "common/requests/water_plant_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
+#include "farm/cow.h"
 #include "utils/configuration.h"
 #include "utils/enemy_factory.h"
 
@@ -184,4 +186,12 @@ void GameState::removeAnimals(ItemType type, uint8_t amount) { farm.removeAnimal
 
 std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
     return farm.getAnimal(position);
+}
+
+void GameState::milkCow(const MilkCowRequest& request) {
+    auto& player = getPlayer(request.username);
+    const position_t position{request.pos.x, request.pos.y};
+
+    player.receive(farm.getMilk(position));
+    farm.collectMilk(position);
 }

@@ -22,6 +22,7 @@ class PlantSeedRequest;
 class WaterPlantRequest;
 class HarvestCropRequest;
 class SellItemRequest;
+class MilkCowRequest;
 
 class RequestVisitor {
 public:
@@ -41,6 +42,7 @@ public:
     virtual void visit(const WaterPlantRequest& request) = 0;
     virtual void visit(const HarvestCropRequest& request) = 0;
     virtual void visit(const SellItemRequest& request) = 0;
+    virtual void visit(const MilkCowRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

@@ -13,6 +13,7 @@
 #include "common/requests/get_map_request.h"
 #include "common/requests/harvest_crop_request.h"
 #include "common/requests/join_request.h"
+#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
@@ -57,6 +58,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return HarvestCropRequest::fromProtocol(protocol);
         case SELL_ITEM:
             return SellItemRequest::fromProtocol(protocol);
+        case MILK_COW:
+            return MilkCowRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

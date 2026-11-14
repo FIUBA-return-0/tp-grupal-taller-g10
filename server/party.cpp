@@ -11,6 +11,7 @@
 
 #include "common/receiver.h"
 #include "common/requests/get_map_request.h"
+#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/water_plant_request.h"
@@ -478,5 +479,25 @@ void Party::sellItem(const SellItemRequest& request) {
                 queue);
     } catch (const std::exception& e) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 1, e.what()), queue);
+    }
+}
+
+
+void Party::milkCow(const MilkCowRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+
+    auto& queue = senders.at(request.username);
+
+    const auto reply = [&](uint8_t code, const std::string& msg) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::MILK_COW, code, msg), queue);
+    };
+
+    try {
+        game_state.milkCow(request);
+        reply(0, "Cow milked successfully!");
+    } catch (const std::exception& e) {
+        reply(1, e.what());
     }
 }

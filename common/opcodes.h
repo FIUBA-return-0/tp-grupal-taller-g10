@@ -24,7 +24,8 @@ enum Opcode {
     CROP_CHANGE,
     WATER_PLANT,
     HARVEST_CROP,
-    SELL_ITEM
+    SELL_ITEM,
+    MILK_COW,
 };
 
 #endif

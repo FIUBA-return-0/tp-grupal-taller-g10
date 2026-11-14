@@ -24,6 +24,7 @@ class FertilizeEarthRequest;
 class PlantSeedRequest;
 class WaterPlantRequest;
 class HarvestCropRequest;
+class MilkCowRequest;
 
 class GameState {
 private:
@@ -58,6 +59,7 @@ public:
     void addAnimals(ItemType type, uint8_t amount);
     void removeAnimals(ItemType type, uint8_t amount);
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
+    void milkCow(const MilkCowRequest& request);
 };
 
 #endif

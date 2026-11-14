@@ -175,3 +175,24 @@ std::shared_ptr<Animal> Farm::getAnimal(const position_t& pos) const {
     }
     return it->second;
 }
+
+item_t Farm::getMilk(const position_t& position) const {
+    auto cow = std::dynamic_pointer_cast<Cow>(getAnimal(position));
+
+    if (!cow) {
+        throw std::invalid_argument("There is no cow at this position");
+    }
+
+    const auto milk = cow->availableMilk();
+
+    if (!milk) {
+        throw std::invalid_argument("Cow has no milk available");
+    }
+
+    return *milk;
+}
+
+void Farm::collectMilk(const position_t& position) {
+    auto cow = std::dynamic_pointer_cast<Cow>(getAnimal(position));
+    cow->collectMilk();
+}

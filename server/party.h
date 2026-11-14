@@ -83,6 +83,7 @@ public:
     void processSell(const SellItemRequest& request);
     void sellAnimal(const SellItemRequest& request);
     void sellInventoryItem(const SellItemRequest& request);
+    void milkCow(const MilkCowRequest& request);
 
 
     ~Party() override;

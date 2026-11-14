@@ -37,6 +37,8 @@ public:
     Harvest harvestAt(const position_t& pos) const;
     void finishHarvest(const position_t& pos, Map& farm_map);
     DayChanges updateDay(Map& farm_map);
+    item_t getMilk(const position_t& position) const;
+    void collectMilk(const position_t& position);
 
     void addAnimals(ItemType type, uint8_t amount, const Map& farm_map);
     void removeAnimals(ItemType type, uint8_t amount);

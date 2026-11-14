@@ -9,6 +9,7 @@
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/harvest_crop_request.h"
 #include "common/requests/join_request.h"
+#include "common/requests/milk_cow_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
@@ -42,9 +43,7 @@ void PartyVisitor::visit(const GetMapRequest& request) { party.getMap(request); 
 
 void PartyVisitor::visit(const BuyItemRequest& request) { party.buyItem(request); }
 
-void PartyVisitor::visit(const FertilizeEarthRequest& request) { /*Falta handlearla*/
-    std::cout << request.x << std::endl;
-}
+void PartyVisitor::visit(const FertilizeEarthRequest& request) { party.fertilizeEarth(request); }
 
 void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(request); }
 
@@ -55,3 +54,5 @@ void PartyVisitor::visit(const WaterPlantRequest& request) { party.waterPlant(re
 void PartyVisitor::visit(const HarvestCropRequest& request) { party.harvestCrop(request); }
 
 void PartyVisitor::visit(const SellItemRequest& request) { party.sellItem(request); }
+
+void PartyVisitor::visit(const MilkCowRequest& request) { party.milkCow(request); }
