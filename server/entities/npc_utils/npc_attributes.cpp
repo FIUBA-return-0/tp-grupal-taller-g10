@@ -1,20 +1,29 @@
+
 #include "npc_attributes.h"
 
-#include <optional>
 #include <stdexcept>
+#include <utility>
 
-#include "../../utils/configuration.h"
+#include "../../../common/configuration_structs.h"
 
-NPCAttributes::NPCAttributes(std::string name, Catalog catalog,
-                             const std::set<std::string>& commands):
-        name(name), catalog(catalog), commands(commands) {}
+NPCAttributes::NPCAttributes(std::string name, const std::vector<item_t>& products,
+                             const std::set<std::string>& commands, uint16_t daily_items):
+        name(std::move(name)), commands(commands), products(products), daily_items(daily_items) {
 
-NPCAttributes NPCAttributes::attributesOf(NPCType t, const std::map<NPCType, NPCConfig>& npcs) {
-    const NPCConfig& cfg = npcs.at(t);
-
-    Catalog c;
-    for (const auto& item: cfg.items) {
-        c.add(item);
+    for (const auto& item: products) {
+        catalog.add(item);
     }
-    return {cfg.name, c, cfg.commands};
+}
+
+NPCAttributes NPCAttributes::attributesOf(NPCType type, const std::map<NPCType, NPCConfig>& npcs) {
+
+    const auto it = npcs.find(type);
+
+    if (it == npcs.end()) {
+        throw std::invalid_argument("NPC no encontrado en la configuracion");
+    }
+
+    const NPCConfig& config = it->second;
+
+    return NPCAttributes(config.name, config.items, config.commands, config.daily_items);
 }

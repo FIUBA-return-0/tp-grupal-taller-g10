@@ -41,7 +41,13 @@ enum class ItemType : uint8_t {
     CHEST,
     BED,
     TABLE,
-    CHAIR
+    CHAIR,
+    LAMP,
+    RUG,
+    BOOKSHELF,
+    PAINTING,
+    VASE,
+    STOOL
 };
 
 enum class ItemQuality : uint8_t { BASE = 0, GOOD, EXCELLENT, INCREDIBLE, PERFECT };

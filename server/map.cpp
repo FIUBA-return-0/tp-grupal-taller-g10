@@ -77,6 +77,7 @@ void Map::fertilize(const position_t& pos) {
     }
     cells[pos.y][pos.x].can_be_planted = true;
     cells[pos.y][pos.x].can_be_fertilized = false;
+    setTile(pos, TileId::FERTILIZED_EARTH);
 }
 
 void Map::plant(const position_t& pos) {
@@ -87,6 +88,16 @@ void Map::plant(const position_t& pos) {
     cells[pos.y][pos.x].can_be_planted = false;
 }
 
-void Map::harvest(const position_t& pos) { cells[pos.y][pos.x].can_be_planted = true; }
+void Map::harvest(const position_t& pos) {
+    cells[pos.y][pos.x].can_be_planted = true;
+    setTile(pos, TileId::FERTILIZED_EARTH);  // el mismo tile que mandás por NewTileResponse
+}
+
+void Map::setTile(const position_t& pos, const TileId id) {
+    m_refence.tiles[pos.y][pos.x].id = static_cast<decltype(m_refence.tiles[0][0].id)>(id);
+}
+
+void Map::water(const position_t& pos) { setTile(pos, TileId::WATERED_EARTH); }
+void Map::dry(const position_t& pos) { setTile(pos, TileId::FERTILIZED_EARTH); }
 
 // cppcheck-suppress-end useStlAlgorithm

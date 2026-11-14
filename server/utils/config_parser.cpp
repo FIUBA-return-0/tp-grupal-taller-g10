@@ -76,6 +76,12 @@ ItemType ConfigParser::parseType(const std::string& s) const {
             {"bed", ItemType::BED},
             {"table", ItemType::TABLE},
             {"chair", ItemType::CHAIR},
+            {"lamp", ItemType::LAMP},
+            {"rug", ItemType::RUG},
+            {"bookshelf", ItemType::BOOKSHELF},
+            {"painting", ItemType::PAINTING},
+            {"vase", ItemType::VASE},
+            {"stool", ItemType::STOOL},
     };
     return parseEnum(s, names, "ItemType");
 }
@@ -89,6 +95,7 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.initial_kit = parseInitialKit();
     cfg.quality_multipliers = parseQualityMultipliers();
     cfg.crops = parseCrops();
+    cfg.animals = parseAnimals();
     return cfg;
 }
 
@@ -174,14 +181,19 @@ NPCConfig ConfigParser::parseNPC(const std::string& id) const {
             products.begin(), products.end(), std::back_inserter(items),
             [&](const std::string& product) { return parseItem(base + ".catalog." + product); });
 
-    return NPCConfig{require<std::string>(base + ".name"),
-                     std::set<std::string>(commands.begin(), commands.end()), std::move(items)};
+    NPCConfig cfg{require<std::string>(base + ".name"),
+                  std::set<std::string>(commands.begin(), commands.end()), std::move(items)};
+    cfg.daily_items = optionalInt(base + ".daily_items").value_or(0);
+    return cfg;
 }
 
 item_t ConfigParser::parseItem(const std::string& path) const {
     const ItemCategory category = parseCategory(require<std::string>(path + ".category"));
     if (category == ItemCategory::Seed || category == ItemCategory::Crop) {
         return parseCropProduct(path, category);
+    }
+    if (category == ItemCategory::Animal || category == ItemCategory::AnimalProducts) {
+        return parseAnimalProduct(path, category);
     }
 
     item_t item{};
@@ -244,6 +256,48 @@ item_t ConfigParser::parseCropProduct(const std::string& path, ItemCategory cate
     } else {
         item.type = crop.crop_type;
         item.buy_price = crop.base_price;
+        item.sell_price = 0;
+    }
+    return item;
+}
+
+std::map<ItemType, AnimalConfig> ConfigParser::parseAnimals() const {
+    std::map<ItemType, AnimalConfig> result;
+    for (const auto& id: parseStringArray("global_config.animals.animals")) {
+        const AnimalConfig animal = parseAnimal(id);
+        result.emplace(animal.animal_type, animal);
+    }
+    return result;
+}
+
+AnimalConfig ConfigParser::parseAnimal(const std::string& id) const {
+    const std::string base = "global_config.animals." + id;
+
+    AnimalConfig animal;
+    animal.animal_type = parseType(require<std::string>(base + ".type"));
+    animal.product_type = parseType(require<std::string>(base + ".product"));
+    animal.price = require<uint16_t>(base + ".price");
+    animal.product_price = require<uint16_t>(base + ".product_price");
+    animal.days_per_product = requireInRange<uint8_t>(base + ".days_per_product", 0, 100);
+    animal.max_per_farm = requireInRange<uint8_t>(base + ".max_per_farm", 0, 100);
+    animal.buyback_price = require<uint16_t>(base + ".buyback_price");
+    return animal;
+}
+
+item_t ConfigParser::parseAnimalProduct(const std::string& path, ItemCategory category) const {
+    const AnimalConfig animal = parseAnimal(require<std::string>(path + ".animal"));
+
+    item_t item{};
+    item.category = category;
+    item.quality = ItemQuality::BASE;
+    item.quantity = std::nullopt;
+    if (category == ItemCategory::Animal) {
+        item.type = animal.animal_type;
+        item.buy_price = animal.buyback_price;
+        item.sell_price = animal.price;  // el jugador paga esto
+    } else {
+        item.type = animal.product_type;
+        item.buy_price = animal.product_price;  // el NPC paga esto
         item.sell_price = 0;
     }
     return item;

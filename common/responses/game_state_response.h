@@ -1,3 +1,4 @@
+
 #ifndef GAME_STATE_RESPONSE_H
 #define GAME_STATE_RESPONSE_H
 
@@ -22,9 +23,11 @@ public:
     std::unordered_map<std::string, position_t> players;
     const daytime_t time;
     const std::vector<std::shared_ptr<enemy_t>> enemies;
+    const std::vector<animal_t> animals;
 
     GameStateResponse(const std::unordered_map<std::string, position_t>& players, daytime_t daytime,
-                      const std::vector<std::shared_ptr<enemy_t>>& enemies);
+                      const std::vector<std::shared_ptr<enemy_t>>& enemies,
+                      const std::vector<animal_t>& animals);
 
     std::vector<char> parse() override;
 
