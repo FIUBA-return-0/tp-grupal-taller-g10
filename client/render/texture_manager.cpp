@@ -30,3 +30,12 @@ Sprite& TextureManager::get(TextureID texture_id) {
     else
         return this->sprites.at(TextureID::MISSING_TEXTURE);
 }
+
+void TextureManager::loadAllPreloaded(SDL2pp::Renderer& renderer) {
+    for (const auto& d: TEXTURE_CATALOG) {
+        if (d.frame_w == 0)
+            loadTexture(renderer, d.id, d.path);
+        else
+            loadTexture(renderer, d.id, d.path, d.frame_w, d.frame_h, d.frames);
+    }
+}

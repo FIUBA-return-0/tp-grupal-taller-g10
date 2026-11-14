@@ -7,6 +7,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "sprite.h"
+#include "texture_catalog.h"
 #include "texture_id.h"
 
 class TextureManager {
@@ -21,6 +22,8 @@ public:
     void loadTexture(SDL2pp::Renderer& renderer, TextureID texture_id, const std::string& path);
 
     Sprite& get(TextureID texture_id);
+
+    void loadAllPreloaded(SDL2pp::Renderer& renderer);
 };
 
 #endif
