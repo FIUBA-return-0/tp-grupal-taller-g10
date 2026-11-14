@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "../../common/npc_type.h"
 #include "../../common/responses/game_state_response.h"
 #include "../../common/responses/move_response.h"
 #include "../../common/responses/npc_response.h"

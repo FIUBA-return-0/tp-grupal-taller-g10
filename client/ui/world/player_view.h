@@ -8,14 +8,13 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../../common/character_appearance.h"
-#include "../../network/player_dto.h"
+#include "../../core/positions.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
 
 #include "camera.h"
-#include "positions.h"
 
 class PlayerView: public UIComponent, public IUpdatable {
 private:
@@ -39,6 +38,7 @@ public:
                std::string username, CharacterAppearance appearance);
 
     void setTarget(WorldAssetPosition pos);
+    void setScreenPosition(const Camera& camera);
     WorldAssetPosition getCurrentPos() const;
 
     void update(float delta_time) override;

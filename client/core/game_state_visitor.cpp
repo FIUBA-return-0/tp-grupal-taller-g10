@@ -3,27 +3,18 @@
 GameStateVisitor::GameStateVisitor(GameState& game_state): game_state(game_state) {}
 
 void GameStateVisitor::visit(const PlayerStatusResponse& response) {
-    game_state.updateStatus(response.username, response.hp, response.energy);
+    game_state.updateOwnPlayerStatus(response.hp, response.energy);
     game_state.updateHotbar(response.hotbar, response.selected_slot);
 }
 
 void GameStateVisitor::visit(const MoveResponse& response) {
-    game_state.updatePlayer({response.getUsername(), static_cast<uint16_t>(response.posX()),
-                             static_cast<uint16_t>(response.posY())});
+    game_state.updateOnePlayer(response.getUsername(), {response.posX(), response.posY()});
 }
 
 void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.updateTime(response.time);
-
-    for (const auto& [username, position]: response.players) {
-        game_state.updatePlayer(
-                {username, static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
-    }
-
-    for (const auto& enemy: response.enemies) {
-        game_state.updateAddEmemy(enemy->type, {static_cast<uint16_t>(enemy->pos.x),
-                                                static_cast<uint16_t>(enemy->pos.y)});
-    }
+    game_state.reconcilePlayersModels(response.players);
+    game_state.reconcileEnemyModels(response.enemies);
 }
 
 void GameStateVisitor::visit(const StatusResponse&) {

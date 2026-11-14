@@ -11,6 +11,11 @@ EnemyView::EnemyView(TextureManager& textures, WorldAssetPosition pos, int width
         target_pos(pos),
         current_pos(pos) {}
 
+void EnemyView::setScreenPosition(const Camera& camera) {
+    auto screen_pos = camera.fromWorldAssetToScreenPosition(this->current_pos);
+    this->setPosition(screen_pos.x, screen_pos.y);
+}
+
 void EnemyView::setTarget(WorldAssetPosition n_pos) { this->target_pos = n_pos; }
 
 void EnemyView::updateFacing(float dx, float dy) {

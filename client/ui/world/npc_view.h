@@ -7,6 +7,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../../server/entities/npc_utils/npc_attributes.h"
+#include "../../core/positions.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/button.h"
