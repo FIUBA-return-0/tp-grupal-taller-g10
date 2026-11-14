@@ -1,19 +1,13 @@
 #include "enemy_spawner.h"
 
 #include <algorithm>
-#include <tuple>
+#include <stdexcept>
+#include <unordered_set>
 
-#include <enemy_factory.h>
+#include "../utils/enemy_factory.h"
 
 int EnemySpawner::randomBetween(int min, int max) {
     return std::uniform_int_distribution<int>(min, max)(random);
-}
-
-// todo esto despues puede ser un set con la implementacion de hash de gero
-void EnemySpawner::removeDuplicatePositions(std::vector<position_t>& positions) {
-    std::sort(positions.begin(), positions.end(),
-              [](const auto& a, const auto& b) { return std::tie(a.x, a.y) < std::tie(b.x, b.y); });
-    positions.erase(std::unique(positions.begin(), positions.end()), positions.end());
 }
 
 std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnSkeleton(
@@ -73,9 +67,16 @@ EnemySpawner::EnemySpawner(std::uint32_t seed): random(seed) {}
 std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         const GameConfig& config, std::vector<position_t> free_positions,
         const std::vector<std::shared_ptr<Enemy>>& enemies, std::size_t max_enemies,
-        size_t level_index) {
+        std::size_t level_index) {
 
-    removeDuplicatePositions(free_positions);
+    if (level_index >= 10)
+        throw std::out_of_range("level index must be between 0 and 9");
+    if (enemies.size() >= max_enemies || free_positions.empty())
+        return {};
+
+    const std::unordered_set<position_t> unique_positions(free_positions.begin(),
+                                                          free_positions.end());
+    free_positions.assign(unique_positions.begin(), unique_positions.end());
     std::shuffle(free_positions.begin(), free_positions.end(), random);
 
     // cuantos enemigos puedo generar
@@ -95,6 +96,8 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         case EnemyType::vampire:
             return spawnVampires(config, free_positions);
         case EnemyType::skull:
+            if (level_index != 9)
+                return {};
             return spawnSkull(config, free_positions, enemies);
         default:
             throw std::invalid_argument("unknown enemy type");
