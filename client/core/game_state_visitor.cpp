@@ -27,3 +27,7 @@ void GameStateVisitor::visit(const NPCResponse& res) {
 
     game_state.updateNPC(res.getType(), {(rand() % 10), (rand() % 10)});
 }
+
+void GameStateVisitor::visit(const NewTileResponse& response) {
+    this->game_state.patchTile(response.pos, response.tile);
+}

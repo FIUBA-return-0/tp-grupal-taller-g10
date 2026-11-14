@@ -19,10 +19,12 @@ constexpr uint16_t PLAYER_FRAMES = 4;
 
 inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::MISSING_TEXTURE, "assets/ui/missing_texture.png"},
+        {TextureID::MAP_MOCK, "assets/maps/map_mock.png", 64, 128, 4},
 
         // tiles
-        {TextureID::MAP_MOCK, "assets/maps/map_mock.png", 64, 128, 4},
-        {TextureID::FARM_LAND, "assets/tiles/farmland.png"},
+        {TextureID::GRASS, "assets/tiles/grass.png"},
+        {TextureID::FERTILIZED_DIRT, "assets/tiles/fertilized_dirt.png"},
+        {TextureID::WATERED_DIRT, "assets/tiles/watered_dirt.png"},
 
         // jugador
         {TextureID::PLAYER_DOWN, "assets/player/sprites/player_down.png",
@@ -118,7 +120,6 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // muebles
         {TextureID::CHEST, "assets/items/furniture/chest.png"},
         {TextureID::CHAIR, "assets/items/furniture/chair.png"},
-        {TextureID::TABLE, "assets/items/furniture/table.png"},
-};
+        {TextureID::TABLE, "assets/items/furniture/table.png"}};
 
 #endif

@@ -9,6 +9,7 @@
 
 #include "../../../common/character_appearance.h"
 #include "../../core/game_state.h"
+#include "../../core/models/patch_model.h"
 #include "../../core/positions.h"
 #include "../../render/npcs_map.h"
 #include "../../render/texture_manager.h"
@@ -19,7 +20,6 @@
 #include "enemy_view.h"
 #include "map_view.h"
 #include "npc_view.h"
-#include "patch.h"
 #include "patch_layer.h"
 #include "player_view.h"
 
@@ -33,12 +33,13 @@ private:
     std::function<void(NPCType)> on_npc_interact;
 
     Camera camera;
-    MapView map_view;
-    PatchLayer patch_layer;
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;
     std::unordered_map<uint16_t, std::unique_ptr<EnemyView>> enemy_views;
+
+    MapView map_view;
+    PatchLayer patch_layer;
 
     NPCsMap npcs_map;
 
@@ -55,8 +56,6 @@ public:
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;
     bool handleEvent(const SDL_Event& event) override;
-
-    void patch(Patch patch);
 };
 
 #endif
