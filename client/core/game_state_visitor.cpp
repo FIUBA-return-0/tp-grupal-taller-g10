@@ -31,3 +31,7 @@ void GameStateVisitor::visit(const NPCResponse& res) {
 void GameStateVisitor::visit(const NewTileResponse& response) {
     this->game_state.patchTile(response.pos, response.tile);
 }
+
+void GameStateVisitor::visit(const CropChangeResponse& res) {
+    this->game_state.putUpdateCrop(res.pos, res.seed, res.state);
+}
