@@ -21,12 +21,18 @@ std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const p
 
 std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameConfig& config,
                                                                     const position_t& spawn) {
-    EnemyStats stats = getStats(config, EnemyType::vampire);
-    EnemyBehavior behavior = getBaseBehavior(EnemyType::vampire);
+    EnemyStats male_stats = getStats(config, EnemyType::vampire);
+    EnemyBehavior male_behavior = getBaseBehavior(EnemyType::vampire);
 
-    auto v_male = std::make_shared<Vampire>(stats, behavior, spawn, false);
-    auto v_female =
-            std::make_shared<Vampire>(stats, behavior, position_t{spawn.x + 1, spawn.y}, true);
+    auto female_stats = male_stats;
+    auto female_behavior = male_behavior;
+
+    male_stats.damage *= 1.25;
+    female_behavior.ticks_per_move /= 1.25;
+
+    auto v_male = std::make_shared<Vampire>(male_stats, male_behavior, spawn, false);
+    auto v_female = std::make_shared<Vampire>(female_stats, female_behavior,
+                                              position_t{spawn.x + 1, spawn.y}, true);
 
     v_male->setPartner(v_female);
     v_female->setPartner(v_male);
