@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -26,7 +27,7 @@ private:
     OwnPlayerModel own_player_model;
     std::unordered_map<std::string, PlayerModel> players_models;
     std::unordered_map<NPCType, NPCModel> npcs;
-    std::unordered_map<uint16_t, EnemyModel> enemies;
+    std::unordered_map<uint32_t, EnemyModel> enemies;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
     daytime_t game_time;
@@ -60,7 +61,7 @@ public:
 
     const std::unordered_map<NPCType, NPCModel>& getNPCModels() const;
 
-    const std::unordered_map<uint16_t, EnemyModel>& getEnemyModels() const;
+    const std::unordered_map<uint32_t, EnemyModel>& getEnemyModels() const;
 
     const daytime_t& getTime() const;
 

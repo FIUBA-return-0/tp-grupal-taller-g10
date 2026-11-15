@@ -37,7 +37,7 @@ private:
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;
-    std::unordered_map<uint16_t, std::unique_ptr<EnemyView>> enemy_views;
+    std::unordered_map<uint32_t, std::unique_ptr<EnemyView>> enemy_views;
 
     MapView map_view;
     PatchLayer patch_layer;

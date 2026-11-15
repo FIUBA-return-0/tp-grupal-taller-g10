@@ -6,12 +6,11 @@
 #include <memory>
 #include <vector>
 
-#include <id_generator.h>
-
 #include "../entities/enemy.h"
 #include "../entities/enemy_spawner.h"
 #include "../entities/player.h"
 #include "../map.h"
+#include "../utils/id_generator.h"
 
 struct DungeonLevel {
     std::vector<std::shared_ptr<Enemy>> enemies;

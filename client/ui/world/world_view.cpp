@@ -104,7 +104,7 @@ void WorldView::reconcileEnemyViews() {
         this->enemy_views.at(id)->setTarget(world_asset_pos);
     }
 
-    std::vector<uint16_t> to_remove;
+    std::vector<uint32_t> to_remove;
 
     for (const auto& [id, view]: this->enemy_views) {
         if (!models.contains(id))
