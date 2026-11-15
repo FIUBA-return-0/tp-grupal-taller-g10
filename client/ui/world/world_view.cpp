@@ -9,13 +9,15 @@ constexpr int PLAYER_HEIGHT = 128;
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
-                     std::function<void(NPCType)> on_npc_interact):
+                     std::function<void(NPCType)> on_npc_interact,
+                     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         my_appearance(my_appearance),
         game_state(game_state),
         textures(texture_manager),
         on_npc_interact(std::move(on_npc_interact)),
+        send_map_interact(std::move(send_map_interact)),
         map_view(texture_manager, camera),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
         crops_layer(texture_manager, camera, game_state.getCrops()) {}
@@ -26,6 +28,9 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->crops_layer.draw(renderer);
 
     for (auto& [type, view]: enemy_views) {
+        view->draw(renderer);
+    }
+    for (auto& [type, view]: animal_views) {
         view->draw(renderer);
     }
     for (auto& [type, view]: npc_views) {
@@ -40,9 +45,11 @@ void WorldView::update(float delta_time) {
     this->reconcilePlayerViews();
     this->reconcileNPCViews();
     this->reconcileEnemyViews();
+    this->reconcileAnimalViews();
 
     for (auto& [id, view]: player_views) view->update(delta_time);
     for (auto& [id, view]: enemy_views) view->update(delta_time);
+    for (auto& [id, view]: animal_views) view->update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
@@ -50,6 +57,7 @@ void WorldView::update(float delta_time) {
 
     this->updatePlayerViewsScreenPosition();
     this->updateEnemyViewsScreenPosition();
+    this->updateAnimalViewsScreenPosition();
 }
 
 void WorldView::reconcilePlayerViews() {
@@ -104,7 +112,7 @@ void WorldView::reconcileEnemyViews() {
         this->enemy_views.at(id)->setTarget(world_asset_pos);
     }
 
-    std::vector<uint16_t> to_remove;
+    std::vector<uint32_t> to_remove;
 
     for (const auto& [id, view]: this->enemy_views) {
         if (!models.contains(id))
@@ -122,11 +130,37 @@ void WorldView::updateEnemyViewsScreenPosition() {
     }
 }
 
+bool WorldView::handleUseEvent(const SDL_Event& event) {
+    if (event.type != SDL_MOUSEBUTTONDOWN)
+        return false;
+
+    ClickButton click_button;
+    if (event.button.button == SDL_BUTTON_LEFT)
+        click_button = ClickButton::LEFT;
+    else if (event.button.button == SDL_BUTTON_RIGHT)
+        click_button = ClickButton::RIGHT;
+    else
+        return false;
+
+    WorldPosition pos = this->camera.fromScreenToWorldPosition(
+            {static_cast<int16_t>(event.button.x), static_cast<int16_t>(event.button.y)});
+
+    this->send_map_interact(std::make_shared<UseRequest>(
+            this->my_username, position_t{static_cast<int>(pos.x), static_cast<int>(pos.y)},
+            click_button));
+
+    return true;
+}
+
 bool WorldView::handleEvent(const SDL_Event& event) {
     for (auto& [type, view]: npc_views) {
         if (view->handleEvent(event))
             return true;
     }
+
+    if (this->handleUseEvent(event))
+        return true;
+
     return false;
 }
 
@@ -158,5 +192,45 @@ void WorldView::reconcileNPCViews() {
 
     for (const auto& type: to_remove) {
         this->npc_views.erase(type);
+    }
+}
+
+void WorldView::reconcileAnimalViews() {
+    auto& models = this->game_state.getAnimalModels();
+
+    for (const auto& [id, model]: models) {
+        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
+
+        auto it = this->animal_views.find(id);
+        if (it == this->animal_views.end()) {
+            const auto& texture_id =
+                    model.type == AnimalType::cow ? TextureID::COW_VIEW : TextureID::CHICKEN_VIEW;
+
+            int tam = model.type == AnimalType::cow ? 32 : 16;
+            tam *= camera.getZoom();
+
+            this->animal_views.try_emplace(
+                    id, std::make_unique<AnimalView>(this->textures, texture_id, world_asset_pos,
+                                                     tam, tam));
+        }
+
+        this->animal_views.at(id)->setTarget(world_asset_pos);
+    }
+
+    std::vector<uint32_t> to_remove;
+
+    for (const auto& [id, view]: this->animal_views) {
+        if (!models.contains(id))
+            to_remove.push_back(id);
+    }
+
+    for (const auto& id: to_remove) {
+        this->animal_views.erase(id);
+    }
+}
+
+void WorldView::updateAnimalViewsScreenPosition() {
+    for (auto& [id, view]: animal_views) {
+        view->setScreenPosition(camera);
     }
 }

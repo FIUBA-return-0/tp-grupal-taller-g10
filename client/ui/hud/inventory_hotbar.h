@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <memory>
 
 #include "../../network/inventory_dto.h"
@@ -15,10 +16,11 @@ class InventoryHotbar: public UIComponent {
 private:
     std::array<std::unique_ptr<InventorySlot>, INVENTORY_SLOTS> slots{};
     Image background_image;
+    std::function<void(uint8_t)> on_right_click;
 
 public:
     InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,
-                    const ItemMap& item_map);
+                    const ItemMap& item_map, std::function<void(uint8_t)> on_right_click = {});
 
     void setPosition(int x, int y) override;
     void updateChildrenPositions(int x, int y);
@@ -26,6 +28,8 @@ public:
     void updateSlots(const InventoryDTO& inventory, std::uint8_t selected_slot);
 
     void draw(SDL2pp::Renderer& renderer) override;
+
+    bool handleEvent(const SDL_Event& event) override;
 };
 
 #endif

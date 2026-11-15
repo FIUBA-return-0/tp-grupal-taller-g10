@@ -71,8 +71,6 @@ enum class TextureID {
     CHEST,
 
     COIN,
-    SLOT_SELECTED,
-
     BUTTON_CONFIRM,
     BUTTON_CANCEL,
 
@@ -91,6 +89,10 @@ enum class TextureID {
     SPRING_ONION_VIEW,
     POTATO_VIEW,
     PUMPKIN_VIEW,
+
+    // animal views
+    COW_VIEW,
+    CHICKEN_VIEW,
 
     // tiles
     GRASS,

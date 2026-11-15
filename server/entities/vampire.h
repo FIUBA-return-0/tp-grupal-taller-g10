@@ -11,13 +11,19 @@ class Vampire: public Enemy {
     bool is_female;
     uint16_t respawn_check_timer = 0;
 
+    uint16_t normal_damage;
+    uint16_t normal_move_ticks;
+
+    void calmDown();
+
 public:
     Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-            bool female);
+            bool female, uint32_t id);
     void setPartner(std::shared_ptr<Vampire> p);
     void onDeath() override;
     void becomeCrazy();
     EnemyAction update(const std::vector<position_t>& targets) override;
+    bool isPermanentlyDead() const;
 };
 
 #endif

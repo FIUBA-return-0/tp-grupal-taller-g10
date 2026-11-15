@@ -21,6 +21,7 @@ public:
     ScreenPosition fromWorldAssetToScreenPosition(WorldAssetPosition pos) const;
     WorldAssetPosition fromWorldtoWorldAssetPossition(WorldPosition pos) const;
     ScreenPosition fromWorldtoScreenPossition(WorldPosition pos) const;
+    WorldPosition fromScreenToWorldPosition(ScreenPosition pos) const;
 
     // Centrado con los pies sobre la tile y no en la esquina sup-izq.
     WorldAssetPosition fromWorldtoWorldAssetSpritePossition(WorldPosition pos) const;

@@ -9,7 +9,7 @@ class Skull: public Enemy {
 
 public:
     Skull(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-          FlameType f);
+          FlameType f, uint32_t id);
     void takeDamage(uint16_t amount) override;
     void onDeath() override{};
 };

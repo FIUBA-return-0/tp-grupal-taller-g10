@@ -10,7 +10,7 @@ public:
     void update() override;
 
 private:
-    uint8_t stacked_items;
+    [[maybe_unused]] uint8_t stacked_items;
 };
 
 #endif

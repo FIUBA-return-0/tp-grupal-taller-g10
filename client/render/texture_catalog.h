@@ -84,7 +84,6 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // logos e iconos
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
         {TextureID::COIN, "assets/ui/icons/coin.png"},
-        {TextureID::SLOT_SELECTED, "assets/ui/icons/slot_selected.png"},
 
         // botones
         {TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png"},
@@ -122,9 +121,13 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::POTATO_VIEW, "assets/crops/potato.png", 16, 16, 3},
         {TextureID::PUMPKIN_VIEW, "assets/crops/pumpkin.png", 16, 16, 3},
 
-        // animales
+        // animales item
         {TextureID::COW, "assets/items/animals/cow.png"},
         {TextureID::CHICKEN, "assets/items/animals/chicken.png"},
+
+        // animales view
+        {TextureID::COW_VIEW, "assets/animals/cow.png", 32, 32, 4},
+        {TextureID::CHICKEN_VIEW, "assets/animals/chicken.png", 16, 16, 4},
 
         // muebles
         {TextureID::CHEST, "assets/items/furniture/chest.png"},

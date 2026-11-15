@@ -42,6 +42,22 @@ int16_t Protocol::readInt16() {
     return Serializer::deserializeInt16(aux);
 }
 
+uint32_t Protocol::readUInt32() {
+    char aux[4];
+    if (const int s = skt.recvall(&aux, sizeof(uint32_t)); s == 0) {
+        throw std::runtime_error("Error reading from socket");
+    }
+    return Serializer::deserializeUInt32(aux);
+}
+
+void Protocol::writeUInt32(uint32_t value) {
+    char aux[4];
+    Serializer::serializeUInt32(value, aux);
+    if (const int s = skt.sendall(aux, sizeof(uint32_t)); s == 0) {
+        throw std::runtime_error("Error: message not sent");
+    }
+}
+
 // Se encarga de leer el largo y el string que le sigue
 std::string Protocol::readString() {
     const auto len = static_cast<uint16_t>(readInt16());

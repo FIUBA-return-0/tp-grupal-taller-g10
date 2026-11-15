@@ -15,6 +15,7 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.updateTime(response.time);
     game_state.reconcilePlayersModels(response.players);
     game_state.reconcileEnemyModels(response.enemies);
+    game_state.reconcileAnimalModels(response.animals);
 }
 
 void GameStateVisitor::visit(const StatusResponse&) {

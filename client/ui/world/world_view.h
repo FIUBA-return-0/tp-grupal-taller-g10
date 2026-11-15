@@ -7,7 +7,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../../../common/action_type.h"
 #include "../../../common/character_appearance.h"
+#include "../../../common/parseable.h"
+#include "../../../common/requests/use_request.h"
+#include "../../../common/utils/response_parser.h"
 #include "../../core/game_state.h"
 #include "../../core/models/patch_model.h"
 #include "../../core/positions.h"
@@ -16,6 +20,7 @@
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
 
+#include "animal_view.h"
 #include "camera.h"
 #include "crops_layer.h"
 #include "enemy_view.h"
@@ -32,12 +37,14 @@ private:
     GameState& game_state;
     TextureManager& textures;
     std::function<void(NPCType)> on_npc_interact;
+    std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;
 
     Camera camera;
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;
-    std::unordered_map<uint16_t, std::unique_ptr<EnemyView>> enemy_views;
+    std::unordered_map<uint32_t, std::unique_ptr<EnemyView>> enemy_views;
+    std::unordered_map<uint32_t, std::unique_ptr<AnimalView>> animal_views;
 
     MapView map_view;
     PatchLayer patch_layer;
@@ -50,10 +57,15 @@ private:
     void reconcileNPCViews();
     void reconcileEnemyViews();
     void updateEnemyViewsScreenPosition();
+    void reconcileAnimalViews();
+    void updateAnimalViewsScreenPosition();
+
+    bool handleUseEvent(const SDL_Event& event);
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
-              TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact);
+              TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact,
+              std::function<bool(std::shared_ptr<IParseable>)> send_map_interact);
 
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;

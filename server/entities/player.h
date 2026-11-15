@@ -1,57 +1,85 @@
 #ifndef PLAYER_H
 #define PLAYER_H
+
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
-#include "../farm/harvest.h"
-
 
 class PlayerStatusResponse;
+class Harvest;
 
 class Player {
 public:
+    static constexpr uint16_t MAX_STACK = 50;
+
     Player(const std::string& username, const PlayerConfig& player_config);
-    uint8_t getEnergy() const;
+    const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
-    void fillHotbar(const std::array<item_t, 9>& hbar);
-    std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
+
+    uint8_t getEnergy() const;
     void setEnergy(int diff);
-    void recoverForNewDay();
     void takeDamage(uint16_t amount);
+    void recoverForNewDay();
     PlayerState getState() const;
     uint8_t getCurrentMap() const;
+    void setSleeping(bool value);
+    bool isSleeping() const;
+    std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
+
     void updateGold(uint16_t amount);
     void setGold(uint16_t new_gold);
     uint16_t getGold();
-    void consumeItem(uint8_t slot);
+
+    void fillHotbar(const std::array<item_t, 9>& hbar);
     item_t* getSelected();
     void addItem(const item_t& item);
-    void setSleeping(bool value);
-    bool isSleeping() const;
-    void pickUp(const Harvest& harvest);
     void receive(const item_t& item);
+    void give(const item_t& item);
+    void pickUp(const Harvest& harvest);
+    void consumeItem(uint8_t slot);
     void sellSelected(ItemType type, uint8_t amount);
+    item_t* getSlot(uint8_t slot);
+    void sellFrom(uint8_t slot, ItemType type, uint8_t amount);
+    uint8_t take(const item_t& wanted, uint8_t max);
+    uint16_t takeGold(uint16_t max);
+    size_t getCurrentLevel() const { return current_level; }
 
 private:
-    static constexpr uint16_t MAX_STACK = 50;
-    ScenarioType current_map;
+    static bool isEmpty(const item_t& slot);
+    static bool canStack(const item_t& slot, const item_t& item);
+    static void validateQuantity(const item_t& item);
+    static void store(item_t& slot, const item_t& item);
+    item_t* findItem(const item_t& item);
+
+    item_t* findSlotFor(const item_t& item);
+    void removeFrom(uint8_t slot, uint8_t amount);
+    static void decrease(item_t& slot, uint8_t amount);
+
+    // temp
+
+    // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
+    // venir de ahi
+    size_t current_level = 0;
+    ScenarioType current_map = ScenarioType::FARM;
     void setState(PlayerState new_state);
-    PlayerState status;
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);
+
+    PlayerState status;
     uint8_t current_hp;
     std::string username;
     std::array<item_t, 9> hotbar;
     uint8_t current_energy;
     uint16_t gold;
-    bool sleeping = false;
     PlayerConfig config;
+    bool sleeping = false;
 };
 
 #endif

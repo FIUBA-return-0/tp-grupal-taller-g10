@@ -53,8 +53,10 @@ GameScreen::GameScreen(Context& ctx):
                      TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
-        world_view(ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
-                   [this](NPCType npc) { this->interactWithNPC(npc); }),
+        world_view(
+                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                [this](NPCType npc) { this->interactWithNPC(npc); },
+                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
@@ -123,7 +125,9 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     /*this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));*/
 }
 void GameScreen::addHotbarPanel() {
-    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
+    auto hotbar = std::make_unique<InventoryHotbar>(
+            0, 0, ctx.textures, ctx.texts, ctx.item_map,
+            [this](uint8_t slot) { shop_controller->sellSlot(slot); });
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
@@ -165,8 +169,8 @@ void GameScreen::addShopPanel() {
     shop_p = shop.get();
 
     shop_controller = std::make_unique<ShopController>(
-            *shop_p, ctx.item_map, ctx.my_username, ctx.send, [this] { onShopOpened(); },
-            [this] { onShopClosed(); });
+            *shop_p, game_state, ctx.item_map, ctx.my_username, ctx.send,
+            [this] { onShopOpened(); }, [this] { onShopClosed(); });
     response_ui_visitor.setShopController(*shop_controller);
 
     auto panel =
@@ -239,6 +243,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (quit_button.handleEvent(event))
+        return true;
+
+    if (shop_p->isVisible() && hotbar_p->handleEvent(event))
         return true;
 
     if (focusManager.handleEvent(event))
