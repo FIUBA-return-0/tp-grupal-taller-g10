@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 Crop::Crop(ItemType type, const std::map<ItemType, CropConfig>& crops,
            const std::array<float, 5>& multipliers):
@@ -40,6 +41,9 @@ ItemType Crop::getHarvestType() const { return harvest_attributes.type; }
 const CropAttributes& Crop::getAttributes() const { return crop_attributes; }
 
 Harvest Crop::harvest() const {
+    if (!isReady()) {
+        throw std::logic_error("Crops is not ready to harvest");
+    }
     const float quality_factor = (crop_attributes.care_factor + crop_attributes.time_factor +
                                   crop_attributes.luck_factor) /
                                  3;

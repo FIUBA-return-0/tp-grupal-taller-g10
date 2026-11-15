@@ -325,7 +325,7 @@ void Party::processBuy(const BuyItemRequest& request) {
     if (bought.category == ItemCategory::Animal) {
         game_state.addAnimals(request.item, request.amount);
     } else {
-        player.receive(bought);
+        player.give(bought);
     }
 
     player.setGold(static_cast<uint16_t>(balance));
@@ -388,22 +388,21 @@ void Party::sellAnimal(const SellItemRequest& request) {
 
 void Party::sellInventoryItem(const SellItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
-    item_t* selected = player.getSelected();
+    const item_t* item = player.getSlot(request.slot);
 
-    if (!selected || selected->type != request.item || !selected->quantity ||
-        *selected->quantity < request.amount || !selected->buy_price || *selected->buy_price == 0) {
+    if (!item || item->type != request.item || !item->quantity ||
+        *item->quantity < request.amount || !item->buy_price || *item->buy_price == 0) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    const uint32_t price = static_cast<uint32_t>(*selected->buy_price) * request.amount;
-
+    const uint32_t price = static_cast<uint32_t>(*item->buy_price) * request.amount;
     const uint32_t balance = player.getGold() + price;
 
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");
     }
 
-    player.sellSelected(request.item, request.amount);
+    player.sellFrom(request.slot, request.item, request.amount);
     player.setGold(static_cast<uint16_t>(balance));
 }
 

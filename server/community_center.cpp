@@ -1,0 +1,159 @@
+#include "community_center.h"
+
+namespace {
+constexpr uint8_t CROPS_REQUIRED = 3;
+constexpr uint16_t MONEY_REQUIRED = 10000;
+}  // namespace
+
+CommunityCenter::CommunityCenter():
+        crops_bundle{0, 0, 0, 0, false},
+        metals_bundle{0, 0, 0, 0, false},
+        animal_products_bundle{0, 0, false},
+        money_bundle{0, false},
+        needed_crops{ItemType::STRAWBERRY, ItemType::SPRING_ONION, ItemType::POTATO,
+                     ItemType::PUMPKIN},
+        needed_metals{ItemType::COAL, ItemType::LAPIS_LAZULI, ItemType::SILVER, ItemType::GOLD},
+        needed_animal_products{ItemType::MILK, ItemType::EGG} {}
+
+void CommunityCenter::donate(Player& player, const ItemType type,
+                             const std::initializer_list<ItemQuality> qualities, uint8_t& counter,
+                             const uint8_t required) {
+    for (const ItemQuality quality: qualities) {
+        if (counter >= required) {
+            return;
+        }
+        item_t wanted{};
+        wanted.type = type;
+        wanted.quality = quality;
+        counter += player.take(wanted, static_cast<uint8_t>(required - counter));
+    }
+}
+
+uint8_t* CommunityCenter::cropCounterFor(const ItemType type) {
+    switch (type) {
+        case ItemType::STRAWBERRY:
+            return &crops_bundle.strawberries_amount;
+        case ItemType::SPRING_ONION:
+            return &crops_bundle.green_onions_amount;
+        case ItemType::POTATO:
+            return &crops_bundle.potatoes_amount;
+        case ItemType::PUMPKIN:
+            return &crops_bundle.pumpkins_amount;
+        default:
+            return nullptr;
+    }
+}
+
+uint8_t* CommunityCenter::metalCounterFor(const ItemType type) {
+    switch (type) {
+        case ItemType::COAL:
+            return &metals_bundle.coal_amount;
+        case ItemType::LAPIS_LAZULI:
+            return &metals_bundle.lapis_lazuli_amount;
+        case ItemType::SILVER:
+            return &metals_bundle.silver_amount;
+        case ItemType::GOLD:
+            return &metals_bundle.gold_amount;
+        default:
+            return nullptr;
+    }
+}
+
+uint8_t* CommunityCenter::animalProductCounterFor(const ItemType type) {
+    switch (type) {
+        case ItemType::MILK:
+            return &animal_products_bundle.milk_amount;
+        case ItemType::EGG:
+            return &animal_products_bundle.eggs_amount;
+        default:
+            return nullptr;
+    }
+}
+
+uint8_t CommunityCenter::metalsRequired(const ItemType type) {
+    switch (type) {
+        case ItemType::COAL:
+            return 10;
+        case ItemType::LAPIS_LAZULI:
+            return 7;
+        case ItemType::SILVER:
+            return 5;
+        case ItemType::GOLD:
+            return 3;
+        default:
+            return 0;
+    }
+}
+
+uint8_t CommunityCenter::animalProductsRequired(const ItemType type) {
+    switch (type) {
+        case ItemType::MILK:
+            return 5;
+        case ItemType::EGG:
+            return 10;
+        default:
+            return 0;
+    }
+}
+
+void CommunityCenter::donate_crops_bundle(Player& player) {
+    if (crops_bundle.completed) {
+        return;
+    }
+
+    for (const ItemType type: needed_crops) {
+        if (uint8_t* counter = cropCounterFor(type)) {
+            donate(player, type, {ItemQuality::INCREDIBLE, ItemQuality::PERFECT}, *counter,
+                   CROPS_REQUIRED);
+        }
+    }
+
+    crops_bundle.completed = crops_bundle.strawberries_amount >= CROPS_REQUIRED &&
+                             crops_bundle.green_onions_amount >= CROPS_REQUIRED &&
+                             crops_bundle.potatoes_amount >= CROPS_REQUIRED &&
+                             crops_bundle.pumpkins_amount >= CROPS_REQUIRED;
+}
+
+void CommunityCenter::donate_metals_bundle(Player& player) {
+    if (metals_bundle.completed) {
+        return;
+    }
+
+    for (const ItemType type: needed_metals) {
+        if (uint8_t* counter = metalCounterFor(type)) {
+            donate(player, type, {ItemQuality::BASE}, *counter, metalsRequired(type));
+        }
+    }
+
+    metals_bundle.completed =
+            metals_bundle.coal_amount >= metalsRequired(ItemType::COAL) &&
+            metals_bundle.lapis_lazuli_amount >= metalsRequired(ItemType::LAPIS_LAZULI) &&
+            metals_bundle.silver_amount >= metalsRequired(ItemType::SILVER) &&
+            metals_bundle.gold_amount >= metalsRequired(ItemType::GOLD);
+}
+
+void CommunityCenter::donate_animal_products_bundle(Player& player) {
+    if (animal_products_bundle.completed) {
+        return;
+    }
+
+    for (const ItemType type: needed_animal_products) {
+        if (uint8_t* counter = animalProductCounterFor(type)) {
+            donate(player, type, {ItemQuality::BASE}, *counter, animalProductsRequired(type));
+        }
+    }
+
+    animal_products_bundle.completed =
+            animal_products_bundle.milk_amount >= animalProductsRequired(ItemType::MILK) &&
+            animal_products_bundle.eggs_amount >= animalProductsRequired(ItemType::EGG);
+}
+
+void CommunityCenter::donate_money_bundle(Player& player) {
+    if (money_bundle.completed) {
+        return;
+    }
+
+    const auto missing = static_cast<uint16_t>(MONEY_REQUIRED - money_bundle.gold_amount);
+    money_bundle.gold_amount += player.takeGold(missing);
+    money_bundle.completed = money_bundle.gold_amount >= MONEY_REQUIRED;
+}

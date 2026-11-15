@@ -49,6 +49,10 @@ struct item_t {
     ItemQuality quality;
     std::optional<uint16_t> sell_price;
     std::optional<uint16_t> buy_price;
+
+    bool operator==(const item_t& other) const {
+        return type == other.type && quality == other.quality;
+    }
 };
 
 struct daytime_t {
