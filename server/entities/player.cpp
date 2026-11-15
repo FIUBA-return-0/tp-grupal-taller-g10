@@ -9,17 +9,29 @@
 #include "../farm/harvest.h"
 #include "common/responses/player_status_response.h"
 
-Player::Player(const std::string& username, const PlayerConfig& player_config):
-        position(position_t{0, 0}),
+Player::Player(const PlayerData& data, const PlayerConfig& player_config,
+               const uint16_t current_day):
+        position(data.position),
         current_map(ScenarioType::FARM),
         status(PlayerState::ALIVE),
         current_hp(static_cast<uint8_t>(player_config.default_hp)),
-        username(username),
-        hotbar(std::array<item_t, 9>()),
+        username(data.name),
+        hotbar(data.hotbar),
         current_energy(static_cast<uint8_t>(player_config.default_energy)),
-        gold(std::rand() % 101),
-        config(player_config) {}
+        gold(data.gold),
+        config(player_config) {
+    if (data.last_day == current_day) {
+        current_hp = data.hp;
+        current_energy = data.energy;
+        if (current_hp == 0 || current_energy == 0) {
+            status = PlayerState::FAINTED;
+        }
+    }
+}
 
+PlayerData Player::data(const uint16_t current_day) const {
+    return {username, position, gold, hotbar, current_hp, current_energy, current_day};
+}
 uint8_t Player::getEnergy() const { return current_energy; }
 
 const std::string& Player::getUsername() const { return username; }

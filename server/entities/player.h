@@ -11,6 +11,8 @@
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
 
+#include "persistence_structs.h"
+
 class PlayerStatusResponse;
 class Harvest;
 
@@ -18,7 +20,8 @@ class Player {
 public:
     static constexpr uint16_t MAX_STACK = 50;
 
-    Player(const std::string& username, const PlayerConfig& player_config);
+    Player(const PlayerData& data, const PlayerConfig& player_config, uint16_t current_day);
+    PlayerData data(uint16_t current_day) const;
     const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
