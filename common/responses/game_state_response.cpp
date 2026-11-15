@@ -28,13 +28,14 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
     std::vector<std::shared_ptr<enemy_t>> enemies;
 
     for (int i = 0; i < enemy_count; i++) {
+        auto id = protocol.readUInt32();
         auto type = static_cast<EnemyType>(protocol.readByte());
         uint16_t hp = protocol.readInt16();
         uint16_t max_hp = protocol.readInt16();
         auto x = protocol.readInt16();
         auto y = protocol.readInt16();
         auto pos = position_t{x, y};
-        enemy_t enemy = enemy_t{type, hp, max_hp, pos};
+        auto enemy = enemy_t{id, type, hp, max_hp, pos};
         enemies.push_back(std::make_shared<enemy_t>(enemy));
     }
 
@@ -77,6 +78,7 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeInt16(enemies.size());
 
     for (const auto& enemy: enemies) {
+        buff.writeUInt32(enemy->id);
         buff.writeByte(static_cast<uint8_t>(enemy->type));
         buff.writeInt16(enemy->hp);
         buff.writeInt16(enemy->max_hp);

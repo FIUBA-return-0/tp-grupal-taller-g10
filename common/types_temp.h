@@ -64,6 +64,7 @@ struct message_t {
 };
 
 struct enemy_t {
+    uint32_t id;
     EnemyType type;
     uint16_t hp;
     uint16_t max_hp;
