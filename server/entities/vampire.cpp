@@ -3,8 +3,8 @@
 #include <algorithm>
 
 Vampire::Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-                 bool female):
-        Enemy(EnemyType::vampire, stats, behavior, spawn),
+                 bool female, uint32_t id):
+        Enemy(EnemyType::vampire, stats, behavior, spawn, id),
         is_female(female),
         normal_damage(stats.damage),
         normal_move_ticks(behavior.ticks_per_move) {}
@@ -58,4 +58,12 @@ EnemyAction Vampire::update(const std::vector<position_t>& targets) {
         return {};
     }
     return Enemy::update(targets);
+}
+
+bool Vampire::isPermanentlyDead() const {
+    if (!isDead())
+        return false;
+
+    auto p = partner.lock();
+    return !p || p->isDead();
 }

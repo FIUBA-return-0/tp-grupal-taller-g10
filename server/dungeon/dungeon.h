@@ -6,6 +6,8 @@
 #include <memory>
 #include <vector>
 
+#include <id_generator.h>
+
 #include "../entities/enemy.h"
 #include "../entities/enemy_spawner.h"
 #include "../entities/player.h"
@@ -31,6 +33,7 @@ public:
 private:
     std::array<DungeonLevel, LEVEL_COUNT> levels;
     EnemySpawner spawner;
+    IdGenerator global_ids;
     uint32_t spawn_interval;
     size_t max_enemies_per_level;
 

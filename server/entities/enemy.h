@@ -46,9 +46,10 @@ protected:
     position_t prev_position;
     uint16_t move_timer = 0;
     uint16_t attack_timer = 0;
+    uint32_t id;
 
     Enemy(EnemyType type, const EnemyStats& stats, const EnemyBehavior& behavior,
-          const position_t& spawn);
+          const position_t& spawn, uint32_t id);
 
 public:
     virtual ~Enemy() = default;
@@ -68,6 +69,7 @@ public:
     uint16_t getMaxHp() const;
     uint16_t getDamage() const;
     CombatType getCombatType() const;
+    uint32_t getId() const;
 
 protected:
     std::optional<size_t> findNearestTarget(const std::vector<position_t>& targets) const;

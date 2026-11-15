@@ -5,8 +5,13 @@
 #include <stdexcept>
 #include <utility>
 
+#include "../entities/vampire.h"
+
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed):
-        spawner(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
+        spawner(seed),
+        global_ids(IdGenerator()),
+        spawn_interval(interval),
+        max_enemies_per_level(max_enemies) {
     if (interval == 0 || max_enemies == 0)
         throw std::invalid_argument("spawn interval and enemy limit must be positive");
 }
@@ -31,6 +36,7 @@ void Dungeon::updateLevel(size_t index, const std::vector<Player*>& players, con
     std::erase_if(level.enemies, [](const auto& enemy) {
         return enemy->getType() == EnemyType::orc && enemy->isDead();
     });
+
     updateEnemies(level, level_players, map);
 
     const bool has_alive_players = std::any_of(
@@ -45,8 +51,34 @@ void Dungeon::updateLevel(size_t index, const std::vector<Player*>& players, con
 
     auto free_positions = getFreePositions(level, level_players, map, spawn_positions);
     auto spawned = spawner.spawn(config, std::move(free_positions), level.enemies,
-                                 max_enemies_per_level, index);
+                                 max_enemies_per_level, index, global_ids);
     level.enemies.insert(level.enemies.end(), spawned.begin(), spawned.end());
+}
+
+std::vector<enemy_t> Dungeon::getEnemiesInfo(size_t index) const {
+    const auto& enemies = levels.at(index).enemies;
+    std::vector<enemy_t> result;
+    result.reserve(enemies.size());
+    std::transform(enemies.begin(), enemies.end(), std::back_inserter(result),
+                   [](const auto& enemy) {
+                       return enemy_t{enemy->getId(), enemy->getType(), enemy->getHp(),
+                                      enemy->getMaxHp(), enemy->getPosition()};
+                   });
+    return result;
+}
+
+bool Dungeon::damageEnemy(size_t level_index, position_t pos, uint16_t dmg) {
+    auto& enemies = levels.at(level_index).enemies;
+
+    const auto target = std::find_if(enemies.begin(), enemies.end(), [&](const auto& e) {
+        return !e->isDead() && e->getPosition() == pos;
+    });
+
+    if (target == enemies.end())
+        return false;
+
+    (*target)->takeDamage(dmg);
+    return true;
 }
 
 void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
@@ -82,6 +114,11 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
                 enemy->setPosition(previous);
         }
     }
+    // limpio los vampiros si ambos estan muertos
+    std::erase_if(level.enemies, [](const auto& enemy) {
+        auto vampire = std::dynamic_pointer_cast<Vampire>(enemy);
+        return vampire && vampire->isPermanentlyDead();
+    });
 }
 
 std::vector<position_t> Dungeon::getFreePositions(
@@ -102,30 +139,4 @@ std::vector<position_t> Dungeon::getFreePositions(
             free_positions.push_back(pos);
     }
     return free_positions;
-}
-
-std::vector<enemy_t> Dungeon::getEnemiesInfo(size_t index) const {
-    const auto& enemies = levels.at(index).enemies;
-    std::vector<enemy_t> result;
-    result.reserve(enemies.size());
-    std::transform(enemies.begin(), enemies.end(), std::back_inserter(result),
-                   [](const auto& enemy) {
-                       return enemy_t{enemy->getType(), enemy->getHp(), enemy->getMaxHp(),
-                                      enemy->getPosition()};
-                   });
-    return result;
-}
-
-bool Dungeon::damageEnemy(size_t level_index, position_t pos, uint16_t dmg) {
-    auto& enemies = levels.at(level_index).enemies;
-
-    const auto target = std::find_if(enemies.begin(), enemies.end(), [&](const auto& e) {
-        return !e->isDead() && e->getPosition() == pos;
-    });
-
-    if (target == enemies.end())
-        return false;
-
-    (*target)->takeDamage(dmg);
-    return true;
 }

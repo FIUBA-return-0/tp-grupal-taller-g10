@@ -2,8 +2,8 @@
 
 
 Skeleton::Skeleton(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-                   uint16_t revive_ticks):
-        Enemy(EnemyType::skeleton, stats, behavior, spawn), ticks_to_revive(revive_ticks) {}
+                   uint16_t revive_ticks, uint32_t id):
+        Enemy(EnemyType::skeleton, stats, behavior, spawn, id), ticks_to_revive(revive_ticks) {}
 
 // este update se llama antes que el de Enemy. pq tiene logica previa
 EnemyAction Skeleton::update(const std::vector<position_t>& targets) {
