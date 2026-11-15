@@ -10,8 +10,7 @@
 #include "common/responses/status_response.h"
 #include "utils/persistence_parser.h"
 
-GameMonitor::GameMonitor():
-        persistence(PersistenceParser()), existing_codes(persistence.parseExistingParties()) {
+GameMonitor::GameMonitor(): persistence(), existing_codes(persistence.parseExistingParties()) {
     for (const auto& code: existing_codes | std::views::keys) {
         parties.try_emplace(code, nullptr);
     }
@@ -35,13 +34,14 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
         throw std::invalid_argument("could not create the party");
     }
 
-    persistence.registerParty(new_code, party_name);
-    persistence.registerPlayer(username, new_code, character_appearance);
     player_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 0, "Succesfully created!"));
     player_queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
                                                        character_appearance));
 
     auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
+
+    persistence.registerParty(new_code, party_name);
+    persistence.registerPlayer(username, new_code, character_appearance);
 
     parties.try_emplace(new_code, new_party);
     existing_codes.try_emplace(new_code, party_name);
@@ -61,17 +61,12 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
         throw std::invalid_argument("party not found");
     }
 
-    const auto party_it = parties.find(code);
-    if (party_it == parties.end()) {
-        throw std::invalid_argument("party not found");
-    }
+    auto& party = parties.at(code);
 
-    persistence.registerPlayer(username, code, character_appearance);
     player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "Succesfully joined!"));
     player_queue->push(std::make_shared<PartyResponse>(username, code_it->second,
                                                        Opcode::NEW_PLAYER, character_appearance));
 
-    auto& party = party_it->second;
     std::shared_ptr<RecvQueue> recv_queue;
 
     if (party) {
@@ -87,6 +82,8 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
         party = std::make_shared<Party>(recv_queue, player_queue, username);
         party->start();
     }
+
+    persistence.registerPlayer(username, code, character_appearance);
 
     return recv_queue;
 }
