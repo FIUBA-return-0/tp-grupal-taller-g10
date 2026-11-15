@@ -58,18 +58,36 @@ bool Map::can_plant(const position_t& pos) const {
 }
 const map_t& Map::getMapInfo() { return m_refence; }
 
+void Map::pickDrop(Player& player) {
+    auto it = dropped_items.find(player.position);
+    if (it == dropped_items.end())
+        return;
 
-position_t Map::move_player(Player& player, const int offset_x, const int offset_y) const {
+    auto& drops = it->second;
+    // cppcheck-suppress constVariableReference
+    for (auto& drop: drops) {
+        const auto picked = player.receive(drop.item);
+        *drop.item.quantity -= picked;
+    }
+
+    std::erase_if(drops, [](const auto& drop) { return *drop.item.quantity == 0; });
+
+    if (drops.empty())
+        dropped_items.erase(it);
+}
+
+position_t Map::move_player(Player& player, const int offset_x, const int offset_y) {
     const position_t new_pos = player.position + position_t{offset_x, offset_y};
 
     if (!can_move(new_pos)) {
         return player.position;
     }
 
-    // cells[new_pos.y][new_pos.x] = std::move(cells[player.position.y][player.position.x]);
     player.position = new_pos;
+    pickDrop(player);
     return new_pos;
 }
+
 
 void Map::fertilize(const position_t& pos) {
     if (!can_fertilize(pos)) {

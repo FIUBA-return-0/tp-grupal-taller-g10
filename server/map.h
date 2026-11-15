@@ -21,10 +21,11 @@ private:
 public:
     explicit Map(const map_t& map_reference);
     const map_t& getMapInfo();
+    void pickDrop(Player& player);
     bool can_fertilize(const position_t& pos) const;
     bool can_plant(const position_t& pos) const;
     bool can_move(const position_t& new_pos) const;
-    position_t move_player(Player& player, int offset_x, int offset_y) const;
+    position_t move_player(Player& player, int offset_x, int offset_y);
     void fertilize(const position_t& pos);
     void plant(const position_t& pos);
     void harvest(const position_t& pos);
