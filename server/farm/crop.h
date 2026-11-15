@@ -6,6 +6,8 @@
 #include <map>
 #include <unordered_map>
 
+#include "../persistence_structs.h"
+
 #include "crop_attributes.h"
 #include "harvest.h"
 #include "harvest_attributes.h"
@@ -23,12 +25,15 @@ public:
     void water();
     void update();
     bool isReady() const;
+    bool isHalfGrown() const;
+    bool justBecameReady() const;
     uint8_t harvestAmount() const;
     ItemType getHarvestType() const;
     const CropAttributes& getAttributes() const;
-    bool isHalfGrown() const;
-    bool justBecameReady() const;
     Harvest harvest() const;
+    CropData data(const position_t& pos) const;
+    void restoreState(uint8_t days_planted, uint8_t times_watered, float care_factor,
+                      float luck_factor);
 };
 
 #endif

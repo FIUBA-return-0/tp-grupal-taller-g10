@@ -29,6 +29,14 @@ bool Crop::isReady() const {
     return crop_attributes.days_planted >= crop_attributes.days_to_harvest;
 }
 
+bool Crop::isHalfGrown() const {
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest / 2;
+}
+
+bool Crop::justBecameReady() const {
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest;
+}
+
 uint8_t Crop::harvestAmount() const {
     const int extra_days = std::max(0, static_cast<int>(crop_attributes.days_planted) -
                                                static_cast<int>(crop_attributes.days_to_harvest));
@@ -42,7 +50,7 @@ const CropAttributes& Crop::getAttributes() const { return crop_attributes; }
 
 Harvest Crop::harvest() const {
     if (!isReady()) {
-        throw std::logic_error("Crops is not ready to harvest");
+        throw std::logic_error("crop is not ready to harvest");
     }
     const float quality_factor = (crop_attributes.care_factor + crop_attributes.time_factor +
                                   crop_attributes.luck_factor) /
@@ -71,10 +79,19 @@ ItemQuality Crop::parseQuality(float quality_factor) {
     return ItemQuality::BASE;
 }
 
-bool Crop::isHalfGrown() const {
-    return crop_attributes.days_planted == crop_attributes.days_to_harvest / 2;
+CropData Crop::data(const position_t& pos) const {
+    return {pos,
+            crop_attributes.type,
+            crop_attributes.days_planted,
+            crop_attributes.times_watered,
+            crop_attributes.care_factor,
+            crop_attributes.luck_factor};
 }
 
-bool Crop::justBecameReady() const {
-    return crop_attributes.days_planted == crop_attributes.days_to_harvest;
+void Crop::restoreState(const uint8_t days_planted, const uint8_t times_watered,
+                        const float care_factor, const float luck_factor) {
+    crop_attributes.days_planted = days_planted;
+    crop_attributes.times_watered = times_watered;
+    crop_attributes.care_factor = care_factor;
+    crop_attributes.luck_factor = luck_factor;
 }

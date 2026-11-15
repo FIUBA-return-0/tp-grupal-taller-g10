@@ -16,6 +16,9 @@ public:
     std::optional<item_t> availableMilk() const;
     void collectMilk();
 
+    bool productReady() const override;
+    void restoreState(uint8_t days, bool ready) override;
+
 private:
     bool ready;
 };
