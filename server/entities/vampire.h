@@ -11,6 +11,11 @@ class Vampire: public Enemy {
     bool is_female;
     uint16_t respawn_check_timer = 0;
 
+    uint16_t normal_damage;
+    uint16_t normal_move_ticks;
+
+    void calmDown();
+
 public:
     Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
             bool female);

@@ -4,7 +4,10 @@
 
 Vampire::Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
                  bool female):
-        Enemy(EnemyType::vampire, stats, behavior, spawn), is_female(female) {}
+        Enemy(EnemyType::vampire, stats, behavior, spawn),
+        is_female(female),
+        normal_damage(stats.damage),
+        normal_move_ticks(behavior.ticks_per_move) {}
 
 void Vampire::setPartner(std::shared_ptr<Vampire> p) { partner = p; }
 
@@ -29,6 +32,12 @@ void Vampire::becomeCrazy() {
     }
 }
 
+void Vampire::calmDown() {
+    is_crazy = false;
+    damage = normal_damage;
+    behavior.ticks_per_move = normal_move_ticks;
+}
+
 EnemyAction Vampire::update(const std::vector<position_t>& targets) {
     if (isDead()) {
         respawn_check_timer++;
@@ -39,7 +48,11 @@ EnemyAction Vampire::update(const std::vector<position_t>& targets) {
                                                  return dist(target_pos, position) <= 3;
                                              });
             if (target_nearby) {
-                respawnAt(position);
+                if (auto p = partner.lock(); p && !p->isDead()) {
+                    respawnAt(position);
+                    calmDown();
+                    p->calmDown();
+                }
             }
         }
         return {};
