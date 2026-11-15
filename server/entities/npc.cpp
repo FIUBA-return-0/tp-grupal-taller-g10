@@ -73,7 +73,7 @@ item_t NonPlayableCharacter::itemFor(const ItemType type, const uint16_t amount)
     return result;
 }
 
-std::set<std::string> NonPlayableCharacter::onClick() const { return attributes.commands; }
+const std::set<std::string>& NonPlayableCharacter::onClick() const { return attributes.commands; }
 
 bool NonPlayableCharacter::hasCommand(const std::string& command) const {
 

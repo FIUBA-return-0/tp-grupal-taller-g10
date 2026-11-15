@@ -14,3 +14,14 @@ int16_t Serializer::deserializeInt16(const char* src) {
     std::memcpy(&network_value, src, sizeof(uint16_t));
     return ntohs(network_value);
 }
+
+void Serializer::serializeUInt32(uint32_t value, char* dst) {
+    const uint32_t network_value = htonl(value);
+    std::memcpy(dst, &network_value, sizeof(uint32_t));
+}
+
+uint32_t Serializer::deserializeUInt32(const char* src) {
+    uint32_t network_value;
+    std::memcpy(&network_value, src, sizeof(uint32_t));
+    return ntohl(network_value);
+}

@@ -19,6 +19,7 @@ class OwnPlayerModel {
 public:
     uint8_t health;
     uint8_t energy;
+    uint16_t gold = 0;
 
     OwnPlayerModel(uint8_t health, uint8_t energy): health(health), energy(energy) {}
 };

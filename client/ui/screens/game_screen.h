@@ -13,11 +13,13 @@
 #include "../components/button.h"
 #include "../components/label.h"
 #include "../controllers/chat_controller.h"
+#include "../controllers/clock_controller.h"
 #include "../controllers/shop_controller.h"
 #include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
+#include "../hud/clock_view.h"
 #include "../hud/inventory_hotbar.h"
 #include "../hud/shop_view.h"
 #include "../hud/status_bar_view.h"
@@ -36,7 +38,6 @@ private:
     std::unique_ptr<ShopController> shop_controller;
     bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
-    Label clock_label;
     Button quit_button;
     Label quit_message;
     GameUIVisitor response_ui_visitor;
@@ -47,6 +48,9 @@ private:
     StatusBar health_bar;
     StatusBar energy_bar;
     StatusBarController status_bar_controller;
+
+    ClockView clock_view;
+    ClockController clock_controller;
 
     InventoryHotbar* hotbar_p;
 

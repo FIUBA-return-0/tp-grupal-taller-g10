@@ -26,6 +26,12 @@ void BufferConstructor::writeInt16(const int16_t value) {
     buffer.insert(buffer.end(), aux, aux + 2);
 }
 
+void BufferConstructor::writeUInt32(const uint32_t value) {
+    char aux[4];
+    Serializer::serializeUInt32(value, aux);
+    buffer.insert(buffer.end(), aux, aux + 4);
+}
+
 void BufferConstructor::writeString(const std::string& value) {
     buffer.insert(buffer.end(), value.begin(), value.end());
 }

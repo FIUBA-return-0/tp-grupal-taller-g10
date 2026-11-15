@@ -60,18 +60,11 @@ void InventorySlot::draw(SDL2pp::Renderer& renderer) {
 
     // dibuja el marco si el slot esta seleccionado
     if (selected) {
-        renderer.SetDrawColor(255, 80, 65, 255);
+        renderer.SetDrawColor(170, 0, 35, 255);
 
-        for (int i = 1; i <= 3; i++) {
-            renderer.DrawRect(SDL2pp::Rect(x - i, y - i, width + i * 2, height + i * 2));
-        }
-
-        for (int i = 0; i <= 2; i++) {
+        for (int i = 0; i < 4; ++i) {
             renderer.DrawRect(SDL2pp::Rect(x + i, y + i, width - i * 2, height - i * 2));
         }
-
-        renderer.SetDrawColor(100, 0, 0, 100);
-        renderer.FillRect(SDL2pp::Rect(x, y, width, height));
     }
 
     if (quantity_label.getWidth() > 0) {
@@ -81,4 +74,11 @@ void InventorySlot::draw(SDL2pp::Renderer& renderer) {
                                        quantity_label.getHeight() - 10 + 2));
         quantity_label.draw(renderer);
     }
+}
+
+bool InventorySlot::handleEvent(const SDL_Event& event) {
+    if (!isVisible() || event.type != SDL_MOUSEBUTTONDOWN)
+        return false;
+
+    return event.button.button == SDL_BUTTON_RIGHT && isMouseOver(event.button.x, event.button.y);
 }

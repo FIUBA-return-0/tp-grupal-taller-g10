@@ -26,8 +26,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::CREATE:
         case Opcode::JOIN:
         case Opcode::BUY_ITEM:
+        case Opcode::SELL_ITEM:
         case Opcode::QUIT_PARTY:
-            // Responden con estado y mensaje; el opcode identifica la operacion.
             return StatusResponse::fromProtocol(protocol, op);
         case Opcode::NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);

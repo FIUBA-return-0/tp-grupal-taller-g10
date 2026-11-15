@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <cstdlib>
-#include <format>
 #include <memory>
 #include <utility>
 
@@ -19,8 +18,15 @@
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
 constexpr int RIGHT_MARGIN = 20;
-constexpr int QUIT_BUTTON_X = UIConstants::SCREEN_WIDTH - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
-constexpr int QUIT_BUTTON_Y = 20;
+constexpr int TOP_MARGIN = 20;
+
+constexpr int CLOCK_X = UIConstants::SCREEN_WIDTH - ClockView::WIDTH - RIGHT_MARGIN;
+constexpr int CLOCK_Y = TOP_MARGIN;
+
+constexpr int QUIT_BUTTON_X = CLOCK_X - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
+constexpr int QUIT_BUTTON_Y = TOP_MARGIN;
+
+constexpr int SHOP_Y = CLOCK_Y + ClockView::HEIGHT + 24;
 
 constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
@@ -40,7 +46,6 @@ GameScreen::GameScreen(Context& ctx):
         chat_p(nullptr),
         shop_p(nullptr),
         response_visitor(game_state),
-        clock_label(0, 10, "", TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         quit_button(QUIT_BUTTON_X, QUIT_BUTTON_Y, UIConstants::BUTTON_WIDTH,
                     UIConstants::BUTTON_HEIGHT, ctx.textures, TextureID::BUTTON_EXIT,
                     [this] { quitParty(); }),
@@ -48,13 +53,17 @@ GameScreen::GameScreen(Context& ctx):
                      TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
-        world_view(ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
-                   [this](NPCType npc) { this->interactWithNPC(npc); }),
+        world_view(
+                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                [this](NPCType npc) { this->interactWithNPC(npc); },
+                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
                    ctx.textures),
-        status_bar_controller(game_state, health_bar, energy_bar) {
+        status_bar_controller(game_state, health_bar, energy_bar),
+        clock_view(CLOCK_X, CLOCK_Y, ctx.textures, ctx.texts),
+        clock_controller(game_state, clock_view) {
 
     configureControls();
     createPanels();
@@ -116,7 +125,9 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     /*this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));*/
 }
 void GameScreen::addHotbarPanel() {
-    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
+    auto hotbar = std::make_unique<InventoryHotbar>(
+            0, 0, ctx.textures, ctx.texts, ctx.item_map,
+            [this](uint8_t slot) { shop_controller->sellSlot(slot); });
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
@@ -154,13 +165,12 @@ void GameScreen::addShopPanel() {
     auto shop = std::make_unique<ShopView>(
             0, 0, ctx.textures, ctx.texts, [this](ItemType item) { shop_controller->buy(item); },
             [this] { closeShop(); });
-    shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2,
-                      (UIConstants::SCREEN_HEIGHT - shop->getHeight()) / 2);
+    shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2, SHOP_Y);
     shop_p = shop.get();
 
     shop_controller = std::make_unique<ShopController>(
-            *shop_p, ctx.item_map, ctx.my_username, ctx.send, [this] { onShopOpened(); },
-            [this] { onShopClosed(); });
+            *shop_p, game_state, ctx.item_map, ctx.my_username, ctx.send,
+            [this] { onShopOpened(); }, [this] { onShopClosed(); });
     response_ui_visitor.setShopController(*shop_controller);
 
     auto panel =
@@ -183,7 +193,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->world_view.draw(renderer);
     Screen::draw(renderer);
 
-    clock_label.draw(renderer);
+    clock_view.draw(renderer);
     health_bar.draw(renderer);
     energy_bar.draw(renderer);
     quit_button.draw(renderer);
@@ -215,11 +225,9 @@ void GameScreen::update(float delta_time) {
 
     status_bar_controller.updateStatusBar();
 
-    //! mover a un controller
-    const auto& time = game_state.getTime();
-    clock_label.setText(std::format("Day {} - {:02}:{:02}", time.day, time.hour, time.minute));
-    clock_label.setPosition(QUIT_BUTTON_X - clock_label.getWidth() - RIGHT_MARGIN, 10);
-    quit_message.setPosition(UIConstants::SCREEN_WIDTH - quit_message.getWidth() - RIGHT_MARGIN,
+    clock_controller.updateClock();
+
+    quit_message.setPosition(QUIT_BUTTON_X + UIConstants::BUTTON_WIDTH - quit_message.getWidth(),
                              QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10);
 }
 
@@ -235,6 +243,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (quit_button.handleEvent(event))
+        return true;
+
+    if (shop_p->isVisible() && hotbar_p->handleEvent(event))
         return true;
 
     if (focusManager.handleEvent(event))

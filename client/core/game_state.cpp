@@ -21,9 +21,11 @@ void GameState::updateOnePlayer(const std::string& username, position_t position
     it->second.position = tile;
 }
 
-void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy) {
+void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy,
+                                      const uint16_t gold) {
     this->own_player_model.health = health;
     this->own_player_model.energy = energy;
+    this->own_player_model.gold = gold;
 }
 
 const OwnPlayerModel& GameState::getOwnPlayerModel() const { return this->own_player_model; }
@@ -59,15 +61,46 @@ void GameState::updateNPC(NPCType type, position_t position) {
 }
 
 void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies) {
-    // TODO server no envia ids
-    this->enemies.clear();
-    uint16_t counter = 0;
+    std::unordered_set<uint32_t> incoming_ids;
+    incoming_ids.reserve(net_enemies.size());
 
-    for (const auto& enemy: net_enemies) {
-        const WorldPosition tile{static_cast<uint16_t>(enemy->pos.x),
-                                 static_cast<uint16_t>(enemy->pos.y)};
-        this->enemies.emplace(counter,
-                              EnemyModel(counter, enemy->type, tile, enemy->hp, enemy->max_hp));
+    for (const auto& net_enemy: net_enemies) {
+        const WorldPosition tile{static_cast<uint16_t>(net_enemy->pos.x),
+                                 static_cast<uint16_t>(net_enemy->pos.y)};
+        this->enemies.try_emplace(net_enemy->id, EnemyModel(net_enemy->id, net_enemy->type, tile,
+                                                            net_enemy->hp, net_enemy->max_hp));
+
+        auto& enemy = this->enemies.at(net_enemy->id);
+        enemy.position = tile;
+        enemy.hp = net_enemy->hp;
+
+        incoming_ids.insert(net_enemy->id);
+    }
+
+    std::vector<uint32_t> to_remove;
+
+    for (const auto& [id, model]: enemies) {
+        if (!incoming_ids.contains(id))
+            to_remove.push_back(id);
+    }
+
+    for (const auto& id: to_remove) {
+        enemies.erase(id);
+    }
+}
+
+void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) {
+    // TODO server no manda ids.
+    this->animals.clear();
+    uint32_t counter = 0;
+
+    for (const auto& net_animal: net_animals) {
+        const WorldPosition tile{static_cast<uint16_t>(net_animal.pos.x),
+                                 static_cast<uint16_t>(net_animal.pos.y)};
+        this->animals.emplace(counter, AnimalModel(counter, net_animal.type, tile));
+
+        // auto& animal = this->enemies.at(net_animal.id);
+        // animal.position = tile;
         counter++;
     }
 }
@@ -99,9 +132,14 @@ const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels(
 
 const std::unordered_map<NPCType, NPCModel>& GameState::getNPCModels() const { return this->npcs; }
 
-const std::unordered_map<uint16_t, EnemyModel>& GameState::getEnemyModels() const {
+const std::unordered_map<uint32_t, EnemyModel>& GameState::getEnemyModels() const {
     return this->enemies;
 }
+
+const std::unordered_map<uint32_t, AnimalModel>& GameState::getAnimalModels() const {
+    return this->animals;
+}
+
 const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }
 uint8_t GameState::getSelectedSlot() const { return this->selected_slot; }
 
@@ -111,4 +149,15 @@ const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& GameState::getMapPatc
 
 const std::map<std::pair<uint16_t, uint16_t>, CropModel>& GameState::getCrops() const {
     return this->crops;
+}
+
+float GameState::getDayProgress() const {
+    const int past_hours = (game_time.hour + DayCycle::HOURS_IN_DAY - DayCycle::START_HOUR) %
+                           DayCycle::HOURS_IN_DAY;
+
+    const int past_minutes = past_hours * DayCycle::MINUTES_IN_HOUR + game_time.minute;
+
+    const float day_progress = static_cast<float>(past_minutes) / DayCycle::LENGTH_MINUTES;
+
+    return std::clamp(day_progress, 0.0F, 1.0F);
 }

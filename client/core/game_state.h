@@ -1,18 +1,22 @@
 #ifndef GAME_STATE_H
 #define GAME_STATE_H
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
 #include "../../common/enemy_type.h"
 #include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
+#include "common/day_cicle.h"
+#include "models/animal_model.h"
 #include "models/crop_model.h"
 #include "models/enemy_model.h"
 #include "models/npc_model.h"
@@ -26,7 +30,8 @@ private:
     OwnPlayerModel own_player_model;
     std::unordered_map<std::string, PlayerModel> players_models;
     std::unordered_map<NPCType, NPCModel> npcs;
-    std::unordered_map<uint16_t, EnemyModel> enemies;
+    std::unordered_map<uint32_t, EnemyModel> enemies;
+    std::unordered_map<uint32_t, AnimalModel> animals;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
     daytime_t game_time;
@@ -38,12 +43,14 @@ public:
     GameState();
 
     void updateOnePlayer(const std::string& username, position_t position);
-    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy);
+    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy, const uint16_t gold);
     void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
 
     void updateNPC(NPCType type, position_t position);
 
     void reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies);
+
+    void reconcileAnimalModels(const std::vector<animal_t>& net_animals);
 
     void updateTime(const daytime_t& new_time);
 
@@ -60,7 +67,9 @@ public:
 
     const std::unordered_map<NPCType, NPCModel>& getNPCModels() const;
 
-    const std::unordered_map<uint16_t, EnemyModel>& getEnemyModels() const;
+    const std::unordered_map<uint32_t, EnemyModel>& getEnemyModels() const;
+
+    const std::unordered_map<uint32_t, AnimalModel>& getAnimalModels() const;
 
     const daytime_t& getTime() const;
 
@@ -70,6 +79,8 @@ public:
     const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& getMapPatches() const;
 
     const std::map<std::pair<uint16_t, uint16_t>, CropModel>& getCrops() const;
+
+    float getDayProgress() const;
 };
 
 #endif

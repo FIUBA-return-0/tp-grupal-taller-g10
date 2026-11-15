@@ -122,6 +122,12 @@ PlayerConfig ConfigParser::parsePlayerConfig() const {
 EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     const std::string base = "global_config.enemies.";
     EnemiesConfig cfg;
+    cfg.spawn_interval_ticks = require<uint32_t>(base + "spawn_interval_ticks");
+    cfg.max_enemies_per_level = require<uint32_t>(base + "max_enemies_per_level");
+    if (cfg.spawn_interval_ticks == 0 || cfg.max_enemies_per_level == 0) {
+        throw std::runtime_error(
+                "spawn_interval_ticks y max_enemies_per_level deben ser positivos");
+    }
 
     for (const auto& name: parseStringArray(base + "enemies")) {
         const EnemyType enemy = parseEnemy(name);

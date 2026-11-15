@@ -33,6 +33,8 @@ public:
     void shutdown();
     char readByte();
     int16_t readInt16();
+    uint32_t readUInt32();
+    void writeUInt32(uint32_t value);
     std::string readString();
 };
 

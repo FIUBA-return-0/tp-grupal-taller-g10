@@ -40,6 +40,9 @@ enum class TextureID {
     HEALTH_BAR,
     ENERGY_BAR,
 
+    CLOCK,
+    CLOCK_HAND,
+
     NPC_PIERRE,
     NPC_MARNIE,
     NPC_CLINT,
@@ -86,6 +89,10 @@ enum class TextureID {
     SPRING_ONION_VIEW,
     POTATO_VIEW,
     PUMPKIN_VIEW,
+
+    // animal views
+    COW_VIEW,
+    CHICKEN_VIEW,
 
     // tiles
     GRASS,

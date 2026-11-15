@@ -1,6 +1,7 @@
 #ifndef SELL_ITEM_REQUEST
 #define SELL_ITEM_REQUEST
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -16,11 +17,12 @@ class SellItemRequest: public IParseable, public IRequest {
 public:
     std::string username;
     NPCType npc;
+    uint8_t slot;
     ItemType item;
     uint8_t amount;
 
-    SellItemRequest(const std::string& username, const NPCType& npc, const ItemType& item,
-                    const uint8_t amount);
+    SellItemRequest(const std::string& username, const NPCType& npc, uint8_t slot,
+                    const ItemType& item, const uint8_t amount);
 
     void accept(RequestVisitor& visitor) const override;
 

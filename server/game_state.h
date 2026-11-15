@@ -11,7 +11,7 @@
 #include "../common/action_type.h"
 #include "../common/configuration_structs.h"
 #include "../common/types_temp.h"
-#include "entities/enemy.h"
+#include "dungeon/dungeon.h"
 #include "entities/player.h"
 #include "utils/state_utils.h"
 
@@ -27,10 +27,12 @@ private:
     std::unordered_map<std::string, Player> players;
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
-    std::vector<std::shared_ptr<Enemy>> enemies;
+    Dungeon dungeon;
+    std::vector<position_t> dungeon_spawn_positions;
     Farm farm;
     const GameConfig& config;
     void spendEnergy(Player& player, uint8_t cost);
+    void updateDungeon();
 
 public:
     std::vector<Map> map;
@@ -44,8 +46,7 @@ public:
     DayChanges updateCrops();
     bool allPlayersSleeping() const;
     void removePlayer(const std::string& username);
-    void updateEnemies();
-    std::shared_ptr<GameStateResponse> getGameState();
+    std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     void addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);
 

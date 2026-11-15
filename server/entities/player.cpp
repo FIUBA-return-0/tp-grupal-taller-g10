@@ -22,6 +22,17 @@ Player::Player(const std::string& username, const PlayerConfig& player_config):
 
 uint8_t Player::getEnergy() const { return current_energy; }
 
+const std::string& Player::getUsername() const { return username; }
+//
+// const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
+
+void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
+
+std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
+    return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
+                                                  selected_slot, gold);
+}
+
 void Player::setEnergy(const int diff) {
     current_energy = static_cast<uint8_t>(
             std::clamp(int(current_energy) + diff, 0, int(config.default_energy)));

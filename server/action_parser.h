@@ -1,8 +1,8 @@
 #ifndef ACTION_PARSER_H
 #define ACTION_PARSER_H
 
-#include "common/requests/use_request.h"
 #include "common/action_type.h"
+#include "common/requests/use_request.h"
 
 class Party;
 
