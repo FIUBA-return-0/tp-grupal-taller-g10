@@ -101,3 +101,21 @@ void Map::water(const position_t& pos) { setTile(pos, TileId::WATERED_EARTH); }
 void Map::dry(const position_t& pos) { setTile(pos, TileId::FERTILIZED_EARTH); }
 
 // cppcheck-suppress-end useStlAlgorithm
+
+std::vector<position_t> Map::fertilizedTiles() const {
+    std::vector<position_t> result;
+    for (int y = 0; y < static_cast<int>(cells.size()); ++y) {
+        for (int x = 0; x < static_cast<int>(cells[y].size()); ++x) {
+            if (cells[y][x].can_be_planted && !cells[y][x].can_be_fertilized) {
+                result.push_back({x, y});
+            }
+        }
+    }
+    return result;
+}
+
+void Map::restoreFertilized(const std::vector<position_t>& tiles) {
+    for (const auto& pos: tiles) {
+        fertilize(pos);
+    }
+}
