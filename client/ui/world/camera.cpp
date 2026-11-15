@@ -48,6 +48,16 @@ WorldAssetPosition Camera::fromWorldtoWorldAssetSpritePossition(WorldPosition po
             static_cast<float>((pos.y + 1.0f) * TILE_TO_PX)};
 }
 
+WorldPosition Camera::fromScreenToWorldPosition(ScreenPosition pos) const {
+    const float asset_x = static_cast<float>(pos.x) / zoom + world_asset_render_origin.x;
+    const float asset_y = static_cast<float>(pos.y) / zoom + world_asset_render_origin.y;
+
+    const uint16_t tile_x = static_cast<uint16_t>(std::floor(asset_x / TILE_TO_PX));
+    const uint16_t tile_y = static_cast<uint16_t>(std::floor(asset_y / TILE_TO_PX));
+
+    return {tile_x, tile_y};
+}
+
 bool Camera::isVisible(ScreenPosition pos, int16_t w, int16_t h) {
     return pos.x + w > 0 && pos.x < UIConstants::SCREEN_WIDTH && pos.y + h > 0 &&
            pos.y < UIConstants::SCREEN_HEIGHT;
