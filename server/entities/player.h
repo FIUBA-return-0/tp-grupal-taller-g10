@@ -45,6 +45,8 @@ public:
     void pickUp(const Harvest& harvest);
     void consumeItem(uint8_t slot);
     void sellSelected(ItemType type, uint8_t amount);
+    item_t* getSlot(uint8_t slot);
+    void sellFrom(uint8_t slot, ItemType type, uint8_t amount);
     uint8_t take(const item_t& wanted, uint8_t max);
     uint16_t takeGold(uint16_t max);
     size_t getCurrentLevel() const { return current_level; }
@@ -58,6 +60,7 @@ private:
 
     item_t* findSlotFor(const item_t& item);
     void removeFrom(uint8_t slot, uint8_t amount);
+    static void decrease(item_t& slot, uint8_t amount);
 
     // temp
 

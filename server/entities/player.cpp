@@ -23,9 +23,6 @@ Player::Player(const std::string& username, const PlayerConfig& player_config):
 uint8_t Player::getEnergy() const { return current_energy; }
 
 const std::string& Player::getUsername() const { return username; }
-//
-// const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
-
 
 void Player::setEnergy(const int diff) {
     current_energy = static_cast<uint8_t>(
@@ -87,6 +84,12 @@ uint16_t Player::getGold() { return gold; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 
+uint16_t Player::takeGold(const uint16_t max) {
+    const uint16_t taken = std::min(gold, max);
+    gold -= taken;
+    return taken;
+}
+
 bool Player::isEmpty(const item_t& slot) {
     return !slot.quantity.has_value() || *slot.quantity == 0;
 }
@@ -111,6 +114,13 @@ void Player::store(item_t& slot, const item_t& item) {
     }
 }
 
+void Player::decrease(item_t& slot, const uint8_t amount) {
+    *slot.quantity -= amount;
+    if (*slot.quantity == 0) {
+        slot = item_t{};
+    }
+}
+
 item_t* Player::findSlotFor(const item_t& item) {
     auto it = std::ranges::find_if(hotbar, [&](const item_t& s) { return canStack(s, item); });
     if (it == hotbar.end()) {
@@ -119,23 +129,28 @@ item_t* Player::findSlotFor(const item_t& item) {
     return it == hotbar.end() ? nullptr : &*it;
 }
 
+item_t* Player::findItem(const item_t& item) {
+    const auto it = std::ranges::find_if(
+            hotbar, [&](const item_t& slot) { return !isEmpty(slot) && slot == item; });
+    return it == hotbar.end() ? nullptr : &*it;
+}
+
 void Player::removeFrom(const uint8_t slot, const uint8_t amount) {
-    item_t& item = hotbar.at(slot);
-    if (isEmpty(item) || amount == 0 || *item.quantity < amount) {
+    item_t* item = getSlot(slot);
+    if (!item || amount == 0 || *item->quantity < amount) {
         throw std::invalid_argument("Not enough items");
     }
-    *item.quantity -= amount;
-    if (*item.quantity == 0) {
-        item = item_t{};
-    }
+    decrease(*item, amount);
 }
 
 void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
 
-item_t* Player::getSelected() {
-    item_t& item = hotbar.at(selected_slot);
+item_t* Player::getSlot(const uint8_t slot) {
+    item_t& item = hotbar.at(slot);
     return isEmpty(item) ? nullptr : &item;
 }
+
+item_t* Player::getSelected() { return getSlot(selected_slot); }
 
 void Player::addItem(const item_t& item) {
     if (getSelected()) {
@@ -176,12 +191,16 @@ void Player::pickUp(const Harvest& harvest) {
 
 void Player::consumeItem(const uint8_t slot) { removeFrom(slot, 1); }
 
-void Player::sellSelected(const ItemType type, const uint8_t amount) {
-    const item_t* selected = getSelected();
-    if (!selected || selected->type != type) {
-        throw std::invalid_argument("Selected item doesn't match requested item");
+void Player::sellFrom(const uint8_t slot, const ItemType type, const uint8_t amount) {
+    const item_t* item = getSlot(slot);
+    if (!item || item->type != type) {
+        throw std::invalid_argument("Slot doesn't match requested item");
     }
-    removeFrom(selected_slot, amount);
+    removeFrom(slot, amount);
+}
+
+void Player::sellSelected(const ItemType type, const uint8_t amount) {
+    sellFrom(selected_slot, type, amount);
 }
 
 uint8_t Player::take(const item_t& wanted, const uint8_t max) {
@@ -193,22 +212,7 @@ uint8_t Player::take(const item_t& wanted, const uint8_t max) {
         }
         const auto amount = static_cast<uint8_t>(std::min<uint16_t>(*slot->quantity, max - taken));
         taken += amount;
-        *slot->quantity -= amount;
-        if (*slot->quantity == 0) {
-            *slot = item_t{};
-        }
+        decrease(*slot, amount);
     }
-    return taken;
-}
-
-item_t* Player::findItem(const item_t& item) {
-    const auto it = std::ranges::find_if(
-            hotbar, [&](const item_t& slot) { return !isEmpty(slot) && slot == item; });
-    return it == hotbar.end() ? nullptr : &*it;
-}
-
-uint16_t Player::takeGold(const uint16_t max) {
-    const uint16_t taken = std::min(gold, max);
-    gold -= taken;
     return taken;
 }
