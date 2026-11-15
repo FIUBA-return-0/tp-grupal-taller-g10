@@ -1,6 +1,7 @@
 #ifndef SHOP_CONTROLLER_H
 #define SHOP_CONTROLLER_H
 
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -13,6 +14,7 @@
 #include "../../../common/responses/npc_interact_response.h"
 #include "../../../common/responses/status_response.h"
 #include "../../../common/types_temp.h"
+#include "../../core/game_state.h"
 #include "../../render/item_map.h"
 #include "../../render/npcs_map.h"
 #include "../hud/shop_item_data.h"
@@ -21,6 +23,7 @@
 class ShopController {
 private:
     ShopView& view;
+    const GameState& game_state;
     const ItemMap& item_map;
     NPCsMap npc_map;
     const std::string& username;
@@ -31,6 +34,7 @@ private:
 
     std::optional<NPCType> requested_npc;
     std::optional<NPCType> active_npc;
+    std::unordered_map<ItemType, item_t> npc_catalog;
 
     std::vector<ShopItemData> prepareCatalog(
             const std::unordered_map<ItemType, item_t>& catalog) const;
@@ -40,7 +44,8 @@ private:
     void open(NPCType npc);
 
 public:
-    ShopController(ShopView& view, const ItemMap& item_map, const std::string& username,
+    ShopController(ShopView& view, const GameState& game_state, const ItemMap& item_map,
+                   const std::string& username,
                    std::function<bool(std::shared_ptr<IParseable>)> send_request,
                    std::function<void()> on_open, std::function<void()> on_close);
 
@@ -53,6 +58,8 @@ public:
     void handleStatus(const StatusResponse& response);
 
     void buy(ItemType item);
+
+    void sellSlot(uint8_t slot);
 
     void close();
 };

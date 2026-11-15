@@ -123,7 +123,9 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     /*this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));*/
 }
 void GameScreen::addHotbarPanel() {
-    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.texts, ctx.item_map);
+    auto hotbar = std::make_unique<InventoryHotbar>(
+            0, 0, ctx.textures, ctx.texts, ctx.item_map,
+            [this](uint8_t slot) { shop_controller->sellSlot(slot); });
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
@@ -165,8 +167,8 @@ void GameScreen::addShopPanel() {
     shop_p = shop.get();
 
     shop_controller = std::make_unique<ShopController>(
-            *shop_p, ctx.item_map, ctx.my_username, ctx.send, [this] { onShopOpened(); },
-            [this] { onShopClosed(); });
+            *shop_p, game_state, ctx.item_map, ctx.my_username, ctx.send,
+            [this] { onShopOpened(); }, [this] { onShopClosed(); });
     response_ui_visitor.setShopController(*shop_controller);
 
     auto panel =
@@ -239,6 +241,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (quit_button.handleEvent(event))
+        return true;
+
+    if (shop_p->isVisible() && hotbar_p->handleEvent(event))
         return true;
 
     if (focusManager.handleEvent(event))
