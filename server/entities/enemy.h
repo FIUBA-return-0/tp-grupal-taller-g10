@@ -47,6 +47,7 @@ protected:
     uint16_t move_timer = 0;
     uint16_t attack_timer = 0;
     uint32_t id;
+    bool drops_generated = false;
 
     Enemy(EnemyType type, const EnemyStats& stats, const EnemyBehavior& behavior,
           const position_t& spawn, uint32_t id);
@@ -60,6 +61,9 @@ public:
 
     bool isDead() const;
     void respawnAt(const position_t& pos);
+    bool hasGeneratedDrops() const;
+    void markDropsGenerated();
+
 
     EnemyType getType() const;
     const position_t& getPosition() const;
@@ -70,6 +74,8 @@ public:
     uint16_t getDamage() const;
     CombatType getCombatType() const;
     uint32_t getId() const;
+    item_t makeMineralDrop(ItemType t, uint8_t amount);
+    virtual std::vector<item_t> takeDrops(const EnemiesConfig& config);
 
 protected:
     std::optional<size_t> findNearestTarget(const std::vector<position_t>& targets) const;

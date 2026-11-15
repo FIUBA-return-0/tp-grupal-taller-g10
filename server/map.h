@@ -20,6 +20,7 @@ private:
 
 public:
     explicit Map(const map_t& map_reference);
+    const std::unordered_map<position_t, std::vector<dropped_item_t>>& getDroppedItems() const;
     const map_t& getMapInfo();
     void pickDrop(Player& player);
     bool can_fertilize(const position_t& pos) const;

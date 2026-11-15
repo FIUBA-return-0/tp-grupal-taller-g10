@@ -1,10 +1,10 @@
 #include "game_state_response.h"
 
-GameStateResponse::GameStateResponse(const std::unordered_map<std::string, position_t>& players,
-                                     daytime_t daytime,
-                                     const std::vector<std::shared_ptr<enemy_t>>& enemies,
-                                     const std::vector<animal_t>& animals):
-        players(players), time(daytime), enemies(enemies), animals(animals) {}
+GameStateResponse::GameStateResponse(
+        const std::unordered_map<std::string, position_t>& players, daytime_t daytime,
+        const std::vector<std::shared_ptr<enemy_t>>& enemies, const std::vector<animal_t>& animals,
+        const std::vector<std::pair<position_t, dropped_item_t>>& drops):
+        players(players), time(daytime), enemies(enemies), animals(animals), drops(drops) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     daytime_t time{};
@@ -52,8 +52,32 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         animals.push_back({type, {x, y}});
     }
 
+    const uint16_t drop_count = protocol.readInt16();
+    std::vector<std::pair<position_t, dropped_item_t>> drops;
+    drops.reserve(drop_count);
+    //[ id, position, category, type, quantity, quality, sell_price, buy_price]
+    for (uint16_t i = 0; i < drop_count; ++i) {
+        const auto id = protocol.readUInt32();
+        position_t drop_pos{};
+        item_t item{};
+        drop_pos.x = protocol.readInt16();
+        drop_pos.y = protocol.readInt16();
+        item.category = static_cast<ItemCategory>(protocol.readByte());
+        item.type = static_cast<ItemType>(protocol.readByte());
+        const uint8_t aux_quantity = protocol.readByte();
+        item.quantity = aux_quantity == 0 ? std::nullopt : std::optional{aux_quantity};
 
-    return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies, animals);
+        item.quality = static_cast<ItemQuality>(protocol.readByte());
+        const uint16_t aux_sell_price = protocol.readInt16();
+        item.sell_price = aux_sell_price == 0 ? std::nullopt : std::optional{aux_sell_price};
+
+        const uint16_t aux_buy_price = protocol.readInt16();
+        item.buy_price = aux_buy_price == 0 ? std::nullopt : std::optional{aux_buy_price};
+
+        drops.emplace_back(drop_pos, dropped_item_t{id, item});
+    }
+    return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies, animals,
+                                               drops);
 }
 
 std::vector<char> GameStateResponse::parse() {
@@ -92,6 +116,20 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(animal.type));
         buff.writeInt16(animal.pos.x);
         buff.writeInt16(animal.pos.y);
+    }
+
+    buff.writeInt16(static_cast<uint16_t>(drops.size()));
+
+    for (const auto& [position, drop]: drops) {
+        buff.writeUInt32(drop.id);
+        buff.writeInt16(position.x);
+        buff.writeInt16(position.y);
+        buff.writeByte(static_cast<uint8_t>(drop.item.category));
+        buff.writeByte(static_cast<uint8_t>(drop.item.type));
+        buff.writeByte(drop.item.quantity.value_or(0));
+        buff.writeByte(static_cast<uint8_t>(drop.item.quality));
+        buff.writeInt16(drop.item.sell_price.value_or(0));
+        buff.writeInt16(drop.item.buy_price.value_or(0));
     }
 
     return buff.getBuffer();

@@ -116,7 +116,7 @@ void GameState::updateDungeon() {
     // temp todo aca lo que tenemos que hacer es despues pasar el mapa especifico del nivel tmb
     for (std::size_t index = 0; index < Dungeon::LEVEL_COUNT; ++index) {
         dungeon.updateLevel(index, level_players[index], map.at(dungeon_index),
-                            dungeon_spawn_positions, config);
+                            dungeon_spawn_positions, config, global_ids);
     }
 }
 
@@ -137,12 +137,23 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         protocol_enemies.reserve(enemies.size());
         std::transform(enemies.begin(), enemies.end(), std::back_inserter(protocol_enemies),
                        [](const auto& enemy) { return std::make_shared<enemy_t>(enemy); });
+        // drops
+    }
+    std::vector<std::pair<position_t, dropped_item_t>> protocol_drops;
+
+    const auto& drops = map.at(recipient.getCurrentMap()).getDroppedItems();
+
+
+    for (const auto& [position, cell_drops]: drops) {
+        std::ranges::transform(
+                cell_drops, std::back_inserter(protocol_drops),
+                [&position](const auto& drop) { return std::make_pair(position, drop); });
     }
     const auto animals = recipient.getCurrentMap() == static_cast<uint8_t>(ScenarioType::FARM) ?
                                  farm.getAnimalsInfo() :
                                  std::vector<animal_t>{};
     return std::make_shared<GameStateResponse>(visible_players, time.getCurrentTime(),
-                                               protocol_enemies, animals);
+                                               protocol_enemies, animals, protocol_drops);
 }
 
 void GameState::addPlayer(const std::string& username) {

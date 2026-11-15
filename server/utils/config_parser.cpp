@@ -124,6 +124,7 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     EnemiesConfig cfg;
     cfg.spawn_interval_ticks = require<uint32_t>(base + "spawn_interval_ticks");
     cfg.max_enemies_per_level = require<uint32_t>(base + "max_enemies_per_level");
+    cfg.gold_drop_max = requireInRange<uint8_t>(base + "gold_drop_max", 1, 50);
     if (cfg.spawn_interval_ticks == 0 || cfg.max_enemies_per_level == 0) {
         throw std::runtime_error(
                 "spawn_interval_ticks y max_enemies_per_level deben ser positivos");

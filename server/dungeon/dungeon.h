@@ -22,8 +22,9 @@ public:
     static constexpr std::size_t LEVEL_COUNT = 10;
     Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed);
 
-    void updateLevel(size_t index, const std::vector<Player*>& players, const Map& map,
-                     const std::vector<position_t>& spawn_positions, const GameConfig& config);
+    void updateLevel(size_t index, const std::vector<Player*>& players, Map& map,
+                     const std::vector<position_t>& spawn_positions, const GameConfig& config,
+                     IdGenerator& global_ids);
 
     std::vector<enemy_t> getEnemiesInfo(size_t index) const;
 
@@ -32,7 +33,6 @@ public:
 private:
     std::array<DungeonLevel, LEVEL_COUNT> levels;
     EnemySpawner spawner;
-    IdGenerator global_ids;
     uint32_t spawn_interval;
     size_t max_enemies_per_level;
 

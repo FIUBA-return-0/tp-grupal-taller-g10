@@ -114,6 +114,9 @@ void Map::harvest(const position_t& pos) {
 void Map::setTile(const position_t& pos, const TileId id) {
     m_refence.tiles[pos.y][pos.x].id = static_cast<decltype(m_refence.tiles[0][0].id)>(id);
 }
+const std::unordered_map<position_t, std::vector<dropped_item_t>>& Map::getDroppedItems() const {
+    return dropped_items;
+}
 
 void Map::water(const position_t& pos) { setTile(pos, TileId::WATERED_EARTH); }
 void Map::dry(const position_t& pos) { setTile(pos, TileId::FERTILIZED_EARTH); }
