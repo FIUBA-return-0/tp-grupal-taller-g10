@@ -253,6 +253,6 @@ void GameState::harvest(const std::string& username, const position_t& pos) {
 
 void GameState::milkCow(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    player.receive(farm.getMilk(pos));  // lanza si no entra, sin ordeñar
+    player.give(farm.getMilk(pos));  // lanza si no entra, sin ordeñar
     farm.collectMilk(pos);
 }
