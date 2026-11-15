@@ -14,12 +14,16 @@ struct PlayerData {
     position_t position;
     uint16_t gold;
     std::array<item_t, 9> hotbar;
+    uint8_t hp;
+    uint8_t energy;
+    uint16_t last_day;
 };
 
 struct CropData {
     position_t pos;
     ItemType seed;
     uint8_t days_planted;
+    uint8_t times_watered;
     float care_factor;
     float luck_factor;
 };
@@ -34,6 +38,7 @@ struct AnimalData {
 struct PartyData {
     uint16_t day = 1;
     bool market_bonus_active = false;
+    bool market_bonus_pending = false;
     std::vector<PlayerData> players;
     std::vector<CropData> crops;
     std::vector<AnimalData> animals;
