@@ -21,6 +21,11 @@ namespace {
 constexpr int REACH = 1;
 }
 
+void GameState::dropItem(ScenarioType scenario, const position_t& pos, const item_t& item) {
+    auto& target_map = map.at(static_cast<uint8_t>(scenario));
+    target_map.dropItem(pos, dropped_item_t{global_ids.next(), item});
+}
+
 GameState::GameState(const uint8_t game_speed, const GameConfig& config):
         time(game_speed), farm(config.animals), config(config) {}
 

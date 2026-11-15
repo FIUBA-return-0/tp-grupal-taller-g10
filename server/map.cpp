@@ -99,5 +99,8 @@ void Map::setTile(const position_t& pos, const TileId id) {
 
 void Map::water(const position_t& pos) { setTile(pos, TileId::WATERED_EARTH); }
 void Map::dry(const position_t& pos) { setTile(pos, TileId::FERTILIZED_EARTH); }
+void Map::dropItem(const position_t pos, const dropped_item_t& drop) {
+    dropped_items[pos].push_back(drop);
+}
 
 // cppcheck-suppress-end useStlAlgorithm

@@ -1,11 +1,11 @@
 #ifndef MAP_H
 #define MAP_H
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 #include "../common/types_temp.h"
 #include "entities/player.h"
-
 
 class Map {
 private:
@@ -14,6 +14,7 @@ private:
     int width;
     int height;
     std::vector<std::vector<TileDefinition>> cells;
+    std::unordered_map<position_t, std::vector<dropped_item_t>> dropped_items;
     map_t m_refence;
     void setTile(const position_t& pos, const TileId id);
 
@@ -29,6 +30,7 @@ public:
     void harvest(const position_t& pos);
     void water(const position_t& pos);
     void dry(const position_t& pos);
+    void dropItem(const position_t pos, const dropped_item_t& drop);
 };
 
 #endif
