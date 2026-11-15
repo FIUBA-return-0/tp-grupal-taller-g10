@@ -13,12 +13,12 @@
 #include "../common/types_temp.h"
 #include "dungeon/dungeon.h"
 #include "entities/player.h"
+#include "utils/id_generator.h"
 #include "utils/state_utils.h"
 
 #include "farm.h"
 #include "map.h"
 #include "time_of_day.h"
-
 class GameStateResponse;
 class MoveRequest;
 
@@ -33,10 +33,11 @@ private:
     const GameConfig& config;
     void spendEnergy(Player& player, uint8_t cost);
     void updateDungeon();
+    IdGenerator global_ids;
 
 public:
     std::vector<Map> map;
-
+    void dropItem(ScenarioType scenario, const position_t& pos, const item_t& item);
     GameState(uint8_t game_speed, const GameConfig& config);
     Player& getPlayer(const std::string& username);
     map_t getMapInfo(ScenarioType requested);

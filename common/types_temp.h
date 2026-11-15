@@ -75,6 +75,11 @@ struct enemy_t {
     position_t pos;
 };
 
+struct dropped_item_t {
+    uint32_t id;
+    item_t item;
+};
+
 struct animal_t {
     AnimalType type;
     position_t pos;

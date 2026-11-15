@@ -4,8 +4,15 @@ Orc::Orc(const EnemyStats& stats, const EnemyBehavior& behavior, const position_
          uint32_t id):
         Enemy(EnemyType::orc, stats, behavior, spawn, id) {}
 
-void Orc::onDeath() {
-    if ((std::rand() % 100) < 20) {
-        // todo hacer que droppee algo. no se muy bien como
+std::vector<item_t> Orc::takeDrops(const EnemiesConfig& config) {
+    if (!isDead() || drops_generated) {
+        return {};
     }
+    auto drops = Enemy::takeDrops(config);
+
+    if (std::rand() % 100 < 20) {
+        drops.push_back(makeMineralDrop(ItemType::SILVER, 1));
+    }
+
+    return drops;
 }

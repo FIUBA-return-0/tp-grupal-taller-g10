@@ -1,8 +1,8 @@
 [global_config]
 day_velocity = "slow"
 initial_kit = ["pickaxe", "watering pot", "shovel", "sword", "bed"]
-initial_kit_states = {"pickaxe" = 4, "watering pot" = 0, "shovel" = 4, "sword" = 4, "bed" = 0}
-initial_kit_categories = {"pickaxe" = "Tool", "watering pot" = "Tool", "shovel" = "Tool", "sword" = "Tool", "bed" = "Decoration"}
+initial_kit_states = { "pickaxe" = 4, "watering pot" = 0, "shovel" = 4, "sword" = 4, "bed" = 0 }
+initial_kit_categories = { "pickaxe" = "Tool", "watering pot" = "Tool", "shovel" = "Tool", "sword" = "Tool", "bed" = "Decoration" }
 
 [global_config.player]
 default_energy = 100
@@ -21,6 +21,7 @@ max_enemies_per_level = 20
 enemies = ["skeleton", "orc", "vampire", "skull"]
 enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
 enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }
+gold_drop_max = 5
 
 [global_config.quality_multipliers]
 base = 1.0
