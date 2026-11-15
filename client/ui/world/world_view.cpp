@@ -28,6 +28,9 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     for (auto& [type, view]: enemy_views) {
         view->draw(renderer);
     }
+    for (auto& [type, view]: animal_views) {
+        view->draw(renderer);
+    }
     for (auto& [type, view]: npc_views) {
         view->draw(renderer);
     }
@@ -40,9 +43,11 @@ void WorldView::update(float delta_time) {
     this->reconcilePlayerViews();
     this->reconcileNPCViews();
     this->reconcileEnemyViews();
+    this->reconcileAnimalViews();
 
     for (auto& [id, view]: player_views) view->update(delta_time);
     for (auto& [id, view]: enemy_views) view->update(delta_time);
+    for (auto& [id, view]: animal_views) view->update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
@@ -50,6 +55,7 @@ void WorldView::update(float delta_time) {
 
     this->updatePlayerViewsScreenPosition();
     this->updateEnemyViewsScreenPosition();
+    this->updateAnimalViewsScreenPosition();
 }
 
 void WorldView::reconcilePlayerViews() {
@@ -158,5 +164,45 @@ void WorldView::reconcileNPCViews() {
 
     for (const auto& type: to_remove) {
         this->npc_views.erase(type);
+    }
+}
+
+void WorldView::reconcileAnimalViews() {
+    auto& models = this->game_state.getAnimalModels();
+
+    for (const auto& [id, model]: models) {
+        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
+
+        auto it = this->animal_views.find(id);
+        if (it == this->animal_views.end()) {
+            const auto& texture_id =
+                    model.type == AnimalType::cow ? TextureID::COW_VIEW : TextureID::CHICKEN_VIEW;
+
+            int tam = model.type == AnimalType::cow ? 32 : 16;
+            tam *= camera.getZoom();
+
+            this->animal_views.try_emplace(
+                    id, std::make_unique<AnimalView>(this->textures, texture_id, world_asset_pos,
+                                                     tam, tam));
+        }
+
+        this->animal_views.at(id)->setTarget(world_asset_pos);
+    }
+
+    std::vector<uint32_t> to_remove;
+
+    for (const auto& [id, view]: this->animal_views) {
+        if (!models.contains(id))
+            to_remove.push_back(id);
+    }
+
+    for (const auto& id: to_remove) {
+        this->animal_views.erase(id);
+    }
+}
+
+void WorldView::updateAnimalViewsScreenPosition() {
+    for (auto& [id, view]: animal_views) {
+        view->setScreenPosition(camera);
     }
 }

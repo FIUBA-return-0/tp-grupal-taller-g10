@@ -89,6 +89,22 @@ void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>
     }
 }
 
+void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) {
+    // TODO server no manda ids.
+    this->animals.clear();
+    uint32_t counter = 0;
+
+    for (const auto& net_animal: net_animals) {
+        const WorldPosition tile{static_cast<uint16_t>(net_animal.pos.x),
+                                 static_cast<uint16_t>(net_animal.pos.y)};
+        this->animals.emplace(counter, AnimalModel(counter, net_animal.type, tile));
+
+        // auto& animal = this->enemies.at(net_animal.id);
+        // animal.position = tile;
+        counter++;
+    }
+}
+
 void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
     this->hotbar = hotbar;
     this->selected_slot = selected_slot;
@@ -118,6 +134,10 @@ const std::unordered_map<NPCType, NPCModel>& GameState::getNPCModels() const { r
 
 const std::unordered_map<uint32_t, EnemyModel>& GameState::getEnemyModels() const {
     return this->enemies;
+}
+
+const std::unordered_map<uint32_t, AnimalModel>& GameState::getAnimalModels() const {
+    return this->animals;
 }
 
 const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }
