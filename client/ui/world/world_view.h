@@ -16,6 +16,7 @@
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
 
+#include "animal_view.h"
 #include "camera.h"
 #include "crops_layer.h"
 #include "enemy_view.h"
@@ -38,6 +39,7 @@ private:
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;
     std::unordered_map<uint32_t, std::unique_ptr<EnemyView>> enemy_views;
+    std::unordered_map<uint32_t, std::unique_ptr<AnimalView>> animal_views;
 
     MapView map_view;
     PatchLayer patch_layer;
@@ -50,6 +52,8 @@ private:
     void reconcileNPCViews();
     void reconcileEnemyViews();
     void updateEnemyViewsScreenPosition();
+    void reconcileAnimalViews();
+    void updateAnimalViewsScreenPosition();
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,

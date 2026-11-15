@@ -90,6 +90,10 @@ enum class TextureID {
     POTATO_VIEW,
     PUMPKIN_VIEW,
 
+    // animal views
+    COW_VIEW,
+    CHICKEN_VIEW,
+
     // tiles
     GRASS,
     FERTILIZED_DIRT,
