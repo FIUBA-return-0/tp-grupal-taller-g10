@@ -6,27 +6,37 @@
 #include "../entities/vampire.h"
 
 std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
-                                                    const position_t& spawn) {
+                                                    const position_t& spawn, uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::skeleton);
     EnemyBehavior behavior = getBaseBehavior(EnemyType::skeleton);
     uint16_t revive_ticks = 100;  // harcodeado ahora pero podria venir del toml
-    return std::make_shared<Skeleton>(stats, behavior, spawn, revive_ticks);
+    return std::make_shared<Skeleton>(stats, behavior, spawn, revive_ticks, id);
 }
 
-std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const position_t& spawn) {
+std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const position_t& spawn,
+                                               uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::orc);
     EnemyBehavior behavior = getBaseBehavior(EnemyType::orc);
-    return std::make_shared<Orc>(stats, behavior, spawn);
+    return std::make_shared<Orc>(stats, behavior, spawn, id);
 }
 
 std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameConfig& config,
-                                                                    const position_t& spawn) {
-    EnemyStats stats = getStats(config, EnemyType::vampire);
-    EnemyBehavior behavior = getBaseBehavior(EnemyType::vampire);
+                                                                    const position_t& spawn,
+                                                                    IdGenerator& global_ids) {
+    EnemyStats male_stats = getStats(config, EnemyType::vampire);
+    EnemyBehavior male_behavior = getBaseBehavior(EnemyType::vampire);
 
-    auto v_male = std::make_shared<Vampire>(stats, behavior, spawn, false);
+    auto female_stats = male_stats;
+    auto female_behavior = male_behavior;
+
+    male_stats.damage *= 1.25;
+    female_behavior.ticks_per_move /= 1.25;
+
+    auto v_male =
+            std::make_shared<Vampire>(male_stats, male_behavior, spawn, false, global_ids.next());
     auto v_female =
-            std::make_shared<Vampire>(stats, behavior, position_t{spawn.x + 1, spawn.y}, true);
+            std::make_shared<Vampire>(female_stats, female_behavior,
+                                      position_t{spawn.x + 1, spawn.y}, true, global_ids.next());
 
     v_male->setPartner(v_female);
     v_female->setPartner(v_male);
@@ -39,10 +49,10 @@ std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameCo
 }
 
 std::shared_ptr<Enemy> EnemyFactory::createSkull(const GameConfig& config, const position_t& spawn,
-                                                 FlameType flame) {
+                                                 FlameType flame, uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::skull);
     EnemyBehavior behavior = getBaseBehavior(EnemyType::skull);
-    return std::make_shared<Skull>(stats, behavior, spawn, flame);
+    return std::make_shared<Skull>(stats, behavior, spawn, flame, id);
 }
 
 EnemyStats EnemyFactory::getStats(const GameConfig& config, EnemyType type) {

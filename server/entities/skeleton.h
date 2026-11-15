@@ -10,7 +10,7 @@ class Skeleton: public Enemy {
 
 public:
     Skeleton(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-             uint16_t revive_ticks);
+             uint16_t revive_ticks, uint32_t id);
     EnemyAction update(const std::vector<position_t>& targets) override;
     void onDeath() override{};
 };

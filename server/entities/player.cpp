@@ -21,6 +21,8 @@ Player::Player(const std::string& username, const PlayerConfig& player_config):
 // uint8_t Player::getHP() const { return current_hp; }
 //
 uint8_t Player::getEnergy() const { return current_energy; }
+
+const std::string& Player::getUsername() const { return username; }
 //
 // const std::array<item_t, 9>& Player::getHotbar() const { return hotbar; }
 

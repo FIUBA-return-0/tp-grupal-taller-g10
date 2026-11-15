@@ -10,14 +10,15 @@ int dist(const position_t& a, const position_t& b) {
 int sign(int v) { return (v > 0) - (v < 0); }
 
 Enemy::Enemy(const EnemyType type, const EnemyStats& stats, const EnemyBehavior& behavior,
-             const position_t& spawn):
+             const position_t& spawn, uint32_t id):
         type(type),
         hp(stats.hp),
         max_hp(stats.hp),
         damage(stats.damage),
         behavior(behavior),
         position(spawn),
-        prev_position(spawn) {}
+        prev_position(spawn),
+        id(id) {}
 
 // en un tick un enemigo puede hacer una sola de tres: moverse,atacar o quedarse tieso
 EnemyAction Enemy::update(const std::vector<position_t>& targets) {
@@ -80,7 +81,14 @@ bool Enemy::stepTowards(const position_t& target) {
     return false;
 }
 
-void Enemy::takeDamage(uint16_t amount) { hp = (amount >= hp) ? 0 : hp - amount; }
+void Enemy::takeDamage(uint16_t amount) {
+    if (isDead() || amount == 0)
+        return;
+    hp = amount >= hp ? 0 : hp - amount;
+
+    if (isDead())
+        onDeath();
+}
 
 bool Enemy::isDead() const { return hp == 0; }
 
@@ -99,3 +107,4 @@ uint16_t Enemy::getHp() const { return hp; }
 uint16_t Enemy::getMaxHp() const { return max_hp; }
 uint16_t Enemy::getDamage() const { return damage; }
 CombatType Enemy::getCombatType() const { return behavior.combat; }
+uint32_t Enemy::getId() const { return id; }

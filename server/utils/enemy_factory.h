@@ -9,14 +9,19 @@
 #include "../entities/enemy.h"
 #include "../entities/skull.h"
 
+#include "id_generator.h"
+
 class EnemyFactory {
 public:
-    static std::shared_ptr<Enemy> createSkeleton(const GameConfig& config, const position_t& spawn);
-    static std::shared_ptr<Enemy> createOrc(const GameConfig& config, const position_t& spawn);
+    static std::shared_ptr<Enemy> createSkeleton(const GameConfig& config, const position_t& spawn,
+                                                 uint32_t id);
+    static std::shared_ptr<Enemy> createOrc(const GameConfig& config, const position_t& spawn,
+                                            uint32_t global_ids);
     static std::vector<std::shared_ptr<Enemy>> createVampirePair(const GameConfig& config,
-                                                                 const position_t& spawn);
+                                                                 const position_t& spawn,
+                                                                 IdGenerator& global_ids);
     static std::shared_ptr<Enemy> createSkull(const GameConfig& config, const position_t& spawn,
-                                              FlameType flame);
+                                              FlameType flame, uint32_t id);
 
 private:
     static EnemyStats getStats(const GameConfig& config, EnemyType type);

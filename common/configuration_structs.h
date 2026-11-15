@@ -2,6 +2,7 @@
 #define CONFIGURATION_STRUCTS_H
 
 #include <array>
+#include <cstdint>
 #include <map>
 #include <set>
 #include <string>
@@ -34,6 +35,8 @@ struct EnemiesConfig {
     std::vector<EnemyType> enemies;
     std::map<EnemyType, uint16_t> enemies_hp;
     std::map<EnemyType, uint16_t> enemies_dmg;
+    uint32_t spawn_interval_ticks = 0;
+    uint32_t max_enemies_per_level = 0;
 };
 
 struct AnimalConfig {

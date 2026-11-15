@@ -29,7 +29,7 @@ public:
 
     item_t itemFor(const ItemType type, const uint16_t amount) const;
 
-    std::set<std::string> onClick() const;
+    const std::set<std::string>& onClick() const;
 
     void advanceDay();
 
