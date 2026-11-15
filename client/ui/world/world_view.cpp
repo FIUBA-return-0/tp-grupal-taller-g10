@@ -9,13 +9,15 @@ constexpr int PLAYER_HEIGHT = 128;
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
-                     std::function<void(NPCType)> on_npc_interact):
+                     std::function<void(NPCType)> on_npc_interact,
+                     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         my_appearance(my_appearance),
         game_state(game_state),
         textures(texture_manager),
         on_npc_interact(std::move(on_npc_interact)),
+        send_map_interact(std::move(send_map_interact)),
         map_view(texture_manager, camera),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
         crops_layer(texture_manager, camera, game_state.getCrops()) {}
@@ -128,11 +130,37 @@ void WorldView::updateEnemyViewsScreenPosition() {
     }
 }
 
+bool WorldView::handleUseEvent(const SDL_Event& event) {
+    if (event.type != SDL_MOUSEBUTTONDOWN)
+        return false;
+
+    ClickButton click_button;
+    if (event.button.button == SDL_BUTTON_LEFT)
+        click_button = ClickButton::LEFT;
+    else if (event.button.button == SDL_BUTTON_RIGHT)
+        click_button = ClickButton::RIGHT;
+    else
+        return false;
+
+    WorldPosition pos = this->camera.fromScreenToWorldPosition(
+            {static_cast<int16_t>(event.button.x), static_cast<int16_t>(event.button.y)});
+
+    this->send_map_interact(std::make_shared<UseRequest>(
+            this->my_username, position_t{static_cast<int>(pos.x), static_cast<int>(pos.y)},
+            click_button));
+
+    return true;
+}
+
 bool WorldView::handleEvent(const SDL_Event& event) {
     for (auto& [type, view]: npc_views) {
         if (view->handleEvent(event))
             return true;
     }
+
+    if (this->handleUseEvent(event))
+        return true;
+
     return false;
 }
 

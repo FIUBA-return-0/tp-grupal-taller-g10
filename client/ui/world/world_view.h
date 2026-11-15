@@ -7,7 +7,11 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../../../common/action_type.h"
 #include "../../../common/character_appearance.h"
+#include "../../../common/parseable.h"
+#include "../../../common/requests/use_request.h"
+#include "../../../common/utils/response_parser.h"
 #include "../../core/game_state.h"
 #include "../../core/models/patch_model.h"
 #include "../../core/positions.h"
@@ -33,6 +37,7 @@ private:
     GameState& game_state;
     TextureManager& textures;
     std::function<void(NPCType)> on_npc_interact;
+    std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;
 
     Camera camera;
 
@@ -55,9 +60,12 @@ private:
     void reconcileAnimalViews();
     void updateAnimalViewsScreenPosition();
 
+    bool handleUseEvent(const SDL_Event& event);
+
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
-              TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact);
+              TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact,
+              std::function<bool(std::shared_ptr<IParseable>)> send_map_interact);
 
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;
