@@ -226,3 +226,36 @@ bool Farm::hasMilkableCow(const position_t& pos) const {
     const auto cow = std::dynamic_pointer_cast<Cow>(it->second);
     return cow && cow->availableMilk().has_value();
 }
+
+std::vector<CropData> Farm::cropsData() const {
+    std::vector<CropData> result;
+    result.reserve(crops.size());
+    for (const auto& [pos, crop]: crops) {
+        result.push_back(crop.data(pos));
+    }
+    return result;
+}
+
+std::vector<AnimalData> Farm::animalsData() const {
+    std::vector<AnimalData> result;
+    result.reserve(animals.size());
+    for (const auto& [pos, animal]: animals) {
+        result.push_back(
+                {animal->getType(), pos, animal->getDaysSinceProduced(), animal->productReady()});
+    }
+    return result;
+}
+
+void Farm::restoreCrop(const position_t& pos, Crop crop, Map& farm_map) {
+    farm_map.fertilize(pos);
+    farm_map.plant(pos);
+    crops.emplace(pos, std::move(crop));
+}
+
+void Farm::restoreAnimal(const AnimalData& data) {
+    auto animal = createAnimal(data.type);
+    animal->restoreState(data.days_since_produced, data.product_ready);
+    animals.emplace(data.pos, std::move(animal));
+    std::erase(free_animal_positions, data.pos);
+    ++animalCount(data.type);
+}

@@ -16,7 +16,6 @@ private:
     std::vector<std::vector<TileDefinition>> cells;
     map_t m_refence;
     void setTile(const position_t& pos, const TileId id);
-    void restoreFertilized(const std::vector<position_t>& tiles);
 
 public:
     explicit Map(const map_t& map_reference);
@@ -30,7 +29,6 @@ public:
     void harvest(const position_t& pos);
     void water(const position_t& pos);
     void dry(const position_t& pos);
-    std::vector<position_t> fertilizedTiles() const;
 };
 
 #endif

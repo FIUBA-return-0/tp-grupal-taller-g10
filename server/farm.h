@@ -46,6 +46,10 @@ public:
     bool hasCrop(const position_t& pos) const;
     bool hasAnimal(const position_t& pos) const;
     bool hasMilkableCow(const position_t& pos) const;
+    std::vector<CropData> cropsData() const;
+    std::vector<AnimalData> animalsData() const;
+    void restoreCrop(const position_t& pos, Crop crop, Map& farm_map);
+    void restoreAnimal(const AnimalData& data);
 };
 
 #endif
