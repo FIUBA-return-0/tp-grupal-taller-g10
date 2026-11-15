@@ -107,9 +107,7 @@ bool Player::isEmpty(const item_t& slot) {
 }
 
 bool Player::canStack(const item_t& slot, const item_t& item) {
-    return !isEmpty(slot) && slot.type == item.type && slot.quality == item.quality &&
-           slot.buy_price == item.buy_price && slot.sell_price == item.sell_price &&
-           *slot.quantity + *item.quantity <= MAX_STACK;
+    return !isEmpty(slot) && item == slot && *slot.quantity < MAX_STACK;
 }
 
 void Player::validateQuantity(const item_t& item) {
@@ -118,12 +116,15 @@ void Player::validateQuantity(const item_t& item) {
     }
 }
 
-void Player::store(item_t& slot, const item_t& item) {
-    if (isEmpty(slot)) {
+uint8_t Player::store(item_t& slot, const item_t& item) {
+    const uint8_t current = isEmpty(slot) ? 0 : *slot.quantity;
+    const auto stored = std::min<uint8_t>(*item.quantity, MAX_STACK - current);
+
+    if (isEmpty(slot))
         slot = item;
-    } else {
-        *slot.quantity += *item.quantity;
-    }
+
+    slot.quantity = current + stored;
+    return stored;
 }
 
 void Player::decrease(item_t& slot, const uint8_t amount) {
@@ -138,7 +139,7 @@ item_t* Player::findSlotFor(const item_t& item) {
     if (it == hotbar.end()) {
         it = std::ranges::find_if(hotbar, [](const item_t& s) { return isEmpty(s); });
     }
-    return it == hotbar.end() ? nullptr : &*it;
+    return it == hotbar.end() ? nullptr : it;
 }
 
 item_t* Player::findItem(const item_t& item) {
@@ -171,19 +172,24 @@ void Player::addItem(const item_t& item) {
     hotbar.at(selected_slot) = item;
 }
 
-void Player::receive(const item_t& item) {
+uint8_t Player::receive(const item_t& item) {
     validateQuantity(item);
-    item_t& slot = hotbar.at(selected_slot);
-    if (!isEmpty(slot) && !canStack(slot, item)) {
-        throw std::invalid_argument("selected slot can't hold that item");
-    }
-    store(slot, item);
+    const auto available_slot = findSlotFor(item);
+    if (!available_slot)
+        return 0;
+
+    return store(*available_slot, item);
 }
 
 void Player::give(const item_t& item) {
     validateQuantity(item);
-    item_t* target = findSlotFor(item);
-    if (target == nullptr) {
+    auto target = std::ranges::find_if(hotbar, [&](const item_t& slot) {
+        return canStack(slot, item) && *slot.quantity + *item.quantity <= MAX_STACK;
+    });
+    if (target == hotbar.end()) {
+        target = std::ranges::find_if(hotbar, [](const item_t& slot) { return isEmpty(slot); });
+    }
+    if (target == hotbar.end()) {
         throw std::invalid_argument("hotbar is full");
     }
     store(*target, item);
@@ -198,7 +204,7 @@ void Player::pickUp(const Harvest& harvest) {
     item.buy_price = harvest.getFinalPrice();
     item.sell_price = std::nullopt;
 
-    receive(item);
+    give(item);
 }
 
 void Player::consumeItem(const uint8_t slot) { removeFrom(slot, 1); }

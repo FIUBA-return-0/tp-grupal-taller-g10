@@ -18,7 +18,7 @@ class Harvest;
 
 class Player {
 public:
-    static constexpr uint16_t MAX_STACK = 50;
+    static constexpr uint8_t MAX_STACK = 50;
 
     Player(const PlayerData& data, const PlayerConfig& player_config, uint16_t current_day);
     PlayerData data(uint16_t current_day) const;
@@ -43,7 +43,7 @@ public:
     void fillHotbar(const std::array<item_t, 9>& hbar);
     item_t* getSelected();
     void addItem(const item_t& item);
-    void receive(const item_t& item);
+    uint8_t receive(const item_t& item);
     void give(const item_t& item);
     void pickUp(const Harvest& harvest);
     void consumeItem(uint8_t slot);
@@ -58,7 +58,7 @@ private:
     static bool isEmpty(const item_t& slot);
     static bool canStack(const item_t& slot, const item_t& item);
     static void validateQuantity(const item_t& item);
-    static void store(item_t& slot, const item_t& item);
+    static uint8_t store(item_t& slot, const item_t& item);
     item_t* findItem(const item_t& item);
 
     item_t* findSlotFor(const item_t& item);

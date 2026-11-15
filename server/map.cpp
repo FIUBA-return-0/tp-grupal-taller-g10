@@ -58,18 +58,36 @@ bool Map::can_plant(const position_t& pos) const {
 }
 const map_t& Map::getMapInfo() { return m_refence; }
 
+void Map::pickDrop(Player& player) {
+    auto it = dropped_items.find(player.position);
+    if (it == dropped_items.end())
+        return;
 
-position_t Map::move_player(Player& player, const int offset_x, const int offset_y) const {
+    auto& drops = it->second;
+    // cppcheck-suppress constVariableReference
+    for (auto& drop: drops) {
+        const auto picked = player.receive(drop.item);
+        *drop.item.quantity -= picked;
+    }
+
+    std::erase_if(drops, [](const auto& drop) { return *drop.item.quantity == 0; });
+
+    if (drops.empty())
+        dropped_items.erase(it);
+}
+
+position_t Map::move_player(Player& player, const int offset_x, const int offset_y) {
     const position_t new_pos = player.position + position_t{offset_x, offset_y};
 
     if (!can_move(new_pos)) {
         return player.position;
     }
 
-    // cells[new_pos.y][new_pos.x] = std::move(cells[player.position.y][player.position.x]);
     player.position = new_pos;
+    pickDrop(player);
     return new_pos;
 }
+
 
 void Map::fertilize(const position_t& pos) {
     if (!can_fertilize(pos)) {
@@ -96,9 +114,15 @@ void Map::harvest(const position_t& pos) {
 void Map::setTile(const position_t& pos, const TileId id) {
     m_refence.tiles[pos.y][pos.x].id = static_cast<decltype(m_refence.tiles[0][0].id)>(id);
 }
+const std::unordered_map<position_t, std::vector<dropped_item_t>>& Map::getDroppedItems() const {
+    return dropped_items;
+}
 
 void Map::water(const position_t& pos) { setTile(pos, TileId::WATERED_EARTH); }
 void Map::dry(const position_t& pos) { setTile(pos, TileId::FERTILIZED_EARTH); }
+void Map::dropItem(const position_t pos, const dropped_item_t& drop) {
+    dropped_items[pos].push_back(drop);
+}
 
 // cppcheck-suppress-end useStlAlgorithm
 

@@ -8,17 +8,14 @@
 #include "../entities/vampire.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed):
-        spawner(seed),
-        global_ids(IdGenerator()),
-        spawn_interval(interval),
-        max_enemies_per_level(max_enemies) {
+        spawner(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
     if (interval == 0 || max_enemies == 0)
         throw std::invalid_argument("spawn interval and enemy limit must be positive");
 }
 
-void Dungeon::updateLevel(size_t index, const std::vector<Player*>& players, const Map& map,
-                          const std::vector<position_t>& spawn_positions,
-                          const GameConfig& config) {
+void Dungeon::updateLevel(size_t index, const std::vector<Player*>& players, Map& map,
+                          const std::vector<position_t>& spawn_positions, const GameConfig& config,
+                          IdGenerator& global_ids) {
 
     auto& level = levels.at(index);
 
@@ -31,6 +28,14 @@ void Dungeon::updateLevel(size_t index, const std::vector<Player*>& players, con
                                     static_cast<uint8_t>(ScenarioType::DUNGEON) &&
                             player->getCurrentLevel() == index;
                  });
+
+    for (const auto& enemy: level.enemies) {
+        auto drops = enemy->takeDrops(config.enemies_config);
+
+        for (const auto& drop: drops) {
+            map.dropItem(enemy->getPosition(), dropped_item_t{global_ids.next(), drop});
+        }
+    }
     // lo unico que mueren son los orcos, los esqueletos y vampiros mantienen su instancia por si
     // reviven. y la skull no muere
     std::erase_if(level.enemies, [](const auto& enemy) {

@@ -98,6 +98,8 @@ void Enemy::respawnAt(const position_t& pos) {
     move_timer = 0;
     attack_timer = 0;
 }
+bool Enemy::hasGeneratedDrops() const { return drops_generated; }
+void Enemy::markDropsGenerated() { drops_generated = true; }
 
 EnemyType Enemy::getType() const { return type; }
 const position_t& Enemy::getPosition() const { return position; }
@@ -108,3 +110,24 @@ uint16_t Enemy::getMaxHp() const { return max_hp; }
 uint16_t Enemy::getDamage() const { return damage; }
 CombatType Enemy::getCombatType() const { return behavior.combat; }
 uint32_t Enemy::getId() const { return id; }
+
+item_t Enemy::makeMineralDrop(ItemType t, uint8_t amount) {
+    item_t item{};
+    item.category = ItemCategory::Mineral;
+    item.type = t;
+    item.quantity = amount;
+    item.quality = ItemQuality::BASE;
+    return item;
+}
+
+std::vector<item_t> Enemy::takeDrops(const EnemiesConfig& config) {
+    if (!isDead() || drops_generated) {
+        return {};
+    }
+    const auto amount = static_cast<uint8_t>(1 + std::rand() % config.gold_drop_max);
+    std::vector<item_t> drops;
+    drops.push_back(makeMineralDrop(ItemType::GOLD, amount));
+
+    drops_generated = true;
+    return drops;
+}
