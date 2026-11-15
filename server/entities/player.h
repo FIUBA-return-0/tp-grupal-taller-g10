@@ -19,7 +19,6 @@ public:
     static constexpr uint16_t MAX_STACK = 50;
 
     Player(const std::string& username, const PlayerConfig& player_config);
-    uint8_t getEnergy() const;
     const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
@@ -48,6 +47,7 @@ public:
     void sellSelected(ItemType type, uint8_t amount);
     uint8_t take(const item_t& wanted, uint8_t max);
     uint16_t takeGold(uint16_t max);
+    size_t getCurrentLevel() const { return current_level; }
 
 private:
     static bool isEmpty(const item_t& slot);
@@ -60,14 +60,11 @@ private:
     void removeFrom(uint8_t slot, uint8_t amount);
 
     // temp
-    size_t getCurrentLevel() const { return current_level; }
 
-private:
     // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
     // venir de ahi
     size_t current_level = 0;
-    static constexpr uint16_t MAX_STACK = 50;
-    ScenarioType current_map = 0;
+    ScenarioType current_map = ScenarioType::FARM;
     void setState(PlayerState new_state);
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);

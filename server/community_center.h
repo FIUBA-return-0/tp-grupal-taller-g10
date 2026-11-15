@@ -6,8 +6,7 @@
 #include <unordered_set>
 
 #include "../common/bundles.h"
-
-#include "player.h"
+#include "entities/player.h"
 
 class CommunityCenter {
 public:
