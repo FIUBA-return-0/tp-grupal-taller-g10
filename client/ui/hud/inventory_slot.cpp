@@ -75,3 +75,10 @@ void InventorySlot::draw(SDL2pp::Renderer& renderer) {
         quantity_label.draw(renderer);
     }
 }
+
+bool InventorySlot::handleEvent(const SDL_Event& event) {
+    if (!isVisible() || event.type != SDL_MOUSEBUTTONDOWN)
+        return false;
+
+    return event.button.button == SDL_BUTTON_RIGHT && isMouseOver(event.button.x, event.button.y);
+}

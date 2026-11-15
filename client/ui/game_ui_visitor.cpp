@@ -43,6 +43,6 @@ void GameUIVisitor::visit(const StatusResponse& response) {
         return;
     }
 
-    if (response.getOpcode() == Opcode::BUY_ITEM)
+    if (response.getOpcode() == Opcode::BUY_ITEM || response.getOpcode() == Opcode::SELL_ITEM)
         shop_controller->handleStatus(response);
 }
