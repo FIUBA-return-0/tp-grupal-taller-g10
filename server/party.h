@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <utility>
 
+#include "../common/character_appearance.h"
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
 #include "common/configuration_structs.h"
@@ -59,11 +60,13 @@ private:
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
-          const std::string& player_name);
+          const std::string& player_name, const std::string& party_name,
+          const std::unordered_map<std::string, CharacterAppearance>& appearances);
 
-    std::shared_ptr<RecvQueue> connect(const std::string& username,
-                                       const std::shared_ptr<SenderQueue>& user_queue);
-
+    std::shared_ptr<RecvQueue> connect(
+            const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
+            const std::string& party_name,
+            const std::unordered_map<std::string, CharacterAppearance>& appearances);
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
     void quitParty(const QuitPartyRequest& request);

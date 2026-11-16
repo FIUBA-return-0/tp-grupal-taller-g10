@@ -23,6 +23,7 @@
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
+#include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
 #include "common/responses/status_response.h"
@@ -38,13 +39,15 @@ using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
 Party::Party(std::shared_ptr<RecvQueue> recv_queue,
-             std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name):
+             std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
+             const std::string& party_name,
+             const std::unordered_map<std::string, CharacterAppearance>& appearances):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         action_parser(std::make_unique<ActionParser>(*this)),
         recv_queue(recv_queue),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2, configuration) {
-    connect(player_name, starter_player_queue);
+    connect(player_name, starter_player_queue, party_name, appearances);
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }

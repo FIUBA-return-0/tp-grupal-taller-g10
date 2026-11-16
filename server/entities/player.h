@@ -10,6 +10,7 @@
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
+#include "../persistence_structs.h"
 
 class PlayerStatusResponse;
 class Harvest;
@@ -50,6 +51,8 @@ public:
     uint8_t take(const item_t& wanted, uint8_t max);
     uint16_t takeGold(uint16_t max);
     size_t getCurrentLevel() const { return current_level; }
+    PlayerData data() const;
+    void restoreState(const PlayerData& data);
 
 private:
     static bool isEmpty(const item_t& slot);
