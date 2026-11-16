@@ -120,12 +120,29 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     tick += 1;
 }
 
-std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
-                                          const std::shared_ptr<SenderQueue>& user_queue) {
+std::shared_ptr<RecvQueue> Party::connect(
+        const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
+        const std::string& party_name,
+        const std::unordered_map<std::string, CharacterAppearance>& appearances) {
     std::lock_guard<std::mutex> guard(mtx);
 
     if (closed) {
         return nullptr;
+    }
+
+    const auto mine = appearances.find(username);
+    for (const auto& [name, queue]: senders) {
+        if (name == username) {
+            continue;
+        }
+        if (const auto other = appearances.find(name); other != appearances.end()) {
+            user_queue->push(std::make_shared<PartyResponse>(name, party_name, Opcode::NEW_PLAYER,
+                                                             other->second));
+        }
+        if (mine != appearances.end()) {
+            queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
+                                                        mine->second));
+        }
     }
 
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
@@ -133,7 +150,6 @@ std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
         game_state.addPlayer(username);
         game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
     }
-    // chat_history.logMessage({});  // creo q no lo necesito
     send_npcs(user_queue);
     return recv_queue;
 }

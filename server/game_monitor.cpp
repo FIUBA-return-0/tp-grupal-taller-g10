@@ -102,7 +102,8 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
     std::shared_ptr<RecvQueue> recv_queue;
 
     if (party) {
-        recv_queue = party->connect(username, player_queue);
+        const auto appearances = persistence.parsePlayers(code);
+        recv_queue = party->connect(username, player_queue, existing_codes.at(code), appearances);
         if (!recv_queue) {
             party->join();
             party.reset();
