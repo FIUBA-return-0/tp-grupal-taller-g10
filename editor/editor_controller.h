@@ -27,6 +27,7 @@ public:
 
     bool applyTo(int x, int y);
 
+    const std::vector<Scenario>& getScenarios() const;
     const Scenario& getCurrentScenario() const;
     const editor::Catalog& getCatalog() const;
     void exportTo(const std::string& path) const;

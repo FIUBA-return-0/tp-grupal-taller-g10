@@ -56,3 +56,5 @@ const editor::Catalog& EditorController::getCatalog() const { return catalog; }
 void EditorController::exportTo(const std::string& path) const {
     editor::WorldExporter::exportTo(path, scenarios);
 }
+
+const std::vector<Scenario>& EditorController::getScenarios() const { return scenarios; }

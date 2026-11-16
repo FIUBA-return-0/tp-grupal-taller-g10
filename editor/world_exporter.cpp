@@ -1,6 +1,8 @@
 #include "world_exporter.h"
 
+#include <algorithm>
 #include <fstream>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -42,8 +44,13 @@ void editor::WorldExporter::exportTo(const std::string& path,
     }
 
     const auto contents = document.dump(2);
-    std::ofstream file;
-    file.open(path);
+    std::ofstream file(path);
+    if (!file)
+        throw std::runtime_error("Could not open file: " + path);
+
     file << contents << '\n';
     file.close();
+    if (!file) {
+        throw std::runtime_error("Could not write file: " + path);
+    }
 }
