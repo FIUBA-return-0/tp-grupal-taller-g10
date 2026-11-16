@@ -39,8 +39,6 @@ private:
 
     uint16_t current_day = 1;
 
-    std::vector<position_t> fertilized_positions;
-
 
 public:
     std::vector<Map> map;

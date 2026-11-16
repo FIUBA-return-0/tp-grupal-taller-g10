@@ -91,9 +91,6 @@ DayChanges GameState::updateCrops() {
     DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 
     changes.new_day = true;
-    for (const auto& pos: changes.dried) {
-        std::erase(fertilized_positions, pos);
-    }
     return changes;
 }
 
@@ -264,10 +261,6 @@ void GameState::fertilize(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     farm.fertilize(pos, map.at(static_cast<uint8_t>(ScenarioType::FARM)));
     spendEnergy(player, config.player_config.fertilize_energy_cost);
-    if (std::find(fertilized_positions.begin(), fertilized_positions.end(), pos) ==
-        fertilized_positions.end()) {
-        fertilized_positions.push_back(pos);
-    }
 }
 
 void GameState::plant(const std::string& username, const position_t& pos, Crop crop) {
@@ -311,7 +304,7 @@ PartyData GameState::data() const {
 
     result.crops = farm.cropsData();
     result.animals = farm.animalsData();
-    result.fertilized = fertilized_positions;
+    result.fertilized = map.at(static_cast<uint8_t>(ScenarioType::FARM)).fertilizedTiles();
 
     for (const auto& [username, saved]: saved_players) {
         if (!players.contains(username)) {
@@ -330,10 +323,6 @@ void GameState::restoreState(const PartyData& data) {
     current_day = data.day;
     time.restoreDay(data.day);
 
-    market_bonus_active = data.market_bonus_active;
-    market_bonus_pending = data.market_bonus_pending;
-    bundles = data.bundles;
-
     saved_players.clear();
 
     for (const auto& player: data.players) {
@@ -342,11 +331,8 @@ void GameState::restoreState(const PartyData& data) {
 
     Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
 
-    fertilized_positions.clear();
-
     for (const auto& pos: data.fertilized) {
         farm.fertilize(pos, farm_map);
-        fertilized_positions.push_back(pos);
     }
 
     for (const auto& crop_data: data.crops) {

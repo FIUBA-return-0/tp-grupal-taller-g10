@@ -30,6 +30,7 @@
 #include "chatlog.h"
 #include "game_state.h"
 #include "map.h"
+#include "party_store.h"
 
 class PartyVisitor;
 class ActionParser;
@@ -43,6 +44,8 @@ private:
     // bool is_collective(uint8_t opcode);
     GameConfig configuration;
     GameState game_state;
+    PartyStore party_store;
+    void saveState();
     std::unordered_map<NPCType, NonPlayableCharacter> npcs;
 
     Chatlog chat_history;
@@ -59,9 +62,10 @@ private:
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
 
 public:
-    Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
-          const std::string& player_name, const std::string& party_name,
-          const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    Party::Party(std::shared_ptr<RecvQueue> recv_queue,
+                 std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
+                 const std::string& party_code, const std::string& party_name,
+                 const std::unordered_map<std::string, CharacterAppearance>& appearances);
 
     std::shared_ptr<RecvQueue> connect(
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,

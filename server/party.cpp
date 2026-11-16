@@ -40,19 +40,27 @@ using std::chrono::steady_clock;
 
 Party::Party(std::shared_ptr<RecvQueue> recv_queue,
              std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
-             const std::string& party_name,
+             const std::string& party_code, const std::string& party_name,
              const std::unordered_map<std::string, CharacterAppearance>& appearances):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         action_parser(std::make_unique<ActionParser>(*this)),
-        recv_queue(recv_queue),
+        recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
-        game_state(2, configuration) {
-    connect(player_name, starter_player_queue, party_name, appearances);
+        game_state(2, configuration),
+        party_store(party_code, "./parties") {
+
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
+
     auto [scenario] = JsonParser::parseWorld("./mock.json");
     game_state.setMap(scenario);
+
+    if (const auto saved = party_store.load()) {
+        game_state.restoreState(*saved);
+    }
+
+    connect(player_name, starter_player_queue, party_name, appearances);
 }
 
 Party::~Party() = default;
@@ -98,11 +106,18 @@ void Party::run() {
                 endDayIfAllSleeping();
             }
 
-            broadcastDayChanges(game_state.update());
+            const DayChanges changes = game_state.update();
+            broadcastDayChanges(changes);
+
+            if (changes.new_day) {
+                saveState();
+            }
         }
         sleep_and_calc_next_it(t1, tick);
     }
 }
+
+void Party::saveState() { party_store.save(game_state.data()); }
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
@@ -150,8 +165,11 @@ std::shared_ptr<RecvQueue> Party::connect(
 
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
-        game_state.addPlayer(username);
-        game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+        const bool restored = game_state.addPlayer(username);
+
+        if (!restored) {
+            game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+        }
     }
     send_npcs(user_queue);
     return recv_queue;
@@ -315,8 +333,12 @@ void Party::endDayIfAllSleeping() {
     if (!game_state.allPlayersSleeping()) {
         return;
     }
+    // acá se va a mandar una response para pasar de día a los dormilones
+    // y los desmayados ya dam el ok por defecto
     // TODO camas
-    broadcastDayChanges(game_state.updateDay());
+    const DayChanges changes = game_state.updateDay();
+    broadcastDayChanges(changes);
+    saveState();
 }
 
 void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q) {
