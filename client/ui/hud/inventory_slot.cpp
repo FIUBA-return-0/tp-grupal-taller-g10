@@ -10,11 +10,11 @@ constexpr int ITEM_SIZE = 39;
 }  // namespace
 
 InventorySlot::InventorySlot(int x, int y, TextureManager& textures, TextManager& texts,
-                             const ItemTextureMap& item_textures):
+                             const ItemMap& item_map):
 
         UIComponent(x, y, WIDTH, HEIGHT),
         textures(textures),
-        item_textures(item_textures),
+        item_map(item_map),
         quantity_label(x + WIDTH / 2, y + HEIGHT / 2, "",
                        TextStyle{FontID::SLOT, SDL2pp::Color(100, 100, 200, 255)}, texts) {}
 
@@ -38,7 +38,7 @@ void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
         quantity_label.setText("");
     }
 
-    const auto texture_id = item_textures.get(new_slot.type);
+    const auto texture_id = item_map.getTexture(new_slot.type);
 
     if (!texture_id.has_value()) {
         item_image.reset();

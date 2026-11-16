@@ -1,0 +1,49 @@
+#include "get_map_response.h"
+
+#include <vector>
+
+#include "client/network/response_visitor.h"
+#include "common/opcodes.h"
+#include "common/protocol.h"
+#include "common/types_temp.h"
+#include "common/utils/buffer_constructor.h"
+
+GetMapResponse::GetMapResponse(const map_t& ref): map(ref) {}
+
+std::vector<char> GetMapResponse::parse() {
+    auto buff = BufferConstructor(3 + 2 * map.height * map.width);
+
+    buff.writeByte(Opcode::GET_MAP);
+    buff.writeByte(map.width);
+    buff.writeByte(map.height);
+
+    for (const auto& row: map.tiles) {
+        for (const auto& cell: row) {
+            buff.writeInt16(cell.id);
+        }
+    }
+
+    return buff.getBuffer();
+}
+std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol) {
+    map_t res;
+    res.width = protocol.readByte();
+    res.height = protocol.readByte();
+    res.tiles.reserve(res.height);
+
+    for (uint8_t y = 0; y < res.height; ++y) {
+        std::vector<TileCell> row;
+        row.reserve(res.width);
+
+        for (uint8_t x = 0; x < res.width; ++x) {
+            const auto id = static_cast<TileId>(protocol.readInt16());
+            row.push_back(TileCell{id});
+        }
+
+        res.tiles.push_back(std::move(row));
+    }
+
+    return std::make_shared<GetMapResponse>(res);
+}
+
+void GetMapResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

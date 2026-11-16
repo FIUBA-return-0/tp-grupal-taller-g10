@@ -1,21 +1,66 @@
 #include "map.h"
-#define DIM 10
+
+#include <algorithm>
+#include <iostream>
+#include <stdexcept>
 #include <utility>
 
-Map::Map() {
-    // cells.resize(10);
-    //
-    // for (auto& row: cells) {
-    //     row.resize(10);
-    // }
+#include "common/utils/buffer_constructor.h"
+// cppcheck-suppress-begin useStlAlgorithm
+
+Map::Map(const map_t& map_reference):
+        width(map_reference.width), height(map_reference.height), m_refence(map_reference) {
+    if (map_reference.tiles.empty()) {
+        return;
+    }
+    for (const auto& row: map_reference.tiles) {
+        std::vector<TileDefinition> aux;
+        aux.reserve(row.size());
+        std::transform(row.begin(), row.end(), std::back_inserter(aux),
+                       [](const auto& cell) { return tiles.at(cell.id); });
+        cells.emplace_back(std::move(aux));
+    }
+}
+bool Map::can_move(const position_t& new_pos) const {
+    const bool is_in_lower_bound = new_pos.x >= 0 && new_pos.y >= 0;
+    const bool is_in_upper_bound = new_pos.x < width && new_pos.y < height;
+
+    if (!is_in_lower_bound || !is_in_upper_bound)
+        return false;
+
+    const bool collides = cells[new_pos.y][new_pos.x].is_collisionable;
+
+    return !collides;
 }
 
-bool Map::can_move(const position_t& new_pos) {
-    return new_pos.x >= 0 && new_pos.y >= 0 && new_pos.x < DIM && new_pos.y < DIM;
+bool Map::can_fertilize(const position_t& pos) const {
+    const bool is_in_lower_bound = pos.x >= 0 && pos.y >= 0;
+    const bool is_in_upper_bound = pos.x < width && pos.y < height;
+
+    if (!is_in_lower_bound || !is_in_upper_bound)
+        return false;
+
+    const bool res = cells[pos.y][pos.x].can_be_fertilized;
+
+    return res;
 }
 
-position_t Map::move_player(Player& player, const int offset_x, const int offset_y) {
-    position_t new_pos = player.position + position_t{offset_x, offset_y};
+bool Map::can_plant(const position_t& pos) const {
+    const bool is_in_lower_bound = pos.x >= 0 && pos.y >= 0;
+    const bool is_in_upper_bound = pos.x < width && pos.y < height;
+
+    if (!is_in_lower_bound || !is_in_upper_bound)
+        return false;
+
+    const bool res = cells[pos.y][pos.x].can_be_planted;
+
+    return res;
+}
+const map_t& Map::getMapInfo() { return m_refence; }
+
+
+position_t Map::move_player(Player& player, const int offset_x, const int offset_y) const {
+    const position_t new_pos = player.position + position_t{offset_x, offset_y};
 
     if (!can_move(new_pos)) {
         return player.position;
@@ -25,3 +70,23 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
     player.position = new_pos;
     return new_pos;
 }
+
+void Map::fertilize(const position_t& pos) {
+    if (!can_fertilize(pos)) {
+        throw std::invalid_argument("can't fertilize here");
+    }
+    cells[pos.y][pos.x].can_be_planted = true;
+    cells[pos.y][pos.x].can_be_fertilized = false;
+}
+
+void Map::plant(const position_t& pos) {
+    if (!can_plant(pos)) {
+        throw std::invalid_argument("can't plant here");
+    }
+    /*TODO: meterlo en la segunda matriz*/
+    cells[pos.y][pos.x].can_be_planted = false;
+}
+
+void Map::harvest(const position_t& pos) { cells[pos.y][pos.x].can_be_planted = true; }
+
+// cppcheck-suppress-end useStlAlgorithm

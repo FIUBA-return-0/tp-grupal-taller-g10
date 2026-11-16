@@ -3,19 +3,26 @@
 GameStateVisitor::GameStateVisitor(GameState& game_state): game_state(game_state) {}
 
 void GameStateVisitor::visit(const PlayerStatusResponse& response) {
-    // TODO agregar lo del inventario/hotbar
     game_state.updateStatus(response.username, response.hp, response.energy);
+    game_state.updateHotbar(response.hotbar, response.selected_slot);
 }
 
 void GameStateVisitor::visit(const MoveResponse& response) {
-    updatePlayerPosition(response.getUsername(), response.posX(), response.posY());
+    game_state.updatePlayer({response.getUsername(), static_cast<uint16_t>(response.posX()),
+                             static_cast<uint16_t>(response.posY())});
 }
 
 void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.updateTime(response.time);
 
     for (const auto& [username, position]: response.players) {
-        updatePlayerPosition(username, position.x, position.y);
+        game_state.updatePlayer(
+                {username, static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)});
+    }
+
+    for (const auto& enemy: response.enemies) {
+        game_state.updateAddEmemy(enemy->type, {static_cast<uint16_t>(enemy->pos.x),
+                                                static_cast<uint16_t>(enemy->pos.y)});
     }
 }
 
@@ -23,19 +30,9 @@ void GameStateVisitor::visit(const StatusResponse&) {
     // TODO como manejar el estado de la op
 }
 
-void GameStateVisitor::visit(const NPCResponse&) {
-    // TODO como almacenar la información del NPC
-}
+void GameStateVisitor::visit(const NPCResponse& res) {
+    // TODO server no tiene positions
+    // game_state.updateNPC(res.getType(), res.getPosition());
 
-void GameStateVisitor::updatePlayerPosition(const std::string& username, int16_t x, int16_t y) {
-    // TODO TEMP reemplazado por camera
-    constexpr int CELL_SIZE = 95;
-
-    const PlayerDTO dto{
-            username,
-            static_cast<uint16_t>((x)*CELL_SIZE + 487),
-            static_cast<uint16_t>((y + 1) * CELL_SIZE),
-    };
-
-    game_state.updatePlayer(dto);
+    game_state.updateNPC(res.getType(), {(rand() % 10), (rand() % 10)});
 }

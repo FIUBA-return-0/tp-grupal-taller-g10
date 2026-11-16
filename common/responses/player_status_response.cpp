@@ -2,8 +2,14 @@
 
 PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint8_t hp,
                                            const uint8_t energy,
-                                           const std::array<item_t, 9>& hotbar, const uint8_t slot):
-        username(username), energy(energy), hp(hp), hotbar(hotbar), selected_slot(slot) {}
+                                           const std::array<item_t, 9>& hotbar, const uint8_t slot,
+                                           uint16_t current_gold):
+        username(username),
+        energy(energy),
+        hp(hp),
+        hotbar(hotbar),
+        selected_slot(slot),
+        current_gold(current_gold) {}
 
 std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protocol& protocol) {
     auto username = protocol.readString();
@@ -11,19 +17,25 @@ std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protoco
     const uint8_t energy = protocol.readByte();
     std::array<item_t, 9> hotbar{};
 
-    // hotbar type-quality-quantity
+    // hotbar type-category-quality-quantity
     for (auto& i: hotbar) {
         item_t curr_item{};
         curr_item.type = static_cast<ItemType>(protocol.readByte());
+        curr_item.category = static_cast<ItemCategory>(protocol.readByte());
         curr_item.quality = static_cast<ItemQuality>(protocol.readByte());
-        curr_item.quantity = protocol.readByte();
+
+        const uint8_t quantity = protocol.readByte();
+        curr_item.quantity = quantity == 0 ? std::nullopt : std::optional<uint8_t>{quantity};
+
         i = curr_item;
     }
 
     uint8_t selected_slot = protocol.readByte();
 
+    uint16_t gold = protocol.readInt16();
+
     return std::make_shared<PlayerStatusResponse>(std::move(username), hp, energy, hotbar,
-                                                  selected_slot);
+                                                  selected_slot, gold);
 }
 
 std::vector<char> PlayerStatusResponse::parse() {
@@ -38,11 +50,13 @@ std::vector<char> PlayerStatusResponse::parse() {
 
     for (const auto& item: hotbar) {
         buff.writeByte(static_cast<uint8_t>(item.type));
+        buff.writeByte(static_cast<uint8_t>(item.category));
         buff.writeByte(static_cast<uint8_t>(item.quality));
-        buff.writeByte(item.quantity);
+        buff.writeByte(item.quantity.value_or(0));  // slot vacío -> 0
     }
 
     buff.writeByte(selected_slot);
+    buff.writeInt16(current_gold);
     return buff.getBuffer();
 }
 

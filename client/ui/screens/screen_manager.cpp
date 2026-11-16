@@ -10,6 +10,10 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
             return std::make_unique<LoadingScreen>(ctx);
         case ScreenId::MAIN_MENU:
             return std::make_unique<MainMenu>(ctx);
+        case ScreenId::CREATE_CUSTOMIZATION_SCREEN:
+            return std::make_unique<CustomizationScreen>(ctx, true);
+        case ScreenId::JOIN_CUSTOMIZATION_SCREEN:
+            return std::make_unique<CustomizationScreen>(ctx, false);
         case ScreenId::GAME_SCREEN:
             return std::make_unique<GameScreen>(ctx);
     }
@@ -19,6 +23,8 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
 void ScreenManager::requestTransition(ScreenId target_screen) {
     this->pending_transition = target_screen;
 }
+
+bool ScreenManager::hasPendingTransition() const { return pending_transition.has_value(); }
 
 void ScreenManager::update() {
     if (!pending_transition)

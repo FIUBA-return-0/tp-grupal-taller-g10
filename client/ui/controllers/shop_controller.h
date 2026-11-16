@@ -1,0 +1,60 @@
+#ifndef SHOP_CONTROLLER_H
+#define SHOP_CONTROLLER_H
+
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "../../../common/parseable.h"
+#include "../../../common/responses/get_catalog_response.h"
+#include "../../../common/responses/npc_interact_response.h"
+#include "../../../common/responses/status_response.h"
+#include "../../../common/types_temp.h"
+#include "../../render/item_map.h"
+#include "../../render/npcs_map.h"
+#include "../hud/shop_item_data.h"
+#include "../hud/shop_view.h"
+
+class ShopController {
+private:
+    ShopView& view;
+    const ItemMap& item_map;
+    NPCsMap npc_map;
+    const std::string& username;
+
+    std::function<bool(std::shared_ptr<IParseable>)> send_request;
+    std::function<void()> on_open;
+    std::function<void()> on_close;
+
+    std::optional<NPCType> requested_npc;
+    std::optional<NPCType> active_npc;
+
+    std::vector<ShopItemData> prepareCatalog(
+            const std::unordered_map<ItemType, item_t>& catalog) const;
+
+    bool sendRequest(std::shared_ptr<IParseable> request);
+
+    void open(NPCType npc);
+
+public:
+    ShopController(ShopView& view, const ItemMap& item_map, const std::string& username,
+                   std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                   std::function<void()> on_open, std::function<void()> on_close);
+
+    void requestInteraction(NPCType npc);
+
+    void handleInteraction(const NPCInteractResponse& response);
+
+    void handleCatalog(const GetCatalogResponse& response);
+
+    void handleStatus(const StatusResponse& response);
+
+    void buy(ItemType item);
+
+    void close();
+};
+
+#endif

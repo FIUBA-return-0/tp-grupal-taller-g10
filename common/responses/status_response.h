@@ -2,6 +2,7 @@
 #define STATUS_RESPONSE_H
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "client/network/response_visitor.h"
@@ -16,13 +17,18 @@ class StatusResponse: public IResponse, public IParseable {
 private:
     Opcode op;
     uint8_t status;
+    std::string message;
 
 public:
-    explicit StatusResponse(Opcode op, uint8_t status);
+    StatusResponse(Opcode op, uint8_t status, const std::string& message);
 
     std::vector<char> parse() override;
 
     uint8_t getStatus() const;
+
+    Opcode getOpcode() const;
+
+    const std::string& getMessage() const;
 
     static std::shared_ptr<StatusResponse> fromProtocol(Protocol& protocol, Opcode op);
 

@@ -9,45 +9,74 @@
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
 #include "common/configuration_structs.h"
-#include "common/parseable.h"
 #include "common/queues_types.h"
+#include "common/requests/buy_item_request.h"
+#include "common/requests/fertilize_earth_request.h"
+#include "common/requests/get_catalog_request.h"
+#include "common/requests/harvest_crop_request.h"
 #include "common/requests/move_request.h"
+#include "common/requests/npc_interact_request.h"
+#include "common/requests/plant_seed_request.h"
+#include "common/requests/quit_party_request.h"
 #include "common/requests/request.h"
+#include "common/requests/select_slot_request.h"
 #include "common/requests/send_message_request.h"
+#include "common/types_temp.h"
+#include "entities/npc.h"
+#include "farm/crop.h"
 
+#include "chatlog.h"
 #include "game_state.h"
 #include "map.h"
-#include "party_parser.h"
-#include "time_of_day.h"
 
 class PartyVisitor;
 
-using PlayerPair = std::pair<std::shared_ptr<SenderQueue>, Player>;
 
 class Party: public Thread {
 private:
     std::unique_ptr<PartyVisitor> party_visitor;
-    std::unordered_map<std::string, PlayerPair> senders;
+    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
     std::shared_ptr<RecvQueue> recv_queue;
-    bool is_collective(uint8_t opcode);
+    // bool is_collective(uint8_t opcode);
     GameConfig configuration;
     GameState game_state;
+    std::unordered_map<NPCType, NonPlayableCharacter> npcs;
 
+    Chatlog chat_history;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
     int64_t now();
+    std::mutex mtx;
+    bool closed = false;
+
+    std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
+    void endDayIfAllSleeping();
+    void broadcastDayChanges(const DayChanges& changes);
+
+    void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
 
 public:
-    Party(std::shared_ptr<RecvQueue> recv_queue, PlayerPair starter_player,
+    Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
           const std::string& player_name);
 
     std::shared_ptr<RecvQueue> connect(const std::string& username,
                                        const std::shared_ptr<SenderQueue>& user_queue);
 
     void move(const MoveRequest& move_req);
-
+    void selectSlot(const SelectSlotRequest& request);
+    void quitParty(const QuitPartyRequest& request);
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
-
+    void getMap(const GetMapRequest& request);
     void sendMessage(const SendMessageRequest& message);
+    void getChatHistory(const std::string& username) const;
+    void fertilizeEarth(const FertilizeEarthRequest& request);
+    void interactWithNPC(const NPCInteractRequest& request);
+    void getNPCCatalog(const GetCatalogRequest& request);
+    void buyItem(const BuyItemRequest& request);
+    void plantSeed(const PlantSeedRequest& request);
+    void waterPlant(const WaterPlantRequest& request);
+    void harvestCrop(const HarvestCropRequest& request);
+    void goToSleep(const std::string& username);
+
 
     ~Party() override;
     void run() override;
@@ -57,6 +86,16 @@ public:
 
     Party(Party&& other) = delete;
     Party& operator=(Party&& other) = delete;
+
+
+    template <typename Response>
+    void broadcast(const std::shared_ptr<Response>& res) {
+        for (auto& [username, sender_queue]: senders) {
+            try {
+                sender_queue->push(res);
+            } catch (const ClosedQueue&) {}
+        }
+    }
 };
 
 #endif

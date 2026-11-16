@@ -1,13 +1,12 @@
 #include "receive_message_response.h"
 
 #include "../opcodes.h"
+#include "client/network/response_visitor.h"
 #include "common/utils/buffer_constructor.h"
 
 ReceiveMessageResponse::ReceiveMessageResponse(const std::string& sender,
                                                const std::string& content):
-        sender(sender), content(content) {
-    opcode = static_cast<uint8_t>(Opcode::RECEIVE_MESSAGE);
-}
+        sender(sender), content(content) {}
 
 std::shared_ptr<ReceiveMessageResponse> ReceiveMessageResponse::fromProtocol(Protocol& proto) {
     auto sender = proto.readString();
@@ -24,3 +23,5 @@ std::vector<char> ReceiveMessageResponse::parse() {
     buff.writeString(content);
     return buff.getBuffer();
 }
+
+void ReceiveMessageResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

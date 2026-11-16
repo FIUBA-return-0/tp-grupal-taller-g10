@@ -1,0 +1,14 @@
+#include <vector>
+
+#include "../../common/types_temp.h"
+
+struct CropGrowth {
+    position_t pos;
+    ItemType seed;
+    uint8_t stage;
+};
+
+struct DayChanges {
+    std::vector<position_t> dried;  // tiles a "secar"
+    std::vector<CropGrowth> grown;  // cultivos con textura nueva
+};

@@ -27,3 +27,6 @@ bool KeyBinder::handleEvent(const SDL_Event& event) {
     }
     return false;
 }
+
+void KeyBinder::getFocus() {}
+void KeyBinder::looseFocus() {}
