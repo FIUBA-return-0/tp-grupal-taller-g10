@@ -130,7 +130,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
 
         // animales view
         {TextureID::COW_VIEW, "assets/animals/cow.png", 32, 32, 4},
-        {TextureID::CHICKEN_VIEW, "assets/animals/chicken.png", 16, 16, 4},
+        {TextureID::CHICKEN_VIEW, "assets/animals/chicken.png", 32, 32, 4},
 
         // muebles
         {TextureID::CHEST, "assets/items/furniture/chest.png"},
