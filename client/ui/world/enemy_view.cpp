@@ -1,8 +1,13 @@
 #include "enemy_view.h"
 
+#include <cmath>
+
 namespace {
 constexpr float C_TO_T_SPEED = 15;
 constexpr float ANIM_FRAME_T = 0.1f;
+// Mismo orden que Facing: arriba, izquierda, derecha, abajo.
+constexpr TextureID FACING_TEXTURES[] = {TextureID::PLAYER_UP, TextureID::PLAYER_LEFT,
+                                         TextureID::PLAYER_RIGHT, TextureID::PLAYER_DOWN};
 }  // namespace
 
 EnemyView::EnemyView(TextureManager& textures, WorldAssetPosition pos, int width, int height):
@@ -19,11 +24,11 @@ void EnemyView::setScreenPosition(const Camera& camera) {
 void EnemyView::setTarget(WorldAssetPosition n_pos) { this->target_pos = n_pos; }
 
 void EnemyView::updateFacing(float dx, float dy) {
-    TextureID new_facing;
+    Facing new_facing;
     if (std::abs(dx) >= std::abs(dy))
-        new_facing = dx > 0 ? TextureID::PLAYER_RIGHT : TextureID::PLAYER_LEFT;
+        new_facing = dx > 0 ? Facing::RIGHT : Facing::LEFT;
     else
-        new_facing = dy > 0 ? TextureID::PLAYER_DOWN : TextureID::PLAYER_UP;
+        new_facing = dy > 0 ? Facing::DOWN : Facing::UP;
 
     if (new_facing != facing) {
         facing = new_facing;
@@ -35,7 +40,8 @@ void EnemyView::updateFacing(float dx, float dy) {
 void EnemyView::updateAnimation(float delta_time) {
     animation_timer += delta_time;
 
-    const int frames = texture_manager.get(facing).getFrameCount();
+    const int frames =
+            texture_manager.get(FACING_TEXTURES[static_cast<int>(facing)]).getFrameCount();
     while (animation_timer >= ANIM_FRAME_T) {
         animation_timer -= ANIM_FRAME_T;
         current_frame = (current_frame + 1) % frames;
@@ -65,7 +71,7 @@ void EnemyView::update(float delta_time) {
 }
 
 void EnemyView::draw(SDL2pp::Renderer& renderer) {
-    Sprite& sprite = texture_manager.get(this->facing);
+    Sprite& sprite = texture_manager.get(FACING_TEXTURES[static_cast<int>(facing)]);
     SDL2pp::Texture& tex = sprite.getTexture();
 
     SDL2pp::Rect src(current_frame * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
