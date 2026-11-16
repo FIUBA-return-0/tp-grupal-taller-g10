@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "../../core/positions.h"
-#include "../../render/facing.h"
+#include "../../render/animation.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
