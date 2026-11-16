@@ -1,11 +1,17 @@
 #include "catalog.h"
 
-#include <stdexcept>
-#include <utility>
-
 #include "catalog_definitions.h"
 
 namespace editor {
+Catalog::Catalog() {
+    for (const auto& tile: CatalogDefinitions::tiles) {
+        tiles.emplace(tile.id, tile);
+    }
+    for (const auto& object: CatalogDefinitions::objects) {
+        objects.emplace(object.id, object);
+    }
+}
+
 const TileType& Catalog::getTile(const TileId& id) const { return tiles.at(id); }
 
 const ObjectDefinition& Catalog::getObject(const ObjectDefinitionId& id) const {

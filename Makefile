@@ -1,5 +1,7 @@
 .PHONY: all test clean editor client common server build
 
+QT_PREFIX ?= $(HOME)/Qt/6.12.0/macos
+
 compile-debug:
 	mkdir -p build/
 	cmake -S . -B ./build -DCMAKE_BUILD_TYPE=Debug $(EXTRA_GENERATE)
@@ -7,6 +9,10 @@ compile-debug:
 
 run-tests: compile-debug
 	./build/taller_tests
+
+editor:
+	cmake -S editor -B build/editor -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="$(QT_PREFIX)"
+	cmake --build build/editor --target taller_editor --parallel
 
 all: clean run-tests
 

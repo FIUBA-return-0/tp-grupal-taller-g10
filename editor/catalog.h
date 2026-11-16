@@ -12,7 +12,7 @@ class Catalog {
     std::unordered_map<ObjectDefinitionId, ObjectDefinition> objects;
 
 public:
-    Catalog() = default;
+    Catalog();
 
     const TileType& getTile(const TileId& id) const;
     const ObjectDefinition& getObject(const ObjectDefinitionId& id) const;

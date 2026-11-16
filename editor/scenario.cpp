@@ -4,8 +4,8 @@
 
 using namespace editor;  // NOLINT(build/namespaces)
 
-Scenario::Scenario(int width, int height, const TileId& initial_terrain):
-        width(width), height(height) {
+Scenario::Scenario(int width, int height, const Catalog& catalog, const TileId& initial_terrain):
+        width(width), height(height), catalog(catalog) {
     if (width < 16 || width > 255 || height < 16 || height > 255) {
         throw std::invalid_argument("Invalid dimmensions");
     }
@@ -25,6 +25,7 @@ const TileId& Scenario::getTerrain(int x, int y) const {
 
     return terrain[idx];
 }
+const std::vector<PlacedObject>& Scenario::getObjects() const { return objects; }
 
 bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     if (!is_cell_valid(x, y)) {
@@ -36,6 +37,49 @@ bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     }
     terrain[idx] = new_terrain;
     return true;
+}
+bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& new_object) {
+    if (!catalog.hasObject(new_object)) {
+        throw std::invalid_argument("Unknown object: " + new_object);
+    }
+    const auto& definition = catalog.getObject(new_object);
+    if (!is_cell_valid(x, y) || definition.width > width - x || definition.height > height - y) {
+        return false;
+    }
+    // cppcheck-suppress useStlAlgorithm
+    for (const auto& object: objects) {
+        const auto& placed_definition = catalog.getObject(object.definition_id);
+        bool overlaps_x = x < object.x + placed_definition.width && object.x < x + definition.width;
+        bool overlaps_y =
+                y < object.y + placed_definition.height && object.y < y + definition.height;
+
+        if (overlaps_x && overlaps_y) {
+            return false;
+        }
+    }
+
+    objects.push_back(PlacedObject{"", new_object, x, y});
+    return true;
+}
+
+bool Scenario::removeObject(const int x, const int y) {
+    if (!is_cell_valid(x, y))
+        throw std::out_of_range("Coordinates not valid");
+
+    for (auto it = objects.begin(); it != objects.end(); ++it) {
+        const auto& definition = catalog.getObject(it->definition_id);
+
+        // que tan lejos estoy del borde
+        const bool inside_x = x >= it->x && x - it->x < definition.width;
+        const bool inside_y = y >= it->y && y - it->y < definition.height;
+
+        if (inside_x && inside_y) {
+            objects.erase(it);
+            return true;
+        }
+    }
+
+    return false;
 }
 
 bool Scenario::is_cell_valid(int x, int y) const {

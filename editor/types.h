@@ -3,6 +3,7 @@
 #include <string>
 
 namespace editor {
+enum class EditorTool { NONE, TILE_BRUSH, OBJECT_BRUSH, ERASER };
 
 using TileId = std::string;
 
