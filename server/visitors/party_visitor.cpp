@@ -5,6 +5,7 @@
 #include "../party.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/move_request.h"
@@ -21,7 +22,7 @@ void PartyVisitor::visit(const CreateRequest& request) {
 }
 
 void PartyVisitor::visit(const JoinRequest& request) {
-    throw std::runtime_error("cannto fullfill request for " + request.getPartyName());
+    throw std::runtime_error("cannto fullfill request for " + request.username);
 }
 
 void PartyVisitor::visit(const SelectSlotRequest& request) { party.selectSlot(request); }
@@ -44,3 +45,7 @@ void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(requ
 void PartyVisitor::visit(const SellItemRequest& request) { party.sellItem(request); }
 
 void PartyVisitor::visit(const UseRequest& request) { party.useItem(request); }
+
+void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
+    throw std::runtime_error("cannto fullfill request for " + request.getUsername());
+}

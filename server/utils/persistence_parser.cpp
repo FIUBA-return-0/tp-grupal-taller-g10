@@ -21,11 +21,11 @@ toml::table PersistenceParser::loadTable(const std::string& path) {
 
 std::unordered_map<std::string, std::string> PersistenceParser::parseExistingParties() const {
     std::unordered_map<std::string, std::string> result;
-    const auto* parties = tbl["parties"].as_table();
-    if (!parties) {
+    const auto* all = tbl["parties"].as_table();
+    if (!all) {
         return result;
     }
-    for (const auto& [code, node]: *parties) {
+    for (const auto& [code, node]: *all) {
         const auto* party = node.as_table();
         if (!party) {
             continue;
@@ -67,8 +67,8 @@ void PersistenceParser::registerParty(const std::string& code, const std::string
     save();
 }
 
-void PersistenceParser::registerPlayer(const std::string& player_name, const std::string& code,
-                                       const CharacterAppearance& character_appearance) {
+void PersistenceParser::registerPlayer(const std::string& username, const std::string& code,
+                                       const CharacterAppearance& appearance) {
     auto* party = tbl["parties"][code].as_table();
     if (!party) {
         throw std::invalid_argument("party not registered: " + code);
@@ -77,13 +77,13 @@ void PersistenceParser::registerPlayer(const std::string& player_name, const std
         party->insert_or_assign("players", toml::table{});
     }
     auto* joined = (*party)["players"].as_table();
-    if (joined->contains(player_name)) {
+    if (joined->contains(username)) {
         return;
     }
-    joined->insert_or_assign(player_name, toml::table{{"shirt", int(character_appearance.shirt)},
-                                                      {"pants", int(character_appearance.pants)},
-                                                      {"extra", int(character_appearance.extra)},
-                                                      {"hair", int(character_appearance.hair)}});
+    joined->insert_or_assign(username, toml::table{{"shirt", int(appearance.shirt)},
+                                                   {"pants", int(appearance.pants)},
+                                                   {"extra", int(appearance.extra)},
+                                                   {"hair", int(appearance.hair)}});
     save();
 }
 

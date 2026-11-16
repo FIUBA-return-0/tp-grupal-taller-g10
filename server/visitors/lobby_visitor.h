@@ -2,6 +2,7 @@
 #define LOBBY_VISITOR_H
 
 #include <memory>
+#include <string>
 
 #include "common/queues_types.h"
 #include "common/requests/join_request.h"
@@ -15,10 +16,14 @@ private:
     GameMonitor& game_monitor;
     std::shared_ptr<SenderQueue> sender_queue;
     std::shared_ptr<RecvQueue> party_queue;
+    std::string pending_username;  // quien consultó un join y todavía no se unió
+    std::string pending_code;
+    std::string username;
 
 public:
     LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue);
     std::shared_ptr<RecvQueue> getParty();
+    const std::string& getUsername() const { return username; }
     void visit(const CreateRequest& request) override;
     void visit(const JoinRequest& request) override;
     void visit(const MoveRequest& request) override;
@@ -32,6 +37,7 @@ public:
     void visit(const QuitPartyRequest& request) override;
     void visit(const SellItemRequest& request) override;
     void visit(const UseRequest& request) override;
+    void visit(const CustomizeCharacterRequest& request) override;
 };
 
 #endif

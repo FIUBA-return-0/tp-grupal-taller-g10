@@ -4,8 +4,9 @@
 #include <optional>
 #include <string>
 
+#include "utils/toml_parser.h"
+
 #include "persistence_structs.h"
-#include "toml_parser.h"
 
 class PartyStore: public TOMLParser {
 public:

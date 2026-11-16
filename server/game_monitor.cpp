@@ -10,6 +10,8 @@
 #include "common/responses/status_response.h"
 #include "utils/persistence_parser.h"
 
+#include "party_store.h"
+
 GameMonitor::GameMonitor(): persistence(), existing_codes(persistence.parseExistingParties()) {
     for (const auto& code: existing_codes | std::views::keys) {
         parties.try_emplace(code, nullptr);
@@ -18,8 +20,7 @@ GameMonitor::GameMonitor(): persistence(), existing_codes(persistence.parseExist
 
 std::shared_ptr<RecvQueue> GameMonitor::create_party(
         const std::string& username, const std::string& party_name,
-        const std::shared_ptr<SenderQueue>& player_queue,
-        const CharacterAppearance& character_appearance) {
+        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
     auto recv_queue = std::make_shared<RecvQueue>();
 
     std::lock_guard<std::mutex> guard(lock);
@@ -35,13 +36,13 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     }
 
     player_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 0, "Succesfully created!"));
-    player_queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
-                                                       character_appearance));
+    player_queue->push(
+            std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER, appearance));
 
-    auto new_party = std::make_shared<Party>(recv_queue, player_queue, username);
+    auto new_party = std::make_shared<Party>(recv_queue, player_queue, username, new_code);
 
     persistence.registerParty(new_code, party_name);
-    persistence.registerPlayer(username, new_code, character_appearance);
+    persistence.registerPlayer(username, new_code, appearance);
 
     parties.try_emplace(new_code, new_party);
     existing_codes.try_emplace(new_code, party_name);
@@ -50,23 +51,54 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     return recv_queue;
 }
 
-std::shared_ptr<RecvQueue> GameMonitor::join_player(
-        const std::string& username, const std::string& code,
-        const std::shared_ptr<SenderQueue>& player_queue,
-        const CharacterAppearance& character_appearance) {
+JoinStatus GameMonitor::join(const std::string& username, const std::string& code,
+                             const std::shared_ptr<SenderQueue>& player_queue,
+                             std::shared_ptr<RecvQueue>& recv_queue) {
     std::lock_guard<std::mutex> guard(lock);
 
-    const auto code_it = existing_codes.find(code);
-    if (code_it == existing_codes.end()) {
-        throw std::invalid_argument("party not found");
+    if (!existing_codes.contains(code)) {
+        player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "party not found"));
+        return JoinStatus::NOT_FOUND;
     }
 
+    const auto players = persistence.parsePlayers(code);
+    const auto player = players.find(username);
+    if (player == players.end()) {
+        player_queue->push(
+                std::make_shared<StatusResponse>(Opcode::JOIN, 2, "customize character"));
+        return JoinStatus::NOT_JOINED;
+    }
+
+    player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 1, "joined"));
+    recv_queue = enter_party(username, code, player_queue, player->second);
+    return JoinStatus::ALREADY_JOINED;
+}
+
+std::shared_ptr<RecvQueue> GameMonitor::customize_player(
+        const std::string& username, const std::string& code,
+        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
+    std::lock_guard<std::mutex> guard(lock);
+
+    if (!existing_codes.contains(code)) {
+        throw std::invalid_argument("party not found");
+    }
+    if (persistence.parsePlayers(code).contains(username)) {
+        throw std::invalid_argument("you already joined this party");
+    }
+
+    persistence.registerPlayer(username, code, appearance);
+    player_queue->push(std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, 0,
+                                                        "Succesfully joined!"));
+    return enter_party(username, code, player_queue, appearance);
+}
+
+std::shared_ptr<RecvQueue> GameMonitor::enter_party(
+        const std::string& username, const std::string& code,
+        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
+    player_queue->push(std::make_shared<PartyResponse>(username, existing_codes.at(code),
+                                                       Opcode::NEW_PLAYER, appearance));
+
     auto& party = parties.at(code);
-
-    player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "Succesfully joined!"));
-    player_queue->push(std::make_shared<PartyResponse>(username, code_it->second,
-                                                       Opcode::NEW_PLAYER, character_appearance));
-
     std::shared_ptr<RecvQueue> recv_queue;
 
     if (party) {
@@ -79,11 +111,10 @@ std::shared_ptr<RecvQueue> GameMonitor::join_player(
 
     if (!party) {
         recv_queue = std::make_shared<RecvQueue>();
-        party = std::make_shared<Party>(recv_queue, player_queue, username);
+        party = std::make_shared<Party>(recv_queue, player_queue, username, code,
+                                        PartyStore(code).load());
         party->start();
     }
-
-    persistence.registerPlayer(username, code, character_appearance);
 
     return recv_queue;
 }

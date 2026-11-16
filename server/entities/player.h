@@ -10,8 +10,7 @@
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
-
-#include "persistence_structs.h"
+#include "../persistence_structs.h"
 
 class PlayerStatusResponse;
 class Harvest;

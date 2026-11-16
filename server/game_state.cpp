@@ -157,7 +157,8 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 }
 
 void GameState::addPlayer(const std::string& username) {
-    auto [it, inserted] = players.try_emplace(username, Player(username, config.player_config));
+    auto [it, inserted] = players.try_emplace(
+            username, Player(username, config.player_config, time.getCurrentTime().day));
     (void)inserted;
     public_player_info[username] = it->second.position;
 }

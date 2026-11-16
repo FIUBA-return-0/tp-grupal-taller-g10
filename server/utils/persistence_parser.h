@@ -6,7 +6,7 @@
 
 #include <toml++/toml.hpp>
 
-#include "../../common/character_appearance.h"
+#include "common/character_appearance.h"
 
 class PersistenceParser {
 public:
@@ -19,8 +19,8 @@ public:
 
     void registerParty(const std::string& code, const std::string& party_name);
 
-    void registerPlayer(const std::string& player_name, const std::string& code,
-                        const CharacterAppearance& character_appearance);
+    void registerPlayer(const std::string& username, const std::string& code,
+                        const CharacterAppearance& appearance);
 
 private:
     static toml::table loadTable(const std::string& path);
