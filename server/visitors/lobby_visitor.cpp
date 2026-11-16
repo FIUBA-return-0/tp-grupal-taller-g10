@@ -9,6 +9,7 @@
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
@@ -17,8 +18,6 @@
 #include "common/requests/open_chat_request.h"
 #include "common/requests/sell_item_request.h"
 #include "common/responses/status_response.h"
-
-#include "customize_character_request.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}

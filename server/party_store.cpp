@@ -1,9 +1,9 @@
 #include "party_store.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <utility>
-
 PartyStore::PartyStore(const std::string& code, const std::string& dir):
         TOMLParser(preparePath(code, dir)) {}
 

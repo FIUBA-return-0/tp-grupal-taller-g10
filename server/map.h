@@ -9,7 +9,6 @@
 
 class Map {
 private:
-    // std::vector<std::vector<std::unique_ptr<Player>>> cells;
     std::vector<char> parsed;
     int width;
     int height;
@@ -33,6 +32,9 @@ public:
     void water(const position_t& pos);
     void dry(const position_t& pos);
     void dropItem(const position_t pos, const dropped_item_t& drop);
+
+    std::vector<position_t> fertilizedTiles() const;
+    void restoreFertilized(const std::vector<position_t>& tiles);
 };
 
 #endif

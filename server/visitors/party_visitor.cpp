@@ -15,6 +15,7 @@
 #include "common/requests/sell_item_request.h"
 #include "common/requests/use_request.h"
 
+
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
 
 void PartyVisitor::visit(const CreateRequest& request) {
