@@ -209,6 +209,13 @@ void Party::getMap(const GetMapRequest& request) {
     }
     const auto res = std::make_shared<GetMapResponse>(game_state.getMapInfo(request.map_requested));
     sendToPlayer(res, q->second);
+
+    if (request.map_requested == ScenarioType::FARM) {
+        for (const auto& crop: game_state.getCropsInfo()) {
+            sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
+                         q->second);
+        }
+    }
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {
@@ -333,9 +340,7 @@ void Party::endDayIfAllSleeping() {
     if (!game_state.allPlayersSleeping()) {
         return;
     }
-    // acá se va a mandar una response para pasar de día a los dormilones
-    // y los desmayados ya dam el ok por defecto
-    // TODO camas
+    // TODO camas y respuesta de cambio de día.
     const DayChanges changes = game_state.updateDay();
     broadcastDayChanges(changes);
     saveState();

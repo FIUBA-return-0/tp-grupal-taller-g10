@@ -1,6 +1,7 @@
 #include "farm.h"
 
 #include <algorithm>
+#include <ranges>
 #include <stdexcept>
 #include <utility>
 
@@ -181,17 +182,13 @@ std::shared_ptr<Animal> Farm::getAnimal(const position_t& pos) const {
 
 item_t Farm::getMilk(const position_t& position) const {
     auto cow = std::dynamic_pointer_cast<Cow>(getAnimal(position));
-
     if (!cow) {
         throw std::invalid_argument("There is no cow at this position");
     }
-
     const auto milk = cow->availableMilk();
-
     if (!milk) {
         throw std::invalid_argument("Cow has no milk available");
     }
-
     return *milk;
 }
 
@@ -203,19 +200,15 @@ void Farm::collectMilk(const position_t& position) {
 std::vector<animal_t> Farm::getAnimalsInfo() const {
     std::vector<animal_t> result;
     result.reserve(animals.size());
-
     for (const auto& [pos, animal]: animals) {
         const AnimalType type =
                 animal->getType() == ItemType::COW ? AnimalType::cow : AnimalType::chicken;
-
         result.push_back({type, pos});
     }
-
     return result;
 }
 
 bool Farm::hasCrop(const position_t& pos) const { return crops.contains(pos); }
-
 bool Farm::hasAnimal(const position_t& pos) const { return animals.contains(pos); }
 
 bool Farm::hasMilkableCow(const position_t& pos) const {
@@ -247,7 +240,14 @@ std::vector<AnimalData> Farm::animalsData() const {
 }
 
 void Farm::restoreCrop(const position_t& pos, Crop crop, Map& farm_map) {
-    farm_map.fertilize(pos);
+    if (crops.contains(pos) || animals.contains(pos)) {
+        throw std::runtime_error("Crop position already occupied");
+    }
+
+    if (!farm_map.can_plant(pos)) {
+        farm_map.fertilize(pos);
+    }
+
     farm_map.plant(pos);
     crops.emplace(pos, std::move(crop));
 }
@@ -255,7 +255,27 @@ void Farm::restoreCrop(const position_t& pos, Crop crop, Map& farm_map) {
 void Farm::restoreAnimal(const AnimalData& data) {
     auto animal = createAnimal(data.type);
     animal->restoreState(data.days_since_produced, data.product_ready);
-    animals.emplace(data.pos, std::move(animal));
+    const auto [it, inserted] = animals.emplace(data.pos, std::move(animal));
+    (void)it;
+    if (!inserted) {
+        throw std::runtime_error("Animal position already occupied");
+    }
     std::erase(free_animal_positions, data.pos);
     ++animalCount(data.type);
+}
+
+std::vector<CropGrowth> Farm::getCropsInfo() const {
+    std::vector<CropGrowth> result;
+    result.reserve(crops.size());
+    for (const auto& [pos, crop]: crops) {
+        const auto& attrs = crop.getAttributes();
+        uint8_t stage = 0;
+        if (crop.isReady()) {
+            stage = 2;
+        } else if (attrs.days_planted >= attrs.days_to_harvest / 2) {
+            stage = 1;
+        }
+        result.push_back({pos, attrs.type, stage});
+    }
+    return result;
 }

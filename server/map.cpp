@@ -138,8 +138,13 @@ std::vector<position_t> Map::fertilizedTiles() const {
     return result;
 }
 
-void Map::restoreFertilized(const std::vector<position_t>& tiles) {
-    for (const auto& pos: tiles) {
-        fertilize(pos);
+void Map::restoreFertilized(const std::vector<position_t>& positions) {
+    for (const auto& pos: positions) {
+        if (can_fertilize(pos)) {
+            fertilize(pos);
+        } else if (!can_plant(pos)) {
+            throw std::runtime_error("Cannot restore fertilized tile at (" + std::to_string(pos.x) +
+                                     ", " + std::to_string(pos.y) + ")");
+        }
     }
 }

@@ -50,6 +50,7 @@ public:
     std::vector<AnimalData> animalsData() const;
     void restoreCrop(const position_t& pos, Crop crop, Map& farm_map);
     void restoreAnimal(const AnimalData& data);
+    std::vector<CropGrowth> getCropsInfo() const;
 };
 
 #endif

@@ -67,9 +67,6 @@ void GameState::setMap(const std::vector<scenario>& maps) {
 DayChanges GameState::update() {
     updateDungeon();
     if (time.updateTick()) {
-        for (auto& player: players | std::views::values) {
-            player.recoverForNewDay();
-        }
         return updateCrops();
     }
     if (allPlayersSleeping()) {
@@ -80,16 +77,21 @@ DayChanges GameState::update() {
 
 DayChanges GameState::updateDay() {
     time.nextDay();
-    for (auto& player: players | std::views::values) {
-        player.recoverForNewDay();
-    }
     return updateCrops();
 }
 
 DayChanges GameState::updateCrops() {
     ++current_day;
-    DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
 
+    for (auto& player: players | std::views::values) {
+        player.recoverForNewDay();
+    }
+    for (auto& [username, saved]: saved_players) {
+        saved.hp = config.player_config.default_hp;
+        saved.energy = config.player_config.default_energy;
+    }
+
+    DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
     changes.new_day = true;
     return changes;
 }
@@ -331,9 +333,7 @@ void GameState::restoreState(const PartyData& data) {
 
     Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
 
-    for (const auto& pos: data.fertilized) {
-        farm.fertilize(pos, farm_map);
-    }
+    farm_map.restoreFertilized(data.fertilized);
 
     for (const auto& crop_data: data.crops) {
         Crop crop(crop_data.seed, config.crops, config.quality_multipliers);
@@ -348,3 +348,5 @@ void GameState::restoreState(const PartyData& data) {
         farm.restoreAnimal(animal_data);
     }
 }
+
+std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }

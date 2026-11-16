@@ -62,10 +62,10 @@ private:
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
 
 public:
-    Party::Party(std::shared_ptr<RecvQueue> recv_queue,
-                 std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
-                 const std::string& party_code, const std::string& party_name,
-                 const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
+          const std::string& player_name, const std::string& party_code,
+          const std::string& party_name,
+          const std::unordered_map<std::string, CharacterAppearance>& appearances);
 
     std::shared_ptr<RecvQueue> connect(
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,

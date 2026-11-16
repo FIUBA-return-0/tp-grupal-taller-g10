@@ -1,5 +1,7 @@
 #include "chicken.h"
 
+#include <cstdint>
+
 Chicken::Chicken(const AnimalConfig& attributes): Animal(attributes), stacked_items(0) {}
 
 std::optional<item_t> Chicken::onClick() {
@@ -13,4 +15,8 @@ std::optional<item_t> Chicken::onClick() {
     return std::nullopt;
 }
 
-void Chicken::update() { days_since_produced++; }
+void Chicken::update() {
+    if (days_since_produced < UINT8_MAX) {
+        ++days_since_produced;
+    }
+}

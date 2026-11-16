@@ -36,11 +36,11 @@ private:
     void updateDungeon();
     IdGenerator global_ids;
     std::unordered_map<std::string, PlayerData> saved_players;
-
     uint16_t current_day = 1;
 
 
 public:
+    std::vector<CropGrowth> getCropsInfo() const;
     std::vector<Map> map;
     void dropItem(ScenarioType scenario, const position_t& pos, const item_t& item);
     GameState(uint8_t game_speed, const GameConfig& config);

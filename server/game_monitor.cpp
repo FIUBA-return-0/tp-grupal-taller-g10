@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <memory>
 #include <ranges>
+#include <stdexcept>
+#include <string>
 
 #include "common/opcodes.h"
 #include "common/queues_types.h"
@@ -22,7 +24,6 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
         const std::string& username, const std::string& party_name,
         const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
     auto recv_queue = std::make_shared<RecvQueue>();
-
     std::lock_guard<std::mutex> guard(lock);
 
     std::string new_code;
@@ -30,7 +31,6 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
          new_code.empty() || existing_codes.contains(new_code); ++n) {
         new_code = "P" + std::to_string(n);
     }
-
     if (parties.contains(new_code)) {
         throw std::invalid_argument("could not create the party");
     }
@@ -41,16 +41,13 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
 
     persistence.registerParty(new_code, party_name);
     persistence.registerPlayer(username, new_code, appearance);
-
     const auto appearances = persistence.parsePlayers(new_code);
 
     auto new_party = std::make_shared<Party>(recv_queue, player_queue, username, new_code,
                                              party_name, appearances);
-
     parties.try_emplace(new_code, new_party);
     existing_codes.try_emplace(new_code, party_name);
     new_party->start();
-
     return recv_queue;
 }
 
@@ -58,7 +55,6 @@ JoinStatus GameMonitor::join(const std::string& username, const std::string& cod
                              const std::shared_ptr<SenderQueue>& player_queue,
                              std::shared_ptr<RecvQueue>& recv_queue) {
     std::lock_guard<std::mutex> guard(lock);
-
     if (!existing_codes.contains(code)) {
         player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "party not found"));
         return JoinStatus::NOT_FOUND;
@@ -71,7 +67,6 @@ JoinStatus GameMonitor::join(const std::string& username, const std::string& cod
                 std::make_shared<StatusResponse>(Opcode::JOIN, 2, "customize character"));
         return JoinStatus::NOT_JOINED;
     }
-
     player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 1, "joined"));
     recv_queue = enter_party(username, code, player_queue, player->second);
     return JoinStatus::ALREADY_JOINED;
@@ -81,7 +76,6 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
         const std::string& username, const std::string& code,
         const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
     std::lock_guard<std::mutex> guard(lock);
-
     if (!existing_codes.contains(code)) {
         throw std::invalid_argument("party not found");
     }
@@ -103,7 +97,6 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
 
     auto& party = parties.at(code);
     std::shared_ptr<RecvQueue> recv_queue;
-
     const auto appearances = persistence.parsePlayers(code);
 
     if (party) {
@@ -113,22 +106,17 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
             party.reset();
         }
     }
-
     if (!party) {
         recv_queue = std::make_shared<RecvQueue>();
-
         party = std::make_shared<Party>(recv_queue, player_queue, username, code,
                                         existing_codes.at(code), appearances);
-
         party->start();
     }
-
     return recv_queue;
 }
 
 void GameMonitor::shutdown() {
     std::lock_guard<std::mutex> guard(lock);
-
     for (auto& [code, party]: parties) {
         if (party) {
             party->stop();
