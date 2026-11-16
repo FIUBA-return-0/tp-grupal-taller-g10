@@ -9,6 +9,7 @@ enum class TextureID {
     PLAYER_DOWN,
     PLAYER_LEFT,
     PLAYER_RIGHT,
+    PLAYER_ACTIONS,
     HAIRS,
     SHIRTS,
     PANTS,

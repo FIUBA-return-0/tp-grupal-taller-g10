@@ -27,6 +27,9 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::WATERED_DIRT, "assets/tiles/watered_dirt.png"},
 
         // jugador
+        {TextureID::PLAYER_ACTIONS, "assets/player/sprites/player_actions.png",
+         TextureConstants::PLAYER_FRAME_W, TextureConstants::PLAYER_FRAME_H,
+         TextureConstants::PLAYER_FRAMES},
         {TextureID::PLAYER_DOWN, "assets/player/sprites/player_down.png",
          TextureConstants::PLAYER_FRAME_W, TextureConstants::PLAYER_FRAME_H,
          TextureConstants::PLAYER_FRAMES},
