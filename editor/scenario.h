@@ -24,6 +24,7 @@ public:
     const std::string& getName() const;
     int getWidth() const;
     int getHeight() const;
+
     const TileId& getTerrain(int x, int y) const;
     const std::vector<PlacedObject>& getObjects() const;
 
