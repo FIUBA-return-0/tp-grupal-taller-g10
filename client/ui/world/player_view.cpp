@@ -163,9 +163,9 @@ void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
             static_cast<float>(height) / texture_manager.get(TextureID::PLAYER_ACTIONS).getFrameH();
 
     if (current_action == PlayerAction::WALK)
-        tool_view.drawHeld(renderer, *tool, facing, x, y, scale);
+        tool_view.drawHeld(renderer, tool.value(), facing, x, y, scale);
     else
-        tool_view.draw(renderer, *tool, facing, current_frame, x, y, scale);
+        tool_view.draw(renderer, tool.value(), facing, current_frame, x, y, scale);
 }
 
 void PlayerView::update(float delta_time) {
