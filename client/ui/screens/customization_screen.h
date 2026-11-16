@@ -7,6 +7,7 @@
 #include <string>
 
 #include "../../../common/character_appearance.h"
+#include "../../../common/requests/customize_character_request.h"
 #include "../../render/texture_id.h"
 #include "../components/form_field.h"
 #include "../components/label.h"

@@ -91,8 +91,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // botones
         {TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png"},
         {TextureID::BUTTON_NEW, "assets/ui/buttons/button_new.png"},
-        {TextureID::BUTTON_LOAD, "assets/ui/buttons/button_load.png"},
-        {TextureID::BUTTON_COOP, "assets/ui/buttons/button_coop.png"},
+        {TextureID::BUTTON_JOIN, "assets/ui/buttons/button_join.png"},
         {TextureID::BUTTON_EXIT, "assets/ui/buttons/button_exit.png"},
         {TextureID::BUTTON_LEFT, "assets/ui/buttons/button_left.png"},
         {TextureID::BUTTON_RIGHT, "assets/ui/buttons/button_right.png"},
