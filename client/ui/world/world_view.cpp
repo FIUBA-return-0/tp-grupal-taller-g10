@@ -206,12 +206,13 @@ void WorldView::reconcileAnimalViews() {
             const auto& texture_id =
                     model.type == AnimalType::cow ? TextureID::COW_VIEW : TextureID::CHICKEN_VIEW;
 
-            int tam = model.type == AnimalType::cow ? 32 : 16;
-            tam *= camera.getZoom();
+            const Sprite& sprite = textures.get(texture_id);
+            const int width = sprite.getFrameW() * camera.getZoom();
+            const int height = sprite.getFrameH() * camera.getZoom();
 
             this->animal_views.try_emplace(
                     id, std::make_unique<AnimalView>(this->textures, texture_id, world_asset_pos,
-                                                     tam, tam));
+                                                     width, height));
         }
 
         this->animal_views.at(id)->setTarget(world_asset_pos);
