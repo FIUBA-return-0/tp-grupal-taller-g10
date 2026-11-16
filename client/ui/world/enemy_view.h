@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "../../core/positions.h"
+#include "../../render/animation.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
@@ -17,7 +18,7 @@ private:
 
     WorldAssetPosition target_pos;
     WorldAssetPosition current_pos;
-    TextureID facing = TextureID::PLAYER_DOWN;
+    Facing facing = Facing::DOWN;
 
     uint8_t current_frame = 0;
     float animation_timer = 0.0f;
