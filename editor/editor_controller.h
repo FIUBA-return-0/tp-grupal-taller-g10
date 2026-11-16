@@ -1,6 +1,7 @@
 #ifndef EDITOR_CONTROLLER_H
 #define EDITOR_CONTROLLER_H
 
+#include <string>
 #include <vector>
 
 #include "catalog.h"
@@ -28,6 +29,7 @@ public:
 
     const Scenario& getCurrentScenario() const;
     const editor::Catalog& getCatalog() const;
+    void exportTo(const std::string& path) const;
 };
 
 #endif

@@ -4,13 +4,19 @@
 
 using namespace editor;  // NOLINT(build/namespaces)
 
-Scenario::Scenario(int width, int height, const Catalog& catalog, const TileId& initial_terrain):
-        width(width), height(height), catalog(catalog) {
+Scenario::Scenario(const std::string& name, int width, int height, const Catalog& catalog,
+                   const TileId& initial_terrain):
+        name(name), width(width), height(height), catalog(catalog) {
+    if (name.empty()) {
+        throw std::invalid_argument("Scenario name must not be empty");
+    }
     if (width < 16 || width > 255 || height < 16 || height > 255) {
         throw std::invalid_argument("Invalid dimmensions");
     }
     terrain.assign(width * height, initial_terrain);
 }
+
+const std::string& Scenario::getName() const { return name; }
 
 int Scenario::getHeight() const { return height; }
 

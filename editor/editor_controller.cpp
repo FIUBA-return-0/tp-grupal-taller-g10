@@ -2,7 +2,15 @@
 
 #include <stdexcept>
 
-EditorController::EditorController() { scenarios.emplace_back(32, 32, catalog); }
+#include "world_exporter.h"
+EditorController::EditorController() {
+    scenarios.emplace_back("farm", 32, 32, catalog);
+    for (int level = 1; level <= 10; ++level) {
+        scenarios.emplace_back("dungeon" + std::to_string(level), 32, 32, catalog);
+    }
+    scenarios.emplace_back("town", 32, 32, catalog);
+    scenarios.emplace_back("community_center", 32, 32, catalog);
+}
 
 void EditorController::selectTile(const editor::TileId& id) {
     if (!catalog.hasTile(id))
@@ -44,3 +52,7 @@ bool EditorController::applyTo(const int x, const int y) {
 const Scenario& EditorController::getCurrentScenario() const { return scenarios[current_scenario]; }
 
 const editor::Catalog& EditorController::getCatalog() const { return catalog; }
+
+void EditorController::exportTo(const std::string& path) const {
+    editor::WorldExporter::exportTo(path, scenarios);
+}
