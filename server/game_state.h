@@ -18,6 +18,7 @@
 
 #include "farm.h"
 #include "map.h"
+#include "persistence_structs.h"
 #include "time_of_day.h"
 class GameStateResponse;
 class MoveRequest;
@@ -34,6 +35,12 @@ private:
     void spendEnergy(Player& player, uint8_t cost);
     void updateDungeon();
     IdGenerator global_ids;
+    std::unordered_map<std::string, PlayerData> saved_players;
+
+    uint16_t current_day = 1;
+
+    std::vector<position_t> fertilized_positions;
+
 
 public:
     std::vector<Map> map;
@@ -48,7 +55,7 @@ public:
     bool allPlayersSleeping() const;
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
-    void addPlayer(const std::string& username);
+    bool addPlayer(const std::string& username);
     position_t move(const MoveRequest& movereq);
 
     ActionType resolveAction(const std::string& username, const position_t& pos,
@@ -63,6 +70,8 @@ public:
     void addAnimals(ItemType type, uint8_t amount);
     void removeAnimals(ItemType type, uint8_t amount);
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
+    PartyData data() const;
+    void restoreState(const PartyData& data);
 };
 
 #endif
