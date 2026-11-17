@@ -22,6 +22,8 @@
 #include "common/requests/select_slot_request.h"
 #include "common/requests/sell_item_request.h"
 #include "common/requests/send_message_request.h"
+#include "common/requests/set_energy_request.h"
+#include "common/requests/set_hp_request.h"
 #include "common/requests/use_request.h"
 
 
@@ -61,6 +63,10 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return CompleteAllBundlesRequest::fromProtocol(protocol);
         case Opcode::MODIFY_GOLD:
             return ModifyGoldRequest::fromProtocol(protocol);
+        case Opcode::SET_HP:
+            return SetHPRequest::fromProtocol(protocol);
+        case Opcode::SET_ENERGY:
+            return SetEnergyRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

@@ -116,3 +116,5 @@ void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error("nothing 
 void LobbyVisitor::visit(const CompleteBundleRequest&) {}
 void LobbyVisitor::visit(const CompleteAllBundlesRequest&) {}
 void LobbyVisitor::visit(const ModifyGoldRequest&) {}
+void LobbyVisitor::visit(const SetHPRequest&) {}
+void LobbyVisitor::visit(const SetEnergyRequest&) {}

@@ -16,6 +16,8 @@
 #include "common/requests/open_chat_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/sell_item_request.h"
+#include "common/requests/set_energy_request.h"
+#include "common/requests/set_hp_request.h"
 #include "common/requests/use_request.h"
 
 
@@ -57,4 +59,7 @@ void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
 void PartyVisitor::visit(const CompleteBundleRequest&) {}
 void PartyVisitor::visit(const CompleteAllBundlesRequest&) {}
 
-void PartyVisitor::visit(const ModifyGoldRequest&) {}
+void PartyVisitor::visit(const ModifyGoldRequest& request) { party.modifyGold(request); }
+
+void PartyVisitor::visit(const SetHPRequest& request) { party.setHP(request); }
+void PartyVisitor::visit(const SetEnergyRequest& request) { party.setEnergy(request); }

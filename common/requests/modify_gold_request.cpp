@@ -13,6 +13,7 @@ std::vector<char> ModifyGoldRequest::parse() {
     buff.writeByte(Opcode::MODIFY_GOLD);
     buff.writeInt16(username.size());
     buff.writeString(username);
+    buff.writeInt16(additional_gold);
     return buff.getBuffer();
 }
 

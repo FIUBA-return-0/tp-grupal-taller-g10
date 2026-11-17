@@ -31,7 +31,9 @@ enum Opcode {
     CUSTOMIZE_CHARACTER,
     COMPLETE_BUNDLE,
     COMPLETE_ALL_BUNDLES,
-    MODIFY_GOLD
+    MODIFY_GOLD,
+    SET_HP,
+    SET_ENERGY
 };
 
 #endif

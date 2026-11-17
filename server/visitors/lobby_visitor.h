@@ -41,6 +41,8 @@ public:
     void visit(const CompleteBundleRequest& request) override;
     void visit(const CompleteAllBundlesRequest& request) override;
     void visit(const ModifyGoldRequest& request) override;
+    void visit(const SetHPRequest& request) override;
+    void visit(const SetEnergyRequest& request) override;
 };
 
 #endif
