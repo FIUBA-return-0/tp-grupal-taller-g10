@@ -12,6 +12,7 @@ using json = nlohmann::json;
 class JsonParser {
 public:
     static world parseWorld(const std::string& path);
+    static TileId parseTerrainId(const std::string& id_str);
 
 private:
     static json parseFile(const std::string& path);
