@@ -47,9 +47,8 @@ void PartyVisitor::visit(const SellItemRequest& request) { party.sellItem(reques
 
 void PartyVisitor::visit(const UseRequest& request) { party.useItem(request); }
 
-void PartyVisitor::visit(
-        const DonateRequest&) { /* TODO: party.donate(request) cuando se integre el PR */
-}
+void PartyVisitor::visit(const DonateRequest& request) { party.donate(request); }
+
 void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
     throw std::runtime_error("cannto fullfill request for " + request.getUsername());
 }

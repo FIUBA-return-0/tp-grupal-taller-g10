@@ -13,6 +13,7 @@
 #include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -93,6 +94,7 @@ public:
     void processSell(const SellItemRequest& request);
     void sellAnimal(const SellItemRequest& request);
     void sellInventoryItem(const SellItemRequest& request);
+    void donate(const DonateRequest& request);
 
 
     ~Party() override;
