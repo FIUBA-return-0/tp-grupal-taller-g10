@@ -20,7 +20,9 @@ QPixmap SpriteCache::load(const editor::SpriteType& sprite) const {
 QPixmap SpriteCache::tile(const editor::TileType& definition) {
     // la imagen ya estaba en la cache
     auto it = tile_images.find(definition.id);
-    Y if (it != tile_images.end()) { return it->second; }
+    if (it != tile_images.end()) {
+        return it->second;
+    }
 
     //! esto no deberia pasar con todas las texturas cargadas
     QPixmap image = load(definition.sprite);
