@@ -109,6 +109,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
 
         // herramientas
         {TextureID::PICKAXE, "assets/items/tools/pickaxe.png"},
+        {TextureID::WATERING_CAN, "assets/items/tools/watering_can.png"},
         {TextureID::SHOVEL, "assets/items/tools/shovel.png"},
         {TextureID::SWORD, "assets/items/tools/sword.png"},
 
@@ -118,11 +119,33 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::POTATO_SEEDS, "assets/items/seeds/potato_seeds.png"},
         {TextureID::PUMPKIN_SEEDS, "assets/items/seeds/pumpkin_seeds.png"},
 
+        // cosechas por calidad
+        {TextureID::STRAWBERRY_NORMAL, "assets/items/seeds/strawberry_normal.png"},
+        {TextureID::STRAWBERRY_GOOD, "assets/items/seeds/strawberry_good.png"},
+        {TextureID::STRAWBERRY_EXCELLENT, "assets/items/seeds/strawberry_excellent.png"},
+        {TextureID::STRAWBERRY_INCREDIBLE, "assets/items/seeds/strawberry_incredible.png"},
+        {TextureID::STRAWBERRY_PERFECT, "assets/items/seeds/strawberry_perfect.png"},
+        {TextureID::SPRING_ONION_NORMAL, "assets/items/seeds/spring_onion_normal.png"},
+        {TextureID::SPRING_ONION_GOOD, "assets/items/seeds/spring_onion_good.png"},
+        {TextureID::SPRING_ONION_EXCELLENT, "assets/items/seeds/spring_onion_excellent.png"},
+        {TextureID::SPRING_ONION_INCREDIBLE, "assets/items/seeds/spring_onion_incredible.png"},
+        {TextureID::SPRING_ONION_PERFECT, "assets/items/seeds/spring_onion_perfect.png"},
+        {TextureID::POTATO_NORMAL, "assets/items/seeds/potato_normal.png"},
+        {TextureID::POTATO_GOOD, "assets/items/seeds/potato_good.png"},
+        {TextureID::POTATO_EXCELLENT, "assets/items/seeds/potato_excellent.png"},
+        {TextureID::POTATO_INCREDIBLE, "assets/items/seeds/potato_incredible.png"},
+        {TextureID::POTATO_PERFECT, "assets/items/seeds/potato_perfect.png"},
+        {TextureID::PUMPKIN_NORMAL, "assets/items/seeds/pumpkin_normal.png"},
+        {TextureID::PUMPKIN_GOOD, "assets/items/seeds/pumpkin_good.png"},
+        {TextureID::PUMPKIN_EXCELLENT, "assets/items/seeds/pumpkin_excellent.png"},
+        {TextureID::PUMPKIN_INCREDIBLE, "assets/items/seeds/pumpkin_incredible.png"},
+        {TextureID::PUMPKIN_PERFECT, "assets/items/seeds/pumpkin_perfect.png"},
+
         // plantas
-        {TextureID::STRAWBERRY_VIEW, "assets/crops/strawberry.png", 16, 16, 3},
-        {TextureID::SPRING_ONION_VIEW, "assets/crops/spring_onion.png", 16, 16, 3},
-        {TextureID::POTATO_VIEW, "assets/crops/potato.png", 16, 16, 3},
-        {TextureID::PUMPKIN_VIEW, "assets/crops/pumpkin.png", 16, 16, 3},
+        {TextureID::STRAWBERRY_VIEW, "assets/crops/strawberry.png", 16, 32, 5},
+        {TextureID::SPRING_ONION_VIEW, "assets/crops/spring_onion.png", 16, 32, 5},
+        {TextureID::POTATO_VIEW, "assets/crops/potato.png", 16, 32, 6},
+        {TextureID::PUMPKIN_VIEW, "assets/crops/pumpkin.png", 16, 32, 6},
 
         // animales item
         {TextureID::COW, "assets/items/animals/cow.png"},
@@ -134,6 +157,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
 
         // muebles
         {TextureID::CHEST, "assets/items/furniture/chest.png"},
+        {TextureID::BED, "assets/items/furniture/bed.png"},
         {TextureID::CHAIR, "assets/items/furniture/chair.png"},
         {TextureID::TABLE, "assets/items/furniture/table.png"}};
 

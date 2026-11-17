@@ -5,25 +5,35 @@ CropsLayer::CropsLayer(TextureManager& texture_manager, Camera& camera,
         texture_manager(texture_manager), camera(camera), crops(crops) {}
 
 void CropsLayer::draw(SDL2pp::Renderer& renderer) {
+    const int zoom = camera.getZoom();
     for (const auto& [pos, crop]: this->crops) {
-        auto screen_pos = this->camera.fromWorldtoScreenPossition(crop.pos);
-        if (!this->camera.isVisible(screen_pos, UIConstants::TILE_WIDTH * this->camera.getZoom(),
-                                    UIConstants::TILE_HEIGHT * this->camera.getZoom()))
-            continue;
-
         const auto texture_id = CropsMap::toCropTexture(crop.crop_type);
         if (!texture_id.has_value())
             continue;
 
-        // TODO const?
         auto& sprite = texture_manager.get(texture_id.value());
         SDL2pp::Texture& texture = sprite.getTexture();
 
-        SDL2pp::Rect src(crop.stage * sprite.getFrameW(), 0, sprite.getFrameW(),
-                         sprite.getFrameH());
+        int frame = 0;
+        if (crop.stage == 1) {
+            frame = sprite.getFrameCount() / 2;
+        } else if (crop.stage >= 2) {
+            frame = sprite.getFrameCount() - 1;
+        }
 
-        SDL2pp::Rect dst(screen_pos.x, screen_pos.y, UIConstants::TILE_WIDTH * camera.getZoom(),
-                         UIConstants::TILE_HEIGHT * camera.getZoom());
+        const int width = sprite.getFrameW() * zoom;
+        const int height = sprite.getFrameH() * zoom;
+        auto screen_pos = this->camera.fromWorldtoScreenPossition(crop.pos);
+
+        screen_pos.x += (UIConstants::TILE_WIDTH * zoom - width) / 2;
+        screen_pos.y += UIConstants::TILE_HEIGHT * zoom / 2 - height;
+        if (!this->camera.isVisible(screen_pos, width, height))
+            continue;
+
+        const SDL2pp::Rect src(frame * sprite.getFrameW(), 0, sprite.getFrameW(),
+                               sprite.getFrameH());
+
+        const SDL2pp::Rect dst(screen_pos.x, screen_pos.y, width, height);
         renderer.Copy(texture, src, dst);
     }
 }
