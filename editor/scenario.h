@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "../common/world_types.h"
+#include "../common/world/world_types.h"
 
 #include "catalog.h"
 

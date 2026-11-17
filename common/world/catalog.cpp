@@ -1,6 +1,6 @@
-#include "catalog.h"
+#include "../../editor/catalog.h"
 
-#include "catalog_definitions.h"
+#include "../../editor/catalog_definitions.h"
 
 namespace editor {
 Catalog::Catalog() {

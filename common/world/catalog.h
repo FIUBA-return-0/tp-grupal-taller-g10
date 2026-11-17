@@ -4,7 +4,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "../common/world_types.h"
+#include "world_types.h"
 
 namespace editor {
 class Catalog {
