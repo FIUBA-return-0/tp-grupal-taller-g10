@@ -38,6 +38,8 @@ public:
 
     Reward collect(BundleType bundle) const;
     bool donate(Player& player, BundleType bundle);
+    BundlesData data() const;
+    void restore(const BundlesData& data);
 
 private:
     static void donateItem(Player& player, ItemType type,

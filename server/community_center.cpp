@@ -245,3 +245,14 @@ Reward CommunityCenter::collect(const BundleType bundle) const {
     }
     return {};
 }
+
+BundlesData CommunityCenter::data() const {
+    return {crops_bundle, metals_bundle, animal_products_bundle, money_bundle};
+}
+
+void CommunityCenter::restore(const BundlesData& data) {
+    crops_bundle = data.crops;
+    metals_bundle = data.metals;
+    animal_products_bundle = data.animal_products;
+    money_bundle = data.money;
+}

@@ -92,10 +92,8 @@ DayChanges GameState::processNewDay() {
         saved.energy = config.player_config.default_energy;
     }
 
-    if (market_bonus_pending) {
-        market_bonus_active = true;
-        market_bonus_pending = false;
-    }
+    market_bonus_active = market_bonus_pending;
+    market_bonus_pending = false;
 
     DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
     changes.new_day = true;
@@ -324,6 +322,10 @@ PartyData GameState::data() const {
         result.players.push_back(player.data());
     }
 
+    result.bundles = community_center.data();
+    result.market_bonus_pending = market_bonus_pending;
+    result.market_bonus_active = market_bonus_active;
+
     return result;
 }
 
@@ -353,6 +355,10 @@ void GameState::restoreState(const PartyData& data) {
     for (const auto& animal_data: data.animals) {
         farm.restoreAnimal(animal_data);
     }
+
+    community_center.restore(data.bundles);
+    market_bonus_pending = data.market_bonus_pending;
+    market_bonus_active = data.market_bonus_active;
 }
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
