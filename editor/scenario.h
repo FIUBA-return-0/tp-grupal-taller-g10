@@ -3,9 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "../common/world/catalog.h"
 #include "../common/world/world_types.h"
-
-#include "catalog.h"
 
 namespace editor {
 

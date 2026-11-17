@@ -5,7 +5,7 @@
 #include <QPixmap>  // representa una imagen preparada para mostrarse en pantalla
 #include <map>
 
-#include "../common/world_types.h"
+#include "../common/world/world_types.h"
 
 class SpriteCache {
     std::map<world::TileId, QPixmap> tile_images;

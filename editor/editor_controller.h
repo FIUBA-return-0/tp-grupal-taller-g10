@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
-#include "../common/world_types.h"
+#include "../common/world/catalog.h"
+#include "../common/world/world_types.h"
 
-#include "catalog.h"
 #include "scenario.h"
 #include "types.h"
 using namespace editor;  // NOLINT(build/namespaces)
