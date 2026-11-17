@@ -14,10 +14,11 @@
 
 class ModifyGoldRequest: public IRequest, public IParseable {
 private:
+    std::string username;
     int16_t additional_gold;
 
 public:
-    explicit ModifyGoldRequest(int16_t additional_gold);
+    explicit ModifyGoldRequest(const std::string& username, int16_t additional_gold);
 
     void accept(RequestVisitor& visitor) const override;
 

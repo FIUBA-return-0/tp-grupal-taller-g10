@@ -526,3 +526,16 @@ void Party::harvestCrop(const std::string& username, const position_t& pos) {
 void Party::milkCow(const std::string& username, const position_t& pos) {
     game_state.milkCow(username, pos);
 }
+
+void Party::modifyGold(const ModifyGoldRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    uint16_t current_gold = player.getGold();
+    if (current_gold + request.additional_gold < 0 ||
+        current_gold + request.additional_gold > INT16_MAX) {
+        /*ERROR*/
+    }
+    player.setGold(current_gold + request.additional_gold);
+}
