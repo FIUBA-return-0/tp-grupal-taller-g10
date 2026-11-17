@@ -33,9 +33,9 @@ CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops):
                    });
 }
 
-void CommunityCenter::donate(Player& player, const ItemType type,
-                             const std::initializer_list<ItemQuality> qualities, uint8_t& counter,
-                             const uint8_t required) {
+void CommunityCenter::donateItem(Player& player, const ItemType type,
+                                 const std::initializer_list<ItemQuality> qualities,
+                                 uint8_t& counter, const uint8_t required) {
     for (const ItemQuality quality: qualities) {
         if (counter >= required) {
             return;
@@ -121,8 +121,8 @@ bool CommunityCenter::donate_crops_bundle(Player& player) {
 
     for (const ItemType type: needed_crops) {
         if (uint8_t* counter = cropCounterFor(type)) {
-            donate(player, type, {ItemQuality::INCREDIBLE, ItemQuality::PERFECT}, *counter,
-                   CROPS_REQUIRED);
+            donateItem(player, type, {ItemQuality::INCREDIBLE, ItemQuality::PERFECT}, *counter,
+                       CROPS_REQUIRED);
         }
     }
 
@@ -140,7 +140,7 @@ bool CommunityCenter::donate_metals_bundle(Player& player) {
 
     for (const ItemType type: needed_metals) {
         if (uint8_t* counter = metalCounterFor(type)) {
-            donate(player, type, {ItemQuality::BASE}, *counter, metalsRequired(type));
+            donateItem(player, type, {ItemQuality::BASE}, *counter, metalsRequired(type));
         }
     }
 
@@ -159,7 +159,7 @@ bool CommunityCenter::donate_animal_products_bundle(Player& player) {
 
     for (const ItemType type: needed_animal_products) {
         if (uint8_t* counter = animalProductCounterFor(type)) {
-            donate(player, type, {ItemQuality::BASE}, *counter, animalProductsRequired(type));
+            donateItem(player, type, {ItemQuality::BASE}, *counter, animalProductsRequired(type));
         }
     }
 
@@ -216,4 +216,32 @@ Reward CommunityCenter::collect_money_bundle() {
     Reward reward;
     reward.market_bonus = true;
     return reward;
+}
+
+bool CommunityCenter::donate(Player& player, const BundleType bundle) {
+    switch (bundle) {
+        case BundleType::CROPS:
+            return donate_crops_bundle(player);
+        case BundleType::METALS:
+            return donate_metals_bundle(player);
+        case BundleType::ANIMAL_PRODUCTS:
+            return donate_animal_products_bundle(player);
+        case BundleType::MONEY:
+            return donate_money_bundle(player);
+    }
+    return false;
+}
+
+Reward CommunityCenter::collect(const BundleType bundle) const {
+    switch (bundle) {
+        case BundleType::CROPS:
+            return collect_crops_bundle();
+        case BundleType::METALS:
+            return collect_metals_bundle();
+        case BundleType::ANIMAL_PRODUCTS:
+            return collect_animal_products_bundle();
+        case BundleType::MONEY:
+            return collect_money_bundle();
+    }
+    return {};
 }

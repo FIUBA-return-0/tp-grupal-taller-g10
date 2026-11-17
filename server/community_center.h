@@ -36,9 +36,13 @@ public:
     static Reward collect_animal_products_bundle();
     static Reward collect_money_bundle();
 
+    Reward collect(BundleType bundle) const;
+    bool donate(Player& player, BundleType bundle);
+
 private:
-    static void donate(Player& player, ItemType type, std::initializer_list<ItemQuality> qualities,
-                       uint8_t& counter, uint8_t required);
+    static void donateItem(Player& player, ItemType type,
+                           std::initializer_list<ItemQuality> qualities, uint8_t& counter,
+                           uint8_t required);
 
     uint8_t* cropCounterFor(ItemType type);
     uint8_t* metalCounterFor(ItemType type);

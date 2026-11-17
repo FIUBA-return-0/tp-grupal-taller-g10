@@ -31,7 +31,8 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config):
         dungeon(config.enemies_config.spawn_interval_ticks,
                 config.enemies_config.max_enemies_per_level, std::random_device{}()),
         farm(config.animals),
-        config(config) {}
+        config(config),
+        community_center(config.crops) {}
 
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
@@ -89,6 +90,11 @@ DayChanges GameState::processNewDay() {
     for (auto& [username, saved]: saved_players) {
         saved.hp = config.player_config.default_hp;
         saved.energy = config.player_config.default_energy;
+    }
+
+    if (market_bonus_pending) {
+        market_bonus_active = true;
+        market_bonus_pending = false;
     }
 
     DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
@@ -355,3 +361,40 @@ std::vector<position_t> GameState::getFertilizedTiles() const {
     const Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
     return farm.getFertilizedTiles(farm_map);
 }
+
+void GameState::donateBundle(const std::string& username, const BundleType bundle) {
+    Player& player = getPlayer(username);
+    if (community_center.donate(player, bundle)) {
+        applyReward(player, community_center.collect(bundle));
+    }
+}
+
+void GameState::applyReward(Player& player, const Reward& reward) {
+    for (const item_t& item: reward.items) {
+        try {
+            player.give(item);
+        } catch (const std::invalid_argument&) {
+            dropItem(static_cast<ScenarioType>(player.getCurrentMap()), player.position, item);
+        }
+    }
+
+    uint32_t gold = reward.gold;
+    for (const auto& [type, amount]: reward.animals) {
+        try {
+            addAnimals(type, amount);
+        } catch (const std::invalid_argument&) {
+            gold += uint32_t{config.animals.at(type).price} * amount;
+        }
+    }
+    if (gold > 0) {
+        player.setGold(static_cast<uint16_t>(
+                std::min<uint32_t>(UINT16_MAX, uint32_t{player.getGold()} + gold)));
+    }
+
+    if (reward.market_bonus) {
+        market_bonus_pending = true;
+    }
+}
+
+uint8_t GameState::buyMultiplier() const { return market_bonus_active ? 50 : 100; }
+uint8_t GameState::sellMultiplier() const { return market_bonus_active ? 200 : 100; }
