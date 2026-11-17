@@ -96,9 +96,9 @@ uint8_t CommunityCenter::animalProductsRequired(const ItemType type) {
     }
 }
 
-void CommunityCenter::donate_crops_bundle(Player& player) {
+bool CommunityCenter::donate_crops_bundle(Player& player) {
     if (crops_bundle.completed) {
-        return;
+        return false;
     }
 
     for (const ItemType type: needed_crops) {
@@ -112,11 +112,13 @@ void CommunityCenter::donate_crops_bundle(Player& player) {
                              crops_bundle.green_onions_amount >= CROPS_REQUIRED &&
                              crops_bundle.potatoes_amount >= CROPS_REQUIRED &&
                              crops_bundle.pumpkins_amount >= CROPS_REQUIRED;
+
+    return crops_bundle.completed;
 }
 
-void CommunityCenter::donate_metals_bundle(Player& player) {
+bool CommunityCenter::donate_metals_bundle(Player& player) {
     if (metals_bundle.completed) {
-        return;
+        return false;
     }
 
     for (const ItemType type: needed_metals) {
@@ -130,11 +132,13 @@ void CommunityCenter::donate_metals_bundle(Player& player) {
             metals_bundle.lapis_lazuli_amount >= metalsRequired(ItemType::LAPIS_LAZULI) &&
             metals_bundle.silver_amount >= metalsRequired(ItemType::SILVER) &&
             metals_bundle.gold_amount >= metalsRequired(ItemType::GOLD);
+
+    return metals_bundle.completed;
 }
 
-void CommunityCenter::donate_animal_products_bundle(Player& player) {
+bool CommunityCenter::donate_animal_products_bundle(Player& player) {
     if (animal_products_bundle.completed) {
-        return;
+        return false;
     }
 
     for (const ItemType type: needed_animal_products) {
@@ -146,14 +150,18 @@ void CommunityCenter::donate_animal_products_bundle(Player& player) {
     animal_products_bundle.completed =
             animal_products_bundle.milk_amount >= animalProductsRequired(ItemType::MILK) &&
             animal_products_bundle.eggs_amount >= animalProductsRequired(ItemType::EGG);
+
+    return animal_products_bundle.completed;
 }
 
-void CommunityCenter::donate_money_bundle(Player& player) {
+bool CommunityCenter::donate_money_bundle(Player& player) {
     if (money_bundle.completed) {
-        return;
+        return false;
     }
 
     const auto missing = static_cast<uint16_t>(MONEY_REQUIRED - money_bundle.gold_amount);
     money_bundle.gold_amount += player.takeGold(missing);
     money_bundle.completed = money_bundle.gold_amount >= MONEY_REQUIRED;
+
+    return money_bundle.completed;
 }

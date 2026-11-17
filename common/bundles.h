@@ -3,6 +3,8 @@
 
 #include <cstdint>
 
+enum class BundleType { CROPS, METALS, ANIMAL_PRODUCTS, MONEY };
+
 struct CropsBundle {
     uint8_t strawberries_amount;
     uint8_t green_onions_amount;

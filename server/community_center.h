@@ -11,10 +11,10 @@
 class CommunityCenter {
 public:
     CommunityCenter();
-    void donate_crops_bundle(Player& player);
-    void donate_metals_bundle(Player& player);
-    void donate_animal_products_bundle(Player& player);
-    void donate_money_bundle(Player& player);
+    bool donate_crops_bundle(Player& player);
+    bool donate_metals_bundle(Player& player);
+    bool donate_animal_products_bundle(Player& player);
+    bool donate_money_bundle(Player& player);
     void collect_crops_bundle(Player& player);
 
 private:
