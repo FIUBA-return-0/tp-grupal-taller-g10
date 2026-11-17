@@ -1,40 +1,41 @@
 #include "tool_view.h"
 
-ToolView::ToolView(TextureManager& textures): texture_manager(textures) {}
+ToolView::ToolView(TextureManager& textures, const ItemMap& item_map):
+        texture_manager(textures), item_map(item_map) {}
 
-ToolView::ToolData ToolView::getToolData(TextureID tool) const {
+ToolView::ToolData ToolView::getToolData(ItemType tool) const {
     switch (tool) {
-        case TextureID::PICKAXE:
-            return {52, 0.10f, 0.90f};
-        case TextureID::SHOVEL:
-            return {56, 0.10f, 0.90f};
-        case TextureID::SWORD:
-            return {56, 0.12f, 0.88f};
-        case TextureID::WATERING_CAN:
+        case ItemType::PICKAXE:
+            return {64, 0.144f, 0.794f};
+        case ItemType::SHOVEL:
+            return {64, 0.150f, 0.850f};
+        case ItemType::SWORD:
+            return {64, 0.168f, 0.833f};
+        case ItemType::WATERING_CAN:
             return {48, 0.06f, 0.60f};
         default:
-            return {52, 0.10f, 0.90f};
+            return {64, 0.144f, 0.794f};
     }
 }
 
-ToolView::Swing ToolView::getSwing(TextureID tool, Facing direction) const {
+ToolView::Swing ToolView::getSwing(ItemType tool, Facing direction) const {
     switch (tool) {
-        case TextureID::PICKAXE:
-        case TextureID::SHOVEL:
+        case ItemType::PICKAXE:
+        case ItemType::SHOVEL:
             if (direction == Facing::UP)
                 return {{50, 62, -20}, {48, 72, 40}};
             if (direction == Facing::DOWN)
                 return {{10, 42, -40}, {14, 74, 130}};
             return {{10, 44, -75}, {50, 70, 70}};  // derecha
 
-        case TextureID::SWORD:
+        case ItemType::SWORD:
             if (direction == Facing::UP)
                 return {{14, 60, -60}, {50, 64, 40}};
             if (direction == Facing::DOWN)
                 return {{46, 50, -30}, {24, 80, 150}};
             return {{10, 50, -80}, {54, 72, 80}};  // derecha
 
-        case TextureID::WATERING_CAN:
+        case ItemType::WATERING_CAN:
             if (direction == Facing::UP)
                 return {{52, 80, 0}, {52, 80, 20}};
             if (direction == Facing::DOWN)
@@ -46,8 +47,8 @@ ToolView::Swing ToolView::getSwing(TextureID tool, Facing direction) const {
     }
 }
 
-ToolView::Pose ToolView::getHeldPose(TextureID tool, Facing direction) const {
-    if (tool == TextureID::WATERING_CAN) {
+ToolView::Pose ToolView::getHeldPose(ItemType tool, Facing direction) const {
+    if (tool == ItemType::WATERING_CAN) {
         if (direction == Facing::UP)
             return {54, 90, 0};  // mano derecha
         if (direction == Facing::DOWN)
@@ -63,10 +64,14 @@ ToolView::Pose ToolView::getHeldPose(TextureID tool, Facing direction) const {
     return {22, 90, -85};  // derecha
 }
 
-void ToolView::drawAt(SDL2pp::Renderer& renderer, TextureID tool, bool mirrored, Pose pose,
+void ToolView::drawAt(SDL2pp::Renderer& renderer, ItemType tool, bool mirrored, Pose pose,
                       int foot_x, int foot_y, float scale) {
 
-    Sprite& sprite = texture_manager.get(tool);
+    const auto tool_sprite = item_map.getSprite(tool);
+    if (!tool_sprite.has_value())
+        return;
+
+    Sprite& sprite = texture_manager.get(tool_sprite->getTextureID());
     const ToolData data = getToolData(tool);
 
     float grip_x = data.grip_x;
@@ -92,11 +97,11 @@ void ToolView::drawAt(SDL2pp::Renderer& renderer, TextureID tool, bool mirrored,
                                    static_cast<int>(hand_y) - pivot.y, static_cast<int>(width),
                                    static_cast<int>(height));
 
-    renderer.Copy(sprite.getTexture(), SDL2pp::NullOpt, destination, pose.angle, pivot,
+    renderer.Copy(sprite.getTexture(), tool_sprite->source(sprite), destination, pose.angle, pivot,
                   mirrored ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
-void ToolView::draw(SDL2pp::Renderer& renderer, TextureID tool, Facing direction, int frame,
+void ToolView::draw(SDL2pp::Renderer& renderer, ItemType tool, Facing direction, int frame,
                     int foot_x, int foot_y, float scale) {
 
     // para mirar a la izquierda, reflejamos la pose de la derecha
@@ -114,7 +119,7 @@ void ToolView::draw(SDL2pp::Renderer& renderer, TextureID tool, Facing direction
     drawAt(renderer, tool, mirrored, pose, foot_x, foot_y, scale);
 }
 
-void ToolView::drawHeld(SDL2pp::Renderer& renderer, TextureID tool, Facing direction, int foot_x,
+void ToolView::drawHeld(SDL2pp::Renderer& renderer, ItemType tool, Facing direction, int foot_x,
                         int foot_y, float scale) {
     const bool mirrored = (direction == Facing::LEFT);
     const Facing base_direction = mirrored ? Facing::RIGHT : direction;

@@ -118,3 +118,6 @@ void LobbyVisitor::visit(const CompleteAllBundlesRequest&) {}
 void LobbyVisitor::visit(const ModifyGoldRequest&) {}
 void LobbyVisitor::visit(const SetHPRequest&) {}
 void LobbyVisitor::visit(const SetEnergyRequest&) {}
+void LobbyVisitor::visit(
+        const DonateRequest&) { /* TODO: party.donate(request) cuando se integre el PR */
+}

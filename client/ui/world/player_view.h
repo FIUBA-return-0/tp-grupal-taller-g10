@@ -9,8 +9,10 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../../common/character_appearance.h"
+#include "../../../common/item_type.h"
 #include "../../core/positions.h"
 #include "../../render/animation.h"
+#include "../../render/item_map.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
@@ -45,7 +47,7 @@ private:
     float animation_timer = 0.0f;
     bool is_moving = false;
 
-    std::optional<TextureID> equipped_tool;
+    std::optional<ItemType> equipped_tool;
 
     void updatePosition(float delta_time, float dx, float dy);
 
@@ -58,18 +60,18 @@ private:
     void finishAction();
 
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
-    std::optional<TextureID> currentTool() const;
+    std::optional<ItemType> currentTool() const;
     void drawTool(SDL2pp::Renderer& renderer);
 
 public:
-    PlayerView(TextureManager& textures, WorldAssetPosition pos, int width, int height,
-               std::string username, CharacterAppearance appearance);
+    PlayerView(TextureManager& textures, const ItemMap& item_map, WorldAssetPosition pos, int width,
+               int height, std::string username, CharacterAppearance appearance);
 
     void setTarget(WorldAssetPosition pos);
     void setScreenPosition(const Camera& camera);
     WorldAssetPosition getCurrentPos() const;
 
-    void setEquippedTool(std::optional<TextureID> tool);
+    void setEquippedTool(std::optional<ItemType> tool);
 
     // Acciones
     void mine();

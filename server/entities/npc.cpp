@@ -18,8 +18,8 @@ const std::unordered_map<ItemType, item_t>& NonPlayableCharacter::getCatalog() c
     return active_catalog.getItems();
 }
 
-int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance,
-                                      uint8_t amount) const {
+int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance, uint8_t amount,
+                                      uint8_t price_percent) const {
 
     if (!hasCommand("comprar")) {
         throw std::runtime_error(attributes.name + " no permite comprar productos");
@@ -33,7 +33,7 @@ int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance,
         throw std::runtime_error(attributes.name + " no vende ese producto");
     }
 
-    const int price = active_catalog.sellPriceOf(product) * amount;
+    int price = attributes.catalog.sellPriceOf(product) * amount * price_percent / 100;
 
     if (balance < price) {
         throw std::runtime_error("Saldo insuficiente para comprar el producto");

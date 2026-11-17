@@ -38,17 +38,17 @@ void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
         quantity_label.setText("");
     }
 
-    const auto texture_id = item_map.getTexture(new_slot.type);
+    const auto sprite = item_map.getSprite(new_slot.type, new_slot.quality);
 
-    if (!texture_id.has_value()) {
+    if (!sprite.has_value()) {
         item_image.reset();
 
     } else if (item_image.has_value()) {
-        item_image->setTextureID(texture_id.value());
+        item_image->setSprite(sprite.value());
 
     } else {
         item_image.emplace(x + (WIDTH - ITEM_SIZE) / 2, y + (HEIGHT - ITEM_SIZE) / 2, ITEM_SIZE,
-                           ITEM_SIZE, texture_id.value(), textures);
+                           ITEM_SIZE, sprite.value(), textures);
     }
 }
 

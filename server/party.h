@@ -13,6 +13,7 @@
 #include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
@@ -99,6 +100,7 @@ public:
     void modifyGold(const ModifyGoldRequest& request);
     void setHP(const SetHPRequest& request);
     void setEnergy(const SetEnergyRequest& request);
+    void donate(const DonateRequest& request);
 
 
     ~Party() override;

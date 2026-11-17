@@ -29,12 +29,12 @@ std::vector<ShopItemData> ShopController::prepareCatalog(
         if (type == ItemType::NONE || !product.sell_price || *product.sell_price == 0)
             continue;
 
-        const auto texture = item_map.getTexture(type);
-        if (!texture)
+        const auto sprite = item_map.getSprite(type, product.quality);
+        if (!sprite)
             continue;
 
         items.push_back(
-                {type, item_map.getName(type), std::to_string(*product.sell_price), *texture});
+                {type, item_map.getName(type), std::to_string(*product.sell_price), *sprite});
     }
 
     return items;

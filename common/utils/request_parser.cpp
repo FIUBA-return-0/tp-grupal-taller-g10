@@ -11,6 +11,7 @@
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"
+#include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
@@ -55,6 +56,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return SellItemRequest::fromProtocol(protocol);
         case USE:
             return UseRequest::fromProtocol(protocol);
+        case DONATE:
+            return DonateRequest::fromProtocol(protocol);
         case Opcode::CUSTOMIZE_CHARACTER:
             return CustomizeCharacterRequest::fromProtocol(protocol);
         case Opcode::COMPLETE_BUNDLE:

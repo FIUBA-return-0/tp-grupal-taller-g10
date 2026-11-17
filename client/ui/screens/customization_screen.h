@@ -1,7 +1,6 @@
 #ifndef CUSTOMIZATION_SCREEN_H
 #define CUSTOMIZATION_SCREEN_H
 
-#include <array>
 #include <functional>
 #include <memory>
 #include <string>
@@ -24,10 +23,7 @@ private:
     static constexpr int DIRECTION_COUNT = 4;
     static constexpr int NONE = -1;
 
-    // orden del spritesheet: 0 (arriba), 1 (izquierda), 2 (derecha), 3 (frente)
-    static constexpr std::array<TextureID, DIRECTION_COUNT> BODY_TEXTURES = {
-            TextureID::PLAYER_UP, TextureID::PLAYER_LEFT, TextureID::PLAYER_RIGHT,
-            TextureID::PLAYER_DOWN};
+    static constexpr int FRAMES_PER_DIRECTION = 4;
 
     const bool is_creating_game;
     bool waiting_response = false;

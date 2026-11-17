@@ -33,7 +33,10 @@ enum Opcode {
     COMPLETE_ALL_BUNDLES,
     MODIFY_GOLD,
     SET_HP,
-    SET_ENERGY
+    SET_ENERGY,
+    DONATE,
+    CUSTOMIZE_CHARACTER,
+    EMPTY_CROP
 };
 
 #endif

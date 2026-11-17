@@ -15,6 +15,7 @@
 #include "../../core/game_state.h"
 #include "../../core/models/patch_model.h"
 #include "../../core/positions.h"
+#include "../../render/item_map.h"
 #include "../../render/npcs_map.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
@@ -36,6 +37,7 @@ private:
     CharacterAppearance my_appearance;
     GameState& game_state;
     TextureManager& textures;
+    const ItemMap& item_map;
     std::function<void(NPCType)> on_npc_interact;
     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;
 
@@ -64,7 +66,8 @@ private:
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
-              TextureManager& texture_manager, std::function<void(NPCType)> on_npc_interact,
+              TextureManager& texture_manager, const ItemMap& item_map,
+              std::function<void(NPCType)> on_npc_interact,
               std::function<bool(std::shared_ptr<IParseable>)> send_map_interact);
 
     void draw(SDL2pp::Renderer& renderer) override;
