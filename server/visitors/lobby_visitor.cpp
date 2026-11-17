@@ -4,10 +4,12 @@
 #include <stdexcept>
 #include <utility>
 
+#include "../../common/join_status.h"
 #include "../game_monitor.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
@@ -24,18 +26,43 @@ void LobbyVisitor::visit(const CreateRequest& request) {
     try {
         party_queue = game_monitor.create_party(request.getUsername(), request.getPartyName(),
                                                 sender_queue, request.getAppearance());
+        username = request.getUsername();
     } catch (const std::exception& e) {
         sender_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 1, e.what()));
     }
 }
 
 void LobbyVisitor::visit(const JoinRequest& request) {
-    // todo cambiar a game.monitor_joinParty()
     try {
-        party_queue = game_monitor.join_player(request.getUsername(), request.getPartyName(),
-                                               sender_queue, request.getAppearance());
+        std::shared_ptr<RecvQueue> queue;
+        const JoinStatus status =
+                game_monitor.join(request.username, request.party_code, sender_queue, queue);
+
+        if (status == JoinStatus::ALREADY_JOINED) {
+            party_queue = std::move(queue);
+            username = request.username;
+        } else if (status == JoinStatus::NOT_JOINED) {
+            pending_username = request.username;
+            pending_code = request.party_code;
+        }
     } catch (const std::exception& e) {
-        sender_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 1, e.what()));
+        sender_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, e.what()));
+    }
+}
+
+void LobbyVisitor::visit(const CustomizeCharacterRequest& request) {
+    try {
+        if (pending_code.empty()) {
+            throw std::invalid_argument("join the party first");
+        }
+        party_queue = game_monitor.customize_player(pending_username, pending_code, sender_queue,
+                                                    request.getAppearance());
+        username = pending_username;
+        pending_username.clear();
+        pending_code.clear();
+    } catch (const std::exception& e) {
+        sender_queue->push(
+                std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, 1, e.what()));
     }
 }
 

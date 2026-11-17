@@ -46,6 +46,15 @@ public:
     bool hasCrop(const position_t& pos) const;
     bool hasAnimal(const position_t& pos) const;
     bool hasMilkableCow(const position_t& pos) const;
+    std::vector<CropData> cropsData() const;
+    std::vector<AnimalData> animalsData() const;
+    void restoreCrop(const position_t& pos, Crop crop, Map& farm_map);
+    void restoreAnimal(const AnimalData& data);
+    std::vector<CropGrowth> getCropsInfo() const;
+    std::vector<position_t> getFertilizedTiles(const Map& farm_map) const;
+    using animal_id = uint16_t;
+    std::unordered_map<position_t, animal_id> animal_ids;
+    animal_id next_animal_id = 0;
 };
 
 #endif

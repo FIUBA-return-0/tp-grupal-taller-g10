@@ -8,6 +8,7 @@
 #include "common/parseable.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/create_request.h"
+#include "common/requests/customize_character_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
@@ -52,6 +53,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return UseRequest::fromProtocol(protocol);
         case DONATE:
             return DonateRequest::fromProtocol(protocol);
+        case Opcode::CUSTOMIZE_CHARACTER:
+            return CustomizeCharacterRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

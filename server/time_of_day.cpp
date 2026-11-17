@@ -41,3 +41,12 @@ void TimeOfDay::recalculate() {
 }
 
 daytime_t TimeOfDay::getCurrentTime() const { return daytime_t{day, hour, minute}; }
+
+void TimeOfDay::restoreDay(const uint16_t target_day) {
+    total_ticks = 0;
+    day = 1;
+    recalculate();
+    while (day < target_day) {
+        nextDay();
+    }
+}

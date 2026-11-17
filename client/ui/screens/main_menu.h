@@ -19,8 +19,7 @@
 class MainMenu: public Screen {
 private:
     void newGame();
-    void loadGame();
-    void coop();
+    void joinGame();
     void exitGame();
 
     std::unique_ptr<Button> makeButton(TextureID texture, std::function<void()> on_click);

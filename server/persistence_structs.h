@@ -1,0 +1,50 @@
+#ifndef PARTY_DATA_H
+#define PARTY_DATA_H
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "common/bundles.h"
+#include "common/types_temp.h"
+
+struct PlayerData {
+    std::string name;
+    position_t position;
+    uint16_t gold;
+    std::array<item_t, 9> hotbar;
+    uint8_t hp;
+    uint8_t energy;
+    uint16_t last_day;
+};
+
+struct CropData {
+    position_t pos;
+    ItemType seed;
+    uint8_t days_planted;
+    uint8_t times_watered;
+    float care_factor;
+    float luck_factor;
+};
+
+struct AnimalData {
+    ItemType type;
+    position_t pos;
+    uint8_t days_since_produced;
+    bool product_ready;
+    uint16_t id;
+};
+
+struct PartyData {
+    uint16_t day = 1;
+    bool market_bonus_active = false;
+    bool market_bonus_pending = false;
+    std::vector<PlayerData> players;
+    std::vector<CropData> crops;
+    std::vector<AnimalData> animals;
+    std::vector<position_t> fertilized;
+    BundlesData bundles{};
+};
+
+#endif

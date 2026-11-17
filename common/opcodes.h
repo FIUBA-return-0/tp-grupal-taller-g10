@@ -28,7 +28,8 @@ enum Opcode {
     MILK_COW,
     USE,
     ACTION_RESULT,
-    DONATE
+    DONATE,
+    CUSTOMIZE_CHARACTER
 };
 
 #endif

@@ -12,6 +12,9 @@ public:
     virtual void update() = 0;
     explicit Animal(const AnimalConfig& attributes);
     ItemType getType() const;
+    uint8_t getDaysSinceProduced() const;
+    virtual bool productReady() const;
+    virtual void restoreState(uint8_t days, bool ready);
 
     virtual ~Animal() = default;
 

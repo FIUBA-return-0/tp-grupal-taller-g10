@@ -44,3 +44,10 @@ void Cow::update() {
 
     ready = days_since_produced >= attributes.days_per_product;
 }
+
+bool Cow::productReady() const { return ready; }
+
+void Cow::restoreState(const uint8_t days, const bool is_ready) {
+    Animal::restoreState(days, is_ready);
+    ready = is_ready;
+}

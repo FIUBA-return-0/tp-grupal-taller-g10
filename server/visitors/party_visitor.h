@@ -28,6 +28,7 @@ public:
     void visit(const SellItemRequest& request) override;
     void visit(const UseRequest& request) override;
     void visit(const DonateRequest& request) override;
+    void visit(const CustomizeCharacterRequest& request) override;
 };
 
 #endif

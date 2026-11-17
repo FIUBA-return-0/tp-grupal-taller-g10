@@ -67,10 +67,7 @@ void GameState::setMap(const std::vector<scenario>& maps) {
 DayChanges GameState::update() {
     updateDungeon();
     if (time.updateTick()) {
-        for (auto& player: players | std::views::values) {
-            player.recoverForNewDay();
-        }
-        return updateCrops();
+        return processNewDay();
     }
     if (allPlayersSleeping()) {
         return updateDay();
@@ -80,14 +77,23 @@ DayChanges GameState::update() {
 
 DayChanges GameState::updateDay() {
     time.nextDay();
+    return processNewDay();
+}
+
+DayChanges GameState::processNewDay() {
+    ++current_day;
+
     for (auto& player: players | std::views::values) {
         player.recoverForNewDay();
     }
-    return updateCrops();
-}
+    for (auto& [username, saved]: saved_players) {
+        saved.hp = config.player_config.default_hp;
+        saved.energy = config.player_config.default_energy;
+    }
 
-DayChanges GameState::updateCrops() {
-    return farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+    DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+    changes.new_day = true;
+    return changes;
 }
 
 bool GameState::allPlayersSleeping() const {
@@ -98,7 +104,15 @@ bool GameState::allPlayersSleeping() const {
 }
 
 void GameState::removePlayer(const std::string& username) {
-    players.erase(username);
+    const auto it = players.find(username);
+
+    if (it == players.end()) {
+        return;
+    }
+
+    saved_players.insert_or_assign(username, it->second.data());
+
+    players.erase(it);
     public_player_info.erase(username);
 }
 
@@ -156,10 +170,27 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
                                                protocol_enemies, animals, protocol_drops);
 }
 
-void GameState::addPlayer(const std::string& username) {
-    auto [it, inserted] = players.try_emplace(username, Player(username, config.player_config));
+bool GameState::addPlayer(const std::string& username) {
+    if (players.contains(username)) {
+        return true;
+    }
+
+    auto [it, inserted] = players.try_emplace(username, username, config.player_config);
+
     (void)inserted;
+
+    const auto saved = saved_players.find(username);
+
+    if (saved != saved_players.end()) {
+        it->second.restoreState(saved->second);
+        saved_players.erase(saved);
+
+        public_player_info[username] = it->second.position;
+        return true;
+    }
+
     public_player_info[username] = it->second.position;
+    return false;
 }
 
 position_t GameState::move(const MoveRequest& movereq) {
@@ -266,4 +297,61 @@ void GameState::milkCow(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     player.give(farm.getMilk(pos));  // lanza si no entra, sin ordeñar
     farm.collectMilk(pos);
+}
+
+PartyData GameState::data() const {
+    PartyData result{};
+
+    result.day = current_day;
+
+    result.crops = farm.cropsData();
+    result.animals = farm.animalsData();
+    result.fertilized = map.at(static_cast<uint8_t>(ScenarioType::FARM)).fertilizedTiles();
+
+    for (const auto& [username, saved]: saved_players) {
+        if (!players.contains(username)) {
+            result.players.push_back(saved);
+        }
+    }
+
+    for (const auto& [username, player]: players) {
+        result.players.push_back(player.data());
+    }
+
+    return result;
+}
+
+void GameState::restoreState(const PartyData& data) {
+    current_day = data.day;
+    time.restoreDay(data.day);
+
+    saved_players.clear();
+
+    for (const auto& player: data.players) {
+        saved_players.insert_or_assign(player.name, player);
+    }
+
+    Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+
+    farm_map.restoreFertilized(data.fertilized);
+
+    for (const auto& crop_data: data.crops) {
+        Crop crop(crop_data.seed, config.crops, config.quality_multipliers);
+
+        crop.restoreState(crop_data.days_planted, crop_data.times_watered, crop_data.care_factor,
+                          crop_data.luck_factor);
+
+        farm.restoreCrop(crop_data.pos, std::move(crop), farm_map);
+    }
+
+    for (const auto& animal_data: data.animals) {
+        farm.restoreAnimal(animal_data);
+    }
+}
+
+std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
+
+std::vector<position_t> GameState::getFertilizedTiles() const {
+    const Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+    return farm.getFertilizedTiles(farm_map);
 }
