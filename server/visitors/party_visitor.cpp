@@ -10,6 +10,7 @@
 #include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
+#include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
@@ -55,3 +56,5 @@ void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
 
 void PartyVisitor::visit(const CompleteBundleRequest&) {}
 void PartyVisitor::visit(const CompleteAllBundlesRequest&) {}
+
+void PartyVisitor::visit(const ModifyGoldRequest&) {}

@@ -15,6 +15,7 @@
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
+#include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
@@ -114,3 +115,4 @@ void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error("nothing 
 
 void LobbyVisitor::visit(const CompleteBundleRequest&) {}
 void LobbyVisitor::visit(const CompleteAllBundlesRequest&) {}
+void LobbyVisitor::visit(const ModifyGoldRequest&) {}
