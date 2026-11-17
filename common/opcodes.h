@@ -27,7 +27,8 @@ enum Opcode {
     SELL_ITEM,
     MILK_COW,
     USE,
-    ACTION_RESULT
+    ACTION_RESULT,
+    DONATE
 };
 
 #endif

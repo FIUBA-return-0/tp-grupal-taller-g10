@@ -44,3 +44,7 @@ void PartyVisitor::visit(const QuitPartyRequest& request) { party.quitParty(requ
 void PartyVisitor::visit(const SellItemRequest& request) { party.sellItem(request); }
 
 void PartyVisitor::visit(const UseRequest& request) { party.useItem(request); }
+
+void PartyVisitor::visit(
+        const DonateRequest&) { /* TODO: party.donate(request) cuando se integre el PR */
+}

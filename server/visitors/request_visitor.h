@@ -19,6 +19,7 @@ class QuitPartyRequest;
 class SelectSlotRequest;
 class SellItemRequest;
 class UseRequest;
+class DonateRequest;
 
 class RequestVisitor {
 public:
@@ -35,6 +36,7 @@ public:
     virtual void visit(const QuitPartyRequest& request) = 0;
     virtual void visit(const SellItemRequest& request) = 0;
     virtual void visit(const UseRequest& request) = 0;
+    virtual void visit(const DonateRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 
