@@ -2,12 +2,12 @@
 
 #include <cmath>
 
+// TODO cuando tengas los spriteeeeeees
+
 namespace {
 constexpr float C_TO_T_SPEED = 15;
 constexpr float ANIM_FRAME_T = 0.1f;
-// Mismo orden que Facing: arriba, izquierda, derecha, abajo.
-constexpr TextureID FACING_TEXTURES[] = {TextureID::PLAYER_UP, TextureID::PLAYER_LEFT,
-                                         TextureID::PLAYER_RIGHT, TextureID::PLAYER_DOWN};
+constexpr int FRAMES_PER_DIRECTION = 4;
 }  // namespace
 
 EnemyView::EnemyView(TextureManager& textures, WorldAssetPosition pos, int width, int height):
@@ -40,11 +40,9 @@ void EnemyView::updateFacing(float dx, float dy) {
 void EnemyView::updateAnimation(float delta_time) {
     animation_timer += delta_time;
 
-    const int frames =
-            texture_manager.get(FACING_TEXTURES[static_cast<int>(facing)]).getFrameCount();
     while (animation_timer >= ANIM_FRAME_T) {
         animation_timer -= ANIM_FRAME_T;
-        current_frame = (current_frame + 1) % frames;
+        current_frame = (current_frame + 1) % FRAMES_PER_DIRECTION;
     }
 }
 
@@ -71,10 +69,11 @@ void EnemyView::update(float delta_time) {
 }
 
 void EnemyView::draw(SDL2pp::Renderer& renderer) {
-    Sprite& sprite = texture_manager.get(FACING_TEXTURES[static_cast<int>(facing)]);
+    Sprite& sprite = texture_manager.get(TextureID::PLAYER_ACTIONS);
     SDL2pp::Texture& tex = sprite.getTexture();
 
-    SDL2pp::Rect src(current_frame * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
+    const int column = static_cast<int>(facing) * FRAMES_PER_DIRECTION + current_frame;
+    SDL2pp::Rect src(column * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
 
     SDL2pp::Rect dst(this->x - this->width / 2, this->y - this->height, this->width, this->height);
 

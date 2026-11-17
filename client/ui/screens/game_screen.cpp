@@ -54,7 +54,7 @@ GameScreen::GameScreen(Context& ctx):
         response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
         world_view(
-                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures, ctx.item_map,
                 [this](NPCType npc) { this->interactWithNPC(npc); },
                 [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,

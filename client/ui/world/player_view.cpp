@@ -2,11 +2,11 @@
 
 #include <cmath>
 
-PlayerView::PlayerView(TextureManager& textures, WorldAssetPosition pos, int width, int height,
-                       std::string username, CharacterAppearance appearance):
+PlayerView::PlayerView(TextureManager& textures, const ItemMap& item_map, WorldAssetPosition pos,
+                       int width, int height, std::string username, CharacterAppearance appearance):
         UIComponent(0, 0, width, height),
         texture_manager(textures),
-        tool_view(textures),
+        tool_view(textures, item_map),
         username(username),
         appearance(appearance),
         target_pos(pos),
@@ -21,7 +21,7 @@ void PlayerView::setScreenPosition(const Camera& camera) {
 
 WorldAssetPosition PlayerView::getCurrentPos() const { return this->current_pos; }
 
-void PlayerView::setEquippedTool(std::optional<TextureID> tool) { this->equipped_tool = tool; }
+void PlayerView::setEquippedTool(std::optional<ItemType> tool) { this->equipped_tool = tool; }
 
 void PlayerView::updatePosition(float delta_time, float dx, float dy) {
     const float t = 1.0f - std::exp(-C_TO_T_SPEED * delta_time);
@@ -135,27 +135,27 @@ void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uin
     renderer.Copy(sprite.getTexture(), src, dst);
 }
 
-std::optional<TextureID> PlayerView::currentTool() const {
+std::optional<ItemType> PlayerView::currentTool() const {
     switch (current_action) {
         case PlayerAction::WALK:
             if (is_moving)
                 return std::nullopt;  // el personaje no lleva nada mientras camina
             return equipped_tool;     // cuando se queda quieto se queda con esa herramienta
         case PlayerAction::MINE:
-            return TextureID::PICKAXE;
+            return ItemType::PICKAXE;
         case PlayerAction::WATER:
-            return TextureID::WATERING_CAN;
+            return ItemType::WATERING_CAN;
         case PlayerAction::SHOVEL:
-            return TextureID::SHOVEL;
+            return ItemType::SHOVEL;
         case PlayerAction::ATTACK:
-            return TextureID::SWORD;
+            return ItemType::SWORD;
         default:
             return std::nullopt;  // cuando esta siendo herido o desmayado no lleva nada
     }
 }
 
 void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
-    const std::optional<TextureID> tool = currentTool();
+    const std::optional<ItemType> tool = currentTool();
     if (!tool)
         return;
 

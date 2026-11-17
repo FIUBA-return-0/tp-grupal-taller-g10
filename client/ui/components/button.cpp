@@ -4,20 +4,25 @@
 
 Button::Button(int x, int y, int width, int height, TextureManager& sprites, TextureID texture_id,
                std::function<void()> on_click):
+        Button(x, y, width, height, sprites, SpriteRef::solid(texture_id), std::move(on_click)) {}
+
+Button::Button(int x, int y, int width, int height, TextureManager& sprites, SpriteRef sprite,
+               std::function<void()> on_click):
         UIComponent(x, y, width, height),
         sprites_texture(sprites),
-        texture_id(texture_id),
+        sprite(sprite),
         on_click(std::move(on_click)) {}
 
 void Button::draw(SDL2pp::Renderer& renderer) {
-    SDL2pp::Texture& texture = sprites_texture.get(texture_id).getTexture();
+    Sprite& source = sprites_texture.get(sprite.getTextureID());
+    SDL2pp::Texture& texture = source.getTexture();
 
     if (is_hovered) {
         texture.SetColorMod(200, 200, 200);
     }
 
     SDL2pp::Rect rect(x, y, width, height);
-    renderer.Copy(texture, SDL2pp::NullOpt, rect);
+    renderer.Copy(texture, sprite.source(source), rect);
 
     texture.SetColorMod(255, 255, 255);
 }

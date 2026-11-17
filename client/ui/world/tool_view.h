@@ -3,8 +3,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../../common/item_type.h"
 #include "../../render/animation.h"
-#include "../../render/texture_id.h"
+#include "../../render/item_map.h"
 #include "../../render/texture_manager.h"
 
 class ToolView {
@@ -28,23 +29,24 @@ private:
     static constexpr float CELL_H = 128;
 
     TextureManager& texture_manager;
+    const ItemMap& item_map;
 
-    ToolData getToolData(TextureID tool) const;
-    Swing getSwing(TextureID tool, Facing direction) const;
-    Pose getHeldPose(TextureID tool, Facing direction) const;
+    ToolData getToolData(ItemType tool) const;
+    Swing getSwing(ItemType tool, Facing direction) const;
+    Pose getHeldPose(ItemType tool, Facing direction) const;
 
-    void drawAt(SDL2pp::Renderer& renderer, TextureID tool, bool mirrored, Pose pose, int foot_x,
+    void drawAt(SDL2pp::Renderer& renderer, ItemType tool, bool mirrored, Pose pose, int foot_x,
                 int foot_y, float scale);
 
 public:
-    explicit ToolView(TextureManager& textures);
+    ToolView(TextureManager& textures, const ItemMap& item_map);
 
     // Dibuja la herramienta durante una accion
-    void draw(SDL2pp::Renderer& renderer, TextureID tool, Facing direction, int frame, int foot_x,
+    void draw(SDL2pp::Renderer& renderer, ItemType tool, Facing direction, int frame, int foot_x,
               int foot_y, float scale);
 
     // Dibuja la herramienta sostenida mientras el personaje esta quieto.
-    void drawHeld(SDL2pp::Renderer& renderer, TextureID tool, Facing direction, int foot_x,
+    void drawHeld(SDL2pp::Renderer& renderer, ItemType tool, Facing direction, int foot_x,
                   int foot_y, float scale);
 };
 

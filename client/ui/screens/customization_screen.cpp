@@ -157,8 +157,9 @@ void CustomizationScreen::changeDirection(int step) {
 }
 
 void CustomizationScreen::drawBody(SDL2pp::Renderer& renderer) {
-    auto& sprite = ctx.textures.get(BODY_TEXTURES[selected_direction]);
-    SDL2pp::Rect source(0, 0, sprite.getFrameW(), sprite.getFrameH());
+    auto& sprite = ctx.textures.get(TextureID::PLAYER_ACTIONS);
+    const int column = selected_direction * FRAMES_PER_DIRECTION;
+    SDL2pp::Rect source(column * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
     SDL2pp::Rect destination(552, 180, 144, 288);
 
     renderer.Copy(sprite.getTexture(), source, destination);

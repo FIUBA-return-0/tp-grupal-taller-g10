@@ -4,17 +4,42 @@
 enum class TextureID {
     MISSING_TEXTURE,
 
+    // items
+    CROP_ITEMS,
+    MINERALS,
+    TOOLS,
+    ANIMALS,
+    FURNITURE,
+
+    // TODO items sin imagen
+    MILK,
+    EGG,
+
+    // world
     MAP_MOCK,  // TEMP
-    PLAYER_UP,
-    PLAYER_DOWN,
-    PLAYER_LEFT,
-    PLAYER_RIGHT,
+    TILES,
+    ORES,
+
+    // plantas (animacion)
+    STRAWBERRY_VIEW,
+    SPRING_ONION_VIEW,
+    POTATO_VIEW,
+    PUMPKIN_VIEW,
+
+    // animales (animacion)
+    COW_VIEW,
+    CHICKEN_VIEW,
+
+    // characters
     PLAYER_ACTIONS,
     HAIRS,
     SHIRTS,
     PANTS,
     EXTRAS,
+    NPCS,
+    NPC_PORTRAITS,
 
+    // ui
     BUTTON_CONNECT,
     BUTTON_EXIT,
     BUTTON_NEW,
@@ -25,9 +50,13 @@ enum class TextureID {
     BUTTON_RIGHT,
     BUTTON_OK,
     BUTTON_BACK,
+    BUTTON_CONFIRM,
+    BUTTON_CANCEL,
     INPUT_BOX,
 
     LOGO_BIG,
+    COIN,
+
     MAIN_MENU_BACKGROUND,
     CONNECTION_SCREEN_BACKGROUND,
     CUSTOMIZATION_SCREEN_BACKGROUND,
@@ -40,88 +69,8 @@ enum class TextureID {
 
     HEALTH_BAR,
     ENERGY_BAR,
-
     CLOCK,
-    CLOCK_HAND,
-
-    NPC_PIERRE,
-    NPC_MARNIE,
-    NPC_CLINT,
-    NPC_ROBIN,
-
-    PICKAXE,
-    WATERING_CAN,
-    SHOVEL,
-    SWORD,
-
-    COAL,
-    LAPIS_LAZULI,
-    SILVER,
-    GOLD,
-
-    STRAWBERRY_SEEDS,
-    SPRING_ONION_SEEDS,
-    POTATO_SEEDS,
-    PUMPKIN_SEEDS,
-    STRAWBERRY,
-    SPRING_ONION,
-    POTATO,
-    PUMPKIN,
-    MILK,
-    EGG,
-    CHEST,
-
-    COIN,
-    BUTTON_CONFIRM,
-    BUTTON_CANCEL,
-
-    PICTURE_PIERRE,
-    PICTURE_MARNIE,
-    PICTURE_CLINT,
-    PICTURE_ROBIN,
-
-    COW,
-    CHICKEN,
-    CHAIR,
-    TABLE,
-    BED,
-
-    // crop_views
-    STRAWBERRY_VIEW,
-    SPRING_ONION_VIEW,
-    POTATO_VIEW,
-    PUMPKIN_VIEW,
-
-    // animal views
-    COW_VIEW,
-    CHICKEN_VIEW,
-
-    // tiles
-    GRASS,
-    FERTILIZED_DIRT,
-    WATERED_DIRT,
-
-    // cosechas por calidad
-    STRAWBERRY_NORMAL,
-    STRAWBERRY_GOOD,
-    STRAWBERRY_EXCELLENT,
-    STRAWBERRY_INCREDIBLE,
-    STRAWBERRY_PERFECT,
-    SPRING_ONION_NORMAL,
-    SPRING_ONION_GOOD,
-    SPRING_ONION_EXCELLENT,
-    SPRING_ONION_INCREDIBLE,
-    SPRING_ONION_PERFECT,
-    POTATO_NORMAL,
-    POTATO_GOOD,
-    POTATO_EXCELLENT,
-    POTATO_INCREDIBLE,
-    POTATO_PERFECT,
-    PUMPKIN_NORMAL,
-    PUMPKIN_GOOD,
-    PUMPKIN_EXCELLENT,
-    PUMPKIN_INCREDIBLE,
-    PUMPKIN_PERFECT
+    CLOCK_HAND
 };
 
 #endif

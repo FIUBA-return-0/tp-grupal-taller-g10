@@ -36,7 +36,7 @@ public:
     ShopView(int x, int y, TextureManager& textures, TextManager& texts,
              std::function<void(ItemType)> on_buy, std::function<void()> on_close);
 
-    void showLoading(TextureID portrait);
+    void showLoading(SpriteRef portrait);
 
     void setCatalog(const std::vector<ShopItemData>& items);
 
