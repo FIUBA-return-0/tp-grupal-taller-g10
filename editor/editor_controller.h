@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 
+#include "../common/world_types.h"
+
 #include "catalog.h"
 #include "scenario.h"
 #include "types.h"
@@ -15,13 +17,13 @@ class EditorController {
     size_t current_scenario = 0;
 
     EditorTool tool = EditorTool::NONE;
-    editor::TileId selected_tile;
-    ObjectDefinitionId selected_object;
+    world::TileId selected_tile;
+    world::ObjectDefinitionId selected_object;
 
 public:
     EditorController();
-    void selectTile(const editor::TileId& id);
-    void selectObject(const ObjectDefinitionId& id);
+    void selectTile(const world::TileId& id);
+    void selectObject(const world::ObjectDefinitionId& id);
     void selectEraser();
     void selectScenario(std::size_t index);
 

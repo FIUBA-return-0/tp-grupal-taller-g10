@@ -3,7 +3,7 @@
 
 #include <QPainter>
 
-QPixmap SpriteCache::load(const editor::SpriteType& sprite) const {
+QPixmap SpriteCache::load(const world::SpriteType& sprite) const {
     if (sprite.path.empty() || sprite.source_width <= 0 || sprite.source_height <= 0) {
         return QPixmap();  // imagen vacia
     }
@@ -17,7 +17,7 @@ QPixmap SpriteCache::load(const editor::SpriteType& sprite) const {
     return image.copy(area);  // realiza el recorte, devuelve un QPixmap
 }
 
-QPixmap SpriteCache::tile(const editor::TileType& definition) {
+QPixmap SpriteCache::tile(const world::TileType& definition) {
     // la imagen ya estaba en la cache
     auto it = tile_images.find(definition.id);
     if (it != tile_images.end()) {
@@ -39,7 +39,7 @@ QPixmap SpriteCache::tile(const editor::TileType& definition) {
     return image;
 }
 
-QPixmap SpriteCache::object(const editor::ObjectDefinition& definition) {
+QPixmap SpriteCache::object(const world::ObjectDefinition& definition) {
     auto it = object_images.find(definition.id);
     if (it != object_images.end()) {
         return it->second;

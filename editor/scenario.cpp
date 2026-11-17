@@ -5,7 +5,7 @@
 using namespace editor;  // NOLINT(build/namespaces)
 
 Scenario::Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-                   const TileId& initial_terrain):
+                   const world::TileId& initial_terrain):
         name(name), width(width), height(height), catalog(catalog) {
     if (name.empty()) {
         throw std::invalid_argument("Scenario name must not be empty");
@@ -23,7 +23,7 @@ int Scenario::getHeight() const { return height; }
 int Scenario::getWidth() const { return width; }
 
 
-const TileId& Scenario::getTerrain(int x, int y) const {
+const world::TileId& Scenario::getTerrain(int x, int y) const {
     if (!is_cell_valid(x, y)) {
         throw std::out_of_range("Coordinates not valid");
     }
@@ -31,9 +31,9 @@ const TileId& Scenario::getTerrain(int x, int y) const {
 
     return terrain[idx];
 }
-const std::vector<PlacedObject>& Scenario::getObjects() const { return objects; }
+const std::vector<world::PlacedObject>& Scenario::getObjects() const { return objects; }
 
-bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
+bool Scenario::setTerrain(int x, int y, const world::TileId& new_terrain) {
     if (!is_cell_valid(x, y)) {
         throw std::out_of_range("Coordinates not valid");
     }
@@ -44,7 +44,7 @@ bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     terrain[idx] = new_terrain;
     return true;
 }
-bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& new_object) {
+bool Scenario::placeObject(const int x, const int y, const world::ObjectDefinitionId& new_object) {
     if (!catalog.hasObject(new_object)) {
         throw std::invalid_argument("Unknown object: " + new_object);
     }
@@ -64,7 +64,7 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
         }
     }
 
-    objects.push_back(PlacedObject{"", new_object, x, y});
+    objects.push_back(world::PlacedObject{"", new_object, x, y});
     return true;
 }
 

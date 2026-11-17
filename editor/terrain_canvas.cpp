@@ -26,7 +26,7 @@ void TerrainCanvas::updateSize() {
     setFixedSize(scenario.getWidth() * cellSize(), scenario.getHeight() * cellSize());
 }
 
-void TerrainCanvas::selectTile(const editor::TileId& id) {
+void TerrainCanvas::selectTile(const world::TileId& id) {
     controller.selectTile(id);
     cancelPaint();
     tool = editor::EditorTool::TILE_BRUSH;
@@ -34,7 +34,7 @@ void TerrainCanvas::selectTile(const editor::TileId& id) {
     update();
 }
 
-void TerrainCanvas::selectObject(const editor::ObjectDefinitionId& id) {
+void TerrainCanvas::selectObject(const world::ObjectDefinitionId& id) {
     controller.selectObject(id);
     cancelPaint();
     tool = editor::EditorTool::OBJECT_BRUSH;
@@ -170,7 +170,7 @@ void TerrainCanvas::leaveEvent(QEvent* event) {
     QWidget::leaveEvent(event);
 }
 
-const editor::PlacedObject* TerrainCanvas::objectAt(QPoint cell) const {
+const world::PlacedObject* TerrainCanvas::objectAt(QPoint cell) const {
     const auto& catalog = controller.getCatalog();
 
     for (const auto& object: controller.getCurrentScenario().getObjects()) {
@@ -208,7 +208,7 @@ void TerrainCanvas::drawPreview(QPainter& painter) {
         painter.drawPixmap(rect, image);
 
     } else {
-        const editor::PlacedObject* object = objectAt(hover_cell);
+        const world::PlacedObject* object = objectAt(hover_cell);
         if (object != nullptr) {
             const auto& definition = catalog.getObject(object->definition_id);
             rect = QRect(object->x * size, object->y * size, definition.width * size,

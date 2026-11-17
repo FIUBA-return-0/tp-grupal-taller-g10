@@ -4,24 +4,25 @@
 #include <string>
 #include <unordered_map>
 
-#include "types.h"
+#include "../common/world_types.h"
 
 namespace editor {
 class Catalog {
-    std::unordered_map<TileId, TileType> tiles;
-    std::unordered_map<ObjectDefinitionId, ObjectDefinition> objects;
+    std::unordered_map<world::TileId, world::TileType> tiles;
+    std::unordered_map<world::ObjectDefinitionId, world::ObjectDefinition> objects;
 
 public:
     Catalog();
 
-    const TileType& getTile(const TileId& id) const;
-    const ObjectDefinition& getObject(const ObjectDefinitionId& id) const;
+    const world::TileType& getTile(const world::TileId& id) const;
+    const world::ObjectDefinition& getObject(const world::ObjectDefinitionId& id) const;
 
-    const std::unordered_map<TileId, TileType>& getTiles() const;
-    const std::unordered_map<ObjectDefinitionId, ObjectDefinition>& getObjects() const;
+    const std::unordered_map<world::TileId, world::TileType>& getTiles() const;
+    const std::unordered_map<world::ObjectDefinitionId, world::ObjectDefinition>& getObjects()
+            const;
 
-    bool hasTile(const TileId& id) const;
-    bool hasObject(const ObjectDefinitionId& id) const;
+    bool hasTile(const world::TileId& id) const;
+    bool hasObject(const world::ObjectDefinitionId& id) const;
 };
 }  // namespace editor
 #endif

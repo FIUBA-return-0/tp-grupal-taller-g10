@@ -31,7 +31,7 @@ private:
     void paintTo(QPoint cell);
     void cancelPaint();
     void updateSize();
-    const editor::PlacedObject* objectAt(QPoint cell) const;
+    const world::PlacedObject* objectAt(QPoint cell) const;
     void drawPreview(QPainter& painter);
 
 protected:
@@ -45,8 +45,8 @@ public:
     TerrainCanvas(EditorController& controller, SpriteCache& sprites, QWidget* parent = nullptr);
 
     int cellSize() const;
-    void selectTile(const editor::TileId& id);
-    void selectObject(const editor::ObjectDefinitionId& id);
+    void selectTile(const world::TileId& id);
+    void selectObject(const world::ObjectDefinitionId& id);
     void selectEraser();
     void refreshScenario();
     void setZoom(int percent);

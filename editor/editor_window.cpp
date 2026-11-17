@@ -107,7 +107,7 @@ void EditorWindow::populatePalettes() {
     QListWidgetItem* grass_item = nullptr;
 
     for (const auto& entry: catalog.getTiles()) {
-        const editor::TileType& definition = entry.second;
+        const world::TileType& definition = entry.second;
         QPixmap image = sprites.tile(definition);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);
@@ -122,7 +122,7 @@ void EditorWindow::populatePalettes() {
     }
 
     for (const auto& entry: catalog.getObjects()) {
-        const editor::ObjectDefinition& definition = entry.second;
+        const world::ObjectDefinition& definition = entry.second;
         QPixmap image = sprites.object(definition);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);

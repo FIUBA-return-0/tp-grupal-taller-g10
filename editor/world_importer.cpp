@@ -29,7 +29,7 @@ editor::Scenario WorldImporter::parseScenario(const std::string& scenario,
 
     auto res = editor::Scenario(scenario, width, height, catalog);
 
-    const auto terrain = data.at("terrain").get<std::vector<std::vector<editor::TileId>>>();
+    const auto terrain = data.at("terrain").get<std::vector<std::vector<world::TileId>>>();
     for (size_t y = 0; y < terrain.size(); ++y) {
         for (size_t x = 0; x < terrain[y].size(); ++x) {
             res.setTerrain(static_cast<int>(x), static_cast<int>(y), terrain[y][x]);
