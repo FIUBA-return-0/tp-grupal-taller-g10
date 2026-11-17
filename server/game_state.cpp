@@ -402,5 +402,5 @@ void GameState::applyReward(Player& player, const Reward& reward) {
     }
 }
 
-uint8_t GameState::buyMultiplier() const { return market_bonus_active ? 50 : 100; }
-uint8_t GameState::sellMultiplier() const { return market_bonus_active ? 200 : 100; }
+uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
+uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }

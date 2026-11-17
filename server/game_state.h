@@ -78,8 +78,8 @@ public:
     void restoreState(const PartyData& data);
     std::vector<position_t> getFertilizedTiles() const;
     void donateBundle(const std::string& username, BundleType bundle);
-    uint8_t buyMultiplier() const;
-    uint8_t sellMultiplier() const;
+    uint8_t buyPercent() const;
+    uint8_t sellPercent() const;
 };
 
 #endif

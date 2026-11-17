@@ -10,8 +10,7 @@
 
 #include "../common/bundles.h"
 #include "../common/configuration_structs.h"
-
-#include "player.h"
+#include "entities/player.h"
 
 struct Reward {
     std::vector<item_t> items;                          // van a la hotbar del jugador

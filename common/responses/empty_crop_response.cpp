@@ -9,7 +9,7 @@ std::shared_ptr<EmptyCropResponse> EmptyCropResponse::fromProtocol(Protocol& pro
     const int16_t x = protocol.readInt16();
     const int16_t y = protocol.readInt16();
     auto tile = static_cast<TileId>(protocol.readInt16());
-    return std::make_shared<EmptyCropResponse>(position_t{x, y});
+    return std::make_shared<EmptyCropResponse>(position_t{x, y}, tile);
 }
 
 std::vector<char> EmptyCropResponse::parse() {
