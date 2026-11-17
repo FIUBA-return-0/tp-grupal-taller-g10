@@ -3,6 +3,8 @@
 #include <string>
 #include <utility>
 
+#include "../../render/npcs_map.h"
+
 namespace {
 constexpr int WIDTH = 1616;
 constexpr int HEIGHT = 596;
@@ -33,7 +35,8 @@ ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts,
         on_buy(std::move(on_buy)),
         on_close(std::move(on_close)),
         background(0, 0, WIDTH, HEIGHT, TextureID::SHOP_BACKGROUND, textures),
-        seller_image(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE, TextureID::PICTURE_PIERRE, textures),
+        seller_image(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE, NPCsMap().getPortrait(NPCType::Pierre),
+                     textures),
         welcome_label(0, 0, WELCOME_TEXT, BODY_STYLE, texts),
         message_label(0, 0, LOADING_TEXT, SMALL_STYLE, texts),
         cancel_button(0, 0, CANCEL_SIZE, CANCEL_SIZE, textures, TextureID::BUTTON_CANCEL,
@@ -62,8 +65,8 @@ void ShopView::setPosition(int new_x, int new_y) {
     updateLayout();
 }
 
-void ShopView::showLoading(TextureID portrait) {
-    seller_image.setTextureID(portrait);
+void ShopView::showLoading(SpriteRef portrait) {
+    seller_image.setSprite(portrait);
 
     rows.clear();
     message_label.setText(LOADING_TEXT);

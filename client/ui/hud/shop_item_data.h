@@ -4,13 +4,13 @@
 #include <string>
 
 #include "../../../common/item_type.h"
-#include "../../render/texture_id.h"
+#include "../../render/sprite_ref.h"
 
 struct ShopItemData {
     ItemType type;
     std::string name;
     std::string price;
-    TextureID texture;
+    SpriteRef sprite;
 };
 
 #endif

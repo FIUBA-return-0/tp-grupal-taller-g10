@@ -1,13 +1,16 @@
 #include "image.h"
 
 Image::Image(int x, int y, int width, int height, TextureID texture_id, TextureManager& textures):
-        UIComponent(x, y, width, height), texture_id(texture_id), textures(textures) {}
+        Image(x, y, width, height, SpriteRef::solid(texture_id), textures) {}
 
-void Image::setTextureID(TextureID new_texture_id) { texture_id = new_texture_id; }
+Image::Image(int x, int y, int width, int height, SpriteRef sprite, TextureManager& textures):
+        UIComponent(x, y, width, height), sprite(sprite), textures(textures) {}
+
+void Image::setSprite(SpriteRef new_sprite) { sprite = new_sprite; }
 
 void Image::draw(SDL2pp::Renderer& renderer) {
-    SDL2pp::Texture& texture = textures.get(texture_id).getTexture();
+    Sprite& texture = textures.get(sprite.getTextureID());
 
     SDL2pp::Rect rect(x, y, width, height);
-    renderer.Copy(texture, SDL2pp::NullOpt, rect);
+    renderer.Copy(texture.getTexture(), sprite.source(texture), rect);
 }

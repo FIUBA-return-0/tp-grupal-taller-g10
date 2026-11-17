@@ -1,6 +1,7 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
+#include "../../render/sprite_ref.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 
@@ -8,13 +9,15 @@
 
 class Image: public UIComponent {
 private:
-    TextureID texture_id;
+    SpriteRef sprite;
     TextureManager& textures;
 
 public:
     Image(int x, int y, int width, int height, TextureID texture_id, TextureManager& textures);
 
-    void setTextureID(TextureID new_texture_id);
+    Image(int x, int y, int width, int height, SpriteRef sprite, TextureManager& textures);
+
+    void setSprite(SpriteRef new_sprite);
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

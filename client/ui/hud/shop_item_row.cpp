@@ -16,7 +16,7 @@ ShopItemRow::ShopItemRow(int x, int y, int width, int height, const ShopItemData
         item(product.type),
         name_label(0, 0, product.name, TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
         price_label(0, 0, product.price, TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
-        icon(0, 0, ICON_SIZE, ICON_SIZE, product.texture, textures),
+        icon(0, 0, ICON_SIZE, ICON_SIZE, product.sprite, textures),
         coin(0, 0, COIN_SIZE, COIN_SIZE, TextureID::COIN, textures),
         on_buy(std::move(on_buy)) {
     updateLayout();

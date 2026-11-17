@@ -8,13 +8,13 @@
 
 #include "../../../server/entities/npc_utils/npc_attributes.h"
 #include "../../core/positions.h"
-#include "../../render/texture_id.h"
+#include "../../render/sprite_ref.h"
 #include "../../render/texture_manager.h"
 #include "../components/button.h"
 
 class NPCView: public Button {
 public:
-    NPCView(TextureManager& textures, TextureID texture, int x, int y, NPCType npc,
+    NPCView(TextureManager& textures, SpriteRef sprite, int x, int y, NPCType npc,
             std::function<void(NPCType)> on_npc_interact);
 };
 
