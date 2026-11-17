@@ -208,13 +208,23 @@ void Party::getMap(const GetMapRequest& request) {
         throw std::invalid_argument("Player Not Found");
     }
     const auto res = std::make_shared<GetMapResponse>(game_state.getMapInfo(request.map_requested));
+
     sendToPlayer(res, q->second);
 
-    if (request.map_requested == ScenarioType::FARM) {
-        for (const auto& crop: game_state.getCropsInfo()) {
-            sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
-                         q->second);
-        }
+    if (request.map_requested != ScenarioType::FARM) {
+        return;
+    }
+
+    for (const auto& pos: game_state.getFertilizedTiles()) {
+        sendToPlayer(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH), q->second);
+    }
+
+    for (const auto& crop: game_state.getCropsInfo()) {
+        sendToPlayer(std::make_shared<NewTileResponse>(crop.pos, TileId::FERTILIZED_EARTH),
+                     q->second);
+
+        sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
+                     q->second);
     }
 }
 

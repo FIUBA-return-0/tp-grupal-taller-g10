@@ -168,7 +168,8 @@ void PartyStore::save(const PartyData& data) {
         animals.push_back(toml::table{{"type", int(a.type)},
                                       {"position", positionToTable(a.pos)},
                                       {"days_since_produced", int(a.days_since_produced)},
-                                      {"product_ready", a.product_ready}});
+                                      {"product_ready", a.product_ready},
+                                      {"id", int(a.id)}});
     });
     root.insert("animals", std::move(animals));
 
@@ -233,6 +234,7 @@ std::optional<PartyData> PartyStore::load() const {
             a.pos = positionFromTable((*at)["position"].as_table());
             a.days_since_produced = (*at)["days_since_produced"].value_or(0);
             a.product_ready = (*at)["product_ready"].value_or(false);
+            a.id = static_cast<uint16_t>((*at)["id"].value_or(0));
             data.animals.push_back(a);
         }
     }

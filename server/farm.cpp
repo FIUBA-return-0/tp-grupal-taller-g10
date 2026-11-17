@@ -142,6 +142,11 @@ void Farm::addAnimals(ItemType type, uint8_t amount, const Map& farm_map) {
     }
 
     animals.swap(updated);
+
+    for (const auto& pos: chosen) {
+        animal_ids.emplace(pos, next_animal_id++);
+    }
+
     std::erase_if(free_animal_positions, [&](const position_t& p) {
         return std::ranges::find(chosen, p) != chosen.end();
     });
@@ -168,6 +173,7 @@ void Farm::removeAnimals(ItemType type, uint8_t amount) {
     for (const auto& pos: chosen) {
         free_animal_positions.push_back(pos);
         animals.erase(pos);
+        animal_ids.erase(pos);
     }
     count = static_cast<uint8_t>(count - amount);
 }
@@ -203,8 +209,10 @@ std::vector<animal_t> Farm::getAnimalsInfo() const {
     for (const auto& [pos, animal]: animals) {
         const AnimalType type =
                 animal->getType() == ItemType::COW ? AnimalType::cow : AnimalType::chicken;
-        result.push_back({type, pos});
+
+        result.push_back({type, pos, animal_ids.at(pos)});
     }
+
     return result;
 }
 
@@ -232,10 +240,12 @@ std::vector<CropData> Farm::cropsData() const {
 std::vector<AnimalData> Farm::animalsData() const {
     std::vector<AnimalData> result;
     result.reserve(animals.size());
+
     for (const auto& [pos, animal]: animals) {
-        result.push_back(
-                {animal->getType(), pos, animal->getDaysSinceProduced(), animal->productReady()});
+        result.push_back({animal->getType(), pos, animal->getDaysSinceProduced(),
+                          animal->productReady(), animal_ids.at(pos)});
     }
+
     return result;
 }
 
@@ -255,13 +265,18 @@ void Farm::restoreCrop(const position_t& pos, Crop crop, Map& farm_map) {
 void Farm::restoreAnimal(const AnimalData& data) {
     auto animal = createAnimal(data.type);
     animal->restoreState(data.days_since_produced, data.product_ready);
-    const auto [it, inserted] = animals.emplace(data.pos, std::move(animal));
-    (void)it;
+
+    auto [it, inserted] = animals.emplace(data.pos, std::move(animal));
+
     if (!inserted) {
         throw std::runtime_error("Animal position already occupied");
     }
+
+    animal_ids.emplace(data.pos, data.id);
     std::erase(free_animal_positions, data.pos);
     ++animalCount(data.type);
+
+    next_animal_id = std::max(next_animal_id, static_cast<animal_id>(data.id + 1));
 }
 
 std::vector<CropGrowth> Farm::getCropsInfo() const {
@@ -278,4 +293,8 @@ std::vector<CropGrowth> Farm::getCropsInfo() const {
         result.push_back({pos, attrs.type, stage});
     }
     return result;
+}
+
+std::vector<position_t> Farm::getFertilizedTiles(const Map& farm_map) const {
+    return farm_map.fertilizedTiles();
 }

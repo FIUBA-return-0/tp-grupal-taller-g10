@@ -49,7 +49,7 @@ public:
     void setMap(const std::vector<scenario>& maps);
     DayChanges update();
     DayChanges updateDay();
-    DayChanges updateCrops();
+    DayChanges processNewDay();
     bool allPlayersSleeping() const;
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
@@ -70,6 +70,7 @@ public:
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
     PartyData data() const;
     void restoreState(const PartyData& data);
+    std::vector<position_t> getFertilizedTiles() const;
 };
 
 #endif

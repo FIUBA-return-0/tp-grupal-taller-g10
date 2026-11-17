@@ -33,6 +33,7 @@ struct AnimalData {
     position_t pos;
     uint8_t days_since_produced;
     bool product_ready;
+    uint16_t id;
 };
 
 struct PartyData {

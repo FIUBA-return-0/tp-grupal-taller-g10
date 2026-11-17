@@ -67,7 +67,7 @@ void GameState::setMap(const std::vector<scenario>& maps) {
 DayChanges GameState::update() {
     updateDungeon();
     if (time.updateTick()) {
-        return updateCrops();
+        return processNewDay();
     }
     if (allPlayersSleeping()) {
         return updateDay();
@@ -77,10 +77,10 @@ DayChanges GameState::update() {
 
 DayChanges GameState::updateDay() {
     time.nextDay();
-    return updateCrops();
+    return processNewDay();
 }
 
-DayChanges GameState::updateCrops() {
+DayChanges GameState::processNewDay() {
     ++current_day;
 
     for (auto& player: players | std::views::values) {
@@ -350,3 +350,8 @@ void GameState::restoreState(const PartyData& data) {
 }
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
+
+std::vector<position_t> GameState::getFertilizedTiles() const {
+    const Map& farm_map = map.at(static_cast<uint8_t>(ScenarioType::FARM));
+    return farm.getFertilizedTiles(farm_map);
+}
