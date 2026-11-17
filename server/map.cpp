@@ -125,3 +125,26 @@ void Map::dropItem(const position_t pos, const dropped_item_t& drop) {
 }
 
 // cppcheck-suppress-end useStlAlgorithm
+
+std::vector<position_t> Map::fertilizedTiles() const {
+    std::vector<position_t> result;
+    for (int y = 0; y < static_cast<int>(cells.size()); ++y) {
+        for (int x = 0; x < static_cast<int>(cells[y].size()); ++x) {
+            if (cells[y][x].can_be_planted && !cells[y][x].can_be_fertilized) {
+                result.push_back({x, y});
+            }
+        }
+    }
+    return result;
+}
+
+void Map::restoreFertilized(const std::vector<position_t>& positions) {
+    for (const auto& pos: positions) {
+        if (can_fertilize(pos)) {
+            fertilize(pos);
+        } else if (!can_plant(pos)) {
+            throw std::runtime_error("Cannot restore fertilized tile at (" + std::to_string(pos.x) +
+                                     ", " + std::to_string(pos.y) + ")");
+        }
+    }
+}

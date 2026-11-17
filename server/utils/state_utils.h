@@ -14,6 +14,7 @@ struct CropGrowth {
 struct DayChanges {
     std::vector<position_t> dried;  // tiles a "secar"
     std::vector<CropGrowth> grown;  // cultivos con textura nueva
+    bool new_day = false;
 };
 
 #endif

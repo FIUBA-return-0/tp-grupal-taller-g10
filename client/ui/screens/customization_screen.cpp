@@ -67,19 +67,13 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
             [this]() { changeOption(selected_extra, EXTRA_COUNT, extra_counter, -1, true); },
             [this]() { changeOption(selected_extra, EXTRA_COUNT, extra_counter, 1, true); }, true));
 
-    //! form fields para completar nombre del jugador y la granja
-    auto character_name = std::make_unique<FormField>(1000, 140, 590, 160, "Name", ctx.textures,
-                                                      ctx.texts, GapMode::FIXED, 15);
+    if (is_creating_game) {
+        auto farm_name = std::make_unique<FormField>(1000, 140, 590, 160, "Farm name", ctx.textures,
+                                                     ctx.texts, GapMode::FIXED, 15);
 
-    character_name_field = character_name.get();
-    panel->addComponent(std::move(character_name));
-
-    auto farm_name = std::make_unique<FormField>(1000, 320, 590, 160,
-                                                 is_creating_game ? "Farm name" : "Farm code",
-                                                 ctx.textures, ctx.texts, GapMode::FIXED, 15);
-
-    farm_name_field = farm_name.get();
-    panel->addComponent(std::move(farm_name));
+        farm_name_field = farm_name.get();
+        panel->addComponent(std::move(farm_name));
+    }
 
     const TextStyle error_style{FontID::BODY, SDL2pp::Color(180, 40, 30, 255)};
     auto error = std::make_unique<Label>(1000, 520, "", error_style, ctx.texts);
@@ -216,7 +210,7 @@ void CustomizationScreen::handleResponse(const IResponse& response) {
     }
 
     if (const auto* party = dynamic_cast<const PartyResponse*>(&response)) {
-        if (!entry_accepted)
+        if (!entry_accepted && is_creating_game)
             return;
 
         ctx.my_username = party->getUsername();
@@ -234,17 +228,14 @@ void CustomizationScreen::acceptCustomization() {
     if (waiting_response)
         return;
 
-    const std::string& character_name = character_name_field->getText();
-    const std::string& farm_name = farm_name_field->getText();
+    std::string farm_name;
+    if (is_creating_game) {
+        farm_name = farm_name_field->getText();
 
-    if (character_name.empty()) {
-        error_label->setText("Enter your name.");
-        return;
-    }
-
-    if (farm_name.empty()) {
-        error_label->setText(is_creating_game ? "Enter a farm name." : "Enter a farm code.");
-        return;
+        if (farm_name.empty()) {
+            error_label->setText("Enter a farm name.");
+            return;
+        }
     }
 
     error_label->setText("");
@@ -259,9 +250,9 @@ void CustomizationScreen::acceptCustomization() {
 
     std::shared_ptr<IParseable> request;
     if (is_creating_game) {
-        request = std::make_shared<CreateRequest>(farm_name, character_name, appearance);
+        request = std::make_shared<CreateRequest>(farm_name, ctx.my_username, appearance);
     } else {
-        request = std::make_shared<JoinRequest>(farm_name, character_name, appearance);
+        request = std::make_shared<CustomizeCharacterRequest>(appearance);
     }
 
     try {

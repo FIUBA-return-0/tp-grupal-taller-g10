@@ -30,4 +30,11 @@ struct MoneyBundle {
     bool completed;
 };
 
+struct BundlesData {
+    CropsBundle crops;
+    MetalsBundle metals;
+    AnimalProductsBundle animal_products;
+    MoneyBundle money;
+};
+
 #endif

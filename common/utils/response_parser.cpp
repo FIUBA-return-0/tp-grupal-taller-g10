@@ -25,6 +25,7 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return MoveResponse::fromProtocol(protocol);
         case Opcode::CREATE:
         case Opcode::JOIN:
+        case Opcode::CUSTOMIZE_CHARACTER:
         case Opcode::BUY_ITEM:
         case Opcode::SELL_ITEM:
         case Opcode::QUIT_PARTY:

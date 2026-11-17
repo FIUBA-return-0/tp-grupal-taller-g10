@@ -222,3 +222,28 @@ uint8_t Player::take(const item_t& wanted, const uint8_t max) {
     }
     return taken;
 }
+
+PlayerData Player::data() const {
+    PlayerData data{};
+
+    data.name = username;
+    data.gold = gold;
+    data.hp = current_hp;
+    data.energy = current_energy;
+    data.position = position;
+    data.hotbar = hotbar;
+
+    return data;
+}
+
+void Player::restoreState(const PlayerData& data) {
+    position = data.position;
+    gold = data.gold;
+    current_hp = data.hp;
+    current_energy = data.energy;
+    hotbar = data.hotbar;
+
+    sleeping = false;
+
+    status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
+}

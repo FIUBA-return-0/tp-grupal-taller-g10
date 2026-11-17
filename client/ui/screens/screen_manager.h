@@ -5,6 +5,7 @@
 
 #include "../../core/context.h"
 
+#include "ask_farm_code_screen.h"
 #include "connection_screen.h"
 #include "customization_screen.h"
 #include "game_screen.h"

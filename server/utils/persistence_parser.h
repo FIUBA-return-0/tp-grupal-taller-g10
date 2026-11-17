@@ -3,20 +3,31 @@
 
 #include <string>
 #include <unordered_map>
-#include <vector>
 
-#include "../../common/character_appearance.h"
+#include <toml++/toml.hpp>
 
-#include "toml_parser.h"
+#include "common/character_appearance.h"
 
-
-class PersistenceParser: public TOMLParser {
+class PersistenceParser {
 public:
-    PersistenceParser();
+    explicit PersistenceParser(std::string path = "persistence.toml");
+
     std::unordered_map<std::string, std::string> parseExistingParties() const;
+
+    std::unordered_map<std::string, CharacterAppearance> parsePlayers(
+            const std::string& code) const;
+
     void registerParty(const std::string& code, const std::string& party_name);
-    void registerPlayer(const std::string& player_name, const std::string& code,
-                        const CharacterAppearance& character_appearance);
+
+    void registerPlayer(const std::string& username, const std::string& code,
+                        const CharacterAppearance& appearance);
+
+private:
+    static toml::table loadTable(const std::string& path);
+    void save() const;
+
+    std::string path;
+    toml::table tbl;
 };
 
 #endif

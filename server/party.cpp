@@ -23,6 +23,7 @@
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
+#include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
 #include "common/responses/status_response.h"
@@ -38,18 +39,28 @@ using std::chrono::microseconds;
 using std::chrono::steady_clock;
 
 Party::Party(std::shared_ptr<RecvQueue> recv_queue,
-             std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name):
+             std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
+             const std::string& party_code, const std::string& party_name,
+             const std::unordered_map<std::string, CharacterAppearance>& appearances):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         action_parser(std::make_unique<ActionParser>(*this)),
-        recv_queue(recv_queue),
+        recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
-        game_state(2, configuration) {
-    connect(player_name, starter_player_queue);
+        game_state(2, configuration),
+        party_store(party_code, "./parties") {
+
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
+
     auto [scenario] = JsonParser::parseWorld("./mock.json");
     game_state.setMap(scenario);
+
+    if (const auto saved = party_store.load()) {
+        game_state.restoreState(*saved);
+    }
+
+    connect(player_name, starter_player_queue, party_name, appearances);
 }
 
 Party::~Party() = default;
@@ -95,11 +106,18 @@ void Party::run() {
                 endDayIfAllSleeping();
             }
 
-            broadcastDayChanges(game_state.update());
+            const DayChanges changes = game_state.update();
+            broadcastDayChanges(changes);
+
+            if (changes.new_day) {
+                saveState();
+            }
         }
         sleep_and_calc_next_it(t1, tick);
     }
 }
+
+void Party::saveState() { party_store.save(game_state.data()); }
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
@@ -120,20 +138,39 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     tick += 1;
 }
 
-std::shared_ptr<RecvQueue> Party::connect(const std::string& username,
-                                          const std::shared_ptr<SenderQueue>& user_queue) {
+std::shared_ptr<RecvQueue> Party::connect(
+        const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
+        const std::string& party_name,
+        const std::unordered_map<std::string, CharacterAppearance>& appearances) {
     std::lock_guard<std::mutex> guard(mtx);
 
     if (closed) {
         return nullptr;
     }
 
+    const auto mine = appearances.find(username);
+    for (const auto& [name, queue]: senders) {
+        if (name == username) {
+            continue;
+        }
+        if (const auto other = appearances.find(name); other != appearances.end()) {
+            user_queue->push(std::make_shared<PartyResponse>(name, party_name, Opcode::NEW_PLAYER,
+                                                             other->second));
+        }
+        if (mine != appearances.end()) {
+            queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
+                                                        mine->second));
+        }
+    }
+
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
-        game_state.addPlayer(username);
-        game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+        const bool restored = game_state.addPlayer(username);
+
+        if (!restored) {
+            game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
+        }
     }
-    // chat_history.logMessage({});  // creo q no lo necesito
     send_npcs(user_queue);
     return recv_queue;
 }
@@ -171,7 +208,24 @@ void Party::getMap(const GetMapRequest& request) {
         throw std::invalid_argument("Player Not Found");
     }
     const auto res = std::make_shared<GetMapResponse>(game_state.getMapInfo(request.map_requested));
+
     sendToPlayer(res, q->second);
+
+    if (request.map_requested != ScenarioType::FARM) {
+        return;
+    }
+
+    for (const auto& pos: game_state.getFertilizedTiles()) {
+        sendToPlayer(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH), q->second);
+    }
+
+    for (const auto& crop: game_state.getCropsInfo()) {
+        sendToPlayer(std::make_shared<NewTileResponse>(crop.pos, TileId::FERTILIZED_EARTH),
+                     q->second);
+
+        sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
+                     q->second);
+    }
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {
@@ -296,8 +350,10 @@ void Party::endDayIfAllSleeping() {
     if (!game_state.allPlayersSleeping()) {
         return;
     }
-    // TODO camas
-    broadcastDayChanges(game_state.updateDay());
+    // TODO camas y respuesta de cambio de día.
+    const DayChanges changes = game_state.updateDay();
+    broadcastDayChanges(changes);
+    saveState();
 }
 
 void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q) {

@@ -1,0 +1,79 @@
+#include "ask_farm_code_screen.h"
+
+AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
+    auto panel =
+            std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+
+    panel->addComponent(
+            std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT,
+                                    TextureID::CONNECTION_SCREEN_BACKGROUND, ctx.textures));
+
+    auto centered_form = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
+                                                        UIConstants::SCREEN_HEIGHT, Axis::COLUMN,
+                                                        GapMode::FIXED, 30);
+
+    auto code = std::make_unique<FormField>(0, 0, 500, 32 + 80, "Enter party code", ctx.textures,
+                                            ctx.texts);
+    this->code_field_p = code.get();
+    centered_form->addComponent(std::move(code));
+
+    const auto& connect_sprite = ctx.textures.get(TextureID::BUTTON_CONNECT);
+    centered_form->addComponent(std::make_unique<Button>(
+            0, 0, connect_sprite.getFrameW(), connect_sprite.getFrameH(), ctx.textures,
+            TextureID::BUTTON_CONNECT, [this]() { tryJoin(); }));
+
+    const TextStyle style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
+
+    auto centered_info_label = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
+                                                              UIConstants::SCREEN_HEIGHT,
+                                                              Axis::COLUMN, GapMode::EVENLY);
+    auto info_label = std::make_unique<Label>(0, 0, "", style, ctx.texts);
+    this->info_label_p = info_label.get();
+    this->info_label_p->setVisible(false);
+
+    centered_info_label->addComponent(std::move(info_label));
+
+    this->label_layout_p = centered_info_label.get();
+
+    panel->addComponent(std::move(centered_info_label));
+
+    this->form_p = centered_form.get();
+    panel->addComponent(std::move(centered_form));
+
+    const auto& back_sprite = ctx.textures.get(TextureID::BUTTON_BACK);
+    auto back_button = std::make_unique<Button>(10, 10, back_sprite.getFrameW(),
+                                                back_sprite.getFrameH(), ctx.textures,
+                                                TextureID::BUTTON_BACK, [this] { returnBack(); });
+    this->back_button_p = back_button.get();
+    panel->addComponent(std::move(back_button));
+
+    this->addPanel(std::move(panel));
+}
+
+void AskFarmCodeScreen::returnBack() { ctx.navigate(ScreenId::MAIN_MENU); }
+
+void AskFarmCodeScreen::tryJoin() {
+    this->form_p->setVisible(false);
+    this->back_button_p->setVisible(false);
+    this->info_label_p->setText("Conectando...");
+    this->label_layout_p->updateLayout();
+    this->info_label_p->setVisible(true);
+
+    this->ctx.send(std::make_shared<JoinRequest>(ctx.my_username, this->code_field_p->getText()));
+}
+
+IResponseHandler* AskFarmCodeScreen::asResponseHandler() { return this; }
+
+void AskFarmCodeScreen::handleResponse(const IResponse& response) {
+    if (const auto* status = dynamic_cast<const StatusResponse*>(&response)) {
+        if (status->getStatus() == (uint8_t)JoinStatus::NOT_FOUND) {
+            this->info_label_p->setText("Partida no encontrada");
+            this->label_layout_p->updateLayout();
+            this->back_button_p->setVisible(true);
+        } else if (status->getStatus() == (uint8_t)JoinStatus::ALREADY_JOINED) {
+            this->ctx.navigate(ScreenId::GAME_SCREEN);
+        } else if (status->getStatus() == (uint8_t)JoinStatus::NOT_JOINED) {
+            this->ctx.navigate(ScreenId::JOIN_CUSTOMIZATION_SCREEN);
+        }
+    }
+}

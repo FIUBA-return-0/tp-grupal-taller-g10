@@ -83,6 +83,7 @@ struct dropped_item_t {
 struct animal_t {
     AnimalType type;
     position_t pos;
+    uint16_t id;
 };
 
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
