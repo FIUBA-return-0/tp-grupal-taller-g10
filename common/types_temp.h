@@ -17,7 +17,13 @@
 enum TileId : uint16_t {
     GRASS = 0,
     FERTILIZED_EARTH,
-    WATERED_EARTH
+    WATERED_EARTH,
+    STONE,
+    DIRT,
+    WATER,
+    WALL,
+    VOID,
+    DIRT_PATH
 
 };
 
