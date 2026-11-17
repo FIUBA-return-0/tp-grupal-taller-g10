@@ -1,4 +1,3 @@
-
 #include "editor_window.h"
 
 #include <QCloseEvent>
@@ -21,7 +20,7 @@ EditorWindow::EditorWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::Edi
     for (const auto& scenario: controller.getScenarios()) {
         ui->scenarioComboBox->addItem(scenarioName(scenario.getName()));
     }
-    for (int zoom: {50, 75, 100, 125, 150, 200}) {
+    for (int zoom: {50, 100, 150, 200}) {
         QString text = QString::number(zoom) + "%";
         ui->zoomComboBox->addItem(text, zoom);
     }
@@ -106,9 +105,13 @@ void EditorWindow::populatePalettes() {
     const editor::Catalog& catalog = controller.getCatalog();
     QListWidgetItem* grass_item = nullptr;
 
-    for (const auto& entry: catalog.getTiles()) {
-        const world::TileType& definition = entry.second;
-        QPixmap image = sprites.tile(definition);
+    constexpr int IconSize = 48;
+    ui->paletteList->setIconSize(QSize(IconSize, IconSize));
+    ui->objectList->setIconSize(QSize(IconSize, IconSize));
+
+    for (const auto& tile_id: catalog.getTileOrder()) {
+        const world::TileType& definition = catalog.getTile(tile_id);
+        QPixmap image = SpriteCache::icon(sprites.tile(definition), IconSize);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);
         QListWidgetItem* item = new QListWidgetItem(QIcon(image), name);
@@ -116,14 +119,14 @@ void EditorWindow::populatePalettes() {
         item->setData(Qt::UserRole, id);
         item->setToolTip(id);
         ui->paletteList->addItem(item);
-        if (definition.id == "grass") {
+        if (definition.id == "grass_1") {
             grass_item = item;
         }
     }
 
-    for (const auto& entry: catalog.getObjects()) {
-        const world::ObjectDefinition& definition = entry.second;
-        QPixmap image = sprites.object(definition);
+    for (const auto& object_id: catalog.getObjectOrder()) {
+        const world::ObjectDefinition& definition = catalog.getObject(object_id);
+        QPixmap image = SpriteCache::icon(sprites.object(definition), IconSize);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);
         QListWidgetItem* item = new QListWidgetItem(QIcon(image), name);
@@ -135,8 +138,6 @@ void EditorWindow::populatePalettes() {
         ui->objectList->addItem(item);
     }
 
-    ui->paletteList->sortItems();
-    ui->objectList->sortItems();
     if (grass_item != nullptr) {
         ui->paletteList->setCurrentItem(grass_item);
     } else {
@@ -146,7 +147,7 @@ void EditorWindow::populatePalettes() {
 }
 
 void EditorWindow::selectCurrentBrush() {
-    // Segun la pestana activa, usamos la lista de terrenos o la de objetos.
+    // segun la pestana activa, usamos la lista de terrenos o la de objetos.
     const bool objects = ui->paletteTabs->currentIndex() == 1;
     QListWidget* list = objects ? ui->objectList : ui->paletteList;
     QListWidgetItem* item = list->currentItem();

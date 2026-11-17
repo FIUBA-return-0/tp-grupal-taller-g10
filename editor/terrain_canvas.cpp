@@ -1,4 +1,3 @@
-
 #include "terrain_canvas.h"
 
 #include <QMouseEvent>
@@ -8,8 +7,9 @@
 #include <cstdlib>
 
 namespace {
-constexpr int BaseCellSize = 24;   // Tamanio de una celda en pantalla al 100%
-const QPoint InvalidCell(-1, -1);  // el mouse esta fuera del mapa
+constexpr int BaseCellSize = 32;
+constexpr int SpriteCellSize = 16;  // pixeles de una celda en los spritesheets
+const QPoint InvalidCell(-1, -1);   // el mouse esta fuera del mapa
 }  // namespace
 
 TerrainCanvas::TerrainCanvas(EditorController& controller, SpriteCache& sprites, QWidget* parent):
@@ -183,8 +183,24 @@ const world::PlacedObject* TerrainCanvas::objectAt(QPoint cell) const {
     return nullptr;
 }
 
-// es la preview de donde se va a dibujar en pantalla el objeto seleccionado
+QRect TerrainCanvas::footprintRect(const world::ObjectDefinition& definition, int x, int y) const {
+    // celdas que ocupa el objeto en el mapa (para colisiones)
+    const int size = cellSize();
+    return QRect(x * size, y * size, definition.width * size, definition.height * size);
+}
+
+QRect TerrainCanvas::spriteRect(const world::ObjectDefinition& definition, const QPixmap& image,
+                                int x, int y) const {
+    const QRect footprint = footprintRect(definition, x, y);
+    const int width = image.width() * cellSize() / SpriteCellSize;
+    const int height = image.height() * cellSize() / SpriteCellSize;
+    const int left = footprint.left() + (footprint.width() - width) / 2;
+    const int top = footprint.top() + footprint.height() - height;
+    return QRect(left, top, width, height);
+}
+
 void TerrainCanvas::drawPreview(QPainter& painter) {
+    // es la preview de donde se va a dibujar en pantalla el objeto seleccionado
     if (!controller.getCurrentScenario().is_cell_valid(hover_cell.x(), hover_cell.y()) ||
         tool == editor::EditorTool::NONE)
         return;
@@ -203,16 +219,15 @@ void TerrainCanvas::drawPreview(QPainter& painter) {
 
     } else if (tool == editor::EditorTool::OBJECT_BRUSH) {
         const auto& definition = catalog.getObject(selected_id);
-        rect.setSize(QSize(definition.width * size, definition.height * size));
         QPixmap image = sprites.object(definition);
-        painter.drawPixmap(rect, image);
+        painter.drawPixmap(spriteRect(definition, image, hover_cell.x(), hover_cell.y()), image);
+        rect = footprintRect(definition, hover_cell.x(), hover_cell.y());
 
     } else {
         const world::PlacedObject* object = objectAt(hover_cell);
         if (object != nullptr) {
             const auto& definition = catalog.getObject(object->definition_id);
-            rect = QRect(object->x * size, object->y * size, definition.width * size,
-                         definition.height * size);
+            rect = footprintRect(definition, object->x, object->y);
         }
         painter.fillRect(rect, QColor("#c50000"));
     }
@@ -248,14 +263,18 @@ void TerrainCanvas::paintEvent(QPaintEvent* event) {
         }
     }
 
-    for (const auto& object: scenario.getObjects()) {
-        const auto& definition = catalog.getObject(object.definition_id);
-        const QRect rect(object.x * size, object.y * size, definition.width * size,
-                         definition.height * size);
+    for (int row = 0; row <= scenario.getHeight(); ++row) {
+        for (const auto& object: scenario.getObjects()) {
+            const auto& definition = catalog.getObject(object.definition_id);
+            if (object.y + definition.height != row) {
+                continue;  // este objeto termina en otra fila
+            }
 
-        if (rect.intersects(exposed)) {
             QPixmap image = sprites.object(definition);
-            painter.drawPixmap(rect, image);
+            const QRect rect = spriteRect(definition, image, object.x, object.y);
+            if (rect.intersects(exposed)) {
+                painter.drawPixmap(rect, image);
+            }
         }
     }
     if (grid_visible) {

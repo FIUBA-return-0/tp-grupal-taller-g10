@@ -1,4 +1,3 @@
-
 #ifndef EDITOR_TERRAIN_CANVAS_H
 #define EDITOR_TERRAIN_CANVAS_H
 
@@ -32,6 +31,9 @@ private:
     void cancelPaint();
     void updateSize();
     const world::PlacedObject* objectAt(QPoint cell) const;
+    QRect footprintRect(const world::ObjectDefinition& definition, int x, int y) const;
+    QRect spriteRect(const world::ObjectDefinition& definition, const QPixmap& image, int x,
+                     int y) const;
     void drawPreview(QPainter& painter);
 
 protected:

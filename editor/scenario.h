@@ -19,7 +19,7 @@ class Scenario {
 
 public:
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-             const world::TileId& initial_terrain = "grass");
+             const world::TileId& initial_terrain = "void_1");
     bool is_cell_valid(int x, int y) const;
 
     const std::string& getName() const;

@@ -1,14 +1,26 @@
-
 #include "sprite_cache.h"
 
 #include <QPainter>
 
-QPixmap SpriteCache::load(const world::SpriteType& sprite) const {
+#ifndef EDITOR_ASSETS_DIR
+#define EDITOR_ASSETS_DIR "assets/"
+#endif
+
+const QPixmap& SpriteCache::sheet(const std::string& path) {
+    auto it = sheets.find(path);
+    if (it == sheets.end()) {
+        QPixmap image(QString(EDITOR_ASSETS_DIR) + QString::fromStdString(path));
+        it = sheets.emplace(path, image).first;
+    }
+    return it->second;
+}
+
+QPixmap SpriteCache::load(const world::SpriteType& sprite) {
     if (sprite.path.empty() || sprite.source_width <= 0 || sprite.source_height <= 0) {
         return QPixmap();  // imagen vacia
     }
 
-    QPixmap image(QString::fromStdString(sprite.path));
+    const QPixmap& image = sheet(sprite.path);
     // QRect te delimita que region de la imagen se va a recortar
     QRect area(sprite.source_x, sprite.source_y, sprite.source_width, sprite.source_height);
     if (image.isNull() || !image.rect().contains(area)) {
@@ -24,7 +36,6 @@ QPixmap SpriteCache::tile(const world::TileType& definition) {
         return it->second;
     }
 
-    //! esto no deberia pasar con todas las texturas cargadas
     QPixmap image = load(definition.sprite);
     if (image.isNull()) {
         // textura invalida
@@ -59,4 +70,18 @@ QPixmap SpriteCache::object(const world::ObjectDefinition& definition) {
 
     object_images[definition.id] = image;
     return image;
+}
+
+// para que el pixelart no se vea borroso
+QPixmap SpriteCache::icon(const QPixmap& image, int size) {
+    QPixmap result(size, size);
+    result.fill(Qt::transparent);
+    if (image.isNull()) {
+        return result;
+    }
+
+    QPixmap scaled = image.scaled(size, size, Qt::KeepAspectRatio, Qt::FastTransformation);
+    QPainter painter(&result);
+    painter.drawPixmap((size - scaled.width()) / 2, (size - scaled.height()) / 2, scaled);
+    return result;
 }
