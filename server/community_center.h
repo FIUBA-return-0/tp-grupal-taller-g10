@@ -4,7 +4,6 @@
 #include <cstdint>
 #include <initializer_list>
 #include <map>
-#include <optional>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -15,20 +14,27 @@
 #include "player.h"
 
 struct Reward {
-    std::vector<item_t> items;
-    uint16_t gold = 0;
-    std::vector<std::pair<ItemType, uint8_t>> animals;
-    bool market_bonus = false;
+    std::vector<item_t> items;                          // van a la hotbar del jugador
+    uint16_t gold = 0;                                  // oro directo
+    std::vector<std::pair<ItemType, uint8_t>> animals;  // animales para la granja
+    bool market_bonus = false;                          // descuento/doble venta desde mañana
 };
 
 class CommunityCenter {
 public:
     explicit CommunityCenter(const std::map<ItemType, CropConfig>& crops);
 
-    std::optional<Reward> donate_crops_bundle(Player& player);
-    std::optional<Reward> donate_metals_bundle(Player& player);
-    std::optional<Reward> donate_animal_products_bundle(Player& player);
-    std::optional<Reward> donate_money_bundle(Player& player);
+    bool donate_crops_bundle(Player& player);
+    bool donate_metals_bundle(Player& player);
+    bool donate_animal_products_bundle(Player& player);
+    bool donate_money_bundle(Player& player);
+
+    bool isCompleted(BundleType bundle) const;
+
+    Reward collect_crops_bundle() const;
+    static Reward collect_metals_bundle();
+    static Reward collect_animal_products_bundle();
+    static Reward collect_money_bundle();
 
 private:
     static void donate(Player& player, ItemType type, std::initializer_list<ItemQuality> qualities,
@@ -39,11 +45,6 @@ private:
     uint8_t* animalProductCounterFor(ItemType type);
     static uint8_t metalsRequired(ItemType type);
     static uint8_t animalProductsRequired(ItemType type);
-
-    Reward cropsReward() const;
-    static Reward metalsReward();
-    static Reward animalProductsReward();
-    static Reward moneyReward();
 
     CropsBundle crops_bundle;
     MetalsBundle metals_bundle;

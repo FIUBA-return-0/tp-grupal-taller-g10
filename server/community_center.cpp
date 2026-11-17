@@ -27,7 +27,6 @@ CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops):
                        seed.category = ItemCategory::Seed;
                        seed.quality = ItemQuality::BASE;
                        seed.quantity = SEEDS_PER_CROP;
-                       // igual que las semillas que vende Pierre, para que apilen con las compradas
                        seed.buy_price = 0;
                        seed.sell_price = entry.second.seed_price;
                        return seed;
@@ -115,33 +114,9 @@ uint8_t CommunityCenter::animalProductsRequired(const ItemType type) {
     }
 }
 
-Reward CommunityCenter::cropsReward() const {
-    Reward reward;
-    reward.items = seed_reward;
-    return reward;
-}
-
-Reward CommunityCenter::metalsReward() {
-    Reward reward;
-    reward.gold = METALS_GOLD_REWARD;
-    return reward;
-}
-
-Reward CommunityCenter::animalProductsReward() {
-    Reward reward;
-    reward.animals = {{ItemType::COW, 1}, {ItemType::CHICKEN, 2}};
-    return reward;
-}
-
-Reward CommunityCenter::moneyReward() {
-    Reward reward;
-    reward.market_bonus = true;
-    return reward;
-}
-
-std::optional<Reward> CommunityCenter::donate_crops_bundle(Player& player) {
+bool CommunityCenter::donate_crops_bundle(Player& player) {
     if (crops_bundle.completed) {
-        return std::nullopt;
+        return false;
     }
 
     for (const ItemType type: needed_crops) {
@@ -155,12 +130,12 @@ std::optional<Reward> CommunityCenter::donate_crops_bundle(Player& player) {
                              crops_bundle.green_onions_amount >= CROPS_REQUIRED &&
                              crops_bundle.potatoes_amount >= CROPS_REQUIRED &&
                              crops_bundle.pumpkins_amount >= CROPS_REQUIRED;
-    return crops_bundle.completed ? std::optional(cropsReward()) : std::nullopt;
+    return crops_bundle.completed;
 }
 
-std::optional<Reward> CommunityCenter::donate_metals_bundle(Player& player) {
+bool CommunityCenter::donate_metals_bundle(Player& player) {
     if (metals_bundle.completed) {
-        return std::nullopt;
+        return false;
     }
 
     for (const ItemType type: needed_metals) {
@@ -174,12 +149,12 @@ std::optional<Reward> CommunityCenter::donate_metals_bundle(Player& player) {
             metals_bundle.lapis_lazuli_amount >= metalsRequired(ItemType::LAPIS_LAZULI) &&
             metals_bundle.silver_amount >= metalsRequired(ItemType::SILVER) &&
             metals_bundle.gold_amount >= metalsRequired(ItemType::GOLD);
-    return metals_bundle.completed ? std::optional(metalsReward()) : std::nullopt;
+    return metals_bundle.completed;
 }
 
-std::optional<Reward> CommunityCenter::donate_animal_products_bundle(Player& player) {
+bool CommunityCenter::donate_animal_products_bundle(Player& player) {
     if (animal_products_bundle.completed) {
-        return std::nullopt;
+        return false;
     }
 
     for (const ItemType type: needed_animal_products) {
@@ -191,16 +166,54 @@ std::optional<Reward> CommunityCenter::donate_animal_products_bundle(Player& pla
     animal_products_bundle.completed =
             animal_products_bundle.milk_amount >= animalProductsRequired(ItemType::MILK) &&
             animal_products_bundle.eggs_amount >= animalProductsRequired(ItemType::EGG);
-    return animal_products_bundle.completed ? std::optional(animalProductsReward()) : std::nullopt;
+    return animal_products_bundle.completed;
 }
 
-std::optional<Reward> CommunityCenter::donate_money_bundle(Player& player) {
+bool CommunityCenter::donate_money_bundle(Player& player) {
     if (money_bundle.completed) {
-        return std::nullopt;
+        return false;
     }
 
     const auto missing = static_cast<uint16_t>(MONEY_REQUIRED - money_bundle.gold_amount);
     money_bundle.gold_amount += player.takeGold(missing);
     money_bundle.completed = money_bundle.gold_amount >= MONEY_REQUIRED;
-    return money_bundle.completed ? std::optional(moneyReward()) : std::nullopt;
+    return money_bundle.completed;
+}
+
+bool CommunityCenter::isCompleted(const BundleType bundle) const {
+    switch (bundle) {
+        case BundleType::CROPS:
+            return crops_bundle.completed;
+        case BundleType::METALS:
+            return metals_bundle.completed;
+        case BundleType::ANIMAL_PRODUCTS:
+            return animal_products_bundle.completed;
+        case BundleType::MONEY:
+            return money_bundle.completed;
+    }
+    return false;
+}
+
+Reward CommunityCenter::collect_crops_bundle() const {
+    Reward reward;
+    reward.items = seed_reward;
+    return reward;
+}
+
+Reward CommunityCenter::collect_metals_bundle() {
+    Reward reward;
+    reward.gold = METALS_GOLD_REWARD;
+    return reward;
+}
+
+Reward CommunityCenter::collect_animal_products_bundle() {
+    Reward reward;
+    reward.animals = {{ItemType::COW, 1}, {ItemType::CHICKEN, 2}};
+    return reward;
+}
+
+Reward CommunityCenter::collect_money_bundle() {
+    Reward reward;
+    reward.market_bonus = true;
+    return reward;
 }
