@@ -539,3 +539,25 @@ void Party::modifyGold(const ModifyGoldRequest& request) {
     }
     player.setGold(current_gold + request.additional_gold);
 }
+
+void Party::updateEnergy(const SetEnergyRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    if (request.energy < 0 || request.energy > config.player_config.default_energy) {
+        /*ERROR*/
+    }
+    player.updateEnergy(request.additional_energy);
+}
+
+void Party::updateHP(const SetHPRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    if (request.HP < 0 || request.HP > config.player_config.default_HP) {
+        /*ERROR*/
+    }
+    player.updateHP(request.additional_HP);
+}

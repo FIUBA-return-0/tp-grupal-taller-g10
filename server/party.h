@@ -22,6 +22,8 @@
 #include "common/requests/select_slot_request.h"
 #include "common/requests/sell_item_request.h"
 #include "common/requests/send_message_request.h"
+#include "common/requests/set_energy_request.h"
+#include "common/requests/set_hp_request.h"
 #include "common/responses/action_response.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
@@ -95,6 +97,8 @@ public:
     void sellAnimal(const SellItemRequest& request);
     void sellInventoryItem(const SellItemRequest& request);
     void modifyGold(const ModifyGoldRequest& request);
+    void setHP(const SetHPRequest& request);
+    void setEnergy(const SetEnergyRequest& request);
 
 
     ~Party() override;

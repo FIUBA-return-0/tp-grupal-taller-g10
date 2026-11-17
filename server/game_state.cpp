@@ -199,7 +199,7 @@ position_t GameState::move(const MoveRequest& movereq) {
     const uint8_t current_map = p.getCurrentMap();
     const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
     if (pos.x != previous.x || pos.y != previous.y) {
-        p.setEnergy(-config.player_config.move_energy_cost);
+        p.updateEnergy(-config.player_config.move_energy_cost);
     }
     public_player_info[movereq.getUsername()] = pos;
     return pos;
@@ -257,7 +257,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     return ActionType::NONE;
 }
 
-void GameState::spendEnergy(Player& player, const uint8_t cost) { player.setEnergy(-cost); }
+void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
 void GameState::fertilize(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
