@@ -29,6 +29,7 @@ public:
     void visit(const UseRequest& request) override;
     void visit(const CustomizeCharacterRequest& request) override;
     void visit(const CompleteBundleRequest& request) override;
+    void visit(const CompleteAllBundlesRequest& request) override;
 };
 
 #endif

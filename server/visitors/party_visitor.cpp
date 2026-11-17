@@ -4,6 +4,7 @@
 
 #include "../party.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"
@@ -53,3 +54,4 @@ void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
 }
 
 void PartyVisitor::visit(const CompleteBundleRequest&) {}
+void PartyVisitor::visit(const CompleteAllBundlesRequest&) {}

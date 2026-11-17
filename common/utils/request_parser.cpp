@@ -7,6 +7,7 @@
 #include "../opcodes.h"
 #include "common/parseable.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"
@@ -54,6 +55,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return CustomizeCharacterRequest::fromProtocol(protocol);
         case Opcode::COMPLETE_BUNDLE:
             return CompleteBundleRequest::fromProtocol(protocol);
+        case Opcode::COMPLETE_ALL_BUNDLES:
+            return CompleteAllBundlesRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

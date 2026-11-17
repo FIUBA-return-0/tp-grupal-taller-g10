@@ -39,6 +39,7 @@ public:
     virtual void visit(const UseRequest& request) = 0;
     virtual void visit(const CustomizeCharacterRequest& request) = 0;
     virtual void visit(const CompleteBundleRequest& request) = 0;
+    virtual void visit(const CompleteAllBundlesRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 
