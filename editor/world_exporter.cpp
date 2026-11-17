@@ -1,0 +1,56 @@
+#include "world_exporter.h"
+
+#include <algorithm>
+#include <fstream>
+#include <iterator>
+#include <stdexcept>
+#include <utility>
+
+#include <nlohmann/json.hpp>
+
+nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario) {
+    auto terrain = nlohmann::json::array();
+
+    for (int y = 0; y < scenario.getHeight(); ++y) {
+        auto row = nlohmann::json::array();
+        for (int x = 0; x < scenario.getWidth(); ++x) {
+            row.push_back(scenario.getTerrain(x, y));
+        }
+        terrain.push_back(std::move(row));
+    }
+
+    auto objects = nlohmann::json::array();
+    std::transform(scenario.getObjects().begin(), scenario.getObjects().end(),
+                   std::back_inserter(objects), [](const PlacedObject& object) {
+                       return nlohmann::json{{"definition_id", object.definition_id},
+                                             {"x", object.x},
+                                             {"y", object.y}};
+                   });
+
+    return {{"width", scenario.getWidth()},
+            {"height", scenario.getHeight()},
+            {"terrain", std::move(terrain)},
+            {"objects", std::move(objects)}};
+}
+
+void editor::WorldExporter::exportTo(const std::string& path,
+                                     const std::vector<Scenario>& scenarios) {
+    auto document = nlohmann::json::object();
+    for (const auto& scenario: scenarios) {
+        if (scenario.getName().empty() || document.contains(scenario.getName())) {
+            throw std::invalid_argument("Empty or duplicate scenario name: " + scenario.getName());
+        }
+        document[scenario.getName()] = serializeScenario(scenario);
+    }
+
+    const auto contents = document.dump(2);
+    std::ofstream file(path);
+    if (!file)
+        throw std::runtime_error("Could not open file: " + path);
+
+    file << contents << '\n';
+    file.close();
+    if (!file) {
+        throw std::runtime_error("Could not write file: " + path);
+    }
+}
