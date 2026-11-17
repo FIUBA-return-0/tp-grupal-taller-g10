@@ -25,7 +25,7 @@ TileId JsonParser::parseTerrainId(const std::string& id_str) {
         return WATER;
     if (id_str == "wall")
         return WALL;
-    if (id_str == "void_str")
+    if (id_str == "void")
         return VOID;
     if (id_str == "dirt_path")
         return DIRT_PATH;
