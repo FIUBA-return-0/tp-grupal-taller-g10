@@ -24,7 +24,6 @@ private:
     static toml::table itemToTable(uint8_t slot, const item_t& item);
     static item_t itemFromTable(const toml::table& t);
     static toml::table bundlesToTable(const BundlesData& b);
-
     BundlesData loadBundles() const;
     PlayerData loadPlayer(const toml::table& t) const;
 };

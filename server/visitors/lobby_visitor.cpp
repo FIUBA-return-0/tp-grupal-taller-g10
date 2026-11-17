@@ -109,3 +109,7 @@ void LobbyVisitor::visit(const SellItemRequest&) {
 }
 
 void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error("nothing to use here"); }
+
+void LobbyVisitor::visit(
+        const DonateRequest&) { /* TODO: party.donate(request) cuando se integre el PR */
+}

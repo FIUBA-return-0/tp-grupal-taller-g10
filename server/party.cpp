@@ -15,6 +15,7 @@
 #include "common/requests/request.h"
 #include "common/requests/use_request.h"
 #include "common/responses/crop_change_response.h"
+#include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
@@ -376,7 +377,8 @@ void Party::processBuy(const BuyItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
 
     const item_t bought = npc.itemFor(request.item, request.amount);
-    const int balance = npc.sellProduct(request.item, player.getGold(), request.amount);
+    const int balance = npc.sellProduct(request.item, player.getGold(), request.amount,
+                                        game_state.buyPercent());
 
     if (bought.category == ItemCategory::Animal) {
         game_state.addAnimals(request.item, request.amount);
@@ -430,7 +432,7 @@ void Party::sellAnimal(const SellItemRequest& request) {
 
     const uint32_t price =
             static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *
-            request.amount;
+            request.amount * game_state.sellPercent() / 100;
 
     const uint32_t balance = player.getGold() + price;
 
@@ -451,7 +453,8 @@ void Party::sellInventoryItem(const SellItemRequest& request) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    const uint32_t price = static_cast<uint32_t>(*item->buy_price) * request.amount;
+    const uint32_t price = static_cast<uint32_t>(*item->buy_price) * request.amount *
+                           game_state.sellPercent() / 100;
     const uint32_t balance = player.getGold() + price;
 
     if (balance > UINT16_MAX) {
@@ -520,9 +523,24 @@ void Party::waterPlant(const std::string& username, const position_t& pos) {
 
 void Party::harvestCrop(const std::string& username, const position_t& pos) {
     game_state.harvest(username, pos);
-    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+    broadcast(std::make_shared<EmptyCropResponse>(pos, TileId::FERTILIZED_EARTH));
 }
 
 void Party::milkCow(const std::string& username, const position_t& pos) {
     game_state.milkCow(username, pos);
+}
+
+void Party::donate(const DonateRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+
+    auto& queue = senders.at(request.username);
+    try {
+        game_state.donateBundle(request.username, request.bundle);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
+                     queue);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()), queue);
+    }
 }
