@@ -4,6 +4,7 @@
 
 #include "../party.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
@@ -50,3 +51,5 @@ void PartyVisitor::visit(const UseRequest& request) { party.useItem(request); }
 void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
     throw std::runtime_error("cannto fullfill request for " + request.getUsername());
 }
+
+void PartyVisitor::visit(const CompleteBundleRequest&) {}

@@ -20,6 +20,7 @@ class SelectSlotRequest;
 class SellItemRequest;
 class UseRequest;
 class CustomizeCharacterRequest;
+class CompleteBundleRequest;
 
 class RequestVisitor {
 public:
@@ -37,6 +38,7 @@ public:
     virtual void visit(const SellItemRequest& request) = 0;
     virtual void visit(const UseRequest& request) = 0;
     virtual void visit(const CustomizeCharacterRequest& request) = 0;
+    virtual void visit(const CompleteBundleRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 
