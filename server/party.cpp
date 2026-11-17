@@ -15,6 +15,7 @@
 #include "common/requests/request.h"
 #include "common/requests/use_request.h"
 #include "common/responses/crop_change_response.h"
+#include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
@@ -520,7 +521,7 @@ void Party::waterPlant(const std::string& username, const position_t& pos) {
 
 void Party::harvestCrop(const std::string& username, const position_t& pos) {
     game_state.harvest(username, pos);
-    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+    broadcast(std::make_shared<EmptyCropResponse>(pos, TileId::FERTILIZED_EARTH));
 }
 
 void Party::milkCow(const std::string& username, const position_t& pos) {

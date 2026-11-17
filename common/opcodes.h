@@ -29,7 +29,8 @@ enum Opcode {
     USE,
     ACTION_RESULT,
     DONATE,
-    CUSTOMIZE_CHARACTER
+    CUSTOMIZE_CHARACTER,
+    EMPTY_CROP
 };
 
 #endif
