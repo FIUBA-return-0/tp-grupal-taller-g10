@@ -256,3 +256,29 @@ void CommunityCenter::restore(const BundlesData& data) {
     animal_products_bundle = data.animal_products;
     money_bundle = data.money;
 }
+
+std::vector<Reward> CommunityCenter::fillAllBundles() {
+    std::vector<Reward> rewards;
+
+    if (!crops_bundle.completed) {
+        rewards.push_back(collect_crops_bundle());
+    }
+    if (!metals_bundle.completed) {
+        rewards.push_back(collect_metals_bundle());
+    }
+    if (!animal_products_bundle.completed) {
+        rewards.push_back(collect_animal_products_bundle());
+    }
+    if (!money_bundle.completed) {
+        rewards.push_back(collect_money_bundle());
+    }
+
+    crops_bundle = {CROPS_REQUIRED, CROPS_REQUIRED, CROPS_REQUIRED, CROPS_REQUIRED, true};
+    metals_bundle = {metalsRequired(ItemType::COAL), metalsRequired(ItemType::LAPIS_LAZULI),
+                     metalsRequired(ItemType::SILVER), metalsRequired(ItemType::GOLD), true};
+    animal_products_bundle = {animalProductsRequired(ItemType::MILK),
+                              animalProductsRequired(ItemType::EGG), true};
+    money_bundle = {MONEY_REQUIRED, true};
+
+    return rewards;
+}

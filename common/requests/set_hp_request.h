@@ -13,12 +13,11 @@
 
 
 class SetHPRequest: public IRequest, public IParseable {
-private:
-    std::string username;
-    int16_t additional_hp;
-
 public:
-    explicit SetHPRequest(const std::string& username, int16_t additional_hp);
+    std::string username;
+    int16_t new_hp;
+
+    explicit SetHPRequest(const std::string& username, int16_t new_hp);
 
     void accept(RequestVisitor& visitor) const override;
 

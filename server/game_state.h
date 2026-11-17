@@ -42,7 +42,8 @@ private:
     CommunityCenter community_center;
     bool market_bonus_pending = false;
     bool market_bonus_active = false;
-    void applyReward(Player& player, const Reward& reward);
+    void applyReward(const Reward& reward);
+    void giveReward(Player& player, const Reward& reward);
 
 
 public:
@@ -80,6 +81,7 @@ public:
     void donateBundle(const std::string& username, BundleType bundle);
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;
+    void fillBundles();
 };
 
 #endif

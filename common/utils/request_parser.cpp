@@ -63,7 +63,7 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
         case Opcode::COMPLETE_BUNDLE:
             return CompleteBundleRequest::fromProtocol(protocol);
         case Opcode::COMPLETE_ALL_BUNDLES:
-            return CompleteAllBundlesRequest::fromProtocol(protocol);
+            return std::make_shared<CompleteAllBundlesRequest>();
         case Opcode::MODIFY_GOLD:
             return ModifyGoldRequest::fromProtocol(protocol);
         case Opcode::SET_HP:

@@ -16,8 +16,6 @@ public:
 
     void accept(RequestVisitor& visitor) const override;
 
-    static std::shared_ptr<CompleteAllBundlesRequest> fromProtocol(Protocol& protocol);
-
     std::vector<char> parse() override;
 };
 

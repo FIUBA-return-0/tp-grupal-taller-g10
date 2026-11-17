@@ -13,12 +13,10 @@
 
 
 class SetEnergyRequest: public IRequest, public IParseable {
-private:
-    std::string username;
-    int16_t additional_energy;
-
 public:
-    explicit SetEnergyRequest(const std::string& username, int16_t additional_energy);
+    std::string username;
+    int16_t new_energy;
+    explicit SetEnergyRequest(const std::string& username, int16_t new_energy);
 
     void accept(RequestVisitor& visitor) const override;
 

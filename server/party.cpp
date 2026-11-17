@@ -543,26 +543,26 @@ void Party::modifyGold(const ModifyGoldRequest& request) {
     player.setGold(current_gold + request.additional_gold);
 }
 
-void Party::updateEnergy(const SetEnergyRequest& request) {
+void Party::setEnergy(const SetEnergyRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.energy < 0 || request.energy > config.player_config.default_energy) {
+    if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
         /*ERROR*/
     }
-    player.updateEnergy(request.additional_energy);
+    player.setEnergy(request.new_energy);
 }
 
-void Party::updateHP(const SetHPRequest& request) {
+void Party::setHP(const SetHPRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.HP < 0 || request.HP > config.player_config.default_HP) {
+    if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
         /*ERROR*/
     }
-    player.updateHP(request.additional_HP);
+    player.setHP(request.new_hp);
 }
 
 void Party::donate(const DonateRequest& request) {
@@ -578,4 +578,9 @@ void Party::donate(const DonateRequest& request) {
     } catch (const std::exception& e) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()), queue);
     }
+}
+
+void Party::fillBundles() {
+    game_state.fillBundles();
+    /*TODO: mandar un finish game response*/
 }

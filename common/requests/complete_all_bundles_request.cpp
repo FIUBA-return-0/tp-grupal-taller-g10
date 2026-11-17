@@ -11,8 +11,3 @@ std::vector<char> CompleteAllBundlesRequest::parse() {
     buff.writeByte(Opcode::COMPLETE_ALL_BUNDLES);
     return buff.getBuffer();
 }
-
-std::shared_ptr<CompleteAllBundlesRequest> CompleteAllBundlesRequest::fromProtocol(
-        Protocol& protocol) {
-    return std::make_shared<CompleteAllBundlesRequest>();
-}

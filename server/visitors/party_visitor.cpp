@@ -59,9 +59,9 @@ void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
 }
 
 void PartyVisitor::visit(const CompleteBundleRequest&) {}
-void PartyVisitor::visit(const CompleteAllBundlesRequest&) {}
+void PartyVisitor::visit(const CompleteAllBundlesRequest&) { party.fillBundles(); }
 
 void PartyVisitor::visit(const ModifyGoldRequest& request) { party.modifyGold(request); }
 
 void PartyVisitor::visit(const SetHPRequest& request) { party.setHP(request); }
-void PartyVisitor::visit(const SetEnergyRequest& request) { party.updateEnergy(request); }
+void PartyVisitor::visit(const SetEnergyRequest& request) { party.setEnergy(request); }

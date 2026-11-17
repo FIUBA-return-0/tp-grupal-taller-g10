@@ -371,11 +371,11 @@ std::vector<position_t> GameState::getFertilizedTiles() const {
 void GameState::donateBundle(const std::string& username, const BundleType bundle) {
     Player& player = getPlayer(username);
     if (community_center.donate(player, bundle)) {
-        applyReward(player, community_center.collect(bundle));
+        applyReward(community_center.collect(bundle));
     }
 }
 
-void GameState::applyReward(Player& player, const Reward& reward) {
+void GameState::giveReward(Player& player, const Reward& reward) {
     for (const item_t& item: reward.items) {
         try {
             player.give(item);
@@ -396,9 +396,21 @@ void GameState::applyReward(Player& player, const Reward& reward) {
         player.setGold(static_cast<uint16_t>(
                 std::min<uint32_t>(UINT16_MAX, uint32_t{player.getGold()} + gold)));
     }
+}
+
+void GameState::applyReward(const Reward& reward) {
+    for (auto& player: players | std::views::values) {
+        giveReward(player, reward);
+    }
 
     if (reward.market_bonus) {
-        market_bonus_pending = true;
+        market_bonus_pending = true;  // global: una sola vez
+    }
+}
+
+void GameState::fillBundles() {
+    for (const Reward& reward: community_center.fillAllBundles()) {
+        applyReward(reward);
     }
 }
 

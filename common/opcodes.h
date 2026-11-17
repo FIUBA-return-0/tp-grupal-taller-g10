@@ -35,7 +35,6 @@ enum Opcode {
     SET_HP,
     SET_ENERGY,
     DONATE,
-    CUSTOMIZE_CHARACTER,
     EMPTY_CROP
 };
 
