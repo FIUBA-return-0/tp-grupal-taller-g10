@@ -62,6 +62,8 @@ public:
 
     void putUpdateCrop(position_t pos, ItemType crop_type, uint8_t stage);
 
+    void removeCrop(position_t pos);
+
     const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
     const OwnPlayerModel& getOwnPlayerModel() const;
 

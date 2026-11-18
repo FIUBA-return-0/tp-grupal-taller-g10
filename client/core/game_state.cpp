@@ -124,6 +124,11 @@ void GameState::putUpdateCrop(position_t pos, ItemType crop_type, uint8_t stage)
     this->crops.insert_or_assign({tile.x, tile.y}, CropModel{tile, crop_type, stage});
 }
 
+void GameState::removeCrop(position_t pos) {
+    const WorldPosition tile{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)};
+    this->crops.erase({tile.x, tile.y});
+}
+
 const daytime_t& GameState::getTime() const { return this->game_time; }
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {
