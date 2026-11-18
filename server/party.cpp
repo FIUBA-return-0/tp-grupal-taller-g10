@@ -47,13 +47,14 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
         game_state(2, configuration),
-        party_store(party_code, "./parties") {
+        party_store(party_code, "./parties"),
+        catalog(editor::Catalog()) {
 
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
     }
-
-    auto [scenario] = JsonParser::parseWorld("./mock.json");
+    // todo: ver bien de donde me viene el path del mapa
+    auto [scenario] = JsonParser(catalog).parseWorld("./mock.json");
     game_state.setMap(scenario);
 
     if (const auto saved = party_store.load()) {
@@ -211,17 +212,16 @@ void Party::getMap(const GetMapRequest& request) {
 
     sendToPlayer(res, q->second);
 
-    if (request.map_requested != ScenarioType::FARM) {
+    if (request.map_requested != "farm") {
         return;
     }
 
     for (const auto& pos: game_state.getFertilizedTiles()) {
-        sendToPlayer(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH), q->second);
+        sendToPlayer(std::make_shared<NewTileResponse>(pos, "fertilized_earth"), q->second);
     }
 
     for (const auto& crop: game_state.getCropsInfo()) {
-        sendToPlayer(std::make_shared<NewTileResponse>(crop.pos, TileId::FERTILIZED_EARTH),
-                     q->second);
+        sendToPlayer(std::make_shared<NewTileResponse>(crop.pos, "fertilized_earth"), q->second);
 
         sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
                      q->second);
@@ -364,7 +364,7 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr
 
 void Party::broadcastDayChanges(const DayChanges& changes) {
     for (const auto& pos: changes.dried) {
-        broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+        broadcast(std::make_shared<NewTileResponse>(pos, "feritlized_earth"));
     }
     for (const auto& g: changes.grown) {
         broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
@@ -500,7 +500,7 @@ void Party::useItem(const UseRequest& request) {
 
 void Party::fertilizeEarth(const std::string& username, const position_t& pos) {
     game_state.fertilize(username, pos);
-    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+    broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
 }
 
 void Party::plantSeed(const std::string& username, const position_t& pos) {
@@ -515,12 +515,12 @@ void Party::plantSeed(const std::string& username, const position_t& pos) {
 
 void Party::waterPlant(const std::string& username, const position_t& pos) {
     game_state.water(username, pos);
-    broadcast(std::make_shared<NewTileResponse>(pos, TileId::WATERED_EARTH));
+    broadcast(std::make_shared<NewTileResponse>(pos, "watered_earth"));
 }
 
 void Party::harvestCrop(const std::string& username, const position_t& pos) {
     game_state.harvest(username, pos);
-    broadcast(std::make_shared<NewTileResponse>(pos, TileId::FERTILIZED_EARTH));
+    broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
 }
 
 void Party::milkCow(const std::string& username, const position_t& pos) {

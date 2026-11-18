@@ -45,6 +45,7 @@ private:
     GameConfig configuration;
     GameState game_state;
     PartyStore party_store;
+    editor::Catalog catalog;
     void saveState();
     std::unordered_map<NPCType, NonPlayableCharacter> npcs;
 
