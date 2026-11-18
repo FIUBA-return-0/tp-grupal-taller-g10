@@ -257,28 +257,37 @@ void CommunityCenter::restore(const BundlesData& data) {
     money_bundle = data.money;
 }
 
+bool CommunityCenter::fill(const BundleType bundle) {
+    if (isCompleted(bundle)) {
+        return false;
+    }
+    switch (bundle) {
+        case BundleType::CROPS:
+            crops_bundle = {CROPS_REQUIRED, CROPS_REQUIRED, CROPS_REQUIRED, CROPS_REQUIRED, true};
+            break;
+        case BundleType::METALS:
+            metals_bundle = {metalsRequired(ItemType::COAL), metalsRequired(ItemType::LAPIS_LAZULI),
+                             metalsRequired(ItemType::SILVER), metalsRequired(ItemType::GOLD),
+                             true};
+            break;
+        case BundleType::ANIMAL_PRODUCTS:
+            animal_products_bundle = {animalProductsRequired(ItemType::MILK),
+                                      animalProductsRequired(ItemType::EGG), true};
+            break;
+        case BundleType::MONEY:
+            money_bundle = {MONEY_REQUIRED, true};
+            break;
+    }
+    return true;
+}
+
 std::vector<Reward> CommunityCenter::fillAllBundles() {
     std::vector<Reward> rewards;
-
-    if (!crops_bundle.completed) {
-        rewards.push_back(collect_crops_bundle());
+    for (const auto bundle:
+         {BundleType::CROPS, BundleType::METALS, BundleType::ANIMAL_PRODUCTS, BundleType::MONEY}) {
+        if (fill(bundle)) {
+            rewards.push_back(collect(bundle));
+        }
     }
-    if (!metals_bundle.completed) {
-        rewards.push_back(collect_metals_bundle());
-    }
-    if (!animal_products_bundle.completed) {
-        rewards.push_back(collect_animal_products_bundle());
-    }
-    if (!money_bundle.completed) {
-        rewards.push_back(collect_money_bundle());
-    }
-
-    crops_bundle = {CROPS_REQUIRED, CROPS_REQUIRED, CROPS_REQUIRED, CROPS_REQUIRED, true};
-    metals_bundle = {metalsRequired(ItemType::COAL), metalsRequired(ItemType::LAPIS_LAZULI),
-                     metalsRequired(ItemType::SILVER), metalsRequired(ItemType::GOLD), true};
-    animal_products_bundle = {animalProductsRequired(ItemType::MILK),
-                              animalProductsRequired(ItemType::EGG), true};
-    money_bundle = {MONEY_REQUIRED, true};
-
     return rewards;
 }

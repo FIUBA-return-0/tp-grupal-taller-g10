@@ -40,6 +40,7 @@ public:
     BundlesData data() const;
     void restore(const BundlesData& data);
     std::vector<Reward> fillAllBundles();
+    bool fill(BundleType bundle);
 
 private:
     static void donateItem(Player& player, ItemType type,

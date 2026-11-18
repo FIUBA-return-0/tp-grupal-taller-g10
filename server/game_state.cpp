@@ -404,7 +404,7 @@ void GameState::applyReward(const Reward& reward) {
     }
 
     if (reward.market_bonus) {
-        market_bonus_pending = true;  // global: una sola vez
+        market_bonus_pending = true;
     }
 }
 
@@ -416,3 +416,9 @@ void GameState::fillBundles() {
 
 uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
 uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }
+
+void GameState::fillBundle(BundleType bundle) {
+    if (community_center.fill(bundle)) {
+        applyReward(community_center.collect(bundle));
+    }
+}

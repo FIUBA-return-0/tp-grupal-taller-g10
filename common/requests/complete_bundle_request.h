@@ -9,13 +9,14 @@
 #include "../parseable.h"
 #include "common/protocol.h"
 
+#include "bundle.h"
 #include "request.h"
 
 class CompleteBundleRequest: public IParseable, public IRequest {
 public:
-    uint8_t bundle_type;
+    BundleType bundle_type;
 
-    explicit CompleteBundleRequest(uint8_t bundle_type);
+    explicit CompleteBundleRequest(BundleType bundle_type);
 
     void accept(RequestVisitor& visitor) const override;
 

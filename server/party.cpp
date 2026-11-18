@@ -580,7 +580,17 @@ void Party::donate(const DonateRequest& request) {
     }
 }
 
+void Party::fillBundle(const CompleteBundleRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundle(request.bundle_type);
+}
+
 void Party::fillBundles() {
+    if (!canAct(request.username)) {
+        return;
+    }
     game_state.fillBundles();
     /*TODO: mandar un finish game response*/
 }

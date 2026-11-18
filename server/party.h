@@ -14,6 +14,7 @@
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/complete_all_bundles_request.h"
+#include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/modify_gold_request.h"
@@ -102,6 +103,7 @@ public:
     void setHP(const SetHPRequest& request);
     void setEnergy(const SetEnergyRequest& request);
     void donate(const DonateRequest& request);
+    void fillBundle(const CompleteBundleRequest& request);
     void fillBundles();
 
 

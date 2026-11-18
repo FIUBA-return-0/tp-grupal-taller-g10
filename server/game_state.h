@@ -82,6 +82,7 @@ public:
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;
     void fillBundles();
+    void fillBundle(BundleType bundle);
 };
 
 #endif
