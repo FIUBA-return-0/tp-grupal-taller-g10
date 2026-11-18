@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../common/character_appearance.h"
 #include "../../common/enemy_type.h"
 #include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
@@ -23,6 +24,7 @@
 #include "models/patch_model.h"
 #include "models/player_model.h"
 
+#include "player_action_event.h"
 #include "positions.h"
 
 class GameState {
@@ -32,8 +34,10 @@ private:
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint32_t, EnemyModel> enemies;
     std::unordered_map<uint32_t, AnimalModel> animals;
+    std::unordered_map<std::string, CharacterAppearance> players_appearence;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
+    std::vector<PlayerActionEvent> pending_actions;
     daytime_t game_time;
 
     std::array<item_t, 9> hotbar{};
@@ -61,6 +65,16 @@ public:
     void patchTile(position_t pos, TileId tile_id);
 
     void putUpdateCrop(position_t pos, ItemType crop_type, uint8_t stage);
+
+    void removeCrop(position_t pos);
+
+    void pushPlayerAction(const std::string& username, ActionType action, position_t target);
+
+    void setPlayerAppearance(const std::string& username, const CharacterAppearance& appearance);
+
+    CharacterAppearance getPlayerAppearance(const std::string& username) const;
+
+    std::vector<PlayerActionEvent> consumePlayerActions();
 
     const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
     const OwnPlayerModel& getOwnPlayerModel() const;

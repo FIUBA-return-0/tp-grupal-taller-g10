@@ -498,7 +498,7 @@ void Party::useItem(const UseRequest& request) {
     } catch (const std::invalid_argument&) {
         return;
     }
-    broadcast(std::make_shared<ActionResponse>(action, request.pos));
+    broadcast(std::make_shared<ActionResponse>(request.username, action, request.pos));
 }
 
 void Party::fertilizeEarth(const std::string& username, const position_t& pos) {
