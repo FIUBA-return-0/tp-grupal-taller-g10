@@ -104,7 +104,7 @@ public:
     void setEnergy(const SetEnergyRequest& request);
     void donate(const DonateRequest& request);
     void fillBundle(const CompleteBundleRequest& request);
-    void fillBundles();
+    void fillBundles(const CompleteAllBundlesRequest& request);
 
 
     ~Party() override;

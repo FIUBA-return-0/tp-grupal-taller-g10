@@ -58,8 +58,8 @@ void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
     throw std::runtime_error("cannto fullfill request for " + request.getUsername());
 }
 
-void PartyVisitor::visit(const CompleteBundleRequest&) {}
-void PartyVisitor::visit(const CompleteAllBundlesRequest&) { party.fillBundles(); }
+void PartyVisitor::visit(const CompleteBundleRequest& request) { party.fillBundle(request); }
+void PartyVisitor::visit(const CompleteAllBundlesRequest& request) { party.fillBundles(request); }
 
 void PartyVisitor::visit(const ModifyGoldRequest& request) { party.modifyGold(request); }
 

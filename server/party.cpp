@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/complete_bundle_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
@@ -587,7 +588,7 @@ void Party::fillBundle(const CompleteBundleRequest& request) {
     game_state.fillBundle(request.bundle_type);
 }
 
-void Party::fillBundles() {
+void Party::fillBundles(const CompleteAllBundlesRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
