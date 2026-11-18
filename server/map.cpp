@@ -8,19 +8,47 @@
 #include "common/utils/buffer_constructor.h"
 // cppcheck-suppress-begin useStlAlgorithm
 
-Map::Map(const map_t& map_reference):
-        width(map_reference.width), height(map_reference.height), m_refence(map_reference) {
+Map::Map(const map_t& map_reference, const editor::Catalog& catalog):
+        catalog(catalog),
+        width(map_reference.width),
+        height(map_reference.height),
+        m_reference(map_reference) {
     if (map_reference.tiles.empty()) {
         return;
     }
-    for (const auto& row: map_reference.tiles) {
+    // agrego a posicioens bloqueadas los objetos
+    for (int y = 0; y < height; ++y) {
+        const auto& row = map_reference.tiles[y];
         std::vector<TileDefinition> aux;
         aux.reserve(row.size());
-        std::transform(row.begin(), row.end(), std::back_inserter(aux),
-                       [](const auto& cell) { return tiles.at(cell.id); });
+
+        for (int x = 0; x < width; ++x) {
+            const auto& tile = catalog.getTile(row[x].id);
+
+            if (!tile.walkable)
+                blocked_positions.insert(position_t{x, y});
+
+            aux.push_back(TileDefinition{false, tile.farmeable});
+        }
+
         cells.emplace_back(std::move(aux));
     }
+
+    for (const auto& obj: m_reference.objects) {
+        const auto& obj_def = catalog.getObject(obj.definition_id);
+        const int x = obj.x;
+        const int y = obj.y;
+        if (obj_def.solid) {
+
+            for (int i = x; i < x + obj_def.width; ++i) {
+                for (int j = y; j < y + obj_def.height; ++j) {
+                    blocked_positions.emplace(i, j);
+                }
+            }
+        }
+    }
 }
+
 bool Map::can_move(const position_t& new_pos) const {
     const bool is_in_lower_bound = new_pos.x >= 0 && new_pos.y >= 0;
     const bool is_in_upper_bound = new_pos.x < width && new_pos.y < height;
@@ -28,9 +56,7 @@ bool Map::can_move(const position_t& new_pos) const {
     if (!is_in_lower_bound || !is_in_upper_bound)
         return false;
 
-    const bool collides = cells[new_pos.y][new_pos.x].is_collisionable;
-
-    return !collides;
+    return !blocked_positions.contains(new_pos);
 }
 
 bool Map::can_fertilize(const position_t& pos) const {
@@ -40,9 +66,11 @@ bool Map::can_fertilize(const position_t& pos) const {
     if (!is_in_lower_bound || !is_in_upper_bound)
         return false;
 
-    const bool res = cells[pos.y][pos.x].can_be_fertilized;
+    const bool is_blocked = blocked_positions.contains(pos);
 
-    return res;
+    // por que no es un set de posiciones?
+    const bool can_be_fertilized = cells[pos.y][pos.x].can_be_fertilized;
+    return !is_blocked && can_be_fertilized;
 }
 
 bool Map::can_plant(const position_t& pos) const {
@@ -52,14 +80,16 @@ bool Map::can_plant(const position_t& pos) const {
     if (!is_in_lower_bound || !is_in_upper_bound)
         return false;
 
-    const bool res = cells[pos.y][pos.x].can_be_planted;
+    bool can_be_planted = cells[pos.y][pos.x].can_be_planted;
+    const bool is_blocked = blocked_positions.contains(pos);
 
-    return res;
+    return !is_blocked && can_be_planted;
 }
-const map_t& Map::getMapInfo() { return m_refence; }
+
+const map_t& Map::getMapInfo() { return m_reference; }
 
 void Map::pickDrop(Player& player) {
-    auto it = dropped_items.find(player.position);
+    const auto it = dropped_items.find(player.position);
     if (it == dropped_items.end())
         return;
 
@@ -95,7 +125,7 @@ void Map::fertilize(const position_t& pos) {
     }
     cells[pos.y][pos.x].can_be_planted = true;
     cells[pos.y][pos.x].can_be_fertilized = false;
-    setTile(pos, TileId::FERTILIZED_EARTH);
+    setTile(pos, "fertilized_earth");
 }
 
 void Map::plant(const position_t& pos) {
@@ -108,18 +138,18 @@ void Map::plant(const position_t& pos) {
 
 void Map::harvest(const position_t& pos) {
     cells[pos.y][pos.x].can_be_planted = true;
-    setTile(pos, TileId::FERTILIZED_EARTH);  // el mismo tile que mandás por NewTileResponse
+    setTile(pos, "fertilized_earth");  // el mismo tile que mandás por NewTileResponse
 }
 
-void Map::setTile(const position_t& pos, const TileId id) {
-    m_refence.tiles[pos.y][pos.x].id = static_cast<decltype(m_refence.tiles[0][0].id)>(id);
+void Map::setTile(const position_t& pos, const TileId& id) {
+    m_reference.tiles[pos.y][pos.x].id = static_cast<decltype(m_reference.tiles[0][0].id)>(id);
 }
 const std::unordered_map<position_t, std::vector<dropped_item_t>>& Map::getDroppedItems() const {
     return dropped_items;
 }
 
-void Map::water(const position_t& pos) { setTile(pos, TileId::WATERED_EARTH); }
-void Map::dry(const position_t& pos) { setTile(pos, TileId::FERTILIZED_EARTH); }
+void Map::water(const position_t& pos) { setTile(pos, "watered_earth"); }
+void Map::dry(const position_t& pos) { setTile(pos, "fertilized_earth"); }
 void Map::dropItem(const position_t pos, const dropped_item_t& drop) {
     dropped_items[pos].push_back(drop);
 }

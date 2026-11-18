@@ -90,7 +90,6 @@ struct TileCell {
 struct TileDefinition {
     bool can_be_planted;
     bool can_be_fertilized;
-    bool is_collisionable;
 };
 
 struct map_t {
