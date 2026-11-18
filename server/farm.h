@@ -24,22 +24,23 @@ private:
     std::vector<position_t> free_animal_positions;
     uint8_t cows_amount = 0;
     uint8_t chickens_amount = 0;
-
+    Map map;
     uint8_t& animalCount(ItemType type);
     std::shared_ptr<Animal> createAnimal(ItemType type) const;
 
 public:
-    explicit Farm(const std::map<ItemType, AnimalConfig>& configs);
+    explicit Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
+                  const editor::Catalog& catalog);
 
-    void fertilize(const position_t& pos, Map& farm_map);
-    void plant(const position_t& pos, Crop crop, Map& farm_map);
-    void water(const position_t& pos, Map& farm_map);
+    void fertilize(const position_t& pos);
+    void plant(const position_t& pos, Crop crop);
+    void water(const position_t& pos);
     Harvest harvestAt(const position_t& pos) const;
-    void finishHarvest(const position_t& pos, Map& farm_map);
-    DayChanges updateDay(Map& farm_map);
+    void finishHarvest(const position_t& pos);
+    DayChanges updateDay();
     item_t getMilk(const position_t& position) const;
     void collectMilk(const position_t& position);
-    void addAnimals(ItemType type, uint8_t amount, const Map& farm_map);
+    void addAnimals(ItemType type, uint8_t amount);
     void removeAnimals(ItemType type, uint8_t amount);
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
     std::vector<animal_t> getAnimalsInfo() const;
@@ -48,10 +49,10 @@ public:
     bool hasMilkableCow(const position_t& pos) const;
     std::vector<CropData> cropsData() const;
     std::vector<AnimalData> animalsData() const;
-    void restoreCrop(const position_t& pos, Crop crop, Map& farm_map);
+    void restoreCrop(const position_t& pos, Crop crop);
     void restoreAnimal(const AnimalData& data);
     std::vector<CropGrowth> getCropsInfo() const;
-    std::vector<position_t> getFertilizedTiles(const Map& farm_map) const;
+    std::vector<position_t> getFertilizedTiles() const;
     using animal_id = uint16_t;
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
