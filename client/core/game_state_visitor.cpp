@@ -41,3 +41,7 @@ void GameStateVisitor::visit(const EmptyCropResponse& res) {
     this->game_state.removeCrop(res.pos);
     this->game_state.patchTile(res.pos, res.tile);
 }
+
+void GameStateVisitor::visit(const ActionResponse& res) {
+    this->game_state.pushPlayerAction(res.username, res.action, res.pos);
+}

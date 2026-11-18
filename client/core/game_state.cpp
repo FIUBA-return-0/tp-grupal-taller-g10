@@ -129,6 +129,18 @@ void GameState::removeCrop(position_t pos) {
     this->crops.erase({tile.x, tile.y});
 }
 
+void GameState::pushPlayerAction(const std::string& username, ActionType action,
+                                 position_t target) {
+    const WorldPosition tile{static_cast<uint16_t>(target.x), static_cast<uint16_t>(target.y)};
+    this->pending_actions.push_back(PlayerActionEvent{username, action, tile});
+}
+
+std::vector<PlayerActionEvent> GameState::consumePlayerActions() {
+    std::vector<PlayerActionEvent> actions;
+    actions.swap(this->pending_actions);
+    return actions;
+}
+
 const daytime_t& GameState::getTime() const { return this->game_time; }
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {

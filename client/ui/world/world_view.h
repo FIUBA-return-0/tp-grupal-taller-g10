@@ -55,6 +55,7 @@ private:
     NPCsMap npcs_map;
 
     void reconcilePlayerViews();
+    void playPlayerActions();
     void updatePlayerViewsScreenPosition();
     void reconcileNPCViews();
     void reconcileEnemyViews();

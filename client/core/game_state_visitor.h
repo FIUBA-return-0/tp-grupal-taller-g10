@@ -5,6 +5,7 @@
 #include <string>
 
 #include "../../common/npc_type.h"
+#include "../../common/responses/action_response.h"
 #include "../../common/responses/crop_change_response.h"
 #include "../../common/responses/empty_crop_response.h"
 #include "../../common/responses/game_state_response.h"
@@ -32,6 +33,7 @@ public:
     void visit(const NewTileResponse&) override;
     void visit(const CropChangeResponse&) override;
     void visit(const EmptyCropResponse&) override;
+    void visit(const ActionResponse&) override;
 };
 
 #endif

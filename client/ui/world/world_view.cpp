@@ -44,6 +44,7 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
 
 void WorldView::update(float delta_time) {
     this->reconcilePlayerViews();
+    this->playPlayerActions();
     this->reconcileNPCViews();
     this->reconcileEnemyViews();
     this->reconcileAnimalViews();
@@ -95,6 +96,36 @@ void WorldView::reconcilePlayerViews() {
 void WorldView::updatePlayerViewsScreenPosition() {
     for (auto& [username, view]: player_views) {
         view->setScreenPosition(camera);
+    }
+}
+
+void WorldView::playPlayerActions() {
+    const auto& models = this->game_state.getPlayersModels();
+
+    for (const auto& event: this->game_state.consumePlayerActions()) {
+        auto view_it = this->player_views.find(event.username);
+        auto model_it = models.find(event.username);
+
+        if (view_it == this->player_views.end() || model_it == models.end())
+            continue;
+
+        PlayerView& view = *view_it->second;
+
+        const WorldPosition& from = model_it->second.position;
+        view.faceTowards(static_cast<int>(event.target.x) - static_cast<int>(from.x),
+                         static_cast<int>(event.target.y) - static_cast<int>(from.y));
+
+        // animaciones
+        switch (event.action) {
+            case ActionType::FERTILIZE:
+                view.shovel();
+                break;
+            case ActionType::WATER:
+                view.water();
+                break;
+            default:
+                break;  // TODO resto de animaciones
+        }
     }
 }
 
