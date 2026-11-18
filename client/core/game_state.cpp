@@ -141,6 +141,18 @@ std::vector<PlayerActionEvent> GameState::consumePlayerActions() {
     return actions;
 }
 
+void GameState::setPlayerAppearance(const std::string& username,
+                                    const CharacterAppearance& appearance) {
+    this->players_appearence.insert_or_assign(username, appearance);
+}
+
+CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
+    const auto it = this->players_appearence.find(username);
+    if (it == this->players_appearence.end())
+        return CharacterAppearance{};  // skin default
+    return it->second;
+}
+
 const daytime_t& GameState::getTime() const { return this->game_time; }
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {

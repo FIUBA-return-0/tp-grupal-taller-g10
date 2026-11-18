@@ -62,6 +62,10 @@ void PlayerView::faceTowards(int dx, int dy) {
     updateFacing(static_cast<float>(dx), static_cast<float>(dy));
 }
 
+void PlayerView::setAppearance(const CharacterAppearance& appearance) {
+    this->appearance = appearance;
+}
+
 void PlayerView::resetAnimation() {
     current_frame = 0;
     animation_timer = 0.0f;

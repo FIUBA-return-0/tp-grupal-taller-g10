@@ -45,3 +45,7 @@ void GameStateVisitor::visit(const EmptyCropResponse& res) {
 void GameStateVisitor::visit(const ActionResponse& res) {
     this->game_state.pushPlayerAction(res.username, res.action, res.pos);
 }
+
+void GameStateVisitor::visit(const PartyResponse& res) {
+    this->game_state.setPlayerAppearance(res.getUsername(), res.getAppearance());
+}

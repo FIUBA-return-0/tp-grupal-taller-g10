@@ -76,8 +76,7 @@ public:
 
     void setTarget(WorldAssetPosition pos);
     void setScreenPosition(const Camera& camera);
-    WorldAssetPosition getCurrentPos() const;
-
+    void setAppearance(const CharacterAppearance& appearance);
     void setEquippedTool(std::optional<ItemType> tool);
 
     // Gira al personaje hacia un tile desde donde esta parado
@@ -91,6 +90,8 @@ public:
     void takeDamage();
     void faint();
     void getUp();
+
+    WorldAssetPosition getCurrentPos() const;
 
     const std::string& getUsername() const;
 

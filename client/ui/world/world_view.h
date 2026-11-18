@@ -62,7 +62,6 @@ private:
     void updateEnemyViewsScreenPosition();
     void reconcileAnimalViews();
     void updateAnimalViewsScreenPosition();
-
     bool handleUseEvent(const SDL_Event& event);
 
 public:

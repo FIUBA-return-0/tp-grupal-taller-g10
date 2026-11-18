@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "../../common/character_appearance.h"
 #include "../../common/enemy_type.h"
 #include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
@@ -33,6 +34,7 @@ private:
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint32_t, EnemyModel> enemies;
     std::unordered_map<uint32_t, AnimalModel> animals;
+    std::unordered_map<std::string, CharacterAppearance> players_appearence;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
     std::vector<PlayerActionEvent> pending_actions;
@@ -67,6 +69,10 @@ public:
     void removeCrop(position_t pos);
 
     void pushPlayerAction(const std::string& username, ActionType action, position_t target);
+
+    void setPlayerAppearance(const std::string& username, const CharacterAppearance& appearance);
+
+    CharacterAppearance getPlayerAppearance(const std::string& username) const;
 
     std::vector<PlayerActionEvent> consumePlayerActions();
 

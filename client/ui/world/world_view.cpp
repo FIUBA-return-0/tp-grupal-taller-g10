@@ -68,19 +68,19 @@ void WorldView::reconcilePlayerViews() {
     for (const auto& [username, model]: models) {
         auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
 
-        if (!player_views.contains(username)) {
-            const CharacterAppearance appearance =
-                    username == my_username ? my_appearance : CharacterAppearance{};
+        const CharacterAppearance appearance = game_state.getPlayerAppearance(username);
 
+        if (!player_views.contains(username)) {
             player_views.emplace(
                     username,
                     std::make_unique<PlayerView>(textures, item_map, world_asset_pos, PLAYER_WIDTH,
                                                  PLAYER_HEIGHT, username, appearance));
         }
 
-        player_views.at(username)->setTarget(world_asset_pos);
+        PlayerView& view = *player_views.at(username);
+        view.setTarget(world_asset_pos);
+        view.setAppearance(appearance);
     }
-
     std::vector<std::string> to_remove;
 
     for (const auto& [username, view]: this->player_views) {
