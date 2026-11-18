@@ -41,8 +41,7 @@ private:
     WorldAssetPosition current_pos;  // donde se dibuja, en cada frame current se acerca a target
 
     Facing facing = Facing::DOWN;
-    PlayerAction current_action =
-            PlayerAction::WALK;  // walk = no esta haciendo ninguna accion especial
+    PlayerAction current_action = PlayerAction::WALK;  // walk = ninguna accion especial
     uint8_t current_frame = 0;
     float animation_timer = 0.0f;
     bool is_moving = false;
@@ -51,14 +50,22 @@ private:
 
     void updatePosition(float delta_time, float dx, float dy);
 
-    void updateWalkAnimation(float delta_time, float dx, float dy);
+    // Direccion
+    static Facing directionFrom(float dx, float dy);
     void updateFacing(float dx, float dy);
+
+    // Animacion
+    void resetAnimation();
+    int elapsedFrames(float delta_time, float frame_time);
+    void updateWalkAnimation(float delta_time, float dx, float dy);
     void advanceWalkFrame(float delta_time);
 
+    // Acciones
     void startAction(PlayerAction action);
     void updateActionAnimation(float delta_time);
     void finishAction();
 
+    // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
     std::optional<ItemType> currentTool() const;
     void drawTool(SDL2pp::Renderer& renderer);
@@ -69,9 +76,11 @@ public:
 
     void setTarget(WorldAssetPosition pos);
     void setScreenPosition(const Camera& camera);
-    WorldAssetPosition getCurrentPos() const;
-
+    void setAppearance(const CharacterAppearance& appearance);
     void setEquippedTool(std::optional<ItemType> tool);
+
+    // Gira al personaje hacia un tile desde donde esta parado
+    void faceTowards(int dx, int dy);
 
     // Acciones
     void mine();
@@ -81,6 +90,8 @@ public:
     void takeDamage();
     void faint();
     void getUp();
+
+    WorldAssetPosition getCurrentPos() const;
 
     const std::string& getUsername() const;
 

@@ -203,7 +203,7 @@ position_t GameState::move(const MoveRequest& movereq) {
     const uint8_t current_map = p.getCurrentMap();
     const position_t pos = map.at(current_map).move_player(p, movereq.offsetX(), movereq.offsetY());
     if (pos.x != previous.x || pos.y != previous.y) {
-        p.setEnergy(-config.player_config.move_energy_cost);
+        p.updateEnergy(-config.player_config.move_energy_cost);
     }
     public_player_info[movereq.getUsername()] = pos;
     return pos;
@@ -261,7 +261,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     return ActionType::NONE;
 }
 
-void GameState::spendEnergy(Player& player, const uint8_t cost) { player.setEnergy(-cost); }
+void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
 void GameState::fertilize(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
@@ -371,11 +371,11 @@ std::vector<position_t> GameState::getFertilizedTiles() const {
 void GameState::donateBundle(const std::string& username, const BundleType bundle) {
     Player& player = getPlayer(username);
     if (community_center.donate(player, bundle)) {
-        applyReward(player, community_center.collect(bundle));
+        applyReward(community_center.collect(bundle));
     }
 }
 
-void GameState::applyReward(Player& player, const Reward& reward) {
+void GameState::giveReward(Player& player, const Reward& reward) {
     for (const item_t& item: reward.items) {
         try {
             player.give(item);
@@ -396,11 +396,29 @@ void GameState::applyReward(Player& player, const Reward& reward) {
         player.setGold(static_cast<uint16_t>(
                 std::min<uint32_t>(UINT16_MAX, uint32_t{player.getGold()} + gold)));
     }
+}
+
+void GameState::applyReward(const Reward& reward) {
+    for (auto& player: players | std::views::values) {
+        giveReward(player, reward);
+    }
 
     if (reward.market_bonus) {
         market_bonus_pending = true;
     }
 }
 
+void GameState::fillBundles() {
+    for (const Reward& reward: community_center.fillAllBundles()) {
+        applyReward(reward);
+    }
+}
+
 uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
 uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }
+
+void GameState::fillBundle(BundleType bundle) {
+    if (community_center.fill(bundle)) {
+        applyReward(community_center.collect(bundle));
+    }
+}

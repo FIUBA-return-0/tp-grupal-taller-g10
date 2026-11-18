@@ -124,6 +124,35 @@ void GameState::putUpdateCrop(position_t pos, ItemType crop_type, uint8_t stage)
     this->crops.insert_or_assign({tile.x, tile.y}, CropModel{tile, crop_type, stage});
 }
 
+void GameState::removeCrop(position_t pos) {
+    const WorldPosition tile{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)};
+    this->crops.erase({tile.x, tile.y});
+}
+
+void GameState::pushPlayerAction(const std::string& username, ActionType action,
+                                 position_t target) {
+    const WorldPosition tile{static_cast<uint16_t>(target.x), static_cast<uint16_t>(target.y)};
+    this->pending_actions.push_back(PlayerActionEvent{username, action, tile});
+}
+
+std::vector<PlayerActionEvent> GameState::consumePlayerActions() {
+    std::vector<PlayerActionEvent> actions;
+    actions.swap(this->pending_actions);
+    return actions;
+}
+
+void GameState::setPlayerAppearance(const std::string& username,
+                                    const CharacterAppearance& appearance) {
+    this->players_appearence.insert_or_assign(username, appearance);
+}
+
+CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
+    const auto it = this->players_appearence.find(username);
+    if (it == this->players_appearence.end())
+        return CharacterAppearance{};  // skin default
+    return it->second;
+}
+
 const daytime_t& GameState::getTime() const { return this->game_time; }
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {

@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/complete_bundle_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
@@ -446,17 +447,24 @@ void Party::sellAnimal(const SellItemRequest& request) {
 
 void Party::sellInventoryItem(const SellItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
+    const auto& npc = npcs.at(request.npc);
     const item_t* item = player.getSlot(request.slot);
 
     if (!item || item->type != request.item || !item->quantity ||
-        *item->quantity < request.amount || !item->buy_price || *item->buy_price == 0) {
+        *item->quantity < request.amount) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    const uint32_t price = static_cast<uint32_t>(*item->buy_price) * request.amount *
-                           game_state.sellPercent() / 100;
-    const uint32_t balance = player.getGold() + price;
+    // los cultivos valen según su calidad (precio en el ítem); el resto, según el catálogo
+    const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
+                                        *item->buy_price :
+                                        npc.getCatalog().at(request.item).buy_price.value_or(0);
+    if (unit_price == 0) {
+        throw std::invalid_argument("NPC doesn't pay for this item");
+    }
 
+    const uint32_t price = unit_price * request.amount;
+    const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");
     }
@@ -498,7 +506,7 @@ void Party::useItem(const UseRequest& request) {
     } catch (const std::invalid_argument&) {
         return;
     }
-    broadcast(std::make_shared<ActionResponse>(action, request.pos));
+    broadcast(std::make_shared<ActionResponse>(request.username, action, request.pos));
 }
 
 void Party::fertilizeEarth(const std::string& username, const position_t& pos) {
@@ -530,6 +538,41 @@ void Party::milkCow(const std::string& username, const position_t& pos) {
     game_state.milkCow(username, pos);
 }
 
+void Party::modifyGold(const ModifyGoldRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    uint16_t current_gold = player.getGold();
+    if (current_gold + request.additional_gold < 0 ||
+        current_gold + request.additional_gold > INT16_MAX) {
+        /*ERROR*/
+    }
+    player.setGold(current_gold + request.additional_gold);
+}
+
+void Party::setEnergy(const SetEnergyRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
+        /*ERROR*/
+    }
+    player.setEnergy(request.new_energy);
+}
+
+void Party::setHP(const SetHPRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
+        /*ERROR*/
+    }
+    player.setHP(request.new_hp);
+}
+
 void Party::donate(const DonateRequest& request) {
     if (!canAct(request.username)) {
         return;
@@ -549,4 +592,18 @@ void Party::stop() {
     Thread::stop();
     std::lock_guard<std::mutex> guard(mtx);
     closed = true;
+}
+void Party::fillBundle(const CompleteBundleRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundle(request.bundle_type);
+}
+
+void Party::fillBundles(const CompleteAllBundlesRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundles();
+    /*TODO: mandar un finish game response*/
 }

@@ -55,13 +55,13 @@ private:
     NPCsMap npcs_map;
 
     void reconcilePlayerViews();
+    void playPlayerActions();
     void updatePlayerViewsScreenPosition();
     void reconcileNPCViews();
     void reconcileEnemyViews();
     void updateEnemyViewsScreenPosition();
     void reconcileAnimalViews();
     void updateAnimalViewsScreenPosition();
-
     bool handleUseEvent(const SDL_Event& event);
 
 public:
