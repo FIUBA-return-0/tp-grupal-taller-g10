@@ -96,7 +96,7 @@ public:
     void sellInventoryItem(const SellItemRequest& request);
     void donate(const DonateRequest& request);
 
-
+    void stop() override;
     ~Party() override;
     void run() override;
 

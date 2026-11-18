@@ -544,3 +544,9 @@ void Party::donate(const DonateRequest& request) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()), queue);
     }
 }
+
+void Party::stop() {
+    Thread::stop();
+    std::lock_guard<std::mutex> guard(mtx);
+    closed = true;
+}

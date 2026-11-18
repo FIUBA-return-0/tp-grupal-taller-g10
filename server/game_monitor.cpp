@@ -125,3 +125,5 @@ void GameMonitor::shutdown() {
         }
     }
 }
+
+GameMonitor::~GameMonitor() { shutdown(); }

@@ -1,7 +1,6 @@
 #ifndef CONFIGURATION_H
 #define CONFIGURATION_H
 
-#include <mutex>
 #include <string>
 
 #include <toml++/toml.hpp>
@@ -20,8 +19,6 @@ public:
 
 private:
     Configuration();
-    static Configuration* instance;
-    static std::mutex lock;
     /* TODO cambiar uso para que solo lo use la partida */
     std::string config_file;
     ConfigParser parser;
