@@ -2,7 +2,6 @@
 #define COMMON_WORLD_TYPES_H
 #include <string>
 
-namespace world {
 using TileId = std::string;
 
 using ObjectDefinitionId = std::string;
@@ -53,7 +52,6 @@ struct PlacedObject {
     int x;
     int y;
 };
-}  // namespace world
 
 
 #endif

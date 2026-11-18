@@ -14,20 +14,9 @@
 #include <cstddef>
 #include <functional>
 
-enum TileId : uint16_t {
-    GRASS = 0,
-    FERTILIZED_EARTH,
-    WATERED_EARTH,
-    STONE,
-    DIRT,
-    WATER,
-    WALL,
-    VOID,
-    DIRT_PATH
+#include "world/world_types.h"
 
-};
-
-
+using TileId = std::string;
 struct position_t {
     int x;
     int y;
@@ -104,26 +93,15 @@ struct TileDefinition {
     bool is_collisionable;
 };
 
-inline const std::unordered_map<TileId, TileDefinition> tiles = {
-        {GRASS, {false, true, false}},
-        {FERTILIZED_EARTH, {true, false, false}},
-        {WATERED_EARTH, {false, false, false}}};
-
-enum class ScenarioType : uint8_t { FARM, DUNGEON, CENTER };
-
-inline const std::unordered_map<std::string, ScenarioType> scenarioType = {
-        {"farm", ScenarioType::FARM},
-        {"dungeon", ScenarioType::DUNGEON},
-        {"center", ScenarioType::CENTER}};
-
 struct map_t {
     uint8_t width = 0;
     uint8_t height = 0;
     std::vector<std::vector<TileCell>> tiles;
+    std::vector<PlacedObject> objects;
 };
 
 struct scenario {
-    ScenarioType type;
+    std::string type;
     map_t map;
 };
 

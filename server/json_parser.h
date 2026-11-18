@@ -7,16 +7,19 @@
 #include <nlohmann/json.hpp>
 
 #include "common/types_temp.h"
+#include "common/world/catalog.h"
 using json = nlohmann::json;
 
 class JsonParser {
+    editor::Catalog catalog;
+
 public:
-    static world parseWorld(const std::string& path);
-    static TileId parseTerrainId(const std::string& id_str);
+    explicit JsonParser(const editor::Catalog& catalog);
+    world parseWorld(const std::string& path) const;
 
 private:
     static json parseFile(const std::string& path);
-    static map_t parseScenario(const json& dict);
+    map_t parseScenario(const json& dict) const;
 };
 
 #endif

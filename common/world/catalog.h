@@ -9,27 +9,30 @@
 
 namespace editor {
 class Catalog {
-    std::unordered_map<world::TileId, world::TileType> tiles;
-    std::unordered_map<world::ObjectDefinitionId, world::ObjectDefinition> objects;
+    std::vector<std::string> available_scenarios;
 
-    std::vector<world::TileId> tile_order;
-    std::vector<world::ObjectDefinitionId> object_order;
+    std::unordered_map<TileId, TileType> tiles;
+    std::unordered_map<ObjectDefinitionId, ObjectDefinition> objects;
+
+    std::vector<TileId> tile_order;
+    std::vector<ObjectDefinitionId> object_order;
 
 public:
     Catalog();
 
-    const world::TileType& getTile(const world::TileId& id) const;
-    const world::ObjectDefinition& getObject(const world::ObjectDefinitionId& id) const;
+    const std::vector<std::string>& getAvailableScenarios() const;
 
-    const std::unordered_map<world::TileId, world::TileType>& getTiles() const;
-    const std::unordered_map<world::ObjectDefinitionId, world::ObjectDefinition>& getObjects()
-            const;
+    const TileType& getTile(const TileId& id) const;
+    const ObjectDefinition& getObject(const ObjectDefinitionId& id) const;
 
-    const std::vector<world::TileId>& getTileOrder() const;
-    const std::vector<world::ObjectDefinitionId>& getObjectOrder() const;
+    const std::unordered_map<TileId, TileType>& getTiles() const;
+    const std::unordered_map<ObjectDefinitionId, ObjectDefinition>& getObjects() const;
 
-    bool hasTile(const world::TileId& id) const;
-    bool hasObject(const world::ObjectDefinitionId& id) const;
+    const std::vector<TileId>& getTileOrder() const;
+    const std::vector<ObjectDefinitionId>& getObjectOrder() const;
+
+    bool hasTile(const TileId& id) const;
+    bool hasObject(const ObjectDefinitionId& id) const;
 };
 }  // namespace editor
 #endif
