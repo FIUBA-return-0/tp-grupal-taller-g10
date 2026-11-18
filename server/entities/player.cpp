@@ -24,7 +24,7 @@ uint8_t Player::getEnergy() const { return current_energy; }
 
 const std::string& Player::getUsername() const { return username; }
 
-void Player::setEnergy(const int diff) {
+void Player::updateEnergy(const int diff) {
     current_energy = static_cast<uint8_t>(
             std::clamp(int(current_energy) + diff, 0, int(config.default_energy)));
     if (current_energy == 0) {
@@ -43,7 +43,7 @@ void Player::takeDamage(uint16_t amount) {
     if (status == PlayerState::FAINTED || amount == 0) {
         return;
     }
-    setEnergy(-config.damage_energy_cost);
+    updateEnergy(-config.damage_energy_cost);
     if (amount >= current_hp) {
         current_hp = 0;
         setState(PlayerState::FAINTED);
@@ -247,3 +247,7 @@ void Player::restoreState(const PlayerData& data) {
 
     status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
 }
+
+void Player::setHP(uint8_t new_hp) { current_hp = new_hp; }
+
+void Player::setEnergy(uint8_t new_energy) { current_energy = new_energy; }
