@@ -447,17 +447,24 @@ void Party::sellAnimal(const SellItemRequest& request) {
 
 void Party::sellInventoryItem(const SellItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
+    const auto& npc = npcs.at(request.npc);
     const item_t* item = player.getSlot(request.slot);
 
     if (!item || item->type != request.item || !item->quantity ||
-        *item->quantity < request.amount || !item->buy_price || *item->buy_price == 0) {
+        *item->quantity < request.amount) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    const uint32_t price = static_cast<uint32_t>(*item->buy_price) * request.amount *
-                           game_state.sellPercent() / 100;
-    const uint32_t balance = player.getGold() + price;
+    // los cultivos valen según su calidad (precio en el ítem); el resto, según el catálogo
+    const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
+                                        *item->buy_price :
+                                        npc.getCatalog().at(request.item).buy_price.value_or(0);
+    if (unit_price == 0) {
+        throw std::invalid_argument("NPC doesn't pay for this item");
+    }
 
+    const uint32_t price = unit_price * request.amount;
+    const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");
     }
