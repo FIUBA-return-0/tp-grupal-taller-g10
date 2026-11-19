@@ -46,6 +46,10 @@ public:
     bool fill(BundleType bundle);
 
     void dropItem(position_t pos, const dropped_item_t& item);
+    const map_t& getMap() const;
+    void getState(FullState& full_state) const;
+    position_t move(Player& player, int16_t offset_x, int16_t offset_y);
+
 
 private:
     static void donateItem(Player& player, ItemType type,

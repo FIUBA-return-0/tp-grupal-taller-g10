@@ -40,7 +40,7 @@ void GameState::updateDungeon() {
     std::ranges::transform(players | std::views::values, std::back_inserter(aux_players),
                            [](auto& player) { return &player; });
 
-    dungeon.update(aux_players, dungeon_spawn_positions, config, global_ids);
+    dungeon.update(aux_players, config, global_ids);
 }
 
 void GameState::applyReward(const Reward& reward) {
@@ -124,6 +124,7 @@ std::vector<map_t> GameState::getAllMaps() const {
     res.push_back(farm.getMap());
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
+    res.push_back(community_center.getMap());
     // todo: aca irian los mapas de las calses de town y community_center...si tan
     // solo tuviera una. res.push_back()
     return res;
@@ -197,14 +198,13 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 
     // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
     // clase Mapped o algo asi
-    if (recipient.getCurrentMap().starts_with("dungeon")) {
-        // tambien debe encargarse de sumar los drops
+    if (recipient.getCurrentMap().starts_with("dungeon"))
         dungeon.getState(full_state, recipient);
-    }
-
-    if (recipient.getCurrentMap() == "farm") {
+    if (recipient.getCurrentMap() == "farm")
         farm.getState(full_state);
-    }
+    if (recipient.getCurrentMap() == "community_center")
+        community_center.getState(full_state);
+
 
     // todo: agregar si es que metemos mas clases para cada escenario
 
@@ -246,6 +246,8 @@ position_t GameState::move(const MoveRequest& movereq) {
         new_pos = farm.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (current_map.starts_with("dungeon")) {
         new_pos = dungeon.move(p, movereq.offsetX(), movereq.offsetY());
+    } else if (current_map == "community_center") {
+        new_pos = community_center.move(p, movereq.offsetX(), movereq.offsetY());
     }
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {

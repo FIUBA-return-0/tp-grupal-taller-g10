@@ -31,7 +31,6 @@ private:
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
     Dungeon dungeon;
-    std::vector<position_t> dungeon_spawn_positions;
     Farm farm;
     const GameConfig& config;
     static void spendEnergy(Player& player, uint8_t cost);

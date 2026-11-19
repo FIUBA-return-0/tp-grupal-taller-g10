@@ -31,8 +31,7 @@ std::vector<map_t> Dungeon::getMaps() const {
 
 
 void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& players,
-                          const std::vector<position_t>& spawn_positions, const GameConfig& config,
-                          IdGenerator& global_ids) {
+                          const GameConfig& config, IdGenerator& global_ids) {
 
     auto& map = level.map;
     std::vector<Player*> level_players;
@@ -66,7 +65,8 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
         return;
     level.ticks_since_spawn = 0;
 
-    auto free_positions = getFreePositions(level, level_players, level.map, spawn_positions);
+    auto free_positions =
+            getFreePositions(level, level_players, level.map, level.map.getFreePositions());
     auto spawned = spawner.spawn(config, std::move(free_positions), level.enemies,
                                  max_enemies_per_level, getLevelIndex(level.map), global_ids);
     level.enemies.insert(level.enemies.end(), spawned.begin(), spawned.end());
@@ -120,11 +120,10 @@ bool Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const uint1
     return true;
 }
 
-void Dungeon::update(const std::vector<Player*>& players,
-                     const std::vector<position_t>& spawn_positions, const GameConfig& config,
+void Dungeon::update(const std::vector<Player*>& players, const GameConfig& config,
                      IdGenerator& global_id) {
     for (auto& dungeon_level: levels) {
-        updateLevel(dungeon_level, players, spawn_positions, config, global_id);
+        updateLevel(dungeon_level, players, config, global_id);
     }
 }
 
