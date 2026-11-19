@@ -6,6 +6,7 @@
 #include "common/queues_types.h"
 
 
+class SleepRequest;
 class OpenChatRequest;
 class MoveRequest;
 class JoinRequest;
@@ -47,6 +48,7 @@ public:
     virtual void visit(const ModifyGoldRequest& request) = 0;
     virtual void visit(const SetHPRequest& request) = 0;
     virtual void visit(const SetEnergyRequest& request) = 0;
+    virtual void visit(const SleepRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

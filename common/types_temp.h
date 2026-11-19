@@ -83,7 +83,7 @@ struct animal_t {
     uint16_t id;
 };
 
-enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE };
+enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE, IN_BED };
 
 struct TileCell {
     TileId id;
