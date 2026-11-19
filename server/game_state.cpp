@@ -30,6 +30,8 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         farm(config.animals, findMap("farm", maps), catalog),
         config(config),
         community_center(config.crops, findMap("community_center", maps), catalog) {
+
+    initializeHouses(maps, catalog);
     dungeon.generateMinerals(this->config);
 }
 
@@ -69,6 +71,8 @@ void GameState::giveReward(Player& player, const Reward& reward) {
             if (current_map.starts_with("dungeon")) {
                 auto& level = dungeon.getLevelFromName(current_map);
                 level.map.dropItem(player.position, {global_ids.next(), item});
+            } else if (auto it = houses.find(current_map); it != houses.end()) {
+                it->second.dropItem(player.position, {global_ids.next(), item});
             }
         }
     }
@@ -128,6 +132,9 @@ std::vector<map_t> GameState::getAllMaps() const {
                std::make_move_iterator(dungeon_levels.end()));
     // todo: aca irian los mapas de las calses de town y community_center...si tan
     // solo tuviera una. res.push_back()
+    for (const auto& [name, house]: houses) {
+        res.push_back(house.getMap());
+    }
     return res;
 }
 
@@ -211,6 +218,10 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         farm.getState(full_state);
     }
 
+    if (const auto it = houses.find(recipient.getCurrentMap()); it != houses.end()) {
+        it->second.getState(full_state);
+    }
+
     // todo: agregar si es que metemos mas clases para cada escenario
 
     full_state.time_of_day = time.getCurrentTime();
@@ -222,6 +233,8 @@ bool GameState::addPlayer(const std::string& username) {
     if (players.contains(username)) {
         return true;
     }
+
+    assignHouse(username);
 
     auto [it, inserted] = players.try_emplace(username, username, config.player_config);
 
@@ -251,6 +264,8 @@ position_t GameState::move(const MoveRequest& movereq) {
         new_pos = farm.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (current_map.starts_with("dungeon")) {
         new_pos = dungeon.move(p, movereq.offsetX(), movereq.offsetY());
+    } else if (auto it = houses.find(current_map); it != houses.end()) {
+        new_pos = it->second.move(p, movereq.offsetX(), movereq.offsetY());
     }
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
@@ -469,4 +484,28 @@ void GameState::mine(const std::string& username, const position_t& pos) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
     Dungeon::startMining(dungeon.getLevelFromName(current_map), player, pos);
+}
+
+void GameState::initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog) {
+
+    for (const auto& map_data: maps) {
+        if (map_data.name.starts_with("house")) {
+            houses.try_emplace(map_data.name, map_data, catalog);
+        }
+    }
+}
+
+void GameState::assignHouse(const std::string& username) {
+    for (const auto& [name, house]: houses) {
+        if (house.isOwner(username)) {
+            return;
+        }
+    }
+
+    for (auto& [name, house]: houses) {
+        if (!house.hasOwner()) {
+            house.assignOwner(username);
+            return;
+        }
+    }
 }

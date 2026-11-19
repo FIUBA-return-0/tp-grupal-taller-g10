@@ -19,6 +19,7 @@
 
 #include "community_center.h"
 #include "farm.h"
+#include "house.h"
 #include "map.h"
 #include "persistence_structs.h"
 #include "time_of_day.h"
@@ -47,6 +48,10 @@ private:
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
+    std::unordered_map<std::string, House> houses;
+    void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
+
+    void assignHouse(const std::string& username);
 
 
 public:
@@ -86,7 +91,7 @@ public:
     void fillBundles();
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
-    void mine(const std::string& username, const position_t& pos)
+    void mine(const std::string& username, const position_t& pos);
 };
 
 #endif
