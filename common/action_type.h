@@ -11,7 +11,9 @@ enum class ActionType : uint8_t {
     HARVEST,
     MILK_COW,
     ATTACK,
-    MINE
+    MINE,
+    PLACE_DECORATION,
+    REMOVE_DECORATION
 };
 enum class ClickButton : uint8_t { LEFT = 0, RIGHT = 1 };
 

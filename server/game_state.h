@@ -54,6 +54,9 @@ private:
     void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
 
     void assignHouse(const std::string& username);
+    std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
+    House& getOwnedHouse(const std::string& username, const std::string& map_name);
+    bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
 
 
 public:
@@ -94,6 +97,8 @@ public:
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
     void mine(const std::string& username, const position_t& pos);
+    void placeDecoration(const std::string& username, const position_t& pos);
+    void removeDecoration(const std::string& username, const position_t& pos);
 };
 
 #endif

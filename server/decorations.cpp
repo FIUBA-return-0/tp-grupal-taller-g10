@@ -1,0 +1,62 @@
+#include "decorations.h"
+
+#include <algorithm>
+#include <stdexcept>
+
+bool PlacedDecoration::covers(const position_t& pos) const {
+    return pos.x >= origin.x && pos.x < origin.x + config.width && pos.y >= origin.y &&
+           pos.y < origin.y + config.height;
+}
+
+std::vector<PlacedDecoration>::const_iterator Decorations::findAt(const position_t& pos) const {
+    return std::ranges::find_if(placed, [&](const auto& deco) { return deco.covers(pos); });
+}
+
+void Decorations::place(Map& map, const DecorationConfig& config, const position_t& origin,
+                        const uint32_t id, const std::vector<position_t>& occupied) {
+    for (int dx = 0; dx < config.width; ++dx) {
+        for (int dy = 0; dy < config.height; ++dy) {
+            const position_t cell{origin.x + dx, origin.y + dy};
+            // can_move descarta paredes, objetos del mapa y muebles solidos
+            if (!map.can_move(cell))
+                throw std::invalid_argument("no space for decoration");
+            // los muebles no solidos (alfombras) no bloquean el mapa, se chequean aparte
+            if (hasAt(cell))
+                throw std::invalid_argument("there is already a decoration there");
+            if (std::ranges::find(occupied, cell) != occupied.end())
+                throw std::invalid_argument("something is in the way");
+        }
+    }
+
+    if (config.solid)
+        map.block(origin, config.width, config.height);
+    placed.push_back({id, config, origin});
+}
+
+ItemType Decorations::remove(Map& map, const position_t& pos) {
+    const auto it = findAt(pos);
+    if (it == placed.end())
+        throw std::invalid_argument("no decoration there");
+
+    if (it->config.solid)
+        map.unblock(it->origin, it->config.width, it->config.height);
+    const ItemType type = it->config.type;
+    placed.erase(it);
+    return type;
+}
+
+bool Decorations::hasAt(const position_t& pos) const { return findAt(pos) != placed.end(); }
+
+ItemType Decorations::typeAt(const position_t& pos) const {
+    const auto it = findAt(pos);
+    if (it == placed.end())
+        throw std::invalid_argument("no decoration there");
+    return it->config.type;
+}
+
+void Decorations::getState(FullState& full_state) const {
+    for (const auto& deco: placed) {
+        full_state.decorations.push_back(decoration_t{deco.id, deco.config.type, deco.origin,
+                                                      deco.config.width, deco.config.height});
+    }
+}
