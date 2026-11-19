@@ -97,6 +97,7 @@ GameConfig ConfigParser::parseGameConfig() const {
     cfg.crops = parseCrops();
     cfg.animals = parseAnimals();
     cfg.minerals = parseMinerals();
+    cfg.decorations = parseDecorations();
     return cfg;
 }
 
@@ -354,4 +355,18 @@ item_t ConfigParser::parseMineralProduct(const std::string& path) const {
     item.buy_price = mineral.price;
     item.sell_price = 0;
     return item;
+}
+
+std::map<ItemType, DecorationConfig> ConfigParser::parseDecorations() const {
+    std::map<ItemType, DecorationConfig> result;
+    for (const auto& id: parseStringArray("global_config.decorations.decorations")) {
+        const std::string base = "global_config.decorations." + id;
+        DecorationConfig deco{};
+        deco.type = parseType(require<std::string>(base + ".type"));
+        deco.width = requireInRange<uint8_t>(base + ".width", 0, 11);
+        deco.height = requireInRange<uint8_t>(base + ".height", 0, 11);
+        deco.solid = require<bool>(base + ".solid");
+        result.emplace(deco.type, deco);
+    }
+    return result;
 }

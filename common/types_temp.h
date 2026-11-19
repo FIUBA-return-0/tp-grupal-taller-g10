@@ -112,6 +112,15 @@ struct FullState {
     std::vector<std::shared_ptr<enemy_t>> enemies;
     std::vector<animal_t> animals;
     std::vector<std::pair<position_t, dropped_item_t>> drops;
+    std::vector<decoration_t> decorations;
+};
+
+struct decoration_t {
+    uint32_t id;
+    ItemType type;
+    position_t pos;
+    uint8_t width;
+    uint8_t height;
 };
 
 #endif

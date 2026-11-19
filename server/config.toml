@@ -22,6 +22,8 @@ enemies = ["skeleton", "orc", "vampire", "skull"]
 enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
 enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }
 gold_drop_max = 5
+skull_flame_ticks_per_step = 3   # ticks que tarda la llama azul en avanzar una celda (la verde tarda el doble)
+skull_flame_range = 8            # celdas que recorre la llama antes de desaparecer
 
 [global_config.quality_multipliers]
 base = 1.0
@@ -128,6 +130,64 @@ spawn_weight = 5         # muy baja, extremadamente raro
 mining_seconds = 6.0       # muy alto
 min_room = 5             # solo desde la 5ta sala
 
+# width/height salen del sprite en furniture.png (pixeles / 16). Valores a ajustar.
+[global_config.decorations]
+decorations = ["bed", "chest", "chair", "table", "lamp", "rug", "bookshelf", "vase", "stool"]
+
+[global_config.decorations.bed]
+type = "bed"
+width = 2
+height = 2
+solid = true
+
+[global_config.decorations.chest]
+type = "chest"
+width = 1
+height = 1
+solid = true
+
+[global_config.decorations.chair]
+type = "chair"
+width = 1
+height = 1
+solid = true
+
+[global_config.decorations.table]
+type = "table"
+width = 2
+height = 2
+solid = true
+
+[global_config.decorations.lamp]
+type = "lamp"
+width = 1
+height = 1
+solid = true
+
+[global_config.decorations.rug]
+type = "rug"
+width = 2
+height = 2
+solid = false            # se puede pisar
+
+[global_config.decorations.bookshelf]
+type = "bookshelf"
+width = 2
+height = 1
+solid = true
+
+[global_config.decorations.vase]
+type = "vase"
+width = 1
+height = 1
+solid = true
+
+[global_config.decorations.stool]
+type = "stool"
+width = 1
+height = 1
+solid = true
+
 [global_config.npcs]
 npcs = ["marnie", "pierre", "clint", "robin"]
 
@@ -175,12 +235,12 @@ lapis_lazuli = { category = "Mineral", mineral = "lapis_lazuli" }
 silver = { category = "Mineral", mineral = "silver" }
 gold = { category = "Mineral", mineral = "gold" }
 
-# ---------------- Robin ----------------
+# ---------------- Robin: vende decoraciones (sin cuadros) ----------------
 [global_config.npcs.robin]
 name = "Robin"
 commands = ["consultar-catalogo", "comprar <producto> <cantidad>"]
 daily_items = 7
-products = ["chest", "chair", "table", "lamp", "rug", "bookshelf", "painting", "vase", "stool"]
+products = ["chest", "chair", "table", "lamp", "rug", "bookshelf", "vase", "stool"]
 
 [global_config.npcs.robin.catalog]
 chest = { category = "Decoration", type = "chest", buy_price = 0, sell_price = 80 }
@@ -189,7 +249,6 @@ table = { category = "Decoration", type = "table", buy_price = 0, sell_price = 5
 lamp = { category = "Decoration", type = "lamp", buy_price = 0, sell_price = 60 }
 rug = { category = "Decoration", type = "rug", buy_price = 0, sell_price = 120 }
 bookshelf = { category = "Decoration", type = "bookshelf", buy_price = 0, sell_price = 300 }
-painting = { category = "Decoration", type = "painting", buy_price = 0, sell_price = 200 }
 vase = { category = "Decoration", type = "vase", buy_price = 0, sell_price = 45 }
 stool = { category = "Decoration", type = "stool", buy_price = 0, sell_price = 90 }
 
