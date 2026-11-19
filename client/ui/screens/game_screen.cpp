@@ -46,16 +46,16 @@ GameScreen::GameScreen(Context& ctx):
         chat_p(nullptr),
         shop_p(nullptr),
         response_visitor(game_state),
-        quit_button(QUIT_BUTTON_X, QUIT_BUTTON_Y, UIConstants::BUTTON_WIDTH,
-                    UIConstants::BUTTON_HEIGHT, ctx.textures, TextureID::BUTTON_EXIT,
-                    [this] { quitParty(); }),
+        quit_button(
+                QUIT_BUTTON_X, QUIT_BUTTON_Y, UIConstants::BUTTON_WIDTH, UIConstants::BUTTON_HEIGHT,
+                ctx.textures, TextureID::BUTTON_EXIT, [this] { quitParty(); }, ctx.sounds),
         quit_message(QUIT_BUTTON_X, QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10, "Leave party",
                      TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
         response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
         world_view(
-                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures, ctx.item_map,
-                [this](NPCType npc) { this->interactWithNPC(npc); },
+                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
                 [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
                    ctx.textures),
@@ -163,8 +163,8 @@ void GameScreen::addChatPanel() {
 
 void GameScreen::addShopPanel() {
     auto shop = std::make_unique<ShopView>(
-            0, 0, ctx.textures, ctx.texts, [this](ItemType item) { shop_controller->buy(item); },
-            [this] { closeShop(); });
+            0, 0, ctx.textures, ctx.texts, ctx.sounds,
+            [this](ItemType item) { shop_controller->buy(item); }, [this] { closeShop(); });
     shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2, SHOP_Y);
     shop_p = shop.get();
 

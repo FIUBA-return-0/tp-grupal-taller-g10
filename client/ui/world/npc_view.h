@@ -14,8 +14,8 @@
 
 class NPCView: public Button {
 public:
-    NPCView(TextureManager& textures, SpriteRef sprite, int x, int y, NPCType npc,
-            std::function<void(NPCType)> on_npc_interact);
+    NPCView(TextureManager& textures, SoundManager& sounds, SpriteRef sprite, int x, int y,
+            NPCType npc, std::function<void(NPCType)> on_npc_interact);
 };
 
 #endif

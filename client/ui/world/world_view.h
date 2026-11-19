@@ -12,6 +12,7 @@
 #include "../../../common/parseable.h"
 #include "../../../common/requests/use_request.h"
 #include "../../../common/utils/response_parser.h"
+#include "../../audio/sound_manager.h"
 #include "../../core/game_state.h"
 #include "../../core/models/patch_model.h"
 #include "../../core/positions.h"
@@ -37,6 +38,7 @@ private:
     CharacterAppearance my_appearance;
     GameState& game_state;
     TextureManager& textures;
+    SoundManager& sounds;
     const ItemMap& item_map;
     std::function<void(NPCType)> on_npc_interact;
     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;
@@ -66,7 +68,7 @@ private:
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
-              TextureManager& texture_manager, const ItemMap& item_map,
+              TextureManager& texture_manager, SoundManager& sound_manager, const ItemMap& item_map,
               std::function<void(NPCType)> on_npc_interact,
               std::function<bool(std::shared_ptr<IParseable>)> send_map_interact);
 

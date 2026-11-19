@@ -20,7 +20,7 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
     const auto& connect_sprite = ctx.textures.get(TextureID::BUTTON_CONNECT);
     centered_form->addComponent(std::make_unique<Button>(
             0, 0, connect_sprite.getFrameW(), connect_sprite.getFrameH(), ctx.textures,
-            TextureID::BUTTON_CONNECT, [this]() { tryJoin(); }));
+            TextureID::BUTTON_CONNECT, [this]() { tryJoin(); }, ctx.sounds));
 
     const TextStyle style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
 
@@ -41,9 +41,9 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
     panel->addComponent(std::move(centered_form));
 
     const auto& back_sprite = ctx.textures.get(TextureID::BUTTON_BACK);
-    auto back_button = std::make_unique<Button>(10, 10, back_sprite.getFrameW(),
-                                                back_sprite.getFrameH(), ctx.textures,
-                                                TextureID::BUTTON_BACK, [this] { returnBack(); });
+    auto back_button = std::make_unique<Button>(
+            10, 10, back_sprite.getFrameW(), back_sprite.getFrameH(), ctx.textures,
+            TextureID::BUTTON_BACK, [this] { returnBack(); }, ctx.sounds);
     this->back_button_p = back_button.get();
     panel->addComponent(std::move(back_button));
 

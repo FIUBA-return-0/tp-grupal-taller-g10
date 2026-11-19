@@ -33,10 +33,12 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx) {
     const auto& connect_sprite = ctx.textures.get(TextureID::BUTTON_CONNECT);
     centered_form->addComponent(std::make_unique<Button>(
             0, 0, connect_sprite.getFrameW(), connect_sprite.getFrameH(), ctx.textures,
-            TextureID::BUTTON_CONNECT, [this]() {
+            TextureID::BUTTON_CONNECT,
+            [this]() {
                 this->ctx.connect(username_field->getText(), hostname_field->getText(),
                                   port_field->getText());
-            }));
+            },
+            ctx.sounds));
 
     panel->addComponent(std::move(centered_form));
 
