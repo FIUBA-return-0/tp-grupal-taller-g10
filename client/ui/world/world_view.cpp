@@ -23,12 +23,14 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         send_map_interact(std::move(send_map_interact)),
         map_view(texture_manager, camera),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
-        crops_layer(texture_manager, camera, game_state.getCrops()) {}
+        crops_layer(texture_manager, camera, game_state.getCrops()),
+        drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {}
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
     this->patch_layer.draw(renderer);
     this->crops_layer.draw(renderer);
+    this->drops_layer.draw(renderer);
 
     for (auto& [type, view]: enemy_views) {
         view->draw(renderer);
@@ -54,6 +56,7 @@ void WorldView::update(float delta_time) {
     for (auto& [id, view]: player_views) view->update(delta_time);
     for (auto& [id, view]: enemy_views) view->update(delta_time);
     for (auto& [id, view]: animal_views) view->update(delta_time);
+    this->drops_layer.update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
