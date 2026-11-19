@@ -36,7 +36,6 @@ class WorldView: public UIComponent, public IUpdatable {
 private:
     // TODO needed?
     const std::string& my_username;
-    CharacterAppearance my_appearance;
     GameState& game_state;
     TextureManager& textures;
     SoundManager& sounds;
