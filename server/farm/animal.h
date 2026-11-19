@@ -8,9 +8,12 @@
 
 class Animal {
 public:
-    virtual std::optional<item_t> onClick() = 0;
-    virtual void update() = 0;
     explicit Animal(const AnimalConfig& attributes);
+
+    virtual std::optional<item_t> onClick() { return std::nullopt; }
+    virtual std::optional<item_t> dailyProduct() { return std::nullopt; }
+    virtual void update() = 0;
+
     ItemType getType() const;
     uint8_t getDaysSinceProduced() const;
     virtual bool productReady() const;

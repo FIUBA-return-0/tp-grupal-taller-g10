@@ -96,6 +96,9 @@ DayChanges GameState::processNewDay() {
     market_bonus_pending = false;
 
     DayChanges changes = farm.updateDay(map.at(static_cast<uint8_t>(ScenarioType::FARM)));
+    for (const auto& [pos, item]: changes.drops) {
+        dropItem(ScenarioType::FARM, pos, item);
+    }
     changes.new_day = true;
     return changes;
 }
