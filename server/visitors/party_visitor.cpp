@@ -64,4 +64,5 @@ void PartyVisitor::visit(const ModifyGoldRequest& request) { party.modifyGold(re
 
 void PartyVisitor::visit(const SetHPRequest& request) { party.setHP(request); }
 void PartyVisitor::visit(const SetEnergyRequest& request) { party.setEnergy(request); }
+void PartyVisitor::visit(const GoToBedRequest& request) { party.goToBed(request); }
 void PartyVisitor::visit(const SleepRequest& request) { party.sleepPlayer(request); }

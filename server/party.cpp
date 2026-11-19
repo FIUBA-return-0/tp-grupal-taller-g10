@@ -11,6 +11,7 @@
 
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
+#include "common/requests/go_to_bed_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
@@ -565,6 +566,19 @@ void Party::run() {
         }
         sleep_and_calc_next_it(t1, tick);
     }
+}
+
+void Party::goToBed(const GoToBedRequest& req) {
+    auto& player = game_state.getPlayer(req.username);
+    if (player.getState() != PlayerState::ALIVE) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1,
+                                                      "Cannot go to bed right now"),
+                     req.username);
+        return;
+    }
+
+    player.setState(PlayerState::IN_BED);
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), req.username);
 }
 
 void Party::sleepPlayer(const SleepRequest& req) {

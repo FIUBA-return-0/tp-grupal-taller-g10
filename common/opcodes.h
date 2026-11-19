@@ -36,7 +36,8 @@ enum Opcode {
     SET_ENERGY,
     DONATE,
     EMPTY_CROP,
-    SLEEP
+    SLEEP,
+    GO_TO_BED
 };
 
 #endif

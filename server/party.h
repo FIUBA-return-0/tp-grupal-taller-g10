@@ -110,6 +110,7 @@ public:
     void stop() override;
     ~Party() override;
     void run() override;
+    void goToBed(const GoToBedRequest& req);
     void sleepPlayer(const SleepRequest& req);
 
     Party(const Party&) = delete;
