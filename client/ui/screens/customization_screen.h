@@ -40,7 +40,7 @@ private:
     Label* pants_counter = nullptr;
     Label* extra_counter = nullptr;
 
-    FormField* character_name_field = nullptr;
+    // FormField* character_name_field = nullptr;
     FormField* farm_name_field = nullptr;
     Label* error_label = nullptr;
 

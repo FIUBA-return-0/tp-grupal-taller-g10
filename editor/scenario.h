@@ -3,8 +3,8 @@
 #include <string>
 #include <vector>
 
-#include "catalog.h"
-#include "types.h"
+#include "../common/world/catalog.h"
+#include "../common/world/world_types.h"
 
 namespace editor {
 
@@ -18,7 +18,7 @@ class Scenario {
 
 public:
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-             const TileId& initial_terrain = "grass");
+             const TileId& initial_terrain = "void_1");
     bool is_cell_valid(int x, int y) const;
 
     const std::string& getName() const;

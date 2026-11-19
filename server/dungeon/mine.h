@@ -6,6 +6,7 @@
 #include <random>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "mineral.h"
@@ -28,6 +29,7 @@ public:
     std::vector<MiningReady> update(
             const std::unordered_map<std::string, position_t>& player_positions);
     item_t rewardAt(const position_t& position, const std::string& username) const;
+    std::vector<std::pair<position_t, ItemType>> info() const;
 
     // Se llama SOLO después de que Player::receive() tuvo éxito.
     // Devuelve true si corresponde disparar el evento de orcos.

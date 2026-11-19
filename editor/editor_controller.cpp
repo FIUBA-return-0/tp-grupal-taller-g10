@@ -12,7 +12,7 @@ EditorController::EditorController() {
     scenarios.emplace_back("community_center", 32, 32, catalog);
 }
 
-void EditorController::selectTile(const editor::TileId& id) {
+void EditorController::selectTile(const TileId& id) {
     if (!catalog.hasTile(id))
         throw std::invalid_argument("Unknown tile: " + id);
 

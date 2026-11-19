@@ -10,7 +10,8 @@ constexpr uint8_t SEEDS_PER_CROP = 5;
 constexpr uint16_t METALS_GOLD_REWARD = 500;
 }  // namespace
 
-CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops):
+CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops, const map_t& map,
+                                 const editor::Catalog& catalog):
         crops_bundle{0, 0, 0, 0, false},
         metals_bundle{0, 0, 0, 0, false},
         animal_products_bundle{0, 0, false},
@@ -18,7 +19,8 @@ CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops):
         needed_crops{ItemType::STRAWBERRY, ItemType::SPRING_ONION, ItemType::POTATO,
                      ItemType::PUMPKIN},
         needed_metals{ItemType::COAL, ItemType::LAPIS_LAZULI, ItemType::SILVER, ItemType::GOLD},
-        needed_animal_products{ItemType::MILK, ItemType::EGG} {
+        needed_animal_products{ItemType::MILK, ItemType::EGG},
+        map(map, catalog) {
     seed_reward.reserve(crops.size());
     std::transform(crops.begin(), crops.end(), std::back_inserter(seed_reward),
                    [](const auto& entry) {
@@ -113,6 +115,7 @@ uint8_t CommunityCenter::animalProductsRequired(const ItemType type) {
             return 0;
     }
 }
+
 
 bool CommunityCenter::donate_crops_bundle(Player& player) {
     if (crops_bundle.completed) {
@@ -250,11 +253,11 @@ BundlesData CommunityCenter::data() const {
     return {crops_bundle, metals_bundle, animal_products_bundle, money_bundle};
 }
 
-void CommunityCenter::restore(const BundlesData& data) {
-    crops_bundle = data.crops;
-    metals_bundle = data.metals;
-    animal_products_bundle = data.animal_products;
-    money_bundle = data.money;
+void CommunityCenter::restore(const BundlesData& saved_data) {
+    crops_bundle = saved_data.crops;
+    metals_bundle = saved_data.metals;
+    animal_products_bundle = saved_data.animal_products;
+    money_bundle = saved_data.money;
 }
 
 bool CommunityCenter::fill(const BundleType bundle) {
@@ -279,6 +282,17 @@ bool CommunityCenter::fill(const BundleType bundle) {
             break;
     }
     return true;
+}
+void CommunityCenter::dropItem(const position_t pos, const dropped_item_t& item) {
+    map.dropItem(pos, item);
+}
+
+const map_t& CommunityCenter::getMap() const { return map.getMapInfo(); }
+
+void CommunityCenter::getState(FullState& full_state) const { map.getState(full_state); }
+
+position_t CommunityCenter::move(Player& player, int16_t offset_x, int16_t offset_y) {
+    return map.move_player(player, offset_x, offset_y);
 }
 
 std::vector<Reward> CommunityCenter::fillAllBundles() {

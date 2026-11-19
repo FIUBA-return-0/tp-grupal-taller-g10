@@ -11,18 +11,22 @@
 
 Player::Player(const std::string& username, const PlayerConfig& player_config):
         position(position_t{0, 0}),
-        current_map(ScenarioType::FARM),
-        status(PlayerState::ALIVE),
-        current_hp(static_cast<uint8_t>(player_config.default_hp)),
-        username(username),
-        hotbar(std::array<item_t, 9>()),
+        username(username),  // vemos si viene del toml o que
+        current_map("farm"),
         current_energy(static_cast<uint8_t>(player_config.default_energy)),
+        current_hp(static_cast<uint8_t>(player_config.default_hp)),
+        status(PlayerState::ALIVE),
+        hotbar(std::array<item_t, 9>()),
         gold(std::rand() % 101),
         config(player_config) {}
 
+const std::string& Player::getUsername() const { return username; }
+
 uint8_t Player::getEnergy() const { return current_energy; }
 
-const std::string& Player::getUsername() const { return username; }
+void Player::setHP(uint8_t new_hp) { current_hp = new_hp; }
+
+void Player::setEnergy(uint8_t new_energy) { current_energy = new_energy; }
 
 void Player::updateEnergy(const int diff) {
     current_energy = static_cast<uint8_t>(
@@ -30,13 +34,6 @@ void Player::updateEnergy(const int diff) {
     if (current_energy == 0) {
         setState(PlayerState::FAINTED);
     }
-}
-
-void Player::recoverForNewDay() {
-    current_hp = config.default_hp;
-    current_energy = config.default_energy;
-    sleeping = false;
-    status = PlayerState::ALIVE;
 }
 
 void Player::takeDamage(uint16_t amount) {
@@ -52,11 +49,16 @@ void Player::takeDamage(uint16_t amount) {
     }
 }
 
-void Player::setState(const PlayerState new_state) { this->status = new_state; }
+void Player::recoverForNewDay() {
+    current_hp = config.default_hp;
+    current_energy = config.default_energy;
+    sleeping = false;
+    status = PlayerState::ALIVE;
+}
 
 PlayerState Player::getState() const { return status; }
 
-uint8_t Player::getCurrentMap() const { return static_cast<uint8_t>(current_map); }
+const std::string& Player::getCurrentMap() const { return current_map; }
 
 void Player::setSleeping(const bool value) { sleeping = value; }
 
@@ -67,89 +69,13 @@ std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
                                                   selected_slot, gold);
 }
 
-// cppcheck-suppress unusedPrivateFunction
-uint8_t Player::getSelectedSlot() const { return selected_slot; }
-
-// cppcheck-suppress unusedPrivateFunction
-void Player::selectSlot(const uint8_t slot) {
-    if (slot >= 9) {
-        throw std::invalid_argument("can only select slots 0-8");
-    }
-    selected_slot = slot;
-}
-
 void Player::updateGold(uint16_t amount) { gold += amount; }
-
-uint16_t Player::getGold() { return gold; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 
-uint16_t Player::takeGold(const uint16_t max) {
-    const uint16_t taken = std::min(gold, max);
-    gold -= taken;
-    return taken;
-}
-
-bool Player::isEmpty(const item_t& slot) {
-    return !slot.quantity.has_value() || *slot.quantity == 0;
-}
-
-bool Player::canStack(const item_t& slot, const item_t& item) {
-    return !isEmpty(slot) && item == slot && *slot.quantity < MAX_STACK;
-}
-
-void Player::validateQuantity(const item_t& item) {
-    if (!item.quantity.has_value() || *item.quantity == 0 || *item.quantity > MAX_STACK) {
-        throw std::invalid_argument("invalid item quantity");
-    }
-}
-
-uint8_t Player::store(item_t& slot, const item_t& item) {
-    const uint8_t current = isEmpty(slot) ? 0 : *slot.quantity;
-    const auto stored = std::min<uint8_t>(*item.quantity, MAX_STACK - current);
-
-    if (isEmpty(slot))
-        slot = item;
-
-    slot.quantity = current + stored;
-    return stored;
-}
-
-void Player::decrease(item_t& slot, const uint8_t amount) {
-    *slot.quantity -= amount;
-    if (*slot.quantity == 0) {
-        slot = item_t{};
-    }
-}
-
-item_t* Player::findSlotFor(const item_t& item) {
-    auto it = std::ranges::find_if(hotbar, [&](const item_t& s) { return canStack(s, item); });
-    if (it == hotbar.end()) {
-        it = std::ranges::find_if(hotbar, [](const item_t& s) { return isEmpty(s); });
-    }
-    return it == hotbar.end() ? nullptr : it;
-}
-
-item_t* Player::findItem(const item_t& item) {
-    const auto it = std::ranges::find_if(
-            hotbar, [&](const item_t& slot) { return !isEmpty(slot) && slot == item; });
-    return it == hotbar.end() ? nullptr : &*it;
-}
-
-void Player::removeFrom(const uint8_t slot, const uint8_t amount) {
-    item_t* item = getSlot(slot);
-    if (!item || amount == 0 || *item->quantity < amount) {
-        throw std::invalid_argument("Not enough items");
-    }
-    decrease(*item, amount);
-}
+uint16_t Player::getGold() { return gold; }
 
 void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
-
-item_t* Player::getSlot(const uint8_t slot) {
-    item_t& item = hotbar.at(slot);
-    return isEmpty(item) ? nullptr : &item;
-}
 
 item_t* Player::getSelected() { return getSlot(selected_slot); }
 
@@ -197,16 +123,21 @@ void Player::pickUp(const Harvest& harvest) {
 
 void Player::consumeItem(const uint8_t slot) { removeFrom(slot, 1); }
 
+void Player::sellSelected(const ItemType type, const uint8_t amount) {
+    sellFrom(selected_slot, type, amount);
+}
+
+item_t* Player::getSlot(const uint8_t slot) {
+    item_t& item = hotbar.at(slot);
+    return isEmpty(item) ? nullptr : &item;
+}
+
 void Player::sellFrom(const uint8_t slot, const ItemType type, const uint8_t amount) {
     const item_t* item = getSlot(slot);
     if (!item || item->type != type) {
         throw std::invalid_argument("Slot doesn't match requested item");
     }
     removeFrom(slot, amount);
-}
-
-void Player::sellSelected(const ItemType type, const uint8_t amount) {
-    sellFrom(selected_slot, type, amount);
 }
 
 uint8_t Player::take(const item_t& wanted, const uint8_t max) {
@@ -223,6 +154,12 @@ uint8_t Player::take(const item_t& wanted, const uint8_t max) {
     return taken;
 }
 
+uint16_t Player::takeGold(const uint16_t max) {
+    const uint16_t taken = std::min(gold, max);
+    gold -= taken;
+    return taken;
+}
+
 PlayerData Player::data() const {
     PlayerData data{};
 
@@ -236,18 +173,81 @@ PlayerData Player::data() const {
     return data;
 }
 
-void Player::restoreState(const PlayerData& data) {
-    position = data.position;
-    gold = data.gold;
-    current_hp = data.hp;
-    current_energy = data.energy;
-    hotbar = data.hotbar;
+void Player::restoreState(const PlayerData& saved_data) {
+    position = saved_data.position;
+    gold = saved_data.gold;
+    current_hp = saved_data.hp;
+    current_energy = saved_data.energy;
+    hotbar = saved_data.hotbar;
 
     sleeping = false;
 
     status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
 }
 
-void Player::setHP(uint8_t new_hp) { current_hp = new_hp; }
+bool Player::isEmpty(const item_t& slot) {
+    return !slot.quantity.has_value() || *slot.quantity == 0;
+}
 
-void Player::setEnergy(uint8_t new_energy) { current_energy = new_energy; }
+bool Player::canStack(const item_t& slot, const item_t& item) {
+    return !isEmpty(slot) && item == slot && *slot.quantity < MAX_STACK;
+}
+
+void Player::validateQuantity(const item_t& item) {
+    if (!item.quantity.has_value() || *item.quantity == 0 || *item.quantity > MAX_STACK) {
+        throw std::invalid_argument("invalid item quantity");
+    }
+}
+
+uint8_t Player::store(item_t& slot, const item_t& item) {
+    const uint8_t current = isEmpty(slot) ? 0 : *slot.quantity;
+    const auto stored = std::min<uint8_t>(*item.quantity, MAX_STACK - current);
+
+    if (isEmpty(slot))
+        slot = item;
+
+    slot.quantity = current + stored;
+    return stored;
+}
+
+item_t* Player::findItem(const item_t& item) {
+    const auto it = std::ranges::find_if(
+            hotbar, [&](const item_t& slot) { return !isEmpty(slot) && slot == item; });
+    return it == hotbar.end() ? nullptr : &*it;
+}
+
+item_t* Player::findSlotFor(const item_t& item) {
+    auto it = std::ranges::find_if(hotbar, [&](const item_t& s) { return canStack(s, item); });
+    if (it == hotbar.end()) {
+        it = std::ranges::find_if(hotbar, [](const item_t& s) { return isEmpty(s); });
+    }
+    return it == hotbar.end() ? nullptr : it;
+}
+
+void Player::removeFrom(const uint8_t slot, const uint8_t amount) {
+    item_t* item = getSlot(slot);
+    if (!item || amount == 0 || *item->quantity < amount) {
+        throw std::invalid_argument("Not enough items");
+    }
+    decrease(*item, amount);
+}
+
+void Player::decrease(item_t& slot, const uint8_t amount) {
+    *slot.quantity -= amount;
+    if (*slot.quantity == 0) {
+        slot = item_t{};
+    }
+}
+
+void Player::setState(const PlayerState new_state) { this->status = new_state; }
+
+// cppcheck-suppress unusedPrivateFunction
+uint8_t Player::getSelectedSlot() const { return selected_slot; }
+
+// cppcheck-suppress unusedPrivateFunction
+void Player::selectSlot(const uint8_t slot) {
+    if (slot >= 9) {
+        throw std::invalid_argument("can only select slots 0-8");
+    }
+    selected_slot = slot;
+}

@@ -1,31 +1,29 @@
 #include "game_state_response.h"
 
-GameStateResponse::GameStateResponse(
-        const std::unordered_map<std::string, position_t>& players, daytime_t daytime,
-        const std::vector<std::shared_ptr<enemy_t>>& enemies, const std::vector<animal_t>& animals,
-        const std::vector<std::pair<position_t, dropped_item_t>>& drops):
-        players(players), time(daytime), enemies(enemies), animals(animals), drops(drops) {}
+GameStateResponse::GameStateResponse(const FullState& full_state):
+        time(full_state.time_of_day),
+        enemies(full_state.enemies),
+        animals(full_state.animals),
+        drops(full_state.drops) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
-    daytime_t time{};
-    time.day = protocol.readInt16();
-    time.hour = protocol.readByte();
-    time.minute = protocol.readByte();
+    FullState full_state;
+    full_state.time_of_day.day = protocol.readInt16();
+    full_state.time_of_day.hour = protocol.readByte();
+    full_state.time_of_day.minute = protocol.readByte();
+
 
     const uint16_t player_count = protocol.readInt16();
-
-    std::unordered_map<std::string, position_t> player_positions;
 
     for (int i = 0; i < player_count; i++) {
         auto username = protocol.readString();
         const auto x = protocol.readInt16();
         const auto y = protocol.readInt16();
 
-        player_positions[username] = position_t{x, y};
+        full_state.players[username] = position_t{x, y};
     }
 
     const uint16_t enemy_count = protocol.readInt16();
-    std::vector<std::shared_ptr<enemy_t>> enemies;
 
     for (int i = 0; i < enemy_count; i++) {
         auto id = protocol.readUInt32();
@@ -36,7 +34,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         auto y = protocol.readInt16();
         auto pos = position_t{x, y};
         auto enemy = enemy_t{id, type, hp, max_hp, pos};
-        enemies.push_back(std::make_shared<enemy_t>(enemy));
+        full_state.enemies.push_back(std::make_shared<enemy_t>(enemy));
     }
 
     const uint16_t amount = protocol.readInt16();
@@ -75,10 +73,9 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const uint16_t aux_buy_price = protocol.readInt16();
         item.buy_price = aux_buy_price == 0 ? std::nullopt : std::optional{aux_buy_price};
 
-        drops.emplace_back(drop_pos, dropped_item_t{id, item});
+        full_state.drops.emplace_back(drop_pos, dropped_item_t{id, item});
     }
-    return std::make_shared<GameStateResponse>(std::move(player_positions), time, enemies, animals,
-                                               drops);
+    return std::make_shared<GameStateResponse>(full_state);
 }
 
 std::vector<char> GameStateResponse::parse() {
@@ -136,5 +133,6 @@ std::vector<char> GameStateResponse::parse() {
 
     return buff.getBuffer();
 }
+
 
 void GameStateResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

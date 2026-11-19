@@ -1,21 +1,27 @@
-
 #ifndef EDITOR_SPRITE_CACHE_H
 #define EDITOR_SPRITE_CACHE_H
 
 #include <QPixmap>  // representa una imagen preparada para mostrarse en pantalla
+#include <QString>
 #include <map>
+#include <string>
 
-#include "types.h"
+#include "../common/world/world_types.h"
 
 class SpriteCache {
-    std::map<editor::TileId, QPixmap> tile_images;
-    std::map<editor::ObjectDefinitionId, QPixmap> object_images;
+    std::map<std::string, QPixmap> sheets;  // spritesheets ya cargados
+    std::map<TileId, QPixmap> tile_images;
+    std::map<ObjectDefinitionId, QPixmap> object_images;
 
-    QPixmap load(const editor::SpriteType& sprite) const;
+    const QPixmap& sheet(const std::string& path);
+    QPixmap load(const SpriteType& sprite);
 
 public:
-    QPixmap tile(const editor::TileType& definition);
-    QPixmap object(const editor::ObjectDefinition& definition);
+    QPixmap tile(const TileType& definition);
+    QPixmap object(const ObjectDefinition& definition);
+
+    // escalado sin suavizar para que el pixel art no se vea borroso
+    static QPixmap icon(const QPixmap& image, int size);
 };
 
 #endif

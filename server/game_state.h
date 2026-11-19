@@ -19,9 +19,11 @@
 
 #include "community_center.h"
 #include "farm.h"
+#include "house.h"
 #include "map.h"
 #include "persistence_structs.h"
 #include "time_of_day.h"
+#include "town.h"
 class GameStateResponse;
 class MoveRequest;
 
@@ -31,29 +33,36 @@ private:
     std::unordered_map<std::string, position_t> public_player_info;
     TimeOfDay time;
     Dungeon dungeon;
-    std::vector<position_t> dungeon_spawn_positions;
     Farm farm;
+    CommunityCenter community_center;
+    Town town;
+
     const GameConfig& config;
-    void spendEnergy(Player& player, uint8_t cost);
+    static void spendEnergy(Player& player, uint8_t cost);
     void updateDungeon();
     IdGenerator global_ids;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
-    CommunityCenter community_center;
     bool market_bonus_pending = false;
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);
     void giveReward(Player& player, const Reward& reward);
 
+    static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
+    static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
+    std::unordered_map<std::string, House> houses;
+    void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
+
+    void assignHouse(const std::string& username);
+
 
 public:
-    std::vector<CropGrowth> getCropsInfo() const;
     std::vector<Map> map;
-    void dropItem(ScenarioType scenario, const position_t& pos, const item_t& item);
-    GameState(uint8_t game_speed, const GameConfig& config);
+    std::vector<CropGrowth> getCropsInfo() const;
+    GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
+              const std::vector<map_t>& maps);
     Player& getPlayer(const std::string& username);
-    map_t getMapInfo(ScenarioType requested);
-    void setMap(const std::vector<scenario>& maps);
+    std::vector<map_t> getAllMaps() const;
     DayChanges update();
     DayChanges updateDay();
     DayChanges processNewDay();
@@ -83,6 +92,8 @@ public:
     uint8_t sellPercent() const;
     void fillBundles();
     void fillBundle(BundleType bundle);
+    void attack(const std::string& username, const position_t& pos);
+    void mine(const std::string& username, const position_t& pos);
 };
 
 #endif

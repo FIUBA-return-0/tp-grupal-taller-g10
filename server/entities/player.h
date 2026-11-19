@@ -31,7 +31,7 @@ public:
     void takeDamage(uint16_t amount);
     void recoverForNewDay();
     PlayerState getState() const;
-    uint8_t getCurrentMap() const;
+    const std::string& getCurrentMap() const;
     void setSleeping(bool value);
     bool isSleeping() const;
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
@@ -52,7 +52,6 @@ public:
     void sellFrom(uint8_t slot, ItemType type, uint8_t amount);
     uint8_t take(const item_t& wanted, uint8_t max);
     uint16_t takeGold(uint16_t max);
-    size_t getCurrentLevel() const { return current_level; }
     PlayerData data() const;
     void restoreState(const PlayerData& data);
 
@@ -71,17 +70,16 @@ private:
 
     // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
     // venir de ahi
-    size_t current_level = 0;
-    ScenarioType current_map = ScenarioType::FARM;
     void setState(PlayerState new_state);
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);
 
-    PlayerState status;
-    uint8_t current_hp;
     std::string username;
-    std::array<item_t, 9> hotbar;
+    std::string current_map;
     uint8_t current_energy;
+    uint8_t current_hp;
+    PlayerState status;
+    std::array<item_t, 9> hotbar;
     uint16_t gold;
     PlayerConfig config;
     bool sleeping = false;

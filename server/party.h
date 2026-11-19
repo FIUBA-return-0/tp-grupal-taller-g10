@@ -1,10 +1,10 @@
 #ifndef PARTY_H
 #define PARTY_H
-
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include "../common/character_appearance.h"
 #include "../common/libs/queue.h"
@@ -49,6 +49,7 @@ private:
     std::shared_ptr<RecvQueue> recv_queue;
     // bool is_collective(uint8_t opcode);
     GameConfig configuration;
+    editor::Catalog catalog;
     GameState game_state;
     PartyStore party_store;
     void saveState();
@@ -66,6 +67,7 @@ private:
     void broadcastDayChanges(const DayChanges& changes);
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
+    static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
@@ -81,7 +83,6 @@ public:
     void selectSlot(const SelectSlotRequest& request);
     void quitParty(const QuitPartyRequest& request);
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
-    void getMap(const GetMapRequest& request);
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;
     void interactWithNPC(const NPCInteractRequest& request);
@@ -105,6 +106,8 @@ public:
     void donate(const DonateRequest& request);
     void fillBundle(const CompleteBundleRequest& request);
     void fillBundles(const CompleteAllBundlesRequest& request);
+    void attackEnemy(const std::string& username, const position_t& pos);
+    void mineOre(const std::string& username, const position_t& pos);
 
     void stop() override;
     ~Party() override;
