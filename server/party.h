@@ -109,7 +109,7 @@ public:
     void attackEnemy(const std::string& username, const position_t& pos);
     void mineOre(const std::string& username, const position_t& pos);
 
-
+    void stop() override;
     ~Party() override;
     void run() override;
 

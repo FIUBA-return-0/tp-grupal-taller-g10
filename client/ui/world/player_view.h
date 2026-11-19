@@ -10,6 +10,7 @@
 
 #include "../../../common/character_appearance.h"
 #include "../../../common/item_type.h"
+#include "../../audio/sound_manager.h"
 #include "../../core/positions.h"
 #include "../../render/animation.h"
 #include "../../render/item_map.h"
@@ -32,6 +33,7 @@ private:
     static constexpr int COLUMNS_PER_ACTION = 16;  // 4 direcciones * 4 frames
 
     TextureManager& texture_manager;
+    SoundManager& sound_manager;
     ToolView tool_view;
 
     std::string username;
@@ -71,8 +73,9 @@ private:
     void drawTool(SDL2pp::Renderer& renderer);
 
 public:
-    PlayerView(TextureManager& textures, const ItemMap& item_map, WorldAssetPosition pos, int width,
-               int height, std::string username, CharacterAppearance appearance);
+    PlayerView(TextureManager& textures, SoundManager& sounds, const ItemMap& item_map,
+               WorldAssetPosition pos, int width, int height, std::string username,
+               CharacterAppearance appearance);
 
     void setTarget(WorldAssetPosition pos);
     void setScreenPosition(const Camera& camera);

@@ -506,6 +506,11 @@ void Party::donate(const DonateRequest& request) {
     }
 }
 
+void Party::stop() {
+    Thread::stop();
+    std::lock_guard<std::mutex> guard(mtx);
+    closed = true;
+}
 void Party::fillBundle(const CompleteBundleRequest& request) {
     if (!canAct(request.username)) {
         return;

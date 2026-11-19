@@ -3,14 +3,17 @@
 #include <utility>
 
 Button::Button(int x, int y, int width, int height, TextureManager& sprites, TextureID texture_id,
-               std::function<void()> on_click):
-        Button(x, y, width, height, sprites, SpriteRef::solid(texture_id), std::move(on_click)) {}
+               std::function<void()> on_click, SoundManager& sound_manager, SoundID sound_click):
+        Button(x, y, width, height, sprites, SpriteRef::solid(texture_id), std::move(on_click),
+               sound_manager, sound_click) {}
 
 Button::Button(int x, int y, int width, int height, TextureManager& sprites, SpriteRef sprite,
-               std::function<void()> on_click):
+               std::function<void()> on_click, SoundManager& sound_manager, SoundID sound_click):
         UIComponent(x, y, width, height),
         sprites_texture(sprites),
+        sound_manager(sound_manager),
         sprite(sprite),
+        sound_click(sound_click),
         on_click(std::move(on_click)) {}
 
 void Button::draw(SDL2pp::Renderer& renderer) {
@@ -29,13 +32,18 @@ void Button::draw(SDL2pp::Renderer& renderer) {
 
 bool Button::handleEvent(const SDL_Event& event) {
     if (event.type == SDL_MOUSEMOTION) {
+        bool was_hovered = is_hovered;
         is_hovered = isMouseOver(event.motion.x, event.motion.y);
+        if (!was_hovered && is_hovered) {
+            sound_manager.play(sound_hover);
+        }
         return false;
     }
 
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
         if (isMouseOver(event.button.x, event.button.y)) {
             on_click();
+            sound_manager.play(sound_click);
             return true;
         }
     }

@@ -19,12 +19,10 @@ private:
     ChatController* chat_controller = nullptr;
     ShopController* shop_controller = nullptr;
     bool& waiting_quit_response;
-    Label& quit_message;
     std::function<void()> return_to_menu;
 
 public:
-    GameUIVisitor(bool& waiting_quit_response, Label& quit_message,
-                  std::function<void()> return_to_menu);
+    GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu);
 
     void setChatController(ChatController& controller);
 

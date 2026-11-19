@@ -46,17 +46,15 @@ GameScreen::GameScreen(Context& ctx):
         chat_p(nullptr),
         shop_p(nullptr),
         response_visitor(game_state),
-        quit_button(QUIT_BUTTON_X, QUIT_BUTTON_Y, UIConstants::BUTTON_WIDTH,
-                    UIConstants::BUTTON_HEIGHT, ctx.textures, TextureID::BUTTON_EXIT,
-                    [this] { quitParty(); }),
-        quit_message(QUIT_BUTTON_X, QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10, "Leave party",
-                     TextStyle{FontID::BODY, {255, 255, 255, 255}}, ctx.texts),
-        response_ui_visitor(waiting_quit_response, quit_message, [this] { returnToMainMenu(); }),
+        response_ui_visitor(waiting_quit_response, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
         world_view(
-                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures, ctx.item_map,
-                [this](NPCType npc) { this->interactWithNPC(npc); },
+                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
                 [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
+        pause_menu(
+                0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
+                [this] { this->quitParty(); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
@@ -73,16 +71,18 @@ GameScreen::GameScreen(Context& ctx):
 }
 
 void GameScreen::configureControls() {
-    keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
-                              std::make_unique<KeyDownCommand>(-1, 0));
-    keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
-                              std::make_unique<KeyDownCommand>(1, 0));
-    keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
-                              std::make_unique<KeyDownCommand>(0, 1));
-    keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
-                              std::make_unique<KeyDownCommand>(0, -1));
-    keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
-                              std::make_unique<CallbackCommand>([this] { toggleChat(); }));
+    this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(-1, 0));
+    this->keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(1, 0));
+    this->keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(0, 1));
+    this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
+                                    std::make_unique<KeyDownCommand>(0, -1));
+    this->keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
+                                    std::make_unique<CallbackCommand>([this] { toggleChat(); }));
+    this->keybinder.registerCommand(SDL_SCANCODE_ESCAPE, KeyAction::DOWN,
+                                    std::make_unique<CallbackCommand>([this] { openPauseMenu(); }));
 
     this->keybinder.registerCommand(
             SDL_SCANCODE_1, KeyAction::DOWN,
@@ -163,8 +163,8 @@ void GameScreen::addChatPanel() {
 
 void GameScreen::addShopPanel() {
     auto shop = std::make_unique<ShopView>(
-            0, 0, ctx.textures, ctx.texts, [this](ItemType item) { shop_controller->buy(item); },
-            [this] { closeShop(); });
+            0, 0, ctx.textures, ctx.texts, ctx.sounds,
+            [this](ItemType item) { shop_controller->buy(item); }, [this] { closeShop(); });
     shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2, SHOP_Y);
     shop_p = shop.get();
 
@@ -193,11 +193,10 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->world_view.draw(renderer);
     Screen::draw(renderer);
 
-    clock_view.draw(renderer);
-    health_bar.draw(renderer);
-    energy_bar.draw(renderer);
-    quit_button.draw(renderer);
-    quit_message.draw(renderer);
+    this->clock_view.draw(renderer);
+    this->health_bar.draw(renderer);
+    this->energy_bar.draw(renderer);
+    this->pause_menu.draw(renderer);
 }
 
 void GameScreen::updateHotbar() {
@@ -226,9 +225,6 @@ void GameScreen::update(float delta_time) {
     status_bar_controller.updateStatusBar();
 
     clock_controller.updateClock();
-
-    quit_message.setPosition(QUIT_BUTTON_X + UIConstants::BUTTON_WIDTH - quit_message.getWidth(),
-                             QUIT_BUTTON_Y + UIConstants::BUTTON_HEIGHT + 10);
 }
 
 IResponseHandler* GameScreen::asResponseHandler() { return this; }
@@ -242,9 +238,6 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (waiting_quit_response)
         return true;
 
-    if (quit_button.handleEvent(event))
-        return true;
-
     if (shop_p->isVisible() && hotbar_p->handleEvent(event))
         return true;
 
@@ -254,8 +247,6 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (this->world_view.handleEvent(event))
         return true;
 
-    if (Screen::handleEvent(event))  // buttons, etc. TODO change
-        return true;
     return false;
 }
 
@@ -278,16 +269,17 @@ void GameScreen::quitParty() {
 
     try {
         if (!ctx.send(std::make_shared<QuitPartyRequest>(ctx.my_username))) {
-            quit_message.setText("Could not leave. Try again.");
+            // TODO alert?
+            //  quit_message.setText("Could not leave. Try again.");
             return;
         }
     } catch (const ClosedQueue&) {
-        quit_message.setText("Connection closed.");
+        // quit_message.setText("Connection closed.");
         return;
     }
 
     waiting_quit_response = true;
-    quit_message.setText("Leaving party...");
+    // quit_message.setText("Leaving party...");
 }
 
 void GameScreen::returnToMainMenu() {
@@ -312,3 +304,13 @@ void GameScreen::onChatClosed() { this->focusManager.transitionFocus(&keybinder,
 void GameScreen::closeChat() { chat_controller->close(); }
 
 void GameScreen::toggleChat() { chat_controller->toggle(); }
+
+void GameScreen::openPauseMenu() {
+    this->pause_menu.setVisible(true);
+    this->focusManager.transitionFocus(&pause_menu, &pause_menu);
+}
+
+void GameScreen::closePauseMenu() {
+    this->pause_menu.setVisible(false);
+    this->focusManager.transitionFocus(&keybinder, &keybinder);
+}

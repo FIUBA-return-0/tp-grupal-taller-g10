@@ -37,6 +37,7 @@ public:
 
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;
+    ~GameMonitor();
 
 private:
     void shutdown();

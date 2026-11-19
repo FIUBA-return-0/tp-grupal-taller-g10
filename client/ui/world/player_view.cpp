@@ -3,10 +3,12 @@
 #include <cmath>
 #include <utility>
 
-PlayerView::PlayerView(TextureManager& textures, const ItemMap& item_map, WorldAssetPosition pos,
-                       int width, int height, std::string username, CharacterAppearance appearance):
+PlayerView::PlayerView(TextureManager& textures, SoundManager& sounds, const ItemMap& item_map,
+                       WorldAssetPosition pos, int width, int height, std::string username,
+                       CharacterAppearance appearance):
         UIComponent(0, 0, width, height),
         texture_manager(textures),
+        sound_manager(sounds),
         tool_view(textures, item_map),
         username(std::move(username)),
         appearance(appearance),
@@ -137,8 +139,14 @@ void PlayerView::getUp() {
 }
 
 void PlayerView::mine() { startAction(PlayerAction::MINE); }
-void PlayerView::water() { startAction(PlayerAction::WATER); }
-void PlayerView::shovel() { startAction(PlayerAction::SHOVEL); }
+void PlayerView::water() {
+    sound_manager.play(SoundID::WATER_CROP);
+    startAction(PlayerAction::WATER);
+}
+void PlayerView::shovel() {
+    sound_manager.play(SoundID::SHOVEL_DIRT);
+    startAction(PlayerAction::SHOVEL);
+}
 void PlayerView::attack() { startAction(PlayerAction::ATTACK); }
 void PlayerView::takeDamage() { startAction(PlayerAction::HURT); }
 void PlayerView::faint() { startAction(PlayerAction::FAINT); }

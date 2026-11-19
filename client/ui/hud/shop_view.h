@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "../../audio/sound_manager.h"
 #include "../components/button.h"
 #include "../components/multiline_label.h"
 #include "../i_focusable.h"
@@ -17,6 +18,7 @@ class ShopView: public UIComponent, public IFocusable {
 private:
     TextureManager& textures;
     TextManager& texts;
+    SoundManager& sounds;
 
     std::function<void(ItemType)> on_buy;
     std::function<void()> on_close;
@@ -33,7 +35,7 @@ private:
     void updateLayout();
 
 public:
-    ShopView(int x, int y, TextureManager& textures, TextManager& texts,
+    ShopView(int x, int y, TextureManager& textures, TextManager& texts, SoundManager& sounds,
              std::function<void(ItemType)> on_buy, std::function<void()> on_close);
 
     void showLoading(SpriteRef portrait);

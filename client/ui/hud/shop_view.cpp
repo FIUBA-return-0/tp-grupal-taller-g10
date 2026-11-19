@@ -27,11 +27,12 @@ const TextStyle BODY_STYLE{FontID::BODY, {65, 35, 20, 255}};
 const TextStyle SMALL_STYLE{FontID::SLOT, {65, 35, 20, 255}};
 }  // namespace
 
-ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts,
+ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts, SoundManager& sounds,
                    std::function<void(ItemType)> on_buy, std::function<void()> on_close):
         UIComponent(x, y, WIDTH, HEIGHT),
         textures(textures),
         texts(texts),
+        sounds(sounds),
         on_buy(std::move(on_buy)),
         on_close(std::move(on_close)),
         background(0, 0, WIDTH, HEIGHT, TextureID::SHOP_BACKGROUND, textures),
@@ -39,8 +40,9 @@ ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts,
                      textures),
         welcome_label(0, 0, WELCOME_TEXT, BODY_STYLE, texts),
         message_label(0, 0, LOADING_TEXT, SMALL_STYLE, texts),
-        cancel_button(0, 0, CANCEL_SIZE, CANCEL_SIZE, textures, TextureID::BUTTON_CANCEL,
-                      [this] { this->on_close(); }) {
+        cancel_button(
+                0, 0, CANCEL_SIZE, CANCEL_SIZE, textures, TextureID::BUTTON_CANCEL,
+                [this] { this->on_close(); }, sounds) {
     setVisible(false);
     updateLayout();
 }

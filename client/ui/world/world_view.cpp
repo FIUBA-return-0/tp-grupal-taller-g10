@@ -9,13 +9,15 @@ constexpr int PLAYER_HEIGHT = 128;
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
-                     const ItemMap& item_map, std::function<void(NPCType)> on_npc_interact,
+                     SoundManager& sound_manager, const ItemMap& item_map,
+                     std::function<void(NPCType)> on_npc_interact,
                      std::function<bool(std::shared_ptr<IParseable>)> send_map_interact):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         my_appearance(my_appearance),
         game_state(game_state),
         textures(texture_manager),
+        sounds(sound_manager),
         item_map(item_map),
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
@@ -71,10 +73,10 @@ void WorldView::reconcilePlayerViews() {
         const CharacterAppearance appearance = game_state.getPlayerAppearance(username);
 
         if (!player_views.contains(username)) {
-            player_views.emplace(
-                    username,
-                    std::make_unique<PlayerView>(textures, item_map, world_asset_pos, PLAYER_WIDTH,
-                                                 PLAYER_HEIGHT, username, appearance));
+            player_views.emplace(username,
+                                 std::make_unique<PlayerView>(textures, sounds, item_map,
+                                                              world_asset_pos, PLAYER_WIDTH,
+                                                              PLAYER_HEIGHT, username, appearance));
         }
 
         PlayerView& view = *player_views.at(username);
@@ -204,8 +206,9 @@ void WorldView::reconcileNPCViews() {
         auto it = npc_views.find(type);
 
         if (it == npc_views.end()) {
-            npc_views.emplace(type, std::make_unique<NPCView>(textures, npcs_map.getSprite(type), 0,
-                                                              0, type, on_npc_interact));
+            npc_views.emplace(
+                    type, std::make_unique<NPCView>(textures, sounds, npcs_map.getSprite(type), 0,
+                                                    0, type, on_npc_interact));
         }
 
         auto screen_pos = camera.fromWorldtoScreenPossition(model.position);

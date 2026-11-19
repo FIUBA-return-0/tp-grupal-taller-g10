@@ -53,6 +53,11 @@ enum class TextureID {
     BUTTON_CANCEL,
     INPUT_BOX,
 
+    // pause menu
+    PAUSE_MENU_EXIT,
+    PAUSE_MENU_MULTIPLAYER,
+    PAUSE_MENU_RESUME,
+
     LOGO_BIG,
     COIN,
 
