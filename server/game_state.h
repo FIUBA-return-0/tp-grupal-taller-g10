@@ -22,6 +22,7 @@
 #include "map.h"
 #include "persistence_structs.h"
 #include "time_of_day.h"
+#include "town.h"
 class GameStateResponse;
 class MoveRequest;
 
@@ -32,13 +33,15 @@ private:
     TimeOfDay time;
     Dungeon dungeon;
     Farm farm;
+    CommunityCenter community_center;
+    Town town;
+
     const GameConfig& config;
     static void spendEnergy(Player& player, uint8_t cost);
     void updateDungeon();
     IdGenerator global_ids;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
-    CommunityCenter community_center;
     bool market_bonus_pending = false;
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);

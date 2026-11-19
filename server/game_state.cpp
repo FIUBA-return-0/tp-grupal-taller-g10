@@ -28,8 +28,9 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
                 config.enemies_config.max_enemies_per_level, std::random_device{}(),
                 findDungeonMaps(maps), catalog),
         farm(config.animals, findMap("farm", maps), catalog),
-        config(config),
-        community_center(config.crops, findMap("community_center", maps), catalog) {}
+        community_center(config.crops, findMap("community_center", maps), catalog),
+        town(findMap("town", maps), catalog),
+        config(config) {}
 
 void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
@@ -60,14 +61,18 @@ void GameState::giveReward(Player& player, const Reward& reward) {
         } catch (const std::invalid_argument&) {
             const auto& current_map = player.getCurrentMap();
 
+            dropped_item_t new_drop = {global_ids.next(), item};
+
             if (current_map == "farm")
-                farm.dropItem(player.position, {global_ids.next(), item});
+                farm.dropItem(player.position, new_drop);
             if (current_map == "community_center")
-                community_center.dropItem(player.position, {global_ids.next(), item});
+                community_center.dropItem(player.position, new_drop);
             if (current_map.starts_with("dungeon")) {
                 auto& level = dungeon.getLevelFromName(current_map);
-                level.map.dropItem(player.position, {global_ids.next(), item});
+                level.map.dropItem(player.position, new_drop);
             }
+            if (current_map == "town")
+                town.dropItem(player.position, new_drop);
         }
     }
 
@@ -125,8 +130,7 @@ std::vector<map_t> GameState::getAllMaps() const {
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
     res.push_back(community_center.getMap());
-    // todo: aca irian los mapas de las calses de town y community_center...si tan
-    // solo tuviera una. res.push_back()
+    res.push_back(town.getMap());
     return res;
 }
 
@@ -204,9 +208,9 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         farm.getState(full_state);
     if (recipient.getCurrentMap() == "community_center")
         community_center.getState(full_state);
+    if (recipient.getCurrentMap() == "town")
+        town.getState(full_state);
 
-
-    // todo: agregar si es que metemos mas clases para cada escenario
 
     full_state.time_of_day = time.getCurrentTime();
 
@@ -248,6 +252,8 @@ position_t GameState::move(const MoveRequest& movereq) {
         new_pos = dungeon.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (current_map == "community_center") {
         new_pos = community_center.move(p, movereq.offsetX(), movereq.offsetY());
+    } else if (current_map == "town") {
+        new_pos = town.move(p, movereq.offsetX(), movereq.offsetY());
     }
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
