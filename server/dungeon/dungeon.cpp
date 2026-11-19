@@ -2,13 +2,14 @@
 
 #include <algorithm>
 #include <iterator>
+#include <random>
 #include <stdexcept>
 #include <utility>
 
 #include "../entities/vampire.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed):
-        spawner(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
+        spawner(seed), rng(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
     if (interval == 0 || max_enemies == 0)
         throw std::invalid_argument("spawn interval and enemy limit must be positive");
 }
@@ -134,6 +135,8 @@ std::vector<position_t> Dungeon::getFreePositions(
     for (const auto& pos: spawn_positions) {
         if (!map.can_move(pos))
             continue;
+        if (level.mine.contains(pos))
+            continue;
         const bool enemy_here =
                 std::any_of(level.enemies.begin(), level.enemies.end(),
                             [&](const auto& enemy) { return enemy->getPosition() == pos; });
@@ -150,4 +153,41 @@ bool Dungeon::hasEnemyAt(const size_t level_index, const position_t& pos) const 
     const auto& enemies = levels.at(level_index).enemies;
     return std::any_of(enemies.begin(), enemies.end(),
                        [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
+}
+
+void Dungeon::generateMinerals(const std::vector<position_t>& spawn_positions,
+                               const GameConfig& config) {
+    for (size_t index = 0; index < LEVEL_COUNT; ++index) {
+        auto& mine = levels.at(index).mine;
+        const auto room = static_cast<unsigned>(index + 1);
+
+        std::vector<ItemType> types;
+        std::vector<double> weights;
+        for (const auto& [type, mineral_config]: config.minerals) {
+            if (room >= mineral_config.min_room) {
+                types.push_back(type);
+                weights.push_back(mineral_config.spawn_weight);
+            }
+        }
+        if (types.empty()) {
+            continue;
+        }
+
+        auto free_positions = spawn_positions;
+        std::shuffle(free_positions.begin(), free_positions.end(), rng);
+
+        std::discrete_distribution<size_t> pick(weights.begin(), weights.end());
+        const size_t count = std::min(MINERALS_PER_ROOM, free_positions.size());
+
+        for (size_t i = 0; i < count; ++i) {
+            const ItemType type = types[pick(rng)];
+            const position_t pos = free_positions.back();
+            free_positions.pop_back();
+            mine.placeMineral(type, pos, room, config.minerals.at(type));
+        }
+    }
+}
+
+bool Dungeon::hasMineralAt(const size_t level_index, const position_t& pos) const {
+    return levels.at(level_index).mine.contains(pos);
 }
