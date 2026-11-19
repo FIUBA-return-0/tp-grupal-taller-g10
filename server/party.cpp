@@ -588,3 +588,11 @@ void Party::run() {
         sleep_and_calc_next_it(t1, tick);
     }
 }
+
+void Party::placeDecoration(const std::string& username, const position_t& pos) {
+    game_state.placeDecoration(username, pos);
+}
+
+void Party::removeDecoration(const std::string& username, const position_t& pos) {
+    game_state.removeDecoration(username, pos);
+}

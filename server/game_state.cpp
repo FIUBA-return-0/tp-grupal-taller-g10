@@ -329,6 +329,18 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         }
         return ActionType::NONE;
     }
+    const bool in_house = houses.contains(current_map);
+    if (in_farm || in_house) {
+        if (hasDecorationAt(current_map, pos)) {
+            return ActionType::REMOVE_DECORATION;
+        }
+        const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
+                                      config.decorations.contains(held->type);
+        const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
+        if (holds_decoration && farm_cell_free) {
+            return ActionType::PLACE_DECORATION;
+        }
+    }
 
     if (!in_farm) {
         return ActionType::NONE;
@@ -524,4 +536,72 @@ void GameState::assignHouse(const std::string& username) {
             return;
         }
     }
+}
+
+std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name) const {
+    std::vector<position_t> positions;
+    for (const auto& player: players | std::views::values) {
+        if (player.getCurrentMap() == map_name)
+            positions.push_back(player.position);
+    }
+    return positions;
+}
+
+House& GameState::getOwnedHouse(const std::string& username, const std::string& map_name) {
+    const auto it = houses.find(map_name);
+    if (it == houses.end())
+        throw std::invalid_argument("not in a house");
+    if (!it->second.isOwner(username))
+        throw std::invalid_argument("not your house");
+    return it->second;
+}
+
+bool GameState::hasDecorationAt(const std::string& map_name, const position_t& pos) const {
+    if (map_name == "farm")
+        return farm.hasDecoration(pos);
+    const auto it = houses.find(map_name);
+    return it != houses.end() && it->second.hasDecoration(pos);
+}
+
+void GameState::placeDecoration(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const item_t* held = player.getSelected();
+    if (!held || held->category != ItemCategory::Decoration)
+        throw std::invalid_argument("selected slot does not hold a decoration");
+
+    const auto cfg = config.decorations.find(held->type);
+    if (cfg == config.decorations.end())
+        throw std::invalid_argument("this decoration can't be placed");
+
+    const auto& map_name = player.getCurrentMap();
+    const auto occupied = playerPositionsIn(map_name);
+
+    if (map_name == "farm") {
+        farm.placeDecoration(cfg->second, pos, global_ids.next(), occupied);
+    } else {
+        getOwnedHouse(username, map_name)
+                .placeDecoration(cfg->second, pos, global_ids.next(), occupied);
+    }
+    player.consumeItem(player.selected_slot);
+}
+
+void GameState::removeDecoration(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const auto& map_name = player.getCurrentMap();
+
+    const bool in_farm = map_name == "farm";
+    House* house = in_farm ? nullptr : &getOwnedHouse(username, map_name);
+
+    item_t item{};
+    item.category = ItemCategory::Decoration;
+    item.type = in_farm ? farm.decorationAt(pos) : house->decorationAt(pos);
+    item.quality = ItemQuality::BASE;
+    item.quantity = 1;
+
+    player.give(item);
+
+    if (in_farm)
+        farm.removeDecoration(pos);
+    else
+        house->removeDecoration(pos);
 }
