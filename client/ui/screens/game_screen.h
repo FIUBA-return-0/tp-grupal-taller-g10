@@ -25,6 +25,7 @@
 #include "../hud/status_bar_view.h"
 #include "../i_response_handler.h"
 #include "../i_updatable.h"
+#include "../overlays/pause_menu.h"
 #include "../world/world_view.h"
 
 #include "screen.h"
@@ -38,12 +39,11 @@ private:
     std::unique_ptr<ShopController> shop_controller;
     bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
-    Button quit_button;
-    Label quit_message;
     GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
     FocusManager focusManager;
     WorldView world_view;
+    PauseMenu pause_menu;
 
     StatusBar health_bar;
     StatusBar energy_bar;
@@ -77,6 +77,9 @@ private:
 
     void updateHotbar();
     void sendSelectSlotRequest(uint8_t selected_slot);
+
+    void openPauseMenu();
+    void closePauseMenu();
 
 public:
     explicit GameScreen(Context& ctx);
