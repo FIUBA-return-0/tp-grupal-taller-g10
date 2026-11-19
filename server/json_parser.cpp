@@ -24,7 +24,7 @@ world JsonParser::parseWorld(const std::string& path) const {
     world w;
     for (const auto& sc: scenarios) {
         try {
-            w.scenarios.push_back({sc, parseScenario(sc, data.at(sc))});
+            w.scenarios.emplace_back(parseScenario(sc, data.at(sc)));
         } catch (const std::exception& error) {
             throw std::invalid_argument("Scenario '" + sc + "': " + error.what());
         }

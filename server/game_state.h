@@ -34,7 +34,7 @@ private:
     std::vector<position_t> dungeon_spawn_positions;
     Farm farm;
     const GameConfig& config;
-    void spendEnergy(Player& player, uint8_t cost);
+    static void spendEnergy(Player& player, uint8_t cost);
     void updateDungeon();
     IdGenerator global_ids;
     std::unordered_map<std::string, PlayerData> saved_players;
@@ -56,7 +56,6 @@ public:
               const std::vector<map_t>& maps);
     Player& getPlayer(const std::string& username);
     std::vector<map_t> getAllMaps() const;
-    void setMap(const std::vector<scenario>& maps);
     DayChanges update();
     DayChanges updateDay();
     DayChanges processNewDay();

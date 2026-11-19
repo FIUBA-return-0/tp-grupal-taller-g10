@@ -12,6 +12,8 @@
 #include "../common/configuration_structs.h"
 #include "entities/player.h"
 
+#include "map.h"
+
 struct Reward {
     std::vector<item_t> items;                          // van a la hotbar del jugador
     uint16_t gold = 0;                                  // oro directo
@@ -21,7 +23,8 @@ struct Reward {
 
 class CommunityCenter {
 public:
-    explicit CommunityCenter(const std::map<ItemType, CropConfig>& crops);
+    CommunityCenter(const std::map<ItemType, CropConfig>& crops, const map_t& map,
+                    const editor::Catalog& catalog);
 
     bool donate_crops_bundle(Player& player);
     bool donate_metals_bundle(Player& player);
@@ -38,9 +41,11 @@ public:
     Reward collect(BundleType bundle) const;
     bool donate(Player& player, BundleType bundle);
     BundlesData data() const;
-    void restore(const BundlesData& data);
+    void restore(const BundlesData& saved_data);
     std::vector<Reward> fillAllBundles();
     bool fill(BundleType bundle);
+
+    void dropItem(position_t pos, const dropped_item_t& item);
 
 private:
     static void donateItem(Player& player, ItemType type,
@@ -61,6 +66,7 @@ private:
     std::unordered_set<ItemType> needed_metals;
     std::unordered_set<ItemType> needed_animal_products;
     std::vector<item_t> seed_reward;
+    Map map;
 };
 
 #endif

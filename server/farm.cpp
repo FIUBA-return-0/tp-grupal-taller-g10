@@ -317,3 +317,5 @@ position_t Farm::move(Player& player, int16_t x, int16_t y) {
 bool Farm::can_fertilize(position_t pos) const { return map.can_fertilize(pos); }
 bool Farm::can_plant(position_t pos) const { return map.can_plant(pos); }
 void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreFertilized(data); }
+
+void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }

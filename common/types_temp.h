@@ -102,13 +102,8 @@ struct map_t {
     std::vector<PlacedObject> objects;
 };
 
-struct scenario {
-    std::string type;
-    map_t map;
-};
-
 struct world {
-    std::vector<scenario> scenarios;
+    std::vector<map_t> scenarios;
 };
 
 struct FullState {

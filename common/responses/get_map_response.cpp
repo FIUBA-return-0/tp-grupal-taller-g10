@@ -19,7 +19,8 @@ std::vector<char> GetMapResponse::parse() {
 
     for (const auto& row: map.tiles) {
         for (const auto& cell: row) {
-            buff.writeInt16(cell.id);
+            buff.writeInt16(cell.id.size());
+            buff.writeString(cell.id);
         }
     }
 
@@ -36,7 +37,7 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
         row.reserve(res.width);
 
         for (uint8_t x = 0; x < res.width; ++x) {
-            const auto id = static_cast<TileId>(protocol.readInt16());
+            const auto id = static_cast<TileId>(protocol.readString());
             row.push_back(TileCell{id});
         }
 

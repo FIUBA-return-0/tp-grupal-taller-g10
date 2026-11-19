@@ -13,8 +13,8 @@
 class GetMapRequest: public IRequest, public IParseable {
 public:
     std::string username;
-    ScenarioType map_requested;
-    GetMapRequest(uint8_t map_requested, const std::string& username);
+    std::string requested_map;
+    GetMapRequest(const std::string& requested, const std::string& username);
     void accept(RequestVisitor& visitor) const override;
     std::vector<char> parse() override;
     static std::shared_ptr<GetMapRequest> fromProtocol(Protocol& protocol);

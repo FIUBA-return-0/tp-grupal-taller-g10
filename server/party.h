@@ -1,10 +1,10 @@
 #ifndef PARTY_H
 #define PARTY_H
-
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include "../common/character_appearance.h"
 #include "../common/libs/queue.h"
@@ -49,9 +49,9 @@ private:
     std::shared_ptr<RecvQueue> recv_queue;
     // bool is_collective(uint8_t opcode);
     GameConfig configuration;
+    editor::Catalog catalog;
     GameState game_state;
     PartyStore party_store;
-    editor::Catalog catalog;
     void saveState();
     std::unordered_map<NPCType, NonPlayableCharacter> npcs;
 
@@ -67,6 +67,7 @@ private:
     void broadcastDayChanges(const DayChanges& changes);
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
+    static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,

@@ -60,6 +60,7 @@ public:
     bool can_fertilize(position_t pos) const;
     bool can_plant(position_t pos) const;
     void restoreFertilized(const std::vector<position_t>& data);
+    void dropItem(position_t position, dropped_item_t item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
 };
