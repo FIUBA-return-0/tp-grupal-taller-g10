@@ -7,6 +7,7 @@
 
 class Projectile {
     uint32_t id;
+    FlameType flame;
     position_t origin;
     position_t position;
     int dx;
@@ -18,7 +19,6 @@ class Projectile {
     uint16_t ticks_per_step;
     uint16_t step_timer;
     bool active = true;
-    FlameType flame;
 
     position_t positionAt(int k) const;
 

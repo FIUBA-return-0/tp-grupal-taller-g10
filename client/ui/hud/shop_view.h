@@ -18,7 +18,7 @@ class ShopView: public UIComponent, public IFocusable {
 private:
     TextureManager& textures;
     TextManager& texts;
-    SoundManager& sounds;
+    [[maybe_unused]] SoundManager& sounds;
 
     std::function<void(ItemType)> on_buy;
     std::function<void()> on_close;

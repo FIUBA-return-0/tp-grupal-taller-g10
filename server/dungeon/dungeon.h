@@ -9,8 +9,8 @@
 #include <utility>
 #include <vector>
 
-#include "../entities/enemy.h"
-#include "../entities/enemy_spawner.h"
+#include "../entities/enemies/enemy.h"
+#include "../entities/enemies/enemy_spawner.h"
 #include "../entities/player.h"
 #include "../entities/projectile.h"
 #include "../map.h"

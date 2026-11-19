@@ -20,7 +20,7 @@ PauseMenu::PauseMenu(int x, int y, TextureManager& textures, SoundManager& sound
             sounds));
 
     auto_center_buttons_layout->addComponent(std::make_unique<Button>(
-            0, 0, 1000, 100, textures, TextureID::PAUSE_MENU_MULTIPLAYER, [this] {}, sounds));
+            0, 0, 1000, 100, textures, TextureID::PAUSE_MENU_MULTIPLAYER, [] {}, sounds));
 
     auto_center_buttons_layout->addComponent(std::make_unique<Button>(
             0, 0, 1000, 100, textures, TextureID::PAUSE_MENU_EXIT, [this] { this->exit_game(); },

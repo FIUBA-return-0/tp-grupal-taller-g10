@@ -76,18 +76,6 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
 
         full_state.drops.emplace_back(drop_pos, dropped_item_t{id, item});
     }
-
-    const uint16_t projectile_count = protocol.readInt16();
-    full_state.projectiles.reserve(projectile_count);
-
-    for (uint16_t i = 0; i < projectile_count; ++i) {
-        const auto id = protocol.readUInt32();
-        const auto flame = static_cast<FlameType>(protocol.readByte());
-        const int16_t x = protocol.readInt16();
-        const int16_t y = protocol.readInt16();
-        full_state.projectiles.push_back({id, flame, {x, y}});
-    }
-
     return std::make_shared<GameStateResponse>(full_state);
 }
 

@@ -29,7 +29,7 @@
 #include "common/requests/set_hp_request.h"
 #include "common/responses/action_response.h"
 #include "common/types_temp.h"
-#include "entities/npc.h"
+#include "entities/npc/npc.h"
 #include "farm/crop.h"
 
 #include "action_parser.h"

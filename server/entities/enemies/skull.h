@@ -1,9 +1,9 @@
 #ifndef SKULL_H
 #define SKULL_H
-#include "enemy.h"
-#include "projectile.h"
+#include "../../../common/types_temp.h"
+#include "../projectile.h"
 
-enum class FlameType { BLUE, GREEN };
+#include "enemy.h"
 
 struct FlameStats {
     uint16_t ticks_per_step;  // velocidad de la llama azul

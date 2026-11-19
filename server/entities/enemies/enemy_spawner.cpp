@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <unordered_set>
 
-#include "../utils/enemy_factory.h"
+#include "../../utils/enemy_factory.h"
 
 int EnemySpawner::randomBetween(int min, int max) {
     return std::uniform_int_distribution<int>(min, max)(random);

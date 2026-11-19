@@ -3,8 +3,8 @@
 
 #include <optional>
 
-#include "../../common/configuration_structs.h"
-#include "../../common/types_temp.h"
+#include "../../../common/configuration_structs.h"
+#include "../../../common/types_temp.h"
 
 class Animal {
 public:

@@ -1,9 +1,9 @@
 #include "enemy_factory.h"
 
-#include "../entities/orc.h"
-#include "../entities/skeleton.h"
-#include "../entities/skull.h"
-#include "../entities/vampire.h"
+#include "../entities/enemies/orc.h"
+#include "../entities/enemies/skeleton.h"
+#include "../entities/enemies/skull.h"
+#include "../entities/enemies/vampire.h"
 
 std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
                                                     const position_t& spawn, uint32_t id) {

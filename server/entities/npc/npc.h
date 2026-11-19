@@ -9,9 +9,10 @@
 #include <string>
 #include <unordered_map>
 
-#include "../../common/configuration_structs.h"
+#include "../../../common/configuration_structs.h"
 #include "common/npc_type.h"
-#include "npc_utils/npc_attributes.h"
+
+#include "npc_attributes.h"
 
 class NonPlayableCharacter {
 public:

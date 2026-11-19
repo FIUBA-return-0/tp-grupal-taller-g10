@@ -36,7 +36,7 @@ void Projectile::update() {
         --step_timer;
         return;
     }
-    step_timer = ticks_per_step;
+    step_timer = ticks_per_step - 1;
     ++step;
     if (step > max_range) {
         active = false;

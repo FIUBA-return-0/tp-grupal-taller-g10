@@ -14,7 +14,7 @@
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
-#include "farm/cow.h"
+#include "entities/animals/cow.h"
 #include "utils/configuration.h"
 
 namespace {
