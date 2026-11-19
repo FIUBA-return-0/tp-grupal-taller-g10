@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <utility>
 
+#include "../entities/enemies/skull.h"
 #include "../entities/enemies/vampire.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
