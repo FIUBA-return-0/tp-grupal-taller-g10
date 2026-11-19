@@ -224,7 +224,9 @@ void Party::getMap(const GetMapRequest& request) {
     auto all_maps = game_state.getAllMaps();
     auto aux = std::ranges::find_if(
             all_maps, [&request](const auto& map) { return request.requested_map == map.name; });
-
+    if (aux == all_maps.end()) {
+        throw std::invalid_argument("Map not found: " + request.requested_map);
+    }
 
     const auto res = std::make_shared<GetMapResponse>(*aux);
 
