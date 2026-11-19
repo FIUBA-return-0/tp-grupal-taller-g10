@@ -38,14 +38,17 @@ private:
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
 
+    static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
+    static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
+
 
 public:
-    std::vector<CropGrowth> getCropsInfo() const;
     std::vector<Map> map;
-    void dropItem(ScenarioType scenario, const position_t& pos, const item_t& item);
-    GameState(uint8_t game_speed, const GameConfig& config);
+    std::vector<CropGrowth> getCropsInfo() const;
+    GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
+              const std::vector<map_t>& maps);
     Player& getPlayer(const std::string& username);
-    map_t getMapInfo(ScenarioType requested);
+    std::vector<map_t> getAllMaps() const;
     void setMap(const std::vector<scenario>& maps);
     DayChanges update();
     DayChanges updateDay();

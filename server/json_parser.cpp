@@ -24,7 +24,7 @@ world JsonParser::parseWorld(const std::string& path) const {
     world w;
     for (const auto& sc: scenarios) {
         try {
-            w.scenarios.push_back({sc, parseScenario(data.at(sc))});
+            w.scenarios.push_back({sc, parseScenario(sc, data.at(sc))});
         } catch (const std::exception& error) {
             throw std::invalid_argument("Scenario '" + sc + "': " + error.what());
         }
@@ -39,7 +39,7 @@ json JsonParser::parseFile(const std::string& path) {
     return json::parse(f);
 }
 
-map_t JsonParser::parseScenario(const json& dict) const {
+map_t JsonParser::parseScenario(const std::string& name, const json& dict) const {
     const auto& width = dict.at("width");
     const auto& height = dict.at("height");
 
@@ -49,6 +49,7 @@ map_t JsonParser::parseScenario(const json& dict) const {
     }
 
     map_t res;
+    res.name = name;
     res.width = width.get<uint8_t>();
     res.height = height.get<uint8_t>();
 

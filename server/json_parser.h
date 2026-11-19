@@ -19,7 +19,7 @@ public:
 
 private:
     static json parseFile(const std::string& path);
-    map_t parseScenario(const json& dict) const;
+    map_t parseScenario(const std::string& name, const json& dict) const;
 };
 
 #endif

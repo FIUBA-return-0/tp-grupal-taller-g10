@@ -208,7 +208,7 @@ void Party::getMap(const GetMapRequest& request) {
     if (q == senders.end()) {
         throw std::invalid_argument("Player Not Found");
     }
-    const auto res = std::make_shared<GetMapResponse>(game_state.getMapInfo(request.map_requested));
+    const auto res = std::make_shared<GetMapResponse>(game_state.getAllMaps());
 
     sendToPlayer(res, q->second);
 

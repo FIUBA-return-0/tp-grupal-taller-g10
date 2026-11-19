@@ -86,7 +86,7 @@ bool Map::can_plant(const position_t& pos) const {
     return !is_blocked && can_be_planted;
 }
 
-const map_t& Map::getMapInfo() { return m_reference; }
+const map_t& Map::getMapInfo() const { return m_reference; }
 
 void Map::pickDrop(Player& player) {
     const auto it = dropped_items.find(player.position);
@@ -175,6 +175,13 @@ void Map::restoreFertilized(const std::vector<position_t>& positions) {
         } else if (!can_plant(pos)) {
             throw std::runtime_error("Cannot restore fertilized tile at (" + std::to_string(pos.x) +
                                      ", " + std::to_string(pos.y) + ")");
+        }
+    }
+}
+void Map::getState(FullState& full_state) const {
+    for (auto& [pos, drops]: getDroppedItems()) {
+        for (const auto& drop: drops) {
+            full_state.drops.emplace_back(pos, drop);
         }
     }
 }

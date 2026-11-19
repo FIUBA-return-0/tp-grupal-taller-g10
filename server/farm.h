@@ -1,10 +1,10 @@
 #ifndef FARM_H
 #define FARM_H
-
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "../common/configuration_structs.h"
@@ -15,7 +15,7 @@
 #include "utils/state_utils.h"
 
 #include "map.h"
-
+using animal_id = uint16_t;
 class Farm {
 private:
     std::unordered_map<position_t, Crop> crops;
@@ -32,6 +32,7 @@ public:
     explicit Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
                   const editor::Catalog& catalog);
 
+    const map_t& getMap() const;
     void fertilize(const position_t& pos);
     void plant(const position_t& pos, Crop crop);
     void water(const position_t& pos);
@@ -53,7 +54,12 @@ public:
     void restoreAnimal(const AnimalData& data);
     std::vector<CropGrowth> getCropsInfo() const;
     std::vector<position_t> getFertilizedTiles() const;
-    using animal_id = uint16_t;
+    std::unordered_map<position_t, std::vector<dropped_item_t>> getDrops() const;
+    void getState(FullState& full_state) const;
+    position_t move(Player& player, int16_t x, int16_t y);
+    bool can_fertilize(position_t pos) const;
+    bool can_plant(position_t pos) const;
+    void restoreFertilized(const std::vector<position_t>& data);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
 };

@@ -11,7 +11,7 @@
 
 Player::Player(const std::string& username, const PlayerConfig& player_config):
         position(position_t{0, 0}),
-        current_map(ScenarioType::FARM),
+        current_map("farm"),  // vemos si viene del toml o que
         status(PlayerState::ALIVE),
         current_hp(static_cast<uint8_t>(player_config.default_hp)),
         username(username),
@@ -56,7 +56,7 @@ void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 PlayerState Player::getState() const { return status; }
 
-uint8_t Player::getCurrentMap() const { return static_cast<uint8_t>(current_map); }
+std::string Player::getCurrentMap() const { return current_map; }
 
 void Player::setSleeping(const bool value) { sleeping = value; }
 
@@ -236,12 +236,12 @@ PlayerData Player::data() const {
     return data;
 }
 
-void Player::restoreState(const PlayerData& data) {
-    position = data.position;
-    gold = data.gold;
-    current_hp = data.hp;
-    current_energy = data.energy;
-    hotbar = data.hotbar;
+void Player::restoreState(const PlayerData& saved_data) {
+    position = saved_data.position;
+    gold = saved_data.gold;
+    current_hp = saved_data.hp;
+    current_energy = saved_data.energy;
+    hotbar = saved_data.hotbar;
 
     sleeping = false;
 

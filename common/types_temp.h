@@ -13,6 +13,8 @@
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
 #include <cstddef>
 #include <functional>
+#include <memory>
+#include <utility>
 
 #include "world/world_types.h"
 
@@ -93,6 +95,7 @@ struct TileDefinition {
 };
 
 struct map_t {
+    std::string name;
     uint8_t width = 0;
     uint8_t height = 0;
     std::vector<std::vector<TileCell>> tiles;
@@ -106,6 +109,14 @@ struct scenario {
 
 struct world {
     std::vector<scenario> scenarios;
+};
+
+struct FullState {
+    std::unordered_map<std::string, position_t> players;
+    daytime_t time_of_day{};
+    std::vector<std::shared_ptr<enemy_t>> enemies;
+    std::vector<animal_t> animals;
+    std::vector<std::pair<position_t, dropped_item_t>> drops;
 };
 
 #endif

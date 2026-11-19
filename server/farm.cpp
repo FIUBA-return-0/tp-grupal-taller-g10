@@ -29,6 +29,8 @@ Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref
                                {6, 4}}),
         map(map_ref, catalog) {}
 
+const map_t& Farm::getMap() const { return map.getMapInfo(); }
+
 
 void Farm::fertilize(const position_t& pos) {
     if (animals.contains(pos)) {
@@ -299,3 +301,19 @@ std::vector<CropGrowth> Farm::getCropsInfo() const {
 }
 
 std::vector<position_t> Farm::getFertilizedTiles() const { return map.fertilizedTiles(); }
+
+std::unordered_map<position_t, std::vector<dropped_item_t>> Farm::getDrops() const {
+    return map.getDroppedItems();
+}
+
+void Farm::getState(FullState& full_state) const {
+    full_state.animals = getAnimalsInfo();
+    map.getState(full_state);
+}
+
+position_t Farm::move(Player& player, int16_t x, int16_t y) {
+    return map.move_player(player, x, y);
+}
+bool Farm::can_fertilize(position_t pos) const { return map.can_fertilize(pos); }
+bool Farm::can_plant(position_t pos) const { return map.can_plant(pos); }
+void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreFertilized(data); }

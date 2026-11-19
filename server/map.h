@@ -25,7 +25,7 @@ private:
 public:
     explicit Map(const map_t& map_reference, const editor::Catalog& catalog);
     const std::unordered_map<position_t, std::vector<dropped_item_t>>& getDroppedItems() const;
-    const map_t& getMapInfo();
+    const map_t& getMapInfo() const;
     void pickDrop(Player& player);
     bool can_fertilize(const position_t& pos) const;
     bool can_plant(const position_t& pos) const;
@@ -40,6 +40,7 @@ public:
 
     std::vector<position_t> fertilizedTiles() const;
     void restoreFertilized(const std::vector<position_t>& tiles);
+    void getState(FullState& full_state) const;
 };
 
 #endif
