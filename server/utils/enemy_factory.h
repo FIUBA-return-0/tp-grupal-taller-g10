@@ -6,8 +6,8 @@
 
 #include "../../common/configuration_structs.h"
 #include "../../common/enemy_type.h"
-#include "../entities/enemy.h"
-#include "../entities/skull.h"
+#include "../entities/enemies/enemy.h"
+#include "../entities/enemies/skull.h"
 
 #include "id_generator.h"
 

@@ -7,9 +7,9 @@
 #include <optional>
 #include <vector>
 
-#include "../../common/configuration_structs.h"
-#include "../../common/enemy_type.h"
-#include "../../common/types_temp.h"
+#include "../../../common/configuration_structs.h"
+#include "../../../common/enemy_type.h"
+#include "../../../common/types_temp.h"
 
 int dist(const position_t& a, const position_t& b);
 

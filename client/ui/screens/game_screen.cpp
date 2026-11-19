@@ -23,8 +23,8 @@ constexpr int TOP_MARGIN = 20;
 constexpr int CLOCK_X = UIConstants::SCREEN_WIDTH - ClockView::WIDTH - RIGHT_MARGIN;
 constexpr int CLOCK_Y = TOP_MARGIN;
 
-constexpr int QUIT_BUTTON_X = CLOCK_X - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
-constexpr int QUIT_BUTTON_Y = TOP_MARGIN;
+[[maybe_unused]] constexpr int QUIT_BUTTON_X = CLOCK_X - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
+[[maybe_unused]] constexpr int QUIT_BUTTON_Y = TOP_MARGIN;
 
 constexpr int SHOP_Y = CLOCK_Y + ClockView::HEIGHT + 24;
 

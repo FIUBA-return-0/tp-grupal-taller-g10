@@ -5,9 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
-#include "farm/chicken.h"
-#include "farm/cow.h"
-#include "utils/state_utils.h"
+#include "../entities/animals/chicken.h"
+#include "../entities/animals/cow.h"
+#include "../utils/state_utils.h"
 
 Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
            const editor::Catalog& catalog):

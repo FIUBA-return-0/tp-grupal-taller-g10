@@ -7,14 +7,14 @@
 #include <utility>
 #include <vector>
 
-#include "../common/configuration_structs.h"
-#include "../common/types_temp.h"
-#include "farm/animal.h"
-#include "farm/crop.h"
-#include "farm/harvest.h"
-#include "utils/state_utils.h"
+#include "../../common/configuration_structs.h"
+#include "../../common/types_temp.h"
+#include "../entities/animals/animal.h"
+#include "../map.h"
+#include "../utils/state_utils.h"
 
-#include "map.h"
+#include "crop.h"
+#include "harvest.h"
 using animal_id = uint16_t;
 class Farm {
 private:
