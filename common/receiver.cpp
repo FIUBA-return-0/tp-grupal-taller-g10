@@ -27,4 +27,11 @@ void Receiver::run() {
             break;
         }
     }
+    if (receiver_queue) {
+        try {
+            receiver_queue->close();
+        } catch (const std::exception&) {
+            // ya estaba cerrada
+        }
+    }
 }

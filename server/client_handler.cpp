@@ -27,14 +27,15 @@ void ClientHandler::launch() const {
     receiver->start();
     sender->start();
 }
+
 void ClientHandler::hardKill() {
     receiver->stop();
     sender->stop();
-    sender_queue->close();
+    close_sender_queue();
     try {
         protocol.shutdown();
-    } catch (const std::exception& e) {
-        // ya estaba cerrado no importa
+    } catch (const std::exception&) {
+        // ya estaba cerrado, no importa
     }
 }
 
@@ -50,6 +51,14 @@ bool ClientHandler::is_alive() const { return receiver->is_alive(); }
 
 void ClientHandler::join() {
     receiver->join();
-    sender_queue->close();
+    close_sender_queue();
     sender->join();
+}
+
+void ClientHandler::close_sender_queue() {
+    try {
+        sender_queue->close();
+    } catch (const std::runtime_error&) {
+        // ya estaba cerrada
+    }
 }

@@ -20,6 +20,7 @@ private:
     std::unique_ptr<Sender> sender;
 
     std::unique_ptr<State> state;
+    void close_sender_queue();
 
 public:
     ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);

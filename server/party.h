@@ -106,7 +106,7 @@ public:
     void fillBundle(const CompleteBundleRequest& request);
     void fillBundles(const CompleteAllBundlesRequest& request);
 
-
+    void stop() override;
     ~Party() override;
     void run() override;
 
