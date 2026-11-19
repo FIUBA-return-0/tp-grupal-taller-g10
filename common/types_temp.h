@@ -72,6 +72,14 @@ struct enemy_t {
     position_t pos;
 };
 
+enum class FlameType : uint8_t { BLUE = 0, GREEN };
+
+struct projectile_t {
+    uint32_t id;
+    FlameType flame;
+    position_t pos;
+};
+
 struct dropped_item_t {
     uint32_t id;
     item_t item;
@@ -112,6 +120,7 @@ struct FullState {
     std::vector<std::shared_ptr<enemy_t>> enemies;
     std::vector<animal_t> animals;
     std::vector<std::pair<position_t, dropped_item_t>> drops;
+    std::vector<projectile_t> projectiles;
 };
 
 #endif

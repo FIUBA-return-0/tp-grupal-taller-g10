@@ -4,7 +4,8 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         time(full_state.time_of_day),
         enemies(full_state.enemies),
         animals(full_state.animals),
-        drops(full_state.drops) {}
+        drops(full_state.drops),
+        projectiles(full_state.projectiles) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     FullState full_state;
@@ -75,6 +76,18 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
 
         full_state.drops.emplace_back(drop_pos, dropped_item_t{id, item});
     }
+
+    const uint16_t projectile_count = protocol.readInt16();
+    full_state.projectiles.reserve(projectile_count);
+
+    for (uint16_t i = 0; i < projectile_count; ++i) {
+        const auto id = protocol.readUInt32();
+        const auto flame = static_cast<FlameType>(protocol.readByte());
+        const int16_t x = protocol.readInt16();
+        const int16_t y = protocol.readInt16();
+        full_state.projectiles.push_back({id, flame, {x, y}});
+    }
+
     return std::make_shared<GameStateResponse>(full_state);
 }
 
@@ -129,6 +142,15 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(drop.item.quality));
         buff.writeInt16(drop.item.sell_price.value_or(0));
         buff.writeInt16(drop.item.buy_price.value_or(0));
+    }
+
+    buff.writeInt16(static_cast<uint16_t>(projectiles.size()));
+
+    for (const auto& projectile: projectiles) {
+        buff.writeUInt32(projectile.id);
+        buff.writeByte(static_cast<uint8_t>(projectile.flame));
+        buff.writeInt16(projectile.pos.x);
+        buff.writeInt16(projectile.pos.y);
     }
 
     return buff.getBuffer();

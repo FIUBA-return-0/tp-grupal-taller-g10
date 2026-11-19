@@ -12,7 +12,7 @@ Skull::Skull(const EnemyStats& stats, const EnemyBehavior& behavior, const Flame
 void Skull::takeDamage(uint16_t) {}
 
 Projectile Skull::shoot(const position_t& target, uint32_t projectile_id) const {
-    return Projectile(projectile_id, position, target, damage, flame_stats.ticks_per_step,
+    return Projectile(projectile_id, flame, position, target, damage, flame_stats.ticks_per_step,
                       flame_stats.range);
 }
 

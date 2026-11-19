@@ -18,12 +18,13 @@ class Projectile {
     uint16_t ticks_per_step;
     uint16_t step_timer;
     bool active = true;
+    FlameType flame;
 
     position_t positionAt(int k) const;
 
 public:
-    Projectile(uint32_t id, const position_t& origin, const position_t& target, uint16_t damage,
-               uint16_t ticks_per_step, int max_range);
+    Projectile(uint32_t id, FlameType flame, const position_t& origin, const position_t& target,
+               uint16_t damage, uint16_t ticks_per_step, int max_range);
 
     // avanza una celda cada ticks_per_step ticks
     void update();
@@ -33,6 +34,7 @@ public:
     uint32_t getId() const;
     const position_t& getPosition() const;
     uint16_t getDamage() const;
+    FlameType getFlame() const;
 };
 
 #endif

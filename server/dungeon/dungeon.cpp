@@ -112,8 +112,15 @@ void Dungeon::getState(FullState& full_state, const Player& recipient) {
                            [](const auto& enemy) { return std::make_shared<enemy_t>(enemy); });
     const auto& level = getLevelFromName(recipient.getCurrentMap());
 
+    full_state.projectiles.reserve(level.projectiles.size());
+    std::ranges::transform(level.projectiles, std::back_inserter(full_state.projectiles),
+                           [](const auto& p) {
+                               return projectile_t{p.getId(), p.getFlame(), p.getPosition()};
+                           });
+
     level.map.getState(full_state);
 }
+
 position_t Dungeon::move(Player& player, int16_t offset_x, int16_t offset_y) {
     auto& level = getLevelFromName(player.getCurrentMap());
     return level.map.move_player(player, offset_x, offset_y);

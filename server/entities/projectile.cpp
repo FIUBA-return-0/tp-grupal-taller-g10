@@ -4,9 +4,11 @@
 #include <cmath>
 #include <cstdlib>
 
-Projectile::Projectile(uint32_t id, const position_t& origin, const position_t& target,
-                       uint16_t damage, uint16_t ticks_per_step, int max_range):
+Projectile::Projectile(uint32_t id, FlameType flame, const position_t& origin,
+                       const position_t& target, uint16_t damage, uint16_t ticks_per_step,
+                       int max_range):
         id(id),
+        flame(flame),
         origin(origin),
         position(origin),
         dx(target.x - origin.x),
@@ -49,3 +51,4 @@ bool Projectile::isActive() const { return active; }
 uint32_t Projectile::getId() const { return id; }
 const position_t& Projectile::getPosition() const { return position; }
 uint16_t Projectile::getDamage() const { return damage; }
+FlameType Projectile::getFlame() const { return flame; }
