@@ -32,7 +32,6 @@ public:
     void visit(const GetCatalogRequest& request) override;
     void visit(const SelectSlotRequest& request) override;
     void visit(const NPCInteractRequest& request) override;
-    void visit(const GetMapRequest& request) override;
     void visit(const BuyItemRequest& request) override;
     void visit(const QuitPartyRequest& request) override;
     void visit(const SellItemRequest& request) override;

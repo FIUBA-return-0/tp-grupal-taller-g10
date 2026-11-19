@@ -11,7 +11,6 @@
 
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
-#include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/use_request.h"
@@ -19,7 +18,6 @@
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
-#include "common/responses/get_map_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -210,37 +208,6 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
         try {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
-    }
-}
-
-void Party::getMap(const GetMapRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    auto q = senders.find(request.username);
-    if (q == senders.end()) {
-        throw std::invalid_argument("Player Not Found");
-    }
-    auto all_maps = game_state.getAllMaps();
-    auto aux = std::ranges::find_if(
-            all_maps, [&request](const auto& map) { return request.requested_map == map.name; });
-    if (aux == all_maps.end()) {
-        throw std::invalid_argument("Map not found: " + request.requested_map);
-    }
-
-    const auto res = std::make_shared<GetMapResponse>(*aux);
-
-    sendToPlayer(res, q->second);
-
-    for (const auto& pos: game_state.getFertilizedTiles()) {
-        sendToPlayer(std::make_shared<NewTileResponse>(pos, "fertilized_earth"), q->second);
-    }
-
-    for (const auto& crop: game_state.getCropsInfo()) {
-        sendToPlayer(std::make_shared<NewTileResponse>(crop.pos, "fertilized_earth"), q->second);
-
-        sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
-                     q->second);
     }
 }
 
