@@ -26,6 +26,7 @@ public:
     const std::vector<animal_t> animals;
     const std::vector<std::pair<position_t, dropped_item_t>> drops;
     const std::vector<decoration_t> decorations;
+    const std::vector<projectile_t> projectiles;
 
     std::vector<char> parse() override;
 

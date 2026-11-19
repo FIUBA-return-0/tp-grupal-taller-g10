@@ -19,6 +19,7 @@
 #include "common/day_cicle.h"
 #include "models/animal_model.h"
 #include "models/crop_model.h"
+#include "models/drop_item_model.h"
 #include "models/enemy_model.h"
 #include "models/npc_model.h"
 #include "models/patch_model.h"
@@ -34,6 +35,7 @@ private:
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint32_t, EnemyModel> enemies;
     std::unordered_map<uint32_t, AnimalModel> animals;
+    std::unordered_map<uint32_t, DropItemModel> drops;
     std::unordered_map<std::string, CharacterAppearance> players_appearence;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
@@ -47,14 +49,18 @@ public:
     GameState();
 
     void updateOnePlayer(const std::string& username, position_t position);
-    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy, const uint16_t gold);
-    void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
 
-    void updateNPC(NPCType type, position_t position);
+    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy, const uint16_t gold);
+
+    void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
 
     void reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies);
 
     void reconcileAnimalModels(const std::vector<animal_t>& net_animals);
+
+    void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops);
+
+    void updateNPC(NPCType type, position_t position);
 
     void updateTime(const daytime_t& new_time);
 
@@ -84,6 +90,8 @@ public:
     const std::unordered_map<uint32_t, EnemyModel>& getEnemyModels() const;
 
     const std::unordered_map<uint32_t, AnimalModel>& getAnimalModels() const;
+
+    const std::unordered_map<uint32_t, DropItemModel>& getDrops() const;
 
     const daytime_t& getTime() const;
 

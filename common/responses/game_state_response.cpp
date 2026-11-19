@@ -1,11 +1,11 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const FullState& full_state):
-        players(full_state.players),
         time(full_state.time_of_day),
         enemies(full_state.enemies),
         animals(full_state.animals),
-        drops(full_state.drops) {}
+        drops(full_state.drops),
+        projectiles(full_state.projectiles) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     FullState full_state;
@@ -129,6 +129,15 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(drop.item.quality));
         buff.writeInt16(drop.item.sell_price.value_or(0));
         buff.writeInt16(drop.item.buy_price.value_or(0));
+    }
+
+    buff.writeInt16(static_cast<uint16_t>(projectiles.size()));
+
+    for (const auto& projectile: projectiles) {
+        buff.writeUInt32(projectile.id);
+        buff.writeByte(static_cast<uint8_t>(projectile.flame));
+        buff.writeInt16(projectile.pos.x);
+        buff.writeInt16(projectile.pos.y);
     }
 
     return buff.getBuffer();

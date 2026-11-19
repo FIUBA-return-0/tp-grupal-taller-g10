@@ -22,8 +22,8 @@ enemies = ["skeleton", "orc", "vampire", "skull"]
 enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
 enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }
 gold_drop_max = 5
-skull_flame_ticks_per_step = 3   # ticks que tarda la llama azul en avanzar una celda (la verde tarda el doble)
-skull_flame_range = 8            # celdas que recorre la llama antes de desaparecer
+skull_flame_ticks_per_step = 3
+skull_flame_range = 8
 
 [global_config.quality_multipliers]
 base = 1.0
