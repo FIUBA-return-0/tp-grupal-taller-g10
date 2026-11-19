@@ -108,6 +108,7 @@ public:
     void fillBundle(const CompleteBundleRequest& request);
     void fillBundles(const CompleteAllBundlesRequest& request);
     void attackEnemy(const std::string& username, const position_t& pos);
+    void mineOre(const std::string& username, const position_t& pos);
 
 
     ~Party() override;

@@ -282,6 +282,10 @@ ActionType GameState::resolveAction(const std::string& username, const position_
             Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
             return ActionType::ATTACK;
         }
+        if (held_type == ItemType::PICKAXE && in_dungeon &&
+            Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map), pos)) {
+            return ActionType::MINE;
+        }
         if (!in_farm) {
             return ActionType::NONE;
         }
@@ -452,4 +456,17 @@ void GameState::attack(const std::string& username, const position_t& pos) {
         throw std::invalid_argument("no enemy at that tile");
     }
     spendEnergy(player, config.player_config.damage_energy_cost);
+}
+
+void GameState::mine(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const item_t* held = player.getSelected();
+    if (!held || held->type != ItemType::PICKAXE) {
+        throw std::invalid_argument("selected slot does not hold a pickaxe");
+    }
+    const auto& current_map = player.getCurrentMap();
+    if (!current_map.starts_with("dungeon")) {
+        throw std::invalid_argument("can only mine in the dungeon");
+    }
+    Dungeon::startMining(dungeon.getLevelFromName(current_map), player, pos);
 }

@@ -86,3 +86,12 @@ bool Mine::collect(const position_t& position, const std::string& username) {
 }
 
 bool Mine::contains(const position_t& position) const { return minerals.contains(position); }
+
+std::vector<std::pair<position_t, ItemType>> Mine::info() const {
+    std::vector<std::pair<position_t, ItemType>> result;
+    result.reserve(minerals.size());
+    for (const auto& [pos, mineral]: minerals) {
+        result.emplace_back(pos, mineral.getType());
+    }
+    return result;
+}

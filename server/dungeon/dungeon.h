@@ -44,10 +44,14 @@ public:
     position_t move(Player& player, int16_t offset_x, int16_t offset_y);
     void update(const std::vector<Player*>& players, const std::vector<position_t>& spawn_positions,
                 const GameConfig& config, IdGenerator& global_id);
-    static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
 
-    static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);  // ahora por nivel
-    void generateMinerals(const GameConfig& config);  // ya no recibe spawn_positions
+    static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
+    static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);
+
+    void generateMinerals(const GameConfig& config);
+    static bool hasMineralAt(const DungeonLevel& level, const position_t& pos);
+    static void startMining(DungeonLevel& level, const Player& player,
+                            const position_t& mineral_pos);
 
 private:
     static constexpr size_t MINERALS_PER_ROOM = 12;
@@ -58,7 +62,9 @@ private:
     uint32_t spawn_interval;
     size_t max_enemies_per_level;
 
-    static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);  // nuevo
+    static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);
+    static void updateMining(DungeonLevel& level, const std::vector<Player*>& players,
+                             IdGenerator& global_ids);
     static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players);
     static std::vector<position_t> getFreePositions(const DungeonLevel& level,
                                                     const std::vector<Player*>& players,

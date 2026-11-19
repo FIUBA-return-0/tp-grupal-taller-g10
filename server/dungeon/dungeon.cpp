@@ -5,13 +5,14 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <utility>
 
 #include "../entities/vampire.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
                  const std::vector<map_t>& maps, const editor::Catalog& catalog):
-        spawner(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
+        spawner(seed), rng(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
     if (maps.size() != LEVEL_COUNT)
         throw std::invalid_argument("constructor did not receive enough levels");
     if (interval == 0 || max_enemies == 0)
@@ -49,12 +50,11 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
             map.dropItem(enemy->getPosition(), dropped_item_t{global_ids.next(), drop});
         }
     }
-    // lo unico que mueren son los orcos, los esqueletos y vampiros mantienen su instancia por si
-    // reviven. y la skull no muere
     std::erase_if(level.enemies, [](const auto& enemy) {
         return enemy->getType() == EnemyType::orc && enemy->isDead();
     });
 
+    updateMining(level, level_players, global_ids);
     updateEnemies(level, level_players);
 
     const bool has_alive_players = std::ranges::any_of(level_players, [](const auto* player) {
@@ -244,4 +244,36 @@ std::vector<position_t> Dungeon::getWalkablePositions(const DungeonLevel& level)
         }
     }
     return result;
+}
+
+bool Dungeon::hasMineralAt(const DungeonLevel& level, const position_t& pos) {
+    return level.mine.contains(pos);
+}
+
+void Dungeon::startMining(DungeonLevel& level, const Player& player,
+                          const position_t& mineral_pos) {
+    if (!level.mine.contains(mineral_pos)) {
+        throw std::invalid_argument("no mineral at that tile");
+    }
+    level.mine.startMining(player.getUsername(), player.position, mineral_pos);
+}
+
+void Dungeon::updateMining(DungeonLevel& level, const std::vector<Player*>& players,
+                           IdGenerator& global_ids) {
+    std::unordered_map<std::string, position_t> positions;
+    for (const auto* player: players) {
+        if (player->getState() == PlayerState::ALIVE) {
+            positions.emplace(player->getUsername(), player->position);
+        }
+    }
+
+    for (const auto& [position, username]: level.mine.update(positions)) {
+        const item_t reward = level.mine.rewardAt(position, username);
+        level.map.dropItem(position, dropped_item_t{global_ids.next(), reward});
+
+        const bool summon_orcs = level.mine.collect(position, username);
+        if (summon_orcs) {
+            // TODO spawnear orcos
+        }
+    }
 }

@@ -557,6 +557,11 @@ void Party::fillBundles(const CompleteAllBundlesRequest& request) {
 void Party::attackEnemy(const std::string& username, const position_t& pos) {
     game_state.attack(username, pos);
 }
+
+void Party::mineOre(const std::string& username, const position_t& pos) {
+    game_state.mine(username, pos);
+}
+
 Party::~Party() = default;
 
 // todo poner el trycatch

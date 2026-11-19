@@ -24,6 +24,9 @@ void ActionParser::dispatch(const ActionType action, const UseRequest& request) 
         case ActionType::ATTACK:
             party.attackEnemy(request.username, request.pos);
             break;
+        case ActionType::MINE:
+            party.mineOre(request.username, request.pos);
+            break;
         case ActionType::NONE:
             break;
     }

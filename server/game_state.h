@@ -86,6 +86,7 @@ public:
     void fillBundles();
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
+    void mine(const std::string& username, const position_t& pos)
 };
 
 #endif
