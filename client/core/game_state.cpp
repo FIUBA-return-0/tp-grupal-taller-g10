@@ -105,6 +105,39 @@ void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) 
     }
 }
 
+void GameState::reconcileDrops(
+        const std::vector<std::pair<position_t, dropped_item_t>>& net_drops) {
+    // en cada tick el server manda la lista completa de drops en el mapa, lo que llega se agrega y
+    // lo que no se borra (alguien lo pickeo)
+
+    std::unordered_set<uint32_t> incoming_ids;
+    incoming_ids.reserve(net_drops.size());
+
+    for (const auto& [position, drop]: net_drops) {
+        if (!drop.item.quantity.has_value())
+            continue;
+
+        const WorldPosition tile{static_cast<uint16_t>(position.x),
+                                 static_cast<uint16_t>(position.y)};
+
+        this->drops.insert_or_assign(drop.id,
+                                     DropItemModel{drop.id, tile, drop.item.type, drop.item.quality,
+                                                   *drop.item.quantity});
+        incoming_ids.insert(drop.id);
+    }
+
+    std::vector<uint32_t> to_remove;
+
+    for (const auto& [id, model]: this->drops) {
+        if (!incoming_ids.contains(id))
+            to_remove.push_back(id);
+    }
+
+    for (const auto& id: to_remove) {
+        this->drops.erase(id);
+    }
+}
+
 void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
     this->hotbar = hotbar;
     this->selected_slot = selected_slot;
@@ -167,6 +200,10 @@ const std::unordered_map<uint32_t, EnemyModel>& GameState::getEnemyModels() cons
 
 const std::unordered_map<uint32_t, AnimalModel>& GameState::getAnimalModels() const {
     return this->animals;
+}
+
+const std::unordered_map<uint32_t, DropItemModel>& GameState::getDrops() const {
+    return this->drops;
 }
 
 const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }

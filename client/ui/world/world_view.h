@@ -25,6 +25,7 @@
 #include "animal_view.h"
 #include "camera.h"
 #include "crops_layer.h"
+#include "drops_layer.h"
 #include "enemy_view.h"
 #include "map_view.h"
 #include "npc_view.h"
@@ -53,6 +54,7 @@ private:
     MapView map_view;
     PatchLayer patch_layer;
     CropsLayer crops_layer;
+    DropsLayer drops_layer;
 
     NPCsMap npcs_map;
 
