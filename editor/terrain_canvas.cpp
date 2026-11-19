@@ -26,7 +26,7 @@ void TerrainCanvas::updateSize() {
     setFixedSize(scenario.getWidth() * cellSize(), scenario.getHeight() * cellSize());
 }
 
-void TerrainCanvas::selectTile(const world::TileId& id) {
+void TerrainCanvas::selectTile(const TileId& id) {
     controller.selectTile(id);
     cancelPaint();
     tool = editor::EditorTool::TILE_BRUSH;
@@ -34,7 +34,7 @@ void TerrainCanvas::selectTile(const world::TileId& id) {
     update();
 }
 
-void TerrainCanvas::selectObject(const world::ObjectDefinitionId& id) {
+void TerrainCanvas::selectObject(const ObjectDefinitionId& id) {
     controller.selectObject(id);
     cancelPaint();
     tool = editor::EditorTool::OBJECT_BRUSH;
@@ -170,7 +170,7 @@ void TerrainCanvas::leaveEvent(QEvent* event) {
     QWidget::leaveEvent(event);
 }
 
-const world::PlacedObject* TerrainCanvas::objectAt(QPoint cell) const {
+const PlacedObject* TerrainCanvas::objectAt(QPoint cell) const {
     const auto& catalog = controller.getCatalog();
 
     for (const auto& object: controller.getCurrentScenario().getObjects()) {
@@ -183,14 +183,14 @@ const world::PlacedObject* TerrainCanvas::objectAt(QPoint cell) const {
     return nullptr;
 }
 
-QRect TerrainCanvas::footprintRect(const world::ObjectDefinition& definition, int x, int y) const {
+QRect TerrainCanvas::footprintRect(const ObjectDefinition& definition, int x, int y) const {
     // celdas que ocupa el objeto en el mapa (para colisiones)
     const int size = cellSize();
     return QRect(x * size, y * size, definition.width * size, definition.height * size);
 }
 
-QRect TerrainCanvas::spriteRect(const world::ObjectDefinition& definition, const QPixmap& image,
-                                int x, int y) const {
+QRect TerrainCanvas::spriteRect(const ObjectDefinition& definition, const QPixmap& image, int x,
+                                int y) const {
     const QRect footprint = footprintRect(definition, x, y);
     const int width = image.width() * cellSize() / SpriteCellSize;
     const int height = image.height() * cellSize() / SpriteCellSize;
@@ -224,7 +224,7 @@ void TerrainCanvas::drawPreview(QPainter& painter) {
         rect = footprintRect(definition, hover_cell.x(), hover_cell.y());
 
     } else {
-        const world::PlacedObject* object = objectAt(hover_cell);
+        const PlacedObject* object = objectAt(hover_cell);
         if (object != nullptr) {
             const auto& definition = catalog.getObject(object->definition_id);
             rect = footprintRect(definition, object->x, object->y);

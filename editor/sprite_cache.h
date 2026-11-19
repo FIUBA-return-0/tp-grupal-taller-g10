@@ -10,15 +10,15 @@
 
 class SpriteCache {
     std::map<std::string, QPixmap> sheets;  // spritesheets ya cargados
-    std::map<world::TileId, QPixmap> tile_images;
-    std::map<world::ObjectDefinitionId, QPixmap> object_images;
+    std::map<TileId, QPixmap> tile_images;
+    std::map<ObjectDefinitionId, QPixmap> object_images;
 
     const QPixmap& sheet(const std::string& path);
-    QPixmap load(const world::SpriteType& sprite);
+    QPixmap load(const SpriteType& sprite);
 
 public:
-    QPixmap tile(const world::TileType& definition);
-    QPixmap object(const world::ObjectDefinition& definition);
+    QPixmap tile(const TileType& definition);
+    QPixmap object(const ObjectDefinition& definition);
 
     // escalado sin suavizar para que el pixel art no se vea borroso
     static QPixmap icon(const QPixmap& image, int size);

@@ -21,7 +21,7 @@ nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario
 
     auto objects = nlohmann::json::array();
     std::transform(scenario.getObjects().begin(), scenario.getObjects().end(),
-                   std::back_inserter(objects), [](const world::PlacedObject& object) {
+                   std::back_inserter(objects), [](const PlacedObject& object) {
                        return nlohmann::json{{"definition_id", object.definition_id},
                                              {"x", object.x},
                                              {"y", object.y}};

@@ -15,7 +15,7 @@ const QPixmap& SpriteCache::sheet(const std::string& path) {
     return it->second;
 }
 
-QPixmap SpriteCache::load(const world::SpriteType& sprite) {
+QPixmap SpriteCache::load(const SpriteType& sprite) {
     if (sprite.path.empty() || sprite.source_width <= 0 || sprite.source_height <= 0) {
         return QPixmap();  // imagen vacia
     }
@@ -29,7 +29,7 @@ QPixmap SpriteCache::load(const world::SpriteType& sprite) {
     return image.copy(area);  // realiza el recorte, devuelve un QPixmap
 }
 
-QPixmap SpriteCache::tile(const world::TileType& definition) {
+QPixmap SpriteCache::tile(const TileType& definition) {
     // la imagen ya estaba en la cache
     auto it = tile_images.find(definition.id);
     if (it != tile_images.end()) {
@@ -50,7 +50,7 @@ QPixmap SpriteCache::tile(const world::TileType& definition) {
     return image;
 }
 
-QPixmap SpriteCache::object(const world::ObjectDefinition& definition) {
+QPixmap SpriteCache::object(const ObjectDefinition& definition) {
     auto it = object_images.find(definition.id);
     if (it != object_images.end()) {
         return it->second;

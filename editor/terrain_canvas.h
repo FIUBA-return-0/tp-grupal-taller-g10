@@ -30,10 +30,9 @@ private:
     void paintTo(QPoint cell);
     void cancelPaint();
     void updateSize();
-    const world::PlacedObject* objectAt(QPoint cell) const;
-    QRect footprintRect(const world::ObjectDefinition& definition, int x, int y) const;
-    QRect spriteRect(const world::ObjectDefinition& definition, const QPixmap& image, int x,
-                     int y) const;
+    const PlacedObject* objectAt(QPoint cell) const;
+    QRect footprintRect(const ObjectDefinition& definition, int x, int y) const;
+    QRect spriteRect(const ObjectDefinition& definition, const QPixmap& image, int x, int y) const;
     void drawPreview(QPainter& painter);
 
 protected:
@@ -47,8 +46,8 @@ public:
     TerrainCanvas(EditorController& controller, SpriteCache& sprites, QWidget* parent = nullptr);
 
     int cellSize() const;
-    void selectTile(const world::TileId& id);
-    void selectObject(const world::ObjectDefinitionId& id);
+    void selectTile(const TileId& id);
+    void selectObject(const ObjectDefinitionId& id);
     void selectEraser();
     void refreshScenario();
     void setZoom(int percent);

@@ -110,7 +110,7 @@ void EditorWindow::populatePalettes() {
     ui->objectList->setIconSize(QSize(IconSize, IconSize));
 
     for (const auto& tile_id: catalog.getTileOrder()) {
-        const world::TileType& definition = catalog.getTile(tile_id);
+        const TileType& definition = catalog.getTile(tile_id);
         QPixmap image = SpriteCache::icon(sprites.tile(definition), IconSize);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);
@@ -125,7 +125,7 @@ void EditorWindow::populatePalettes() {
     }
 
     for (const auto& object_id: catalog.getObjectOrder()) {
-        const world::ObjectDefinition& definition = catalog.getObject(object_id);
+        const ObjectDefinition& definition = catalog.getObject(object_id);
         QPixmap image = SpriteCache::icon(sprites.object(definition), IconSize);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);

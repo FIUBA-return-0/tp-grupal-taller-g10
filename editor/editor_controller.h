@@ -17,13 +17,13 @@ class EditorController {
     size_t current_scenario = 0;
 
     EditorTool tool = EditorTool::NONE;
-    world::TileId selected_tile;
-    world::ObjectDefinitionId selected_object;
+    TileId selected_tile;
+    ObjectDefinitionId selected_object;
 
 public:
     EditorController();
-    void selectTile(const world::TileId& id);
-    void selectObject(const world::ObjectDefinitionId& id);
+    void selectTile(const TileId& id);
+    void selectObject(const ObjectDefinitionId& id);
     void selectEraser();
     void selectScenario(std::size_t index);
 

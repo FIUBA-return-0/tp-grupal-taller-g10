@@ -12,14 +12,14 @@ EditorController::EditorController() {
     scenarios.emplace_back("community_center", 32, 32, catalog);
 }
 
-void EditorController::selectTile(const world::TileId& id) {
+void EditorController::selectTile(const TileId& id) {
     if (!catalog.hasTile(id))
         throw std::invalid_argument("Unknown tile: " + id);
 
     selected_tile = id;
     tool = EditorTool::TILE_BRUSH;
 }
-void EditorController::selectObject(const world::ObjectDefinitionId& id) {
+void EditorController::selectObject(const ObjectDefinitionId& id) {
     if (!catalog.hasObject(id))
         throw std::invalid_argument("Unknown object: " + id);
     selected_object = id;
