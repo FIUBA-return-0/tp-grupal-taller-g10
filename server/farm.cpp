@@ -98,6 +98,9 @@ DayChanges Farm::updateDay() {
     }
     for (auto& [pos, animal]: animals) {
         animal->update();
+        if (auto product = animal->dailyProduct()) {
+            changes.drops.emplace_back(pos, *product);
+        }
     }
     return changes;
 }

@@ -30,7 +30,11 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         farm(config.animals, findMap("farm", maps), catalog),
         community_center(config.crops, findMap("community_center", maps), catalog),
         town(findMap("town", maps), catalog),
-        config(config) {}
+        config(config) {
+    // TODO(HOUSE): activar cuando el editor exporte los mapas de casas.
+    // initializeHouses(maps, catalog);
+    dungeon.generateMinerals(this->config);
+}
 
 void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
@@ -69,8 +73,12 @@ void GameState::giveReward(Player& player, const Reward& reward) {
                 community_center.dropItem(player.position, new_drop);
             if (current_map.starts_with("dungeon")) {
                 auto& level = dungeon.getLevelFromName(current_map);
-                level.map.dropItem(player.position, new_drop);
+                level.map.dropItem(player.position, {global_ids.next(), item});
             }
+            // TODO(HOUSE): habilitar drops en las casas.
+            // if (auto it = houses.find(current_map); it != houses.end()) {
+            //     it->second.dropItem(player.position, new_drop);
+            // }
             if (current_map == "town")
                 town.dropItem(player.position, new_drop);
         }
@@ -129,6 +137,12 @@ std::vector<map_t> GameState::getAllMaps() const {
     res.push_back(farm.getMap());
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
+    // todo: aca irian los mapas de las calses de town y community_center...si tan
+    // solo tuviera una. res.push_back()
+    // TODO(HOUSE): incluir mapas de casas cuando estén disponibles en el editor.
+    // for (const auto& [name, house]: houses) {
+    //     res.push_back(house.getMap());
+    // }
     res.push_back(community_center.getMap());
     res.push_back(town.getMap());
     return res;
@@ -165,6 +179,9 @@ DayChanges GameState::processNewDay() {
     market_bonus_pending = false;
 
     DayChanges changes = farm.updateDay();
+    for (const auto& [pos, item]: changes.drops) {
+        farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
+    }
     changes.new_day = true;
     return changes;
 }
@@ -210,7 +227,12 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         community_center.getState(full_state);
     if (recipient.getCurrentMap() == "town")
         town.getState(full_state);
+    // TODO(HOUSE): enviar el estado de la casa al cliente.
+    // if (const auto it = houses.find(recipient.getCurrentMap()); it != houses.end()) {
+    //     it->second.getState(full_state);
+    // }
 
+    // todo: agregar si es que metemos mas clases para cada escenario
 
     full_state.time_of_day = time.getCurrentTime();
 
@@ -221,6 +243,9 @@ bool GameState::addPlayer(const std::string& username) {
     if (players.contains(username)) {
         return true;
     }
+
+    // TODO(HOUSE): asignar una casa cuando existan mapas de casas.
+    // assignHouse(username);
 
     auto [it, inserted] = players.try_emplace(username, username, config.player_config);
 
@@ -250,6 +275,9 @@ position_t GameState::move(const MoveRequest& movereq) {
         new_pos = farm.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (current_map.starts_with("dungeon")) {
         new_pos = dungeon.move(p, movereq.offsetX(), movereq.offsetY());
+        // TODO(HOUSE): habilitar movimiento dentro de las casas.
+        // } else if (auto it = houses.find(current_map); it != houses.end()) {
+        //     new_pos = it->second.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (current_map == "community_center") {
         new_pos = community_center.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (current_map == "town") {
@@ -257,7 +285,7 @@ position_t GameState::move(const MoveRequest& movereq) {
     }
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
-        p.setEnergy(-config.player_config.move_energy_cost);
+        p.updateEnergy(-config.player_config.move_energy_cost);
     }
 
     public_player_info[movereq.getUsername()] = new_pos;
@@ -273,11 +301,27 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         return ActionType::NONE;
     }
 
+    const auto& current_map = player.getCurrentMap();
+    const bool in_farm = current_map == "farm";
+    const bool in_dungeon = current_map.starts_with("dungeon");
+
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
     if (button == ClickButton::LEFT) {
-        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) && !farm.hasAnimal(pos)) {
+        if (held_type == ItemType::SWORD && in_dungeon &&
+            Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
+            return ActionType::ATTACK;
+        }
+        if (held_type == ItemType::PICKAXE && in_dungeon &&
+            Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map), pos)) {
+            return ActionType::MINE;
+        }
+        if (!in_farm) {
+            return ActionType::NONE;
+        }
+        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) &&
+            !farm.hasAnimal(pos)) {  // ASUMIDO: Farm::can_fertilize
             return ActionType::FERTILIZE;
         }
         if (held_type == ItemType::WATERING_CAN && farm.hasCrop(pos)) {
@@ -286,6 +330,9 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         return ActionType::NONE;
     }
 
+    if (!in_farm) {
+        return ActionType::NONE;
+    }
     if (held && held->category == ItemCategory::Seed && farm.can_plant(pos) && !farm.hasCrop(pos) &&
         !farm.hasAnimal(pos)) {
         return ActionType::PLANT;
@@ -428,5 +475,53 @@ void GameState::fillBundles() {
 void GameState::fillBundle(BundleType bundle) {
     if (community_center.fill(bundle)) {
         applyReward(community_center.collect(bundle));
+    }
+}
+
+void GameState::attack(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const auto& current_map = player.getCurrentMap();
+
+    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(current_map), pos,
+                              config.player_config.default_weapon_dmg)) {
+        throw std::invalid_argument("no enemy at that tile");
+    }
+    spendEnergy(player, config.player_config.damage_energy_cost);
+}
+
+void GameState::mine(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const item_t* held = player.getSelected();
+    if (!held || held->type != ItemType::PICKAXE) {
+        throw std::invalid_argument("selected slot does not hold a pickaxe");
+    }
+    const auto& current_map = player.getCurrentMap();
+    if (!current_map.starts_with("dungeon")) {
+        throw std::invalid_argument("can only mine in the dungeon");
+    }
+    Dungeon::startMining(dungeon.getLevelFromName(current_map), player, pos);
+}
+
+void GameState::initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog) {
+
+    for (const auto& map_data: maps) {
+        if (map_data.name.starts_with("house")) {
+            houses.try_emplace(map_data.name, map_data, catalog);
+        }
+    }
+}
+
+void GameState::assignHouse(const std::string& username) {
+    for (const auto& [name, house]: houses) {
+        if (house.isOwner(username)) {
+            return;
+        }
+    }
+
+    for (auto& [name, house]: houses) {
+        if (!house.hasOwner()) {
+            house.assignOwner(username);
+            return;
+        }
     }
 }

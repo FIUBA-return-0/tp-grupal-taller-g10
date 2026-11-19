@@ -1,0 +1,74 @@
+#include "chest.h"
+
+#include <stdexcept>
+
+Chest::Chest(): items{}, first_available_cell() {}
+
+bool Chest::isCellOccupied(const uint8_t index) {
+    return index < items.size() && items[index].quantity.has_value() && *items[index].quantity > 0;
+}
+
+void Chest::updateFirstAvailable() {
+    first_available_cell = static_cast<uint8_t>(items.size());
+    for (uint8_t i = 0; i < items.size(); ++i) {
+        if (!isCellOccupied(i)) {
+            first_available_cell = i;
+            return;
+        }
+    }
+}
+
+bool Chest::isFull() { return first_available_cell >= items.size(); }
+
+item_t* Chest::findStackable(const item_t& item) {
+    for (uint8_t i = 0; i < items.size(); ++i) {
+        if (isCellOccupied(i) && items[i] == item && *items[i].quantity < Player::MAX_STACK) {
+            return &items[i];
+        }
+    }
+    return nullptr;
+}
+
+item_t Chest::getItem(Player& player, const uint8_t index) {
+    if (!isCellOccupied(index)) {
+        throw std::invalid_argument("empty chest slot");
+    }
+
+    item_t one = items[index];
+    one.quantity = 1;
+
+    if (player.receive(one) == 0) {
+        throw std::invalid_argument("hotbar is full");
+    }
+
+    *items[index].quantity -= 1;
+    if (*items[index].quantity == 0) {
+        items[index] = item_t{};
+    }
+    updateFirstAvailable();
+    return one;
+}
+
+void Chest::putItem(Player& player, item_t item) {
+    const item_t* selected = player.getSelected();
+    if (!selected || !(*selected == item)) {
+        throw std::invalid_argument("selected slot doesn't match the item");
+    }
+
+    item_t one = item;
+    one.quantity = 1;
+
+    item_t* target = findStackable(one);
+    if (!target && isFull()) {
+        throw std::invalid_argument("chest is full");
+    }
+
+    player.consumeItem(player.selected_slot);
+
+    if (target) {
+        *target->quantity += 1;
+    } else {
+        items[first_available_cell] = one;
+        updateFirstAvailable();
+    }
+}

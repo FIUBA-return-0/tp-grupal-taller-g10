@@ -2,15 +2,17 @@
 
 #include <algorithm>
 #include <iterator>
+#include <random>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <utility>
 
 #include "../entities/vampire.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
                  const std::vector<map_t>& maps, const editor::Catalog& catalog):
-        spawner(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
+        spawner(seed), rng(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
     if (maps.size() != LEVEL_COUNT)
         throw std::invalid_argument("constructor did not receive enough levels");
     if (interval == 0 || max_enemies == 0)
@@ -47,12 +49,11 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
             map.dropItem(enemy->getPosition(), dropped_item_t{global_ids.next(), drop});
         }
     }
-    // lo unico que mueren son los orcos, los esqueletos y vampiros mantienen su instancia por si
-    // reviven. y la skull no muere
     std::erase_if(level.enemies, [](const auto& enemy) {
         return enemy->getType() == EnemyType::orc && enemy->isDead();
     });
 
+    updateMining(level, level_players, global_ids);
     updateEnemies(level, level_players);
 
     const bool has_alive_players = std::ranges::any_of(level_players, [](const auto* player) {
@@ -87,10 +88,14 @@ std::vector<enemy_t> Dungeon::getEnemiesInfo(const std::string& level_name) {
     });
     return result;
 }
+
 DungeonLevel& Dungeon::getLevelFromName(const std::string& name) {
-    auto aux = std::ranges::find_if(
+    const auto it = std::ranges::find_if(
             levels, [&name](const auto& l) { return l.map.getMapInfo().name == name; });
-    return *aux;
+    if (it == levels.end()) {
+        throw std::invalid_argument("dungeon level not found: " + name);
+    }
+    return *it;
 }
 
 void Dungeon::getState(FullState& full_state, const Player& recipient) {
@@ -185,7 +190,89 @@ std::vector<position_t> Dungeon::getFreePositions(const DungeonLevel& level,
     return free_positions;
 }
 
+bool Dungeon::hasEnemyAt(const DungeonLevel& level, const position_t& pos) {
+    return std::ranges::any_of(
+            level.enemies, [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
+}
+
+void Dungeon::generateMinerals(const GameConfig& config) {
+    for (size_t index = 0; index < levels.size(); ++index) {
+        auto& level = levels[index];
+        const auto room = static_cast<unsigned>(index + 1);
+
+        std::vector<ItemType> types;
+        std::vector<double> weights;
+        for (const auto& [type, mineral_config]: config.minerals) {
+            if (room >= mineral_config.min_room) {
+                types.push_back(type);
+                weights.push_back(mineral_config.spawn_weight);
+            }
+        }
+        if (types.empty()) {
+            continue;
+        }
+
+        auto free_positions = getWalkablePositions(level);
+        std::shuffle(free_positions.begin(), free_positions.end(), rng);
+
+        std::discrete_distribution<size_t> pick(weights.begin(), weights.end());
+        const size_t count = std::min(MINERALS_PER_ROOM, free_positions.size());
+
+        for (size_t i = 0; i < count; ++i) {
+            const ItemType type = types[pick(rng)];
+            const position_t pos = free_positions.back();
+            free_positions.pop_back();
+            level.mine.placeMineral(type, pos, room, config.minerals.at(type));
+        }
+    }
+}
+
 int Dungeon::getLevelIndex(const Map& map) {
     auto map_name = map.getMapInfo().name;
     return std::stoi(map_name.substr(7));  // saco la parte dedungeon y me quedo solo con el numero
+}
+
+std::vector<position_t> Dungeon::getWalkablePositions(const DungeonLevel& level) {
+    const auto info = level.map.getMapInfo();
+    std::vector<position_t> result;
+    for (int y = 0; y < info.height; ++y) {
+        for (int x = 0; x < info.width; ++x) {
+            if (level.map.can_move({x, y})) {
+                result.push_back({x, y});
+            }
+        }
+    }
+    return result;
+}
+
+bool Dungeon::hasMineralAt(const DungeonLevel& level, const position_t& pos) {
+    return level.mine.contains(pos);
+}
+
+void Dungeon::startMining(DungeonLevel& level, const Player& player,
+                          const position_t& mineral_pos) {
+    if (!level.mine.contains(mineral_pos)) {
+        throw std::invalid_argument("no mineral at that tile");
+    }
+    level.mine.startMining(player.getUsername(), player.position, mineral_pos);
+}
+
+void Dungeon::updateMining(DungeonLevel& level, const std::vector<Player*>& players,
+                           IdGenerator& global_ids) {
+    std::unordered_map<std::string, position_t> positions;
+    for (const auto* player: players) {
+        if (player->getState() == PlayerState::ALIVE) {
+            positions.emplace(player->getUsername(), player->position);
+        }
+    }
+
+    for (const auto& [position, username]: level.mine.update(positions)) {
+        const item_t reward = level.mine.rewardAt(position, username);
+        level.map.dropItem(position, dropped_item_t{global_ids.next(), reward});
+
+        const bool summon_orcs = level.mine.collect(position, username);
+        if (summon_orcs) {
+            // TODO spawnear orcos
+        }
+    }
 }

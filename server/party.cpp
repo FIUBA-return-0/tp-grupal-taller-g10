@@ -275,9 +275,9 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
     if (npc_it == npcs.end()) {
         throw std::invalid_argument("Ese NPC no existe");
     }
-    auto catalog = npc_it->second.getCatalog();
+    auto npc_catalog = npc_it->second.getCatalog();
     const auto catalog_res =
-            std::make_shared<GetCatalogResponse>(npc_it->second.getType(), catalog);
+            std::make_shared<GetCatalogResponse>(npc_it->second.getType(), npc_catalog);
     auto it = senders.find(request.username);
     try {
         it->second->push(catalog_res);
@@ -439,7 +439,6 @@ void Party::sellInventoryItem(const SellItemRequest& request) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    // los cultivos valen según su calidad (precio en el ítem); el resto, según el catálogo
     const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
                                         *item->buy_price :
                                         npc.getCatalog().at(request.item).buy_price.value_or(0);
@@ -520,6 +519,14 @@ void Party::fillBundles(const CompleteAllBundlesRequest& request) {
     }
     game_state.fillBundles();
     /*TODO: mandar un finish game response*/
+}
+
+void Party::attackEnemy(const std::string& username, const position_t& pos) {
+    game_state.attack(username, pos);
+}
+
+void Party::mineOre(const std::string& username, const position_t& pos) {
+    game_state.mine(username, pos);
 }
 
 Party::~Party() = default;

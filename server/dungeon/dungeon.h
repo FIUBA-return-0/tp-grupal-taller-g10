@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <random>
 #include <string>
 #include <utility>
 #include <vector>
@@ -14,9 +15,12 @@
 #include "../map.h"
 #include "../utils/id_generator.h"
 
+#include "mine.h"
+
 struct DungeonLevel {
     Map map;
     std::vector<std::shared_ptr<Enemy>> enemies;
+    Mine mine;
     uint32_t ticks_since_spawn = 0;
 
     DungeonLevel(const map_t& map_ref, const editor::Catalog& catalog): map(map_ref, catalog) {}
@@ -38,18 +42,30 @@ public:
 
     position_t move(Player& player, int16_t offset_x, int16_t offset_y);
 
-    static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
     void update(const std::vector<Player*>& players, const GameConfig& config,
                 IdGenerator& global_id);
 
+    static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
+    static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);
+
+    void generateMinerals(const GameConfig& config);
+    static bool hasMineralAt(const DungeonLevel& level, const position_t& pos);
+    static void startMining(DungeonLevel& level, const Player& player,
+                            const position_t& mineral_pos);
+
 private:
+    static constexpr size_t MINERALS_PER_ROOM = 12;
+
     std::vector<DungeonLevel> levels;
     EnemySpawner spawner;
+    std::mt19937 rng;
     uint32_t spawn_interval;
     size_t max_enemies_per_level;
 
+    static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);
+    static void updateMining(DungeonLevel& level, const std::vector<Player*>& players,
+                             IdGenerator& global_ids);
     static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players);
-
     static std::vector<position_t> getFreePositions(const DungeonLevel& level,
                                                     const std::vector<Player*>& players,
                                                     const Map& map,
