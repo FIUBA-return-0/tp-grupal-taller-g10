@@ -73,10 +73,10 @@ void WorldView::reconcilePlayerViews() {
         const CharacterAppearance appearance = game_state.getPlayerAppearance(username);
 
         if (!player_views.contains(username)) {
-            player_views.emplace(
-                    username,
-                    std::make_unique<PlayerView>(textures, item_map, world_asset_pos, PLAYER_WIDTH,
-                                                 PLAYER_HEIGHT, username, appearance));
+            player_views.emplace(username,
+                                 std::make_unique<PlayerView>(textures, sounds, item_map,
+                                                              world_asset_pos, PLAYER_WIDTH,
+                                                              PLAYER_HEIGHT, username, appearance));
         }
 
         PlayerView& view = *player_views.at(username);

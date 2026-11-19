@@ -8,7 +8,11 @@ struct SoundDef {
     const char* path;
 };
 
-inline constexpr SoundDef SOUND_CATALOG[] = {{SoundID::BUTTON, "assets/sounds/button.wav"},
-                                             {SoundID::BUTTON_HOVER, "assets/sounds/hover.wav"}};
+inline constexpr SoundDef SOUND_CATALOG[] = {
+        {SoundID::BUTTON, "assets/sounds/button.wav"},
+        {SoundID::BUTTON_HOVER, "assets/sounds/hover_button.wav"},
+        {SoundID::WATER_CROP, "assets/sounds/water_crop.wav"},
+        {SoundID::SHOVEL_DIRT, "assets/sounds/shovel_dirt.wav"},
+};
 
 #endif
