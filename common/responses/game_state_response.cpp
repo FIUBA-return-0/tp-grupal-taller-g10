@@ -1,6 +1,7 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const FullState& full_state):
+        players(full_state.players),
         time(full_state.time_of_day),
         enemies(full_state.enemies),
         animals(full_state.animals),
@@ -39,8 +40,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
 
     const uint16_t amount = protocol.readInt16();
 
-    std::vector<animal_t> animals;
-    animals.reserve(amount);
+    full_state.animals.reserve(amount);
 
     for (uint16_t i = 0; i < amount; ++i) {
         const uint16_t id = protocol.readInt16();
@@ -48,7 +48,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const int16_t x = protocol.readInt16();
         const int16_t y = protocol.readInt16();
 
-        animals.push_back({type, {x, y}, id});
+        full_state.animals.push_back({type, {x, y}, id});
     }
 
     const uint16_t drop_count = protocol.readInt16();
