@@ -287,6 +287,14 @@ void CommunityCenter::dropItem(const position_t pos, const dropped_item_t& item)
     map.dropItem(pos, item);
 }
 
+const map_t& CommunityCenter::getMap() const { return map.getMapInfo(); }
+
+void CommunityCenter::getState(FullState& full_state) const { map.getState(full_state); }
+
+position_t CommunityCenter::move(Player& player, int16_t offset_x, int16_t offset_y) {
+    return map.move_player(player, offset_x, offset_y);
+}
+
 std::vector<Reward> CommunityCenter::fillAllBundles() {
     std::vector<Reward> rewards;
     for (const auto bundle:

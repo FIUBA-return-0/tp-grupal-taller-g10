@@ -71,8 +71,8 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         const std::vector<std::shared_ptr<Enemy>>& enemies, std::size_t max_enemies,
         std::size_t level_index, IdGenerator& global_ids) {
 
-    if (level_index >= 10)
-        throw std::out_of_range("level index must be between 0 and 9");
+    if (level_index > 10 || level_index < 1)
+        throw std::out_of_range("level index must be between 1 and 10");
     if (enemies.size() >= max_enemies || free_positions.empty())
         return {};
 
@@ -98,7 +98,7 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         case EnemyType::vampire:
             return spawnVampires(config, free_positions, global_ids);
         case EnemyType::skull:
-            if (level_index != 9)
+            if (level_index != 10)
                 return {};
             return spawnSkull(config, free_positions, enemies, global_ids.next());
         default:

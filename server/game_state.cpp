@@ -28,9 +28,9 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
                 config.enemies_config.max_enemies_per_level, std::random_device{}(),
                 findDungeonMaps(maps), catalog),
         farm(config.animals, findMap("farm", maps), catalog),
-        config(config),
-        community_center(config.crops, findMap("community_center", maps), catalog) {
-
+        community_center(config.crops, findMap("community_center", maps), catalog),
+        town(findMap("town", maps), catalog),
+        config(config) {
     initializeHouses(maps, catalog);
     dungeon.generateMinerals(this->config);
 }
@@ -44,7 +44,7 @@ void GameState::updateDungeon() {
     std::ranges::transform(players | std::views::values, std::back_inserter(aux_players),
                            [](auto& player) { return &player; });
 
-    dungeon.update(aux_players, dungeon_spawn_positions, config, global_ids);
+    dungeon.update(aux_players, config, global_ids);
 }
 
 void GameState::applyReward(const Reward& reward) {
@@ -64,16 +64,21 @@ void GameState::giveReward(Player& player, const Reward& reward) {
         } catch (const std::invalid_argument&) {
             const auto& current_map = player.getCurrentMap();
 
+            dropped_item_t new_drop = {global_ids.next(), item};
+
             if (current_map == "farm")
-                farm.dropItem(player.position, {global_ids.next(), item});
+                farm.dropItem(player.position, new_drop);
             if (current_map == "community_center")
-                community_center.dropItem(player.position, {global_ids.next(), item});
+                community_center.dropItem(player.position, new_drop);
             if (current_map.starts_with("dungeon")) {
                 auto& level = dungeon.getLevelFromName(current_map);
                 level.map.dropItem(player.position, {global_ids.next(), item});
-            } else if (auto it = houses.find(current_map); it != houses.end()) {
+            }
+            if (auto it = houses.find(current_map); it != houses.end()) {
                 it->second.dropItem(player.position, {global_ids.next(), item});
             }
+            if (current_map == "town")
+                town.dropItem(player.position, new_drop);
         }
     }
 
@@ -135,6 +140,8 @@ std::vector<map_t> GameState::getAllMaps() const {
     for (const auto& [name, house]: houses) {
         res.push_back(house.getMap());
     }
+    res.push_back(community_center.getMap());
+    res.push_back(town.getMap());
     return res;
 }
 
@@ -209,15 +216,14 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 
     // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
     // clase Mapped o algo asi
-    if (recipient.getCurrentMap().starts_with("dungeon")) {
-        // tambien debe encargarse de sumar los drops
+    if (recipient.getCurrentMap().starts_with("dungeon"))
         dungeon.getState(full_state, recipient);
-    }
-
-    if (recipient.getCurrentMap() == "farm") {
+    if (recipient.getCurrentMap() == "farm")
         farm.getState(full_state);
-    }
-
+    if (recipient.getCurrentMap() == "community_center")
+        community_center.getState(full_state);
+    if (recipient.getCurrentMap() == "town")
+        town.getState(full_state);
     if (const auto it = houses.find(recipient.getCurrentMap()); it != houses.end()) {
         it->second.getState(full_state);
     }
@@ -266,6 +272,10 @@ position_t GameState::move(const MoveRequest& movereq) {
         new_pos = dungeon.move(p, movereq.offsetX(), movereq.offsetY());
     } else if (auto it = houses.find(current_map); it != houses.end()) {
         new_pos = it->second.move(p, movereq.offsetX(), movereq.offsetY());
+    } else if (current_map == "community_center") {
+        new_pos = community_center.move(p, movereq.offsetX(), movereq.offsetY());
+    } else if (current_map == "town") {
+        new_pos = town.move(p, movereq.offsetX(), movereq.offsetY());
     }
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {

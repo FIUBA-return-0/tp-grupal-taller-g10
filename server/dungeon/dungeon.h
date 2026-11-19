@@ -34,16 +34,16 @@ public:
     std::vector<map_t> getMaps() const;
 
     void updateLevel(DungeonLevel& level, const std::vector<Player*>& players,
-                     const std::vector<position_t>& spawn_positions, const GameConfig& config,
-                     IdGenerator& global_ids);
+                     const GameConfig& config, IdGenerator& global_ids);
 
     std::vector<enemy_t> getEnemiesInfo(const std::string& level_name);
     DungeonLevel& getLevelFromName(const std::string& string);
     void getState(FullState& full_state, const Player& recipient);
 
     position_t move(Player& player, int16_t offset_x, int16_t offset_y);
-    void update(const std::vector<Player*>& players, const std::vector<position_t>& spawn_positions,
-                const GameConfig& config, IdGenerator& global_id);
+
+    void update(const std::vector<Player*>& players, const GameConfig& config,
+                IdGenerator& global_id);
 
     static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
     static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);
