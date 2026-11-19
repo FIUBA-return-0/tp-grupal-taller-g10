@@ -145,3 +145,9 @@ std::vector<position_t> Dungeon::getFreePositions(
     }
     return free_positions;
 }
+
+bool Dungeon::hasEnemyAt(const size_t level_index, const position_t& pos) const {
+    const auto& enemies = levels.at(level_index).enemies;
+    return std::any_of(enemies.begin(), enemies.end(),
+                       [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
+}

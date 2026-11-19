@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-enum class ActionType : uint8_t { NONE = 0, FERTILIZE, PLANT, WATER, HARVEST, MILK_COW };
+enum class ActionType : uint8_t { NONE = 0, FERTILIZE, PLANT, WATER, HARVEST, MILK_COW, ATTACK };
 enum class ClickButton : uint8_t { LEFT = 0, RIGHT = 1 };
 
 #endif

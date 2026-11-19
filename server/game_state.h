@@ -83,6 +83,7 @@ public:
     uint8_t sellPercent() const;
     void fillBundles();
     void fillBundle(BundleType bundle);
+    void attack(const std::string& username, const position_t& pos);
 };
 
 #endif

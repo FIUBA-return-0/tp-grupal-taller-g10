@@ -29,6 +29,7 @@ public:
     std::vector<enemy_t> getEnemiesInfo(size_t index) const;
 
     bool damageEnemy(size_t level_index, position_t pos, uint16_t dmg);
+    bool hasEnemyAt(size_t level_index, const position_t& pos) const;
 
 private:
     std::array<DungeonLevel, LEVEL_COUNT> levels;

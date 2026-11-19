@@ -455,7 +455,6 @@ void Party::sellInventoryItem(const SellItemRequest& request) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    // los cultivos valen según su calidad (precio en el ítem); el resto, según el catálogo
     const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
                                         *item->buy_price :
                                         npc.getCatalog().at(request.item).buy_price.value_or(0);
@@ -601,4 +600,8 @@ void Party::fillBundles(const CompleteAllBundlesRequest& request) {
     }
     game_state.fillBundles();
     /*TODO: mandar un finish game response*/
+}
+
+void Party::attackEnemy(const std::string& username, const position_t& pos) {
+    game_state.attack(username, pos);
 }

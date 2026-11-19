@@ -239,6 +239,11 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
     if (button == ClickButton::LEFT) {
+        if (held_type == ItemType::SWORD &&
+            player.getCurrentMap() == static_cast<uint8_t>(ScenarioType::DUNGEON) &&
+            dungeon.hasEnemyAt(player.getCurrentLevel(), pos)) {
+            return ActionType::ATTACK;
+        }
         if (held_type == ItemType::SHOVEL && farm_map.can_fertilize(pos) && !farm.hasAnimal(pos)) {
             return ActionType::FERTILIZE;
         }
@@ -421,4 +426,17 @@ void GameState::fillBundle(BundleType bundle) {
     if (community_center.fill(bundle)) {
         applyReward(community_center.collect(bundle));
     }
+}
+
+void GameState::attack(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    if (player.getCurrentMap() != static_cast<uint8_t>(ScenarioType::DUNGEON)) {
+        throw std::invalid_argument("can only attack in the dungeon");
+    }
+
+    if (!dungeon.damageEnemy(player.getCurrentLevel(), pos,
+                             config.player_config.default_weapon_dmg)) {
+        throw std::invalid_argument("no enemy at that tile");
+    }
+    spendEnergy(player, config.player_config.damage_energy_cost);
 }
