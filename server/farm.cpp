@@ -9,7 +9,8 @@
 #include "farm/cow.h"
 #include "utils/state_utils.h"
 
-Farm::Farm(const std::map<ItemType, AnimalConfig>& configs):
+Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
+           const editor::Catalog& catalog):
         animal_configs(configs),
         free_animal_positions({{2, 2},
                                {3, 2},
@@ -25,39 +26,43 @@ Farm::Farm(const std::map<ItemType, AnimalConfig>& configs):
                                {3, 4},
                                {4, 4},
                                {5, 4},
-                               {6, 4}}) {}
+                               {6, 4}}),
+        map(map_ref, catalog) {}
 
-void Farm::fertilize(const position_t& pos, Map& farm_map) {
+const map_t& Farm::getMap() const { return map.getMapInfo(); }
+
+
+void Farm::fertilize(const position_t& pos) {
     if (animals.contains(pos)) {
         throw std::invalid_argument("Animal occupies this position");
     }
-    farm_map.fertilize(pos);
+    map.fertilize(pos);
 }
 
-void Farm::plant(const position_t& pos, Crop crop, Map& farm_map) {
+void Farm::plant(const position_t& pos, Crop crop) {
     if (crops.contains(pos) || animals.contains(pos)) {
         throw std::invalid_argument("position already occupied");
     }
-    if (!farm_map.can_plant(pos)) {
+    if (!map.can_plant(pos)) {
         throw std::invalid_argument("can't plant here");
     }
     auto [it, inserted] = crops.emplace(pos, std::move(crop));
     (void)inserted;
     try {
-        farm_map.plant(pos);
+        map.plant(pos);
     } catch (...) {
         crops.erase(it);
         throw;
     }
 }
 
-void Farm::water(const position_t& pos, Map& farm_map) {
+void Farm::water(const position_t& pos) {
     auto it = crops.find(pos);
     if (it == crops.end()) {
         throw std::invalid_argument("nothing to water here");
     }
     it->second.water();
-    farm_map.water(pos);
+    map.water(pos);
 }
 
 Harvest Farm::harvestAt(const position_t& pos) const {
@@ -71,16 +76,16 @@ Harvest Farm::harvestAt(const position_t& pos) const {
     return it->second.harvest();
 }
 
-void Farm::finishHarvest(const position_t& pos, Map& farm_map) {
-    farm_map.harvest(pos);
+void Farm::finishHarvest(const position_t& pos) {
+    map.harvest(pos);
     crops.erase(pos);
 }
 
-DayChanges Farm::updateDay(Map& farm_map) {
+DayChanges Farm::updateDay() {
     DayChanges changes;
     for (auto& [pos, crop]: crops) {
         if (crop.getAttributes().times_watered > 0) {
-            farm_map.dry(pos);
+            map.dry(pos);
             changes.dried.push_back(pos);
         }
         crop.update();
@@ -117,7 +122,7 @@ std::shared_ptr<Animal> Farm::createAnimal(ItemType type) const {
     throw std::invalid_argument("Invalid animal type");
 }
 
-void Farm::addAnimals(ItemType type, uint8_t amount, const Map& farm_map) {
+void Farm::addAnimals(ItemType type, uint8_t amount) {
     auto& count = animalCount(type);
     const auto& attrs = animal_configs.at(type);
     if (amount == 0 || static_cast<unsigned>(count) + amount > attrs.max_per_farm) {
@@ -126,7 +131,7 @@ void Farm::addAnimals(ItemType type, uint8_t amount, const Map& farm_map) {
 
     std::vector<position_t> chosen;
     for (auto it = free_animal_positions.rbegin(); it != free_animal_positions.rend(); ++it) {
-        if (farm_map.can_move(*it) && !crops.contains(*it)) {
+        if (map.can_move(*it) && !crops.contains(*it)) {
             chosen.push_back(*it);
             if (chosen.size() == amount)
                 break;
@@ -252,16 +257,16 @@ std::vector<AnimalData> Farm::animalsData() const {
     return result;
 }
 
-void Farm::restoreCrop(const position_t& pos, Crop crop, Map& farm_map) {
+void Farm::restoreCrop(const position_t& pos, Crop crop) {
     if (crops.contains(pos) || animals.contains(pos)) {
         throw std::runtime_error("Crop position already occupied");
     }
 
-    if (!farm_map.can_plant(pos)) {
-        farm_map.fertilize(pos);
+    if (!map.can_plant(pos)) {
+        map.fertilize(pos);
     }
 
-    farm_map.plant(pos);
+    map.plant(pos);
     crops.emplace(pos, std::move(crop));
 }
 
@@ -298,6 +303,22 @@ std::vector<CropGrowth> Farm::getCropsInfo() const {
     return result;
 }
 
-std::vector<position_t> Farm::getFertilizedTiles(const Map& farm_map) const {
-    return farm_map.fertilizedTiles();
+std::vector<position_t> Farm::getFertilizedTiles() const { return map.fertilizedTiles(); }
+
+std::unordered_map<position_t, std::vector<dropped_item_t>> Farm::getDrops() const {
+    return map.getDroppedItems();
 }
+
+void Farm::getState(FullState& full_state) const {
+    full_state.animals = getAnimalsInfo();
+    map.getState(full_state);
+}
+
+position_t Farm::move(Player& player, int16_t x, int16_t y) {
+    return map.move_player(player, x, y);
+}
+bool Farm::can_fertilize(position_t pos) const { return map.can_fertilize(pos); }
+bool Farm::can_plant(position_t pos) const { return map.can_plant(pos); }
+void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreFertilized(data); }
+
+void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }

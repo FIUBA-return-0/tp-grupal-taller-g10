@@ -13,15 +13,12 @@
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
 #include <cstddef>
 #include <functional>
+#include <memory>
+#include <utility>
 
-enum TileId : uint16_t {
-    GRASS = 0,
-    FERTILIZED_EARTH,
-    WATERED_EARTH
+#include "world/world_types.h"
 
-};
-
-
+using TileId = std::string;
 struct position_t {
     int x;
     int y;
@@ -95,34 +92,26 @@ struct TileCell {
 struct TileDefinition {
     bool can_be_planted;
     bool can_be_fertilized;
-    bool is_collisionable;
 };
 
-inline const std::unordered_map<TileId, TileDefinition> tiles = {
-        {GRASS, {false, true, false}},
-        {FERTILIZED_EARTH, {true, false, false}},
-        {WATERED_EARTH, {false, false, false}}};
-
-enum class ScenarioType : uint8_t { FARM, DUNGEON, CENTER };
-
-inline const std::unordered_map<std::string, ScenarioType> scenarioType = {
-        {"farm", ScenarioType::FARM},
-        {"dungeon", ScenarioType::DUNGEON},
-        {"center", ScenarioType::CENTER}};
-
 struct map_t {
+    std::string name;
     uint8_t width = 0;
     uint8_t height = 0;
     std::vector<std::vector<TileCell>> tiles;
-};
-
-struct scenario {
-    ScenarioType type;
-    map_t map;
+    std::vector<PlacedObject> objects;
 };
 
 struct world {
-    std::vector<scenario> scenarios;
+    std::vector<map_t> scenarios;
+};
+
+struct FullState {
+    std::unordered_map<std::string, position_t> players;
+    daytime_t time_of_day{};
+    std::vector<std::shared_ptr<enemy_t>> enemies;
+    std::vector<animal_t> animals;
+    std::vector<std::pair<position_t, dropped_item_t>> drops;
 };
 
 #endif

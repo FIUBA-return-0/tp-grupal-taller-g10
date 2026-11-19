@@ -9,15 +9,13 @@
 
 namespace TilesMap {
 
-inline std::optional<SpriteRef> toSprite(TileId id) {
-    switch (id) {
-        case TileId::GRASS:
-            return SpriteRef::sheet(TextureID::TILES, 0, 0);
-        case TileId::FERTILIZED_EARTH:
-            return SpriteRef::sheet(TextureID::TILES, 1, 0);
-        case TileId::WATERED_EARTH:
-            return SpriteRef::sheet(TextureID::TILES, 2, 0);
-    }
+inline std::optional<SpriteRef> toSprite(const TileId& id) {
+    if (id == "grass")
+        return SpriteRef::sheet(TextureID::TILES, 0, 0);
+    if (id == "fertilized_earth")
+        return SpriteRef::sheet(TextureID::TILES, 1, 0);
+    if (id == "watered_earth")
+        return SpriteRef::sheet(TextureID::TILES, 2, 0);
     return std::nullopt;
 }
 

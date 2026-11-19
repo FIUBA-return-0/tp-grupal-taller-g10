@@ -4,8 +4,8 @@
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-GetMapRequest::GetMapRequest(uint8_t map_requested, const std::string& username):
-        username(username), map_requested(static_cast<ScenarioType>(map_requested)) {}
+GetMapRequest::GetMapRequest(const std::string& map_requested, const std::string& username):
+        username(username), requested_map(map_requested) {}
 
 void GetMapRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
 
@@ -14,13 +14,14 @@ std::vector<char> GetMapRequest::parse() {
     buff.writeByte(Opcode::GET_MAP);
     buff.writeInt16(username.size());
     buff.writeString(username);
-    buff.writeByte(static_cast<uint8_t>(map_requested));
+    buff.writeInt16(requested_map.size());
+    buff.writeString(requested_map);
     return buff.getBuffer();
 }
 
 std::shared_ptr<GetMapRequest> GetMapRequest::fromProtocol(Protocol& protocol) {
     std::string username = protocol.readString();
-    uint8_t map_requested = protocol.readByte();
+    std::string map_requested = protocol.readString();
 
     return std::make_shared<GetMapRequest>(map_requested, username);
 }

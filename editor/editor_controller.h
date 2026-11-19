@@ -4,7 +4,9 @@
 #include <string>
 #include <vector>
 
-#include "catalog.h"
+#include "../common/world/catalog.h"
+#include "../common/world/world_types.h"
+
 #include "scenario.h"
 #include "types.h"
 using namespace editor;  // NOLINT(build/namespaces)
@@ -15,12 +17,12 @@ class EditorController {
     size_t current_scenario = 0;
 
     EditorTool tool = EditorTool::NONE;
-    editor::TileId selected_tile;
+    TileId selected_tile;
     ObjectDefinitionId selected_object;
 
 public:
     EditorController();
-    void selectTile(const editor::TileId& id);
+    void selectTile(const TileId& id);
     void selectObject(const ObjectDefinitionId& id);
     void selectEraser();
     void selectScenario(std::size_t index);

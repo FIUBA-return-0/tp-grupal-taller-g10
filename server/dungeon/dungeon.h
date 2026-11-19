@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <memory>
 #include <random>
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "../entities/enemy.h"
@@ -16,40 +18,53 @@
 #include "mine.h"
 
 struct DungeonLevel {
+    Map map;
     std::vector<std::shared_ptr<Enemy>> enemies;
     Mine mine;
     uint32_t ticks_since_spawn = 0;
+
+    DungeonLevel(const map_t& map_ref, const editor::Catalog& catalog): map(map_ref, catalog) {}
 };
 
 class Dungeon {
 public:
     static constexpr std::size_t LEVEL_COUNT = 10;
-    Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed);
+    Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed, const std::vector<map_t>& maps,
+            const editor::Catalog& catalog);
+    std::vector<map_t> getMaps() const;
 
-    void updateLevel(size_t index, const std::vector<Player*>& players, Map& map,
+    void updateLevel(DungeonLevel& level, const std::vector<Player*>& players,
                      const std::vector<position_t>& spawn_positions, const GameConfig& config,
                      IdGenerator& global_ids);
 
-    std::vector<enemy_t> getEnemiesInfo(size_t index) const;
+    std::vector<enemy_t> getEnemiesInfo(const std::string& level_name);
+    DungeonLevel& getLevelFromName(const std::string& string);
+    void getState(FullState& full_state, const Player& recipient);
 
-    bool damageEnemy(size_t level_index, position_t pos, uint16_t dmg);
-    bool hasEnemyAt(size_t level_index, const position_t& pos) const;
-    void generateMinerals(const std::vector<position_t>& spawn_positions, const GameConfig& config);
-    bool hasMineralAt(size_t level_index, const position_t& pos) const;
+    position_t move(Player& player, int16_t offset_x, int16_t offset_y);
+    void update(const std::vector<Player*>& players, const std::vector<position_t>& spawn_positions,
+                const GameConfig& config, IdGenerator& global_id);
+    static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
+
+    static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);  // ahora por nivel
+    void generateMinerals(const GameConfig& config);  // ya no recibe spawn_positions
 
 private:
     static constexpr size_t MINERALS_PER_ROOM = 12;
-    std::array<DungeonLevel, LEVEL_COUNT> levels;
+
+    std::vector<DungeonLevel> levels;
     EnemySpawner spawner;
     std::mt19937 rng;
     uint32_t spawn_interval;
     size_t max_enemies_per_level;
 
-    void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players, const Map& map);
-
-    std::vector<position_t> getFreePositions(const DungeonLevel& level,
-                                             const std::vector<Player*>& players, const Map& map,
-                                             const std::vector<position_t>& spawn_positions) const;
+    static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);  // nuevo
+    static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players);
+    static std::vector<position_t> getFreePositions(const DungeonLevel& level,
+                                                    const std::vector<Player*>& players,
+                                                    const Map& map,
+                                                    const std::vector<position_t>& spawn_positions);
+    static int getLevelIndex(const Map& map);
 };
 
 #endif
