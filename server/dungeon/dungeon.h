@@ -12,6 +12,7 @@
 #include "../entities/enemy.h"
 #include "../entities/enemy_spawner.h"
 #include "../entities/player.h"
+#include "../entities/projectile.h"
 #include "../map.h"
 #include "../utils/id_generator.h"
 
@@ -20,6 +21,7 @@
 struct DungeonLevel {
     Map map;
     std::vector<std::shared_ptr<Enemy>> enemies;
+    std::vector<Projectile> projectiles;
     Mine mine;
     uint32_t ticks_since_spawn = 0;
 
@@ -37,6 +39,7 @@ public:
                      const GameConfig& config, IdGenerator& global_ids);
 
     std::vector<enemy_t> getEnemiesInfo(const std::string& level_name);
+    const std::vector<Projectile>& getProjectiles(const std::string& level_name);
     DungeonLevel& getLevelFromName(const std::string& string);
     void getState(FullState& full_state, const Player& recipient);
 
@@ -65,7 +68,9 @@ private:
     static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);
     static void updateMining(DungeonLevel& level, const std::vector<Player*>& players,
                              IdGenerator& global_ids);
-    static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players);
+    static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
+                              IdGenerator& global_ids);
+    static void updateProjectiles(DungeonLevel& level, const std::vector<Player*>& players);
     static std::vector<position_t> getFreePositions(const DungeonLevel& level,
                                                     const std::vector<Player*>& players,
                                                     const Map& map,

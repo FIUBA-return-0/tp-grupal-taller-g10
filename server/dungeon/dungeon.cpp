@@ -8,6 +8,7 @@
 #include <unordered_map>
 #include <utility>
 
+#include "../entities/skull.h"
 #include "../entities/vampire.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
@@ -54,7 +55,9 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
     });
 
     updateMining(level, level_players, global_ids);
-    updateEnemies(level, level_players);
+    // primero los proyectiles: la llama recien disparada arranca a moverse el tick siguiente
+    updateProjectiles(level, level_players);
+    updateEnemies(level, level_players, global_ids);
 
     const bool has_alive_players = std::ranges::any_of(level_players, [](const auto* player) {
         return player->getState() == PlayerState::ALIVE;
@@ -87,6 +90,10 @@ std::vector<enemy_t> Dungeon::getEnemiesInfo(const std::string& level_name) {
                        enemy->getPosition()};
     });
     return result;
+}
+
+const std::vector<Projectile>& Dungeon::getProjectiles(const std::string& level_name) {
+    return getLevelFromName(level_name).projectiles;
 }
 
 DungeonLevel& Dungeon::getLevelFromName(const std::string& name) {
@@ -132,7 +139,8 @@ void Dungeon::update(const std::vector<Player*>& players, const GameConfig& conf
     }
 }
 
-void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players) {
+void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
+                            IdGenerator& global_ids) {
     const auto& map = level.map;
     for (auto& enemy: level.enemies) {
         // el atauqe anterior pudo haber desmayado a un jugador
@@ -149,7 +157,13 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
         const auto [kind, target_idx] = enemy->update(positions);
 
         if (kind == EnemyActionType::ATTACK) {
-            targets.at(target_idx)->takeDamage(enemy->getDamage());
+            // la skull no pega directo, dispara una llama hacia donde esta el jugador
+            if (const auto skull = std::dynamic_pointer_cast<Skull>(enemy)) {
+                level.projectiles.push_back(
+                        skull->shoot(targets.at(target_idx)->position, global_ids.next()));
+            } else {
+                targets.at(target_idx)->takeDamage(enemy->getDamage());
+            }
         } else if (kind == EnemyActionType::MOVE) {
             const auto next = enemy->getPosition();
             // hay un enemigo donde me voy a ir ?
@@ -168,6 +182,31 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
         auto vampire = std::dynamic_pointer_cast<Vampire>(enemy);
         return vampire && vampire->isPermanentlyDead();
     });
+}
+
+void Dungeon::updateProjectiles(DungeonLevel& level, const std::vector<Player*>& players) {
+    const auto& map = level.map;
+    for (auto& projectile: level.projectiles) {
+        projectile.update();
+        if (!projectile.isActive())
+            continue;
+
+        const auto& pos = projectile.getPosition();
+        if (!map.inBound(pos) || !map.can_move(pos)) {  // choco contra pared o salio del mapa
+            projectile.destroy();
+            continue;
+        }
+
+        // se chequea todos los ticks, no solo cuando avanza, por si el jugador se mete en la llama
+        const auto hit = std::ranges::find_if(players, [&](const auto* player) {
+            return player->getState() == PlayerState::ALIVE && player->position == pos;
+        });
+        if (hit != players.end()) {
+            (*hit)->takeDamage(projectile.getDamage());
+            projectile.destroy();
+        }
+    }
+    std::erase_if(level.projectiles, [](const auto& p) { return !p.isActive(); });
 }
 
 

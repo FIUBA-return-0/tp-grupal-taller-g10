@@ -20,6 +20,7 @@ Projectile::Projectile(uint32_t id, const position_t& origin, const position_t& 
         active = false;
 }
 
+// punto k de la recta origen->objetivo, se sigue de largo pasado el objetivo
 position_t Projectile::positionAt(int k) const {
     const double t = static_cast<double>(k) / total;
     return {origin.x + static_cast<int>(std::lround(t * dx)),

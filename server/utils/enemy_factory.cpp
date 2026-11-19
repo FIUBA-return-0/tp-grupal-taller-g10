@@ -52,7 +52,9 @@ std::shared_ptr<Enemy> EnemyFactory::createSkull(const GameConfig& config, const
                                                  FlameType flame, uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::skull);
     EnemyBehavior behavior = getBaseBehavior(EnemyType::skull);
-    return std::make_shared<Skull>(stats, behavior, spawn, flame, id);
+    FlameStats flame_stats{config.enemies_config.skull_flame_ticks_per_step,
+                           config.enemies_config.skull_flame_range};
+    return std::make_shared<Skull>(stats, behavior, flame_stats, spawn, flame, id);
 }
 
 EnemyStats EnemyFactory::getStats(const GameConfig& config, EnemyType type) {

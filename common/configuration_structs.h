@@ -38,6 +38,8 @@ struct EnemiesConfig {
     uint32_t spawn_interval_ticks = 0;
     uint32_t max_enemies_per_level = 0;
     uint8_t gold_drop_max = 0;
+    uint16_t skull_flame_ticks_per_step = 0;
+    uint8_t skull_flame_range = 0;
 };
 
 struct AnimalConfig {

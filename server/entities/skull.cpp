@@ -1,12 +1,19 @@
 #include "skull.h"
 
-Skull::Skull(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-             const FlameType f, uint32_t id):
-        Enemy(EnemyType::skull, stats, behavior, spawn, id), flame(f) {
+Skull::Skull(const EnemyStats& stats, const EnemyBehavior& behavior, const FlameStats& flame_stats,
+             const position_t& spawn, const FlameType f, uint32_t id):
+        Enemy(EnemyType::skull, stats, behavior, spawn, id), flame(f), flame_stats(flame_stats) {
     if (flame == FlameType::GREEN) {
         this->damage *= 2;
-        this->behavior.ticks_per_attack *= 2;
+        this->flame_stats.ticks_per_step *= 2;
     }
 }
 
 void Skull::takeDamage(uint16_t) {}
+
+Projectile Skull::shoot(const position_t& target, uint32_t projectile_id) const {
+    return Projectile(projectile_id, position, target, damage, flame_stats.ticks_per_step,
+                      flame_stats.range);
+}
+
+FlameType Skull::getFlame() const { return flame; }
