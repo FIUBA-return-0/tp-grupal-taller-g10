@@ -16,6 +16,7 @@ class PartyResponse;
 class NewTileResponse;
 class CropChangeResponse;
 class ActionResponse;
+class EmptyCropResponse;
 
 class ResponseVisitor {
 public:
@@ -33,6 +34,7 @@ public:
     virtual void visit(const NewTileResponse&) {}
     virtual void visit(const CropChangeResponse&) {}
     virtual void visit(const ActionResponse&) {}
+    virtual void visit(const EmptyCropResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
 

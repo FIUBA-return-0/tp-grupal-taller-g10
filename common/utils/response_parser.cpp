@@ -5,6 +5,7 @@
 #include "common/opcodes.h"
 #include "common/responses/action_response.h"
 #include "common/responses/crop_change_response.h"
+#include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
@@ -54,6 +55,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return CropChangeResponse::fromProtocol(protocol);
         case Opcode::ACTION_RESULT:
             return ActionResponse::fromProtocol(protocol);
+        case Opcode::EMPTY_CROP:
+            return EmptyCropResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

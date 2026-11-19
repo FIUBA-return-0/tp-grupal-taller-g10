@@ -37,7 +37,13 @@ public:
     void visit(const QuitPartyRequest& request) override;
     void visit(const SellItemRequest& request) override;
     void visit(const UseRequest& request) override;
+    void visit(const DonateRequest& request) override;
     void visit(const CustomizeCharacterRequest& request) override;
+    void visit(const CompleteBundleRequest& request) override;
+    void visit(const CompleteAllBundlesRequest& request) override;
+    void visit(const ModifyGoldRequest& request) override;
+    void visit(const SetHPRequest& request) override;
+    void visit(const SetEnergyRequest& request) override;
 };
 
 #endif

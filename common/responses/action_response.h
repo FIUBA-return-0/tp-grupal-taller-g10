@@ -2,6 +2,7 @@
 #define ACTION_RESPONSE_H
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "client/network/response_visitor.h"
@@ -14,10 +15,11 @@
 
 class ActionResponse: public IParseable, public IResponse {
 public:
+    std::string username;
     ActionType action;
     position_t pos;
 
-    ActionResponse(ActionType action, position_t pos);
+    ActionResponse(std::string username, ActionType action, position_t pos);
 
     static std::shared_ptr<ActionResponse> fromProtocol(Protocol& protocol);
     std::vector<char> parse() override;

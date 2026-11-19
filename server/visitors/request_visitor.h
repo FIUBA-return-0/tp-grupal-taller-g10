@@ -19,7 +19,13 @@ class QuitPartyRequest;
 class SelectSlotRequest;
 class SellItemRequest;
 class UseRequest;
+class DonateRequest;
 class CustomizeCharacterRequest;
+class CompleteBundleRequest;
+class CompleteAllBundlesRequest;
+class ModifyGoldRequest;
+class SetHPRequest;
+class SetEnergyRequest;
 
 class RequestVisitor {
 public:
@@ -36,7 +42,13 @@ public:
     virtual void visit(const QuitPartyRequest& request) = 0;
     virtual void visit(const SellItemRequest& request) = 0;
     virtual void visit(const UseRequest& request) = 0;
+    virtual void visit(const DonateRequest& request) = 0;
     virtual void visit(const CustomizeCharacterRequest& request) = 0;
+    virtual void visit(const CompleteBundleRequest& request) = 0;
+    virtual void visit(const CompleteAllBundlesRequest& request) = 0;
+    virtual void visit(const ModifyGoldRequest& request) = 0;
+    virtual void visit(const SetHPRequest& request) = 0;
+    virtual void visit(const SetEnergyRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

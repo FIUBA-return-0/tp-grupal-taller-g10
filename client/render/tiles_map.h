@@ -5,18 +5,18 @@
 
 #include "../../common/types_temp.h"
 
-#include "texture_id.h"
+#include "sprite_ref.h"
 
 namespace TilesMap {
 
-inline std::optional<TextureID> toTexture(TileId id) {
+inline std::optional<SpriteRef> toSprite(TileId id) {
     switch (id) {
         case TileId::GRASS:
-            return TextureID::GRASS;
+            return SpriteRef::sheet(TextureID::TILES, 0, 0);
         case TileId::FERTILIZED_EARTH:
-            return TextureID::FERTILIZED_DIRT;
+            return SpriteRef::sheet(TextureID::TILES, 1, 0);
         case TileId::WATERED_EARTH:
-            return TextureID::WATERED_DIRT;
+            return SpriteRef::sheet(TextureID::TILES, 2, 0);
     }
     return std::nullopt;
 }

@@ -23,9 +23,11 @@ public:
     const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
-
+    uint8_t getHP() const;
     uint8_t getEnergy() const;
-    void setEnergy(int diff);
+    void setHP(uint8_t new_hp);
+    void setEnergy(uint8_t new_energy);
+    void updateEnergy(int diff);
     void takeDamage(uint16_t amount);
     void recoverForNewDay();
     PlayerState getState() const;

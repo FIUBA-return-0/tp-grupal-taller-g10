@@ -8,11 +8,14 @@
 #include "../game_monitor.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/complete_all_bundles_request.h"
+#include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/join_request.h"
+#include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
@@ -109,3 +112,10 @@ void LobbyVisitor::visit(const SellItemRequest&) {
 }
 
 void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error("nothing to use here"); }
+
+void LobbyVisitor::visit(const CompleteBundleRequest&) {}
+void LobbyVisitor::visit(const CompleteAllBundlesRequest&) {}
+void LobbyVisitor::visit(const ModifyGoldRequest&) {}
+void LobbyVisitor::visit(const SetHPRequest&) {}
+void LobbyVisitor::visit(const SetEnergyRequest&) {}
+void LobbyVisitor::visit(const DonateRequest&) {}

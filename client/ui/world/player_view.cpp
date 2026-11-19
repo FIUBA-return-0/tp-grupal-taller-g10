@@ -1,13 +1,14 @@
 #include "player_view.h"
 
 #include <cmath>
+#include <utility>
 
-PlayerView::PlayerView(TextureManager& textures, WorldAssetPosition pos, int width, int height,
-                       std::string username, CharacterAppearance appearance):
+PlayerView::PlayerView(TextureManager& textures, const ItemMap& item_map, WorldAssetPosition pos,
+                       int width, int height, std::string username, CharacterAppearance appearance):
         UIComponent(0, 0, width, height),
         texture_manager(textures),
-        tool_view(textures),
-        username(username),
+        tool_view(textures, item_map),
+        username(std::move(username)),
         appearance(appearance),
         target_pos(pos),
         current_pos(pos) {}
@@ -21,7 +22,7 @@ void PlayerView::setScreenPosition(const Camera& camera) {
 
 WorldAssetPosition PlayerView::getCurrentPos() const { return this->current_pos; }
 
-void PlayerView::setEquippedTool(std::optional<TextureID> tool) { this->equipped_tool = tool; }
+void PlayerView::setEquippedTool(std::optional<ItemType> tool) { this->equipped_tool = tool; }
 
 void PlayerView::updatePosition(float delta_time, float dx, float dy) {
     const float t = 1.0f - std::exp(-C_TO_T_SPEED * delta_time);
@@ -34,6 +35,53 @@ void PlayerView::updatePosition(float delta_time, float dx, float dy) {
         current_pos.y = target_pos.y;
 }
 
+Facing PlayerView::directionFrom(float dx, float dy) {
+    if (std::abs(dx) >= std::abs(dy))
+        return dx > 0 ? Facing::RIGHT : Facing::LEFT;
+    return dy > 0 ? Facing::DOWN : Facing::UP;
+}
+
+void PlayerView::updateFacing(float dx, float dy) {
+    const Facing new_facing = directionFrom(dx, dy);
+
+    if (new_facing != facing) {
+        facing = new_facing;
+        resetAnimation();
+    }
+}
+
+void PlayerView::faceTowards(int dx, int dy) {
+    // mantiene la direccion que tenia
+    if (dx == 0 && dy == 0)
+        return;
+
+    // esta en medio de una accion no giramos para no cortar la animacion
+    if (current_action != PlayerAction::WALK)
+        return;
+
+    updateFacing(static_cast<float>(dx), static_cast<float>(dy));
+}
+
+void PlayerView::setAppearance(const CharacterAppearance& appearance) {
+    this->appearance = appearance;
+}
+
+void PlayerView::resetAnimation() {
+    current_frame = 0;
+    animation_timer = 0.0f;
+}
+
+int PlayerView::elapsedFrames(float delta_time, float frame_time) {
+    animation_timer += delta_time;
+
+    int frames = 0;
+    while (animation_timer >= frame_time) {
+        animation_timer -= frame_time;
+        frames++;
+    }
+    return frames;
+}
+
 void PlayerView::updateWalkAnimation(float delta_time, float dx, float dy) {
     this->is_moving = (std::abs(dx) >= 0.5f || std::abs(dy) >= 0.5f);
 
@@ -41,42 +89,17 @@ void PlayerView::updateWalkAnimation(float delta_time, float dx, float dy) {
         updateFacing(dx, dy);
         advanceWalkFrame(delta_time);
     } else {
-        this->current_frame = 0;
-        this->animation_timer = 0.0f;
-    }
-}
-
-void PlayerView::updateFacing(float dx, float dy) {
-    Facing new_facing;
-    if (std::abs(dx) >= std::abs(dy))
-        new_facing = dx > 0 ? Facing::RIGHT : Facing::LEFT;
-    else
-        new_facing = dy > 0 ? Facing::DOWN : Facing::UP;
-
-    if (new_facing != facing) {
-        facing = new_facing;
-        current_frame = 0;
-        animation_timer = 0.0f;
+        resetAnimation();
     }
 }
 
 void PlayerView::advanceWalkFrame(float delta_time) {
-    animation_timer += delta_time;
-
-    while (animation_timer >= WALK_FRAME_TIME) {
-        animation_timer -= WALK_FRAME_TIME;
-        current_frame = (current_frame + 1) % FRAMES_PER_DIRECTION;
-    }
-}
-
-
-void PlayerView::getUp() {
-    if (current_action == PlayerAction::FAINT)
-        finishAction();
+    const int frames = elapsedFrames(delta_time, WALK_FRAME_TIME);
+    current_frame = (current_frame + frames) % FRAMES_PER_DIRECTION;
 }
 
 void PlayerView::startAction(PlayerAction action) {
-    // para iniciar una nueva accion
+    // desmayado no puede iniciar nada hasta que se levante (getUp)
     if (current_action == PlayerAction::FAINT)
         return;
 
@@ -86,16 +109,13 @@ void PlayerView::startAction(PlayerAction action) {
         return;
 
     current_action = action;
-    current_frame = 0;
-    animation_timer = 0.0f;
+    resetAnimation();
 }
 
 void PlayerView::updateActionAnimation(float delta_time) {
-    animation_timer += delta_time;
+    const int frames = elapsedFrames(delta_time, ACTION_FRAME_TIME);
 
-    while (animation_timer >= ACTION_FRAME_TIME) {
-        animation_timer -= ACTION_FRAME_TIME;
-
+    for (int i = 0; i < frames; i++) {
         if (current_frame < FRAMES_PER_DIRECTION - 1) {
             current_frame++;
         } else if (current_action != PlayerAction::FAINT) {
@@ -108,9 +128,20 @@ void PlayerView::updateActionAnimation(float delta_time) {
 
 void PlayerView::finishAction() {
     current_action = PlayerAction::WALK;
-    current_frame = 0;
-    animation_timer = 0.0f;
+    resetAnimation();
 }
+
+void PlayerView::getUp() {
+    if (current_action == PlayerAction::FAINT)
+        finishAction();
+}
+
+void PlayerView::mine() { startAction(PlayerAction::MINE); }
+void PlayerView::water() { startAction(PlayerAction::WATER); }
+void PlayerView::shovel() { startAction(PlayerAction::SHOVEL); }
+void PlayerView::attack() { startAction(PlayerAction::ATTACK); }
+void PlayerView::takeDamage() { startAction(PlayerAction::HURT); }
+void PlayerView::faint() { startAction(PlayerAction::FAINT); }
 
 void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant) {
     // en el caso de que no tenga sombrero, etc
@@ -135,27 +166,27 @@ void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uin
     renderer.Copy(sprite.getTexture(), src, dst);
 }
 
-std::optional<TextureID> PlayerView::currentTool() const {
+std::optional<ItemType> PlayerView::currentTool() const {
     switch (current_action) {
         case PlayerAction::WALK:
             if (is_moving)
                 return std::nullopt;  // el personaje no lleva nada mientras camina
             return equipped_tool;     // cuando se queda quieto se queda con esa herramienta
         case PlayerAction::MINE:
-            return TextureID::PICKAXE;
+            return ItemType::PICKAXE;
         case PlayerAction::WATER:
-            return TextureID::WATERING_CAN;
+            return ItemType::WATERING_CAN;
         case PlayerAction::SHOVEL:
-            return TextureID::SHOVEL;
+            return ItemType::SHOVEL;
         case PlayerAction::ATTACK:
-            return TextureID::SWORD;
+            return ItemType::SWORD;
         default:
             return std::nullopt;  // cuando esta siendo herido o desmayado no lleva nada
     }
 }
 
 void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
-    const std::optional<TextureID> tool = currentTool();
+    const std::optional<ItemType> tool = currentTool();
     if (!tool)
         return;
 
@@ -197,10 +228,3 @@ void PlayerView::draw(SDL2pp::Renderer& renderer) {
 }
 
 const std::string& PlayerView::getUsername() const { return this->username; }
-
-void PlayerView::mine() { startAction(PlayerAction::MINE); }
-void PlayerView::water() { startAction(PlayerAction::WATER); }
-void PlayerView::shovel() { startAction(PlayerAction::SHOVEL); }
-void PlayerView::attack() { startAction(PlayerAction::ATTACK); }
-void PlayerView::takeDamage() { startAction(PlayerAction::HURT); }
-void PlayerView::faint() { startAction(PlayerAction::FAINT); }

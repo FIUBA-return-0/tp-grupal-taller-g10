@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../common/action_type.h"
+#include "../common/bundles.h"
 #include "../common/configuration_structs.h"
 #include "../common/types_temp.h"
 #include "dungeon/dungeon.h"
@@ -16,6 +17,7 @@
 #include "utils/id_generator.h"
 #include "utils/state_utils.h"
 
+#include "community_center.h"
 #include "farm.h"
 #include "map.h"
 #include "persistence_structs.h"
@@ -37,6 +39,11 @@ private:
     IdGenerator global_ids;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
+    CommunityCenter community_center;
+    bool market_bonus_pending = false;
+    bool market_bonus_active = false;
+    void applyReward(const Reward& reward);
+    void giveReward(Player& player, const Reward& reward);
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
@@ -74,6 +81,11 @@ public:
     PartyData data() const;
     void restoreState(const PartyData& data);
     std::vector<position_t> getFertilizedTiles() const;
+    void donateBundle(const std::string& username, BundleType bundle);
+    uint8_t buyPercent() const;
+    uint8_t sellPercent() const;
+    void fillBundles();
+    void fillBundle(BundleType bundle);
 };
 
 #endif

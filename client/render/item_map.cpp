@@ -1,30 +1,40 @@
 #include "item_map.h"
 
 ItemMap::ItemMap():
-        textures({{ItemType::COW, TextureID::COW},
-                  {ItemType::CHICKEN, TextureID::CHICKEN},
-                  {ItemType::PICKAXE, TextureID::PICKAXE},
-                  {ItemType::WATERING_CAN, TextureID::WATERING_CAN},
-                  {ItemType::SHOVEL, TextureID::SHOVEL},
-                  {ItemType::SWORD, TextureID::SWORD},
-                  {ItemType::COAL, TextureID::COAL},
-                  {ItemType::LAPIS_LAZULI, TextureID::LAPIS_LAZULI},
-                  {ItemType::SILVER, TextureID::SILVER},
-                  {ItemType::GOLD, TextureID::GOLD},
-                  {ItemType::STRAWBERRY_SEEDS, TextureID::STRAWBERRY_SEEDS},
-                  {ItemType::SPRING_ONION_SEEDS, TextureID::SPRING_ONION_SEEDS},
-                  {ItemType::POTATO_SEEDS, TextureID::POTATO_SEEDS},
-                  {ItemType::PUMPKIN_SEEDS, TextureID::PUMPKIN_SEEDS},
-                  {ItemType::STRAWBERRY, TextureID::STRAWBERRY_NORMAL},
-                  {ItemType::SPRING_ONION, TextureID::SPRING_ONION_NORMAL},
-                  {ItemType::POTATO, TextureID::POTATO_NORMAL},
-                  {ItemType::PUMPKIN, TextureID::PUMPKIN_NORMAL},
-                  {ItemType::MILK, TextureID::MILK},
-                  {ItemType::EGG, TextureID::EGG},
-                  {ItemType::BED, TextureID::BED},
-                  {ItemType::CHEST, TextureID::CHEST},
-                  {ItemType::CHAIR, TextureID::CHAIR},
-                  {ItemType::TABLE, TextureID::TABLE}}),
+        sheet_items({// verduras: fila -> cultivo, col 0 -> semilla, col 1 a 5 -> calidades
+                     {ItemType::STRAWBERRY_SEEDS, {TextureID::CROP_ITEMS, 0, 0}},
+                     {ItemType::SPRING_ONION_SEEDS, {TextureID::CROP_ITEMS, 0, 1}},
+                     {ItemType::POTATO_SEEDS, {TextureID::CROP_ITEMS, 0, 2}},
+                     {ItemType::PUMPKIN_SEEDS, {TextureID::CROP_ITEMS, 0, 3}},
+                     {ItemType::STRAWBERRY, {TextureID::CROP_ITEMS, 1, 0, true}},
+                     {ItemType::SPRING_ONION, {TextureID::CROP_ITEMS, 1, 1, true}},
+                     {ItemType::POTATO, {TextureID::CROP_ITEMS, 1, 2, true}},
+                     {ItemType::PUMPKIN, {TextureID::CROP_ITEMS, 1, 3, true}},
+
+                     // minerales
+                     {ItemType::COAL, {TextureID::MINERALS, 0, 0}},
+                     {ItemType::LAPIS_LAZULI, {TextureID::MINERALS, 1, 0}},
+                     {ItemType::SILVER, {TextureID::MINERALS, 2, 0}},
+                     {ItemType::GOLD, {TextureID::MINERALS, 3, 0}},
+
+                     // items
+                     {ItemType::PICKAXE, {TextureID::TOOLS, 0, 0}},
+                     {ItemType::WATERING_CAN, {TextureID::TOOLS, 1, 0}},
+                     {ItemType::SHOVEL, {TextureID::TOOLS, 2, 0}},
+                     {ItemType::SWORD, {TextureID::TOOLS, 3, 0}},
+
+                     // animales
+                     {ItemType::COW, {TextureID::ANIMALS, 0, 0}},
+                     {ItemType::CHICKEN, {TextureID::ANIMALS, 1, 0}},
+
+                     // muebles
+                     {ItemType::CHEST, {TextureID::FURNITURE, 0, 0}},
+                     {ItemType::BED, {TextureID::FURNITURE, 1, 0}},
+                     {ItemType::CHAIR, {TextureID::FURNITURE, 2, 0}},
+                     {ItemType::TABLE, {TextureID::FURNITURE, 3, 0}}}),
+
+        // Todo despues pasan todos a uno solo
+        solid_items({{ItemType::MILK, TextureID::MILK}, {ItemType::EGG, TextureID::EGG}}),
 
         names({{ItemType::NONE, "No product"},
 
@@ -59,17 +69,24 @@ ItemMap::ItemMap():
                {ItemType::TABLE, "Table"},
                {ItemType::CHAIR, "Chair"}}) {}
 
-std::optional<TextureID> ItemMap::getTexture(ItemType type) const {
-    if (type == ItemType::NONE) {
-        return std::nullopt;
+std::optional<SpriteRef> ItemMap::getSprite(ItemType type, ItemQuality quality) const {
+    const auto sheet_it = sheet_items.find(type);
+    if (sheet_it != sheet_items.end()) {
+        const SheetCell& cell = sheet_it->second;
+
+        int col = cell.col;
+        if (cell.by_quality) {
+            col += static_cast<int>(quality);
+        }
+        return SpriteRef::sheet(cell.sheet, col, cell.row);
     }
 
-    auto it = textures.find(type);
-    if (it == textures.end()) {
-        return std::nullopt;
+    const auto solid_it = solid_items.find(type);
+    if (solid_it != solid_items.end()) {
+        return SpriteRef::solid(solid_it->second);
     }
 
-    return it->second;
+    return std::nullopt;  // ItemType::NONE
 }
 
 const std::string& ItemMap::getName(ItemType type) const {

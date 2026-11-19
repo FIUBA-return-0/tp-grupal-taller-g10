@@ -11,14 +11,14 @@ void PatchLayer::draw(SDL2pp::Renderer& renderer) {
                                     UIConstants::TILE_HEIGHT * this->camera.getZoom()))
             continue;
 
-        const auto texture_id = TilesMap::toTexture(patch.patch_tile_id);
-        if (!texture_id.has_value())
+        const auto tile = TilesMap::toSprite(patch.patch_tile_id);
+        if (!tile.has_value())
             continue;
 
-        SDL2pp::Texture& texture = texture_manager.get(texture_id.value()).getTexture();
+        Sprite& sprite = texture_manager.get(tile->getTextureID());
 
         SDL2pp::Rect rect(screen_pos.x, screen_pos.y, UIConstants::TILE_WIDTH * camera.getZoom(),
                           UIConstants::TILE_HEIGHT * camera.getZoom());
-        renderer.Copy(texture, SDL2pp::NullOpt, rect);
+        renderer.Copy(sprite.getTexture(), tile->source(sprite), rect);
     }
 }

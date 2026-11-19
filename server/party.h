@@ -13,7 +13,11 @@
 #include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/complete_all_bundles_request.h"
+#include "common/requests/complete_bundle_request.h"
+#include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/quit_party_request.h"
@@ -21,6 +25,8 @@
 #include "common/requests/select_slot_request.h"
 #include "common/requests/sell_item_request.h"
 #include "common/requests/send_message_request.h"
+#include "common/requests/set_energy_request.h"
+#include "common/requests/set_hp_request.h"
 #include "common/responses/action_response.h"
 #include "common/types_temp.h"
 #include "entities/npc.h"
@@ -94,6 +100,12 @@ public:
     void processSell(const SellItemRequest& request);
     void sellAnimal(const SellItemRequest& request);
     void sellInventoryItem(const SellItemRequest& request);
+    void modifyGold(const ModifyGoldRequest& request);
+    void setHP(const SetHPRequest& request);
+    void setEnergy(const SetEnergyRequest& request);
+    void donate(const DonateRequest& request);
+    void fillBundle(const CompleteBundleRequest& request);
+    void fillBundles(const CompleteAllBundlesRequest& request);
 
 
     ~Party() override;

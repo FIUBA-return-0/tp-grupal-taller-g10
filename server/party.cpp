@@ -10,11 +10,13 @@
 #include <unistd.h>
 
 #include "common/receiver.h"
+#include "common/requests/complete_bundle_request.h"
 #include "common/requests/get_map_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/use_request.h"
 #include "common/responses/crop_change_response.h"
+#include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
@@ -364,7 +366,7 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr
 
 void Party::broadcastDayChanges(const DayChanges& changes) {
     for (const auto& pos: changes.dried) {
-        broadcast(std::make_shared<NewTileResponse>(pos, "feritlized_earth"));
+        broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
     }
     for (const auto& g: changes.grown) {
         broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
@@ -376,7 +378,8 @@ void Party::processBuy(const BuyItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
 
     const item_t bought = npc.itemFor(request.item, request.amount);
-    const int balance = npc.sellProduct(request.item, player.getGold(), request.amount);
+    const int balance = npc.sellProduct(request.item, player.getGold(), request.amount,
+                                        game_state.buyPercent());
 
     if (bought.category == ItemCategory::Animal) {
         game_state.addAnimals(request.item, request.amount);
@@ -430,7 +433,7 @@ void Party::sellAnimal(const SellItemRequest& request) {
 
     const uint32_t price =
             static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *
-            request.amount;
+            request.amount * game_state.sellPercent() / 100;
 
     const uint32_t balance = player.getGold() + price;
 
@@ -444,16 +447,24 @@ void Party::sellAnimal(const SellItemRequest& request) {
 
 void Party::sellInventoryItem(const SellItemRequest& request) {
     auto& player = game_state.getPlayer(request.username);
+    const auto& npc = npcs.at(request.npc);
     const item_t* item = player.getSlot(request.slot);
 
     if (!item || item->type != request.item || !item->quantity ||
-        *item->quantity < request.amount || !item->buy_price || *item->buy_price == 0) {
+        *item->quantity < request.amount) {
         throw std::invalid_argument("Invalid item or amount");
     }
 
-    const uint32_t price = static_cast<uint32_t>(*item->buy_price) * request.amount;
-    const uint32_t balance = player.getGold() + price;
+    // los cultivos valen según su calidad (precio en el ítem); el resto, según el catálogo
+    const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
+                                        *item->buy_price :
+                                        npc.getCatalog().at(request.item).buy_price.value_or(0);
+    if (unit_price == 0) {
+        throw std::invalid_argument("NPC doesn't pay for this item");
+    }
 
+    const uint32_t price = unit_price * request.amount;
+    const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");
     }
@@ -521,8 +532,74 @@ void Party::waterPlant(const std::string& username, const position_t& pos) {
 void Party::harvestCrop(const std::string& username, const position_t& pos) {
     game_state.harvest(username, pos);
     broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
+    broadcast(std::make_shared<EmptyCropResponse>(pos, TileId::FERTILIZED_EARTH));
 }
 
 void Party::milkCow(const std::string& username, const position_t& pos) {
     game_state.milkCow(username, pos);
+}
+
+void Party::modifyGold(const ModifyGoldRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    uint16_t current_gold = player.getGold();
+    if (current_gold + request.additional_gold < 0 ||
+        current_gold + request.additional_gold > INT16_MAX) {
+        /*ERROR*/
+    }
+    player.setGold(current_gold + request.additional_gold);
+}
+
+void Party::setEnergy(const SetEnergyRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
+        /*ERROR*/
+    }
+    player.setEnergy(request.new_energy);
+}
+
+void Party::setHP(const SetHPRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    auto& player = game_state.getPlayer(request.username);
+    if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
+        /*ERROR*/
+    }
+    player.setHP(request.new_hp);
+}
+
+void Party::donate(const DonateRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+
+    auto& queue = senders.at(request.username);
+    try {
+        game_state.donateBundle(request.username, request.bundle);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
+                     queue);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()), queue);
+    }
+}
+
+void Party::fillBundle(const CompleteBundleRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundle(request.bundle_type);
+}
+
+void Party::fillBundles(const CompleteAllBundlesRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundles();
+    /*TODO: mandar un finish game response*/
 }

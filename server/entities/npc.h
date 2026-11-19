@@ -23,7 +23,8 @@ public:
 
     const std::unordered_map<ItemType, item_t>& getCatalog() const;
 
-    int sellProduct(const ItemType& product, uint16_t balance, uint8_t amount) const;
+    int sellProduct(const ItemType& product, uint16_t balance, uint8_t amount,
+                    uint8_t price_percent) const;
 
     bool buyProduct(const ItemType& product) const;
 

@@ -22,14 +22,19 @@ constexpr int REACH = 1;
 }
 
 
-GameState::GameState(const uint8_t game_speed, const GameConfig& config,
-                     const editor::Catalog& catalog, const std::vector<map_t>& maps):
-        time(game_speed),
-        dungeon(config.enemies_config.spawn_interval_ticks,
-                config.enemies_config.max_enemies_per_level, std::random_device{}(),
-                findDungeonMaps(maps), catalog),
-        farm(config.animals, findMap("farm", maps), catalog),
-        config(config) {}
+// GameState::GameState(const uint8_t game_speed, const GameConfig& config,
+//                      const editor::Catalog& catalog, const std::vector<map_t>& maps):
+//         time(game_speed),
+//         farm(config.animals, findMap("farm", maps), config(config),
+//         community_center(config.crops),
+//              config.enemies_config.max_enemies_per_level, std::random_device{}(),
+//              findDungeonMaps(maps), catalog),
+//         farm(config.animals, findMap("farm", maps), catalog),
+//         config(config) {}
+
+GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
+                     const std::vector<map_t>& maps):
+{}
 
 map_t GameState::findMap(const std::string& target, const std::vector<map_t>& maps) {
     const auto it =
@@ -67,8 +72,8 @@ std::vector<map_t> GameState::getAllMaps() const {
     res.push_back(farm.getMap());
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
-    // todo: aca irian los mapas de las calses de town y community_center...si tan solo tuviera una.
-    // res.push_back()
+    // todo: aca irian los mapas de las calses de town y community_center...si tan
+    // solo tuviera una. res.push_back()
     return res;
 }
 
@@ -98,6 +103,9 @@ DayChanges GameState::processNewDay() {
         saved.hp = config.player_config.default_hp;
         saved.energy = config.player_config.default_energy;
     }
+
+    market_bonus_active = market_bonus_pending;
+    market_bonus_pending = false;
 
     DayChanges changes = farm.updateDay();
     changes.new_day = true;
@@ -144,8 +152,8 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         }
     }
 
-    // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una clase Mapped o
-    // algo asi
+    // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
+    // clase Mapped o algo asi
     if (recipient.getCurrentMap().starts_with("dungeon")) {
         // tambien debe encargarse de sumar los drops
         dungeon.getState(full_state, recipient);
@@ -253,7 +261,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     return ActionType::NONE;
 }
 
-void GameState::spendEnergy(Player& player, const uint8_t cost) { player.setEnergy(-cost); }
+void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
 void GameState::fertilize(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
@@ -312,6 +320,10 @@ PartyData GameState::data() const {
         result.players.push_back(player.data());
     }
 
+    result.bundles = community_center.data();
+    result.market_bonus_pending = market_bonus_pending;
+    result.market_bonus_active = market_bonus_active;
+
     return result;
 }
 
@@ -339,8 +351,68 @@ void GameState::restoreState(const PartyData& saved_data) {
     for (const auto& animal_data: saved_data.animals) {
         farm.restoreAnimal(animal_data);
     }
+
+    community_center.restore(data.bundles);
+    market_bonus_pending = data.market_bonus_pending;
+    market_bonus_active = data.market_bonus_active;
 }
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
 
+
 std::vector<position_t> GameState::getFertilizedTiles() const { return farm.getFertilizedTiles(); }
+
+void GameState::donateBundle(const std::string& username, const BundleType bundle) {
+    Player& player = getPlayer(username);
+    if (community_center.donate(player, bundle)) {
+        applyReward(community_center.collect(bundle));
+    }
+}
+
+void GameState::giveReward(Player& player, const Reward& reward) {
+    for (const item_t& item: reward.items) {
+        try {
+            player.give(item);
+        } catch (const std::invalid_argument&) {
+            dropItem(static_cast<ScenarioType>(player.getCurrentMap()), player.position, item);
+        }
+    }
+
+    uint32_t gold = reward.gold;
+    for (const auto& [type, amount]: reward.animals) {
+        try {
+            addAnimals(type, amount);
+        } catch (const std::invalid_argument&) {
+            gold += uint32_t{config.animals.at(type).price} * amount;
+        }
+    }
+    if (gold > 0) {
+        player.setGold(static_cast<uint16_t>(
+                std::min<uint32_t>(UINT16_MAX, uint32_t{player.getGold()} + gold)));
+    }
+}
+
+void GameState::applyReward(const Reward& reward) {
+    for (auto& player: players | std::views::values) {
+        giveReward(player, reward);
+    }
+
+    if (reward.market_bonus) {
+        market_bonus_pending = true;
+    }
+}
+
+void GameState::fillBundles() {
+    for (const Reward& reward: community_center.fillAllBundles()) {
+        applyReward(reward);
+    }
+}
+
+uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
+uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }
+
+void GameState::fillBundle(BundleType bundle) {
+    if (community_center.fill(bundle)) {
+        applyReward(community_center.collect(bundle));
+    }
+}
