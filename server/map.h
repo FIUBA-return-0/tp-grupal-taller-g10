@@ -46,7 +46,7 @@ public:
     std::vector<position_t> fertilizedTiles() const;
     void restoreFertilized(const std::vector<position_t>& tiles);
     void getState(FullState& full_state) const;
-    void restoreTile(const position_t& pos, const TileId id);
+    void restoreTile(const position_t& pos, const TileId& id);
 };
 
 #endif
