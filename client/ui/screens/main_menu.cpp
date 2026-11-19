@@ -41,5 +41,5 @@ void MainMenu::joinGame() { ctx.navigate(ScreenId::ASK_FARM_CODE_SCREEN); }
 
 std::unique_ptr<Button> MainMenu::makeButton(TextureID texture_id, std::function<void()> on_click) {
     return std::make_unique<Button>(0, 0, UIConstants::BUTTON_WIDTH, UIConstants::BUTTON_HEIGHT,
-                                    ctx.textures, texture_id, std::move(on_click));
+                                    ctx.textures, texture_id, std::move(on_click), ctx.sounds);
 }

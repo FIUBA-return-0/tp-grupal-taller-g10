@@ -75,6 +75,7 @@ void Application::loadPreloadedResources() {
     auto& renderer = this->window.getRenderer();
 
     ctx.textures.loadAllPreloaded(renderer);
+    ctx.sounds.loadAllPreloaded();
 
     if (TTF_Init() == -1) {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));

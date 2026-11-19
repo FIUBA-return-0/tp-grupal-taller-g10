@@ -38,13 +38,13 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
             499, 131, 252, 378, TextureID::PLAYER_CUSTOMIZATION_BACKGROUND, ctx.textures));
 
     //! boton izq/der para cambiar la dir de la preview del personaje
-    panel->addComponent(std::make_unique<Button>(428, 288, 64, 64, ctx.textures,
-                                                 TextureID::BUTTON_LEFT,
-                                                 [this]() { changeDirection(-1); }));
+    panel->addComponent(std::make_unique<Button>(
+            428, 288, 64, 64, ctx.textures, TextureID::BUTTON_LEFT,
+            [this]() { changeDirection(-1); }, ctx.sounds));
 
-    panel->addComponent(std::make_unique<Button>(758, 288, 64, 64, ctx.textures,
-                                                 TextureID::BUTTON_RIGHT,
-                                                 [this]() { changeDirection(1); }));
+    panel->addComponent(std::make_unique<Button>(
+            758, 288, 64, 64, ctx.textures, TextureID::BUTTON_RIGHT,
+            [this]() { changeDirection(1); }, ctx.sounds));
 
     //! selectores para cambiar la skin
     panel->addComponent(makeSelector(
@@ -82,12 +82,12 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
 
     panel->addComponent(std::make_unique<Button>(
             BACK_BUTTON_X, BACK_BUTTON_Y, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT, ctx.textures,
-            TextureID::BUTTON_BACK, [this] { returnToMainMenu(); }));
+            TextureID::BUTTON_BACK, [this] { returnToMainMenu(); }, ctx.sounds));
 
     //! boton para aceptar la customization
-    panel->addComponent(std::make_unique<Button>(1314, 860, 96, 96, ctx.textures,
-                                                 TextureID::BUTTON_OK,
-                                                 [this]() { acceptCustomization(); }));
+    panel->addComponent(std::make_unique<Button>(
+            1314, 860, 96, 96, ctx.textures, TextureID::BUTTON_OK,
+            [this]() { acceptCustomization(); }, ctx.sounds));
 
     addPanel(std::move(panel));
 }
@@ -102,7 +102,7 @@ std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std
 
     //! boton izq
     row->addComponent(std::make_unique<Button>(0, 0, 64, 64, ctx.textures, TextureID::BUTTON_LEFT,
-                                               std::move(on_previous)));
+                                               std::move(on_previous), ctx.sounds));
 
     //! descripcion de que opcion esta seleccionada
     auto description =
@@ -122,7 +122,7 @@ std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std
 
     //! boton der
     row->addComponent(std::make_unique<Button>(0, 0, 64, 64, ctx.textures, TextureID::BUTTON_RIGHT,
-                                               std::move(on_next)));
+                                               std::move(on_next), ctx.sounds));
 
     return row;
 }
