@@ -6,11 +6,8 @@
 #include "controllers/chat_controller.h"
 #include "controllers/shop_controller.h"
 
-GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, Label& quit_message,
-                             std::function<void()> return_to_menu):
-        waiting_quit_response(waiting_quit_response),
-        quit_message(quit_message),
-        return_to_menu(std::move(return_to_menu)) {}
+GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu):
+        waiting_quit_response(waiting_quit_response), return_to_menu(std::move(return_to_menu)) {}
 
 void GameUIVisitor::setChatController(ChatController& controller) { chat_controller = &controller; }
 
@@ -35,7 +32,8 @@ void GameUIVisitor::visit(const StatusResponse& response) {
         waiting_quit_response = false;
 
         if (response.getStatus() != 0) {
-            quit_message.setText(std::string(response.getMessage()));
+            // TODO
+            //  quit_message.setText(std::string(response.getMessage()));
             return;
         }
 
