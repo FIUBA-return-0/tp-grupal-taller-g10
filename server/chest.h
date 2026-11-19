@@ -1,0 +1,26 @@
+#ifndef CHEST_H
+#define CHEST_H
+
+#include <array>
+#include <cstdint>
+
+#include "../common/types_temp.h"
+#include "entities/player.h"
+
+class Chest {
+private:
+    std::array<item_t, 30> items;
+    uint8_t first_available_cell = 0;
+
+    bool isFull();
+    bool isCellOccupied(uint8_t index);
+    void updateFirstAvailable();
+    item_t* findStackable(const item_t& item);
+
+public:
+    Chest();
+    item_t getItem(Player& player, uint8_t index);
+    void putItem(Player& player, item_t item);
+};
+
+#endif
