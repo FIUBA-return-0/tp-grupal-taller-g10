@@ -17,6 +17,7 @@ private:
     CropAttributes crop_attributes;
     HarvestAttributes harvest_attributes;
     static ItemQuality parseQuality(float quality_factor);
+    static float randomLuck();
     std::unordered_map<ItemQuality, float> quality_multipliers;
 
 public:

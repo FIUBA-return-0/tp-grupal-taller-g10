@@ -50,8 +50,11 @@ void Player::takeDamage(uint16_t amount) {
 }
 
 void Player::recoverForNewDay() {
-    current_hp = config.default_hp;
-    current_energy = config.default_energy;
+    const bool rested = status == PlayerState::ASLEEP || status == PlayerState::IN_BED;
+    const int hp = rested ? config.default_hp : std::max(1, config.default_hp / 2);
+    const int energy = rested ? config.default_energy : std::max(1, config.default_energy / 2);
+    current_hp = static_cast<uint8_t>(hp);
+    current_energy = static_cast<uint8_t>(energy);
     status = PlayerState::ALIVE;
 }
 
