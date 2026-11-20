@@ -193,7 +193,8 @@ void CustomizationScreen::handleResponse(const IResponse& response) {
         return;
 
     if (const auto* status = dynamic_cast<const StatusResponse*>(&response)) {
-        const Opcode expected_opcode = is_creating_game ? Opcode::CREATE : Opcode::JOIN;
+        const Opcode expected_opcode =
+                is_creating_game ? Opcode::CREATE : Opcode::CUSTOMIZE_CHARACTER;
 
         if (status->getOpcode() != expected_opcode)
             return;
@@ -211,7 +212,7 @@ void CustomizationScreen::handleResponse(const IResponse& response) {
     }
 
     if (const auto* party = dynamic_cast<const PartyResponse*>(&response)) {
-        if (!entry_accepted && is_creating_game)
+        if (!entry_accepted)
             return;
 
         ctx.my_username = party->getUsername();

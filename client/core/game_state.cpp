@@ -227,3 +227,13 @@ float GameState::getDayProgress() const {
 
     return std::clamp(day_progress, 0.0F, 1.0F);
 }
+
+std::optional<ItemType> GameState::getEquippedTool() const {
+    const item_t& item_selected = this->hotbar[selected_slot];
+
+    if (item_selected.category != ItemCategory::Tool) {
+        return std::nullopt;
+    }
+
+    return item_selected.type;
+}

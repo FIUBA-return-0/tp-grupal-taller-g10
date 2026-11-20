@@ -2,9 +2,9 @@
 
 namespace {
 constexpr int MIN_VISIBLE_WIDTH = 0;
-static constexpr int PADDING = 18;
-static constexpr int CURSOR_WIDTH = 2;
-static constexpr uint32_t CURSOR_BLINK_MS = 500;
+constexpr int PADDING = 18;
+constexpr int CURSOR_WIDTH = 2;
+constexpr uint32_t CURSOR_BLINK_MS = 500;
 }  // namespace
 
 InputBox::InputBox(int x, int y, int width, int height, std::size_t max_length,
@@ -21,7 +21,10 @@ InputBox::InputBox(int x, int y, int width, int height, std::size_t max_length,
 
 const std::string& InputBox::getText() const { return this->text; }
 
-void InputBox::clear() { this->text.clear(); }
+void InputBox::clear() {
+    this->text.clear();
+    this->text_changed = true;
+}
 
 void InputBox::setFocus(bool value) {
     if (this->focused == value)
@@ -37,8 +40,11 @@ void InputBox::setFocus(bool value) {
 }
 
 void InputBox::eraseLastChar() {
-    if (!this->text.empty())
-        this->text.pop_back();
+    if (this->text.empty())
+        return;
+
+    this->text.pop_back();
+    this->text_changed = true;
 }
 
 bool InputBox::handleEvent(const SDL_Event& event) {
@@ -66,8 +72,10 @@ bool InputBox::handleEvent(const SDL_Event& event) {
 void InputBox::handleTextInput(const SDL_Event& event) {
     const std::string input = event.text.text;
 
-    if (this->text.size() + input.size() <= this->max_length)
+    if (this->text.size() + input.size() <= this->max_length) {
         this->text += input;
+        this->text_changed = true;
+    }
 }
 
 void InputBox::handleKeyDown(SDL_Keycode key) {
@@ -102,10 +110,19 @@ void InputBox::draw(SDL2pp::Renderer& renderer) {
 }
 
 int InputBox::drawText(SDL2pp::Renderer& renderer) {
-    if (text.empty())
+    if (text_changed) {
+        rendered_text.reset();
+        if (!text.empty()) {
+            SDL2pp::Surface surface = text_texture.renderLine(style.font, style.color, text);
+            rendered_text.emplace(renderer, surface);
+        }
+        text_changed = false;
+    }
+
+    if (!rendered_text)
         return 0;
 
-    SDL2pp::Texture& texture = text_texture.getText(renderer, style.font, style.color, text);
+    SDL2pp::Texture& texture = *rendered_text;
 
     const int available_width = std::max(MIN_VISIBLE_WIDTH, width - 2 * PADDING);
 

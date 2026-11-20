@@ -74,7 +74,10 @@ enum class TextureID {
     HEALTH_BAR,
     ENERGY_BAR,
     CLOCK,
-    CLOCK_HAND
+    CLOCK_HAND,
+
+    SLOT_DIGITS,
+    GOLD_DIGITS
 };
 
 #endif

@@ -12,14 +12,13 @@ constexpr int LEFT_GAP = 18;
 constexpr int INNER_GAP = 8;
 }  // namespace
 
-InventoryHotbar::InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,
-                                 const ItemMap& item_map,
+InventoryHotbar::InventoryHotbar(int x, int y, TextureManager& textures, const ItemMap& item_map,
                                  std::function<void(uint8_t)> on_right_click):
         UIComponent(x, y, WIDTH, HEIGHT),
         background_image(x, y, WIDTH, HEIGHT, TextureID::HOTBAR_BACKGROUND, textures),
         on_right_click(std::move(on_right_click)) {
     for (std::size_t i = 0; i < slots.size(); ++i) {
-        slots[i] = std::make_unique<InventorySlot>(0, 0, textures, texts, item_map);
+        slots[i] = std::make_unique<InventorySlot>(0, 0, textures, item_map);
     }
 
     updateChildrenPositions(x, y);

@@ -4,6 +4,7 @@
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "../../../common/parseable.h"
 #include "../../../common/responses/open_chat_response.h"
@@ -14,13 +15,18 @@ class ChatController {
 private:
     ChatView& view;
     const std::string& username;
-    std::string history;
+    std::vector<ChatEntry> history;
 
     std::function<bool(std::shared_ptr<IParseable>)> send_request;
     std::function<void()> on_open;
     std::function<void()> on_close;
 
-    static std::string formatMessage(const std::string& sender, const std::string& message);
+    static ChatEntry toChatEntry(const std::string& sender, const std::string& receiver,
+                                 const std::string& content);
+
+    void addEntry(ChatEntry entry);
+
+    bool sendRequest(const std::string& content, const std::string& receiver);
 
 public:
     ChatController(ChatView& view, const std::string& username,

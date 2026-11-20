@@ -84,6 +84,7 @@ void Application::loadPreloadedResources() {
     ctx.texts.loadFont(FontID::BODY, "assets/fonts/stardew_valley.otf", 46);
     ctx.texts.loadFont(FontID::SLOT, "assets/fonts/stardew_valley.otf", 26);
     ctx.texts.loadFont(FontID::HUD, "assets/fonts/stardew_valley.otf", 40);
+    ctx.texts.loadFont(FontID::CHAT, "assets/fonts/stardew_valley.otf", 30);
 }
 
 void Application::setGlobalKeyBindings() {
