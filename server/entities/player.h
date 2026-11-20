@@ -32,7 +32,7 @@ public:
     void recoverForNewDay();
     PlayerState getState() const;
     const std::string& getCurrentMap() const;
-    void setSleeping(bool value);
+    bool isInBed() const;
     bool isSleeping() const;
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
 
@@ -54,6 +54,7 @@ public:
     uint16_t takeGold(uint16_t max);
     PlayerData data() const;
     void restoreState(const PlayerData& data);
+    void setState(PlayerState new_state);
 
 private:
     static bool isEmpty(const item_t& slot);
@@ -70,7 +71,6 @@ private:
 
     // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
     // venir de ahi
-    void setState(PlayerState new_state);
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);
 
@@ -82,7 +82,6 @@ private:
     std::array<item_t, 9> hotbar;
     uint16_t gold;
     PlayerConfig config;
-    bool sleeping = false;
 };
 
 #endif

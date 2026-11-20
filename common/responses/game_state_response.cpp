@@ -6,7 +6,8 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         enemies(full_state.enemies),
         animals(full_state.animals),
         drops(full_state.drops),
-        projectiles(full_state.projectiles) {}
+        projectiles(full_state.projectiles),
+        decorations(full_state.decorations) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     FullState full_state;
@@ -53,8 +54,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
     }
 
     const uint16_t drop_count = protocol.readInt16();
-    std::vector<std::pair<position_t, dropped_item_t>> drops;
-    drops.reserve(drop_count);
+    full_state.drops.reserve(drop_count);
     //[ id, position, category, type, quantity, quality, sell_price, buy_price]
     for (uint16_t i = 0; i < drop_count; ++i) {
         const auto id = protocol.readUInt32();
@@ -76,6 +76,31 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
 
         full_state.drops.emplace_back(drop_pos, dropped_item_t{id, item});
     }
+
+    const uint16_t projectile_count = protocol.readInt16();
+    full_state.projectiles.reserve(projectile_count);
+
+    for (uint16_t i = 0; i < projectile_count; ++i) {
+        const auto id = protocol.readUInt32();
+        const auto flame = static_cast<FlameType>(protocol.readByte());
+        const int16_t x = protocol.readInt16();
+        const int16_t y = protocol.readInt16();
+        full_state.projectiles.push_back({id, flame, {x, y}});
+    }
+
+    const uint16_t decoration_count = protocol.readInt16();
+    full_state.decorations.reserve(decoration_count);
+
+    for (uint16_t i = 0; i < decoration_count; ++i) {
+        const auto id = protocol.readUInt32();
+        const auto type = static_cast<ItemType>(protocol.readByte());
+        const int16_t x = protocol.readInt16();
+        const int16_t y = protocol.readInt16();
+        const uint8_t width = protocol.readByte();
+        const uint8_t height = protocol.readByte();
+        full_state.decorations.push_back({id, type, {x, y}, width, height});
+    }
+
     return std::make_shared<GameStateResponse>(full_state);
 }
 
@@ -130,6 +155,26 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(drop.item.quality));
         buff.writeInt16(drop.item.sell_price.value_or(0));
         buff.writeInt16(drop.item.buy_price.value_or(0));
+    }
+
+    buff.writeInt16(static_cast<uint16_t>(projectiles.size()));
+
+    for (const auto& projectile: projectiles) {
+        buff.writeUInt32(projectile.id);
+        buff.writeByte(static_cast<uint8_t>(projectile.flame));
+        buff.writeInt16(projectile.pos.x);
+        buff.writeInt16(projectile.pos.y);
+    }
+
+    buff.writeInt16(static_cast<uint16_t>(decorations.size()));
+
+    for (const auto& deco: decorations) {
+        buff.writeUInt32(deco.id);
+        buff.writeByte(static_cast<uint8_t>(deco.type));
+        buff.writeInt16(deco.pos.x);
+        buff.writeInt16(deco.pos.y);
+        buff.writeByte(deco.width);
+        buff.writeByte(deco.height);
     }
 
     return buff.getBuffer();

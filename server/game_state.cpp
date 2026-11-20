@@ -182,6 +182,12 @@ DayChanges GameState::processNewDay() {
     for (const auto& [pos, item]: changes.drops) {
         farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
     }
+    /*
+    *
+    broadcastDayChanges(changes);
+    saveState();
+     */
+
     changes.new_day = true;
     return changes;
 }
@@ -201,6 +207,7 @@ void GameState::removePlayer(const std::string& username) {
     }
 
     saved_players.insert_or_assign(username, it->second.data());
+    open_chests.erase(username);
 
     players.erase(it);
     public_player_info.erase(username);
@@ -304,11 +311,16 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     const auto& current_map = player.getCurrentMap();
     const bool in_farm = current_map == "farm";
     const bool in_dungeon = current_map.starts_with("dungeon");
+    const bool in_house = houses.contains(current_map);
+    const bool can_decorate = in_farm || in_house;
 
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
     if (button == ClickButton::LEFT) {
+        if (can_decorate && hasDecorationAt(current_map, pos)) {
+            return ActionType::REMOVE_DECORATION;
+        }
         if (held_type == ItemType::SWORD && in_dungeon &&
             Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
             return ActionType::ATTACK;
@@ -320,14 +332,26 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         if (!in_farm) {
             return ActionType::NONE;
         }
-        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) &&
-            !farm.hasAnimal(pos)) {  // ASUMIDO: Farm::can_fertilize
+        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) && !farm.hasAnimal(pos)) {
             return ActionType::FERTILIZE;
         }
         if (held_type == ItemType::WATERING_CAN && farm.hasCrop(pos)) {
             return ActionType::WATER;
         }
         return ActionType::NONE;
+    }
+
+    if (can_decorate) {
+        if (hasChestAt(current_map, pos)) {
+            return ActionType::OPEN_CHEST;
+        }
+        const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
+                                      config.decorations.contains(held->type);
+        // en la granja, si hay cultivo o animal, el click derecho es para eso
+        const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
+        if (holds_decoration && farm_cell_free) {
+            return ActionType::PLACE_DECORATION;
+        }
     }
 
     if (!in_farm) {
@@ -525,3 +549,112 @@ void GameState::assignHouse(const std::string& username) {
         }
     }
 }
+
+std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name) const {
+    std::vector<position_t> positions;
+    for (const auto& player: players | std::views::values) {
+        if (player.getCurrentMap() == map_name)
+            positions.push_back(player.position);
+    }
+    return positions;
+}
+
+House& GameState::getOwnedHouse(const std::string& username, const std::string& map_name) {
+    const auto it = houses.find(map_name);
+    if (it == houses.end())
+        throw std::invalid_argument("not in a house");
+    if (!it->second.isOwner(username))
+        throw std::invalid_argument("not your house");
+    return it->second;
+}
+
+bool GameState::hasDecorationAt(const std::string& map_name, const position_t& pos) const {
+    if (map_name == "farm")
+        return farm.hasDecoration(pos);
+    const auto it = houses.find(map_name);
+    return it != houses.end() && it->second.hasDecoration(pos);
+}
+
+void GameState::placeDecoration(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const item_t* held = player.getSelected();
+    if (!held || held->category != ItemCategory::Decoration)
+        throw std::invalid_argument("selected slot does not hold a decoration");
+
+    const auto cfg = config.decorations.find(held->type);
+    if (cfg == config.decorations.end())
+        throw std::invalid_argument("this decoration can't be placed");
+
+    const auto& map_name = player.getCurrentMap();
+    const auto occupied = playerPositionsIn(map_name);
+
+    if (map_name == "farm") {
+        farm.placeDecoration(cfg->second, pos, global_ids.next(), occupied);
+    } else {
+        getOwnedHouse(username, map_name)
+                .placeDecoration(cfg->second, pos, global_ids.next(), occupied);
+    }
+    player.consumeItem(player.selected_slot);
+}
+
+void GameState::removeDecoration(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const auto& map_name = player.getCurrentMap();
+
+    const bool in_farm = map_name == "farm";
+    House* house = in_farm ? nullptr : &getOwnedHouse(username, map_name);
+
+    item_t item{};
+    item.category = ItemCategory::Decoration;
+    item.type = in_farm ? farm.decorationAt(pos) : house->decorationAt(pos);
+    item.quality = ItemQuality::BASE;
+    item.quantity = 1;
+
+    player.give(item);
+
+    if (in_farm)
+        farm.removeDecoration(pos);
+    else
+        house->removeDecoration(pos);
+}
+
+bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) const {
+    if (map_name == "farm")
+        return farm.hasChest(pos);
+    const auto it = houses.find(map_name);
+    return it != houses.end() && it->second.hasChest(pos);
+}
+
+Chest& GameState::getChest(const std::string& username, const position_t& pos) {
+    const Player& player = getPlayer(username);
+    if (std::abs(pos.x - player.position.x) > REACH || std::abs(pos.y - player.position.y) > REACH)
+        throw std::invalid_argument("chest out of reach");
+    const auto& map_name = player.getCurrentMap();
+    if (map_name == "farm")
+        return farm.chestAt(pos);
+    return getOwnedHouse(username, map_name).chestAt(pos);
+}
+
+Chest& GameState::openChest(const std::string& username, const position_t& pos) {
+    Chest& chest = getChest(username, pos);
+    open_chests.insert_or_assign(username,
+                                 std::make_pair(getPlayer(username).getCurrentMap(), pos));
+    return chest;
+}
+
+Chest& GameState::getOpenChest(const std::string& username) {
+    const auto it = open_chests.find(username);
+    if (it == open_chests.end())
+        throw std::invalid_argument("no open chest");
+    const auto& [map_name, pos] = it->second;
+    try {
+        if (getPlayer(username).getCurrentMap() != map_name)
+            throw std::invalid_argument("chest is in another map");
+        return getChest(username, pos);
+    } catch (const std::invalid_argument&) {
+        open_chests.erase(it);
+        throw;
+    }
+}
+
+void GameState::closeChest(const std::string& username) { open_chests.erase(username); }

@@ -27,6 +27,15 @@ void ActionParser::dispatch(const ActionType action, const UseRequest& request) 
         case ActionType::MINE:
             party.mineOre(request.username, request.pos);
             break;
+        case ActionType::PLACE_DECORATION:
+            party.placeDecoration(request.username, request.pos);
+            break;
+        case ActionType::REMOVE_DECORATION:
+            party.removeDecoration(request.username, request.pos);
+            break;
+        case ActionType::OPEN_CHEST:
+            party.openChest(request.username, request.pos);
+            break;
         case ActionType::NONE:
             break;
     }

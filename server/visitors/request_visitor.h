@@ -6,6 +6,8 @@
 #include "common/queues_types.h"
 
 
+class GoToBedRequest;
+class SleepRequest;
 class OpenChatRequest;
 class MoveRequest;
 class JoinRequest;
@@ -25,6 +27,9 @@ class CompleteAllBundlesRequest;
 class ModifyGoldRequest;
 class SetHPRequest;
 class SetEnergyRequest;
+class ChestPutRequest;
+class ChestTakeRequest;
+class ChestCloseRequest;
 
 class RequestVisitor {
 public:
@@ -47,6 +52,11 @@ public:
     virtual void visit(const ModifyGoldRequest& request) = 0;
     virtual void visit(const SetHPRequest& request) = 0;
     virtual void visit(const SetEnergyRequest& request) = 0;
+    virtual void visit(const ChestPutRequest& request) = 0;
+    virtual void visit(const ChestTakeRequest& request) = 0;
+    virtual void visit(const ChestCloseRequest& request) = 0;
+    virtual void visit(const GoToBedRequest& request) = 0;
+    virtual void visit(const SleepRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

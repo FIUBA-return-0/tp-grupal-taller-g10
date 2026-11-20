@@ -13,6 +13,9 @@
 #include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/chest_close_request.h"
+#include "common/requests/chest_put_request.h"
+#include "common/requests/chest_take_request.h"
 #include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
@@ -63,10 +66,9 @@ private:
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
     bool canAct(const std::string& username);
-    void endDayIfAllSleeping();
     void broadcastDayChanges(const DayChanges& changes);
 
-    void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
+    void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
     static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);
 
 public:
@@ -95,7 +97,6 @@ public:
     void waterPlant(const std::string& username, const position_t& pos);
     void harvestCrop(const std::string& username, const position_t& pos);
     void milkCow(const std::string& username, const position_t& pos);
-    void goToSleep(const std::string& username);
     void processBuy(const BuyItemRequest& request);
     void processSell(const SellItemRequest& request);
     void sellAnimal(const SellItemRequest& request);
@@ -108,10 +109,18 @@ public:
     void fillBundles(const CompleteAllBundlesRequest& request);
     void attackEnemy(const std::string& username, const position_t& pos);
     void mineOre(const std::string& username, const position_t& pos);
+    void placeDecoration(const std::string& username, const position_t& pos);
+    void removeDecoration(const std::string& username, const position_t& pos);
+    void openChest(const std::string& username, const position_t& pos);
+    void putInChest(const ChestPutRequest& request);
+    void takeFromChest(const ChestTakeRequest& request);
+    void closeChest(const ChestCloseRequest& request);
 
     void stop() override;
     ~Party() override;
     void run() override;
+    void goToBed(const GoToBedRequest& req);
+    void sleepPlayer(const SleepRequest& req);
 
     Party(const Party&) = delete;
     Party& operator=(const Party&) = delete;

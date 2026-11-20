@@ -4,7 +4,6 @@ StatusResponse::StatusResponse(const Opcode op, const uint8_t status, const std:
         op(op), status(status), message(message) {}
 
 std::vector<char> StatusResponse::parse() {
-    // no se si vale la pena llamar al buffer constructor por un solo byte ....
     auto buff = BufferConstructor(2);
     buff.writeByte(op);
     buff.writeByte(status);

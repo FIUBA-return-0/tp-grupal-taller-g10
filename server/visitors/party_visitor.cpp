@@ -4,6 +4,9 @@
 
 #include "../party.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/chest_close_request.h"
+#include "common/requests/chest_put_request.h"
+#include "common/requests/chest_take_request.h"
 #include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
@@ -64,3 +67,11 @@ void PartyVisitor::visit(const ModifyGoldRequest& request) { party.modifyGold(re
 
 void PartyVisitor::visit(const SetHPRequest& request) { party.setHP(request); }
 void PartyVisitor::visit(const SetEnergyRequest& request) { party.setEnergy(request); }
+
+void PartyVisitor::visit(const ChestPutRequest& request) { party.putInChest(request); }
+
+void PartyVisitor::visit(const ChestTakeRequest& request) { party.takeFromChest(request); }
+
+void PartyVisitor::visit(const ChestCloseRequest& request) { party.closeChest(request); }
+void PartyVisitor::visit(const GoToBedRequest& request) { party.goToBed(request); }
+void PartyVisitor::visit(const SleepRequest& request) { party.sleepPlayer(request); }

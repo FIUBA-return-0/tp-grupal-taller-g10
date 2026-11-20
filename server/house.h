@@ -1,16 +1,19 @@
 #ifndef HOUSE_H
 #define HOUSE_H
 
-#include <memory>
+#include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
+#include "decorations.h"
 #include "map.h"
 
 class House {
 private:
     Map map;
-    std::unique_ptr<std::string> owner;
+    std::optional<std::string> owner;
+    Decorations decorations;
 
 public:
     House(const map_t& map_data, const editor::Catalog& catalog);
@@ -19,13 +22,21 @@ public:
     bool isOwner(const std::string& username) const;
     void assignOwner(const std::string& username);
 
-    const std::unique_ptr<std::string>& getOwner() const;
+    const std::optional<std::string>& getOwner() const;
 
     map_t getMap() const;
     void getState(FullState& state);
 
     position_t move(Player& player, int16_t dx, int16_t dy);
     void dropItem(const position_t& pos, const dropped_item_t& item);
+
+    void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
+                         const std::vector<position_t>& occupied);
+    ItemType removeDecoration(const position_t& pos);
+    bool hasDecoration(const position_t& pos) const;
+    ItemType decorationAt(const position_t& pos) const;
+    bool hasChest(const position_t& pos) const;
+    Chest& chestAt(const position_t& pos);
 };
 
 #endif

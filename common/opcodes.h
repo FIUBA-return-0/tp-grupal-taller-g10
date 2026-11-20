@@ -35,7 +35,13 @@ enum Opcode {
     SET_HP,
     SET_ENERGY,
     DONATE,
-    EMPTY_CROP
+    EMPTY_CROP,
+    OPEN_CHEST,
+    CHEST_PUT,
+    CHEST_TAKE,
+    CHEST_CLOSE,
+    SLEEP,
+    GO_TO_BED
 };
 
 #endif

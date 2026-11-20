@@ -11,9 +11,12 @@
 
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
+#include "common/requests/go_to_bed_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
+#include "common/requests/sleep_request.h"
 #include "common/requests/use_request.h"
+#include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
@@ -98,16 +101,6 @@ bool Party::canAct(const std::string& username) {
     return game_state.getPlayer(username).getState() != PlayerState::FAINTED;
 }
 
-void Party::endDayIfAllSleeping() {
-    if (!game_state.allPlayersSleeping()) {
-        return;
-    }
-    // TODO camas y respuesta de cambio de día.
-    const DayChanges changes = game_state.updateDay();
-    broadcastDayChanges(changes);
-    saveState();
-}
-
 void Party::broadcastDayChanges(const DayChanges& changes) {
     for (const auto& pos: changes.dried) {
         broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
@@ -117,9 +110,13 @@ void Party::broadcastDayChanges(const DayChanges& changes) {
     }
 }
 
-void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q) {
+void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username) {
+    auto q = senders.find(username);
+    if (q == senders.end()) {
+        throw std::invalid_argument("Player not found");
+    }
     try {
-        q->push(msg);
+        q->second->push(msg);
     } catch (const ClosedQueue&) {}
 }
 
@@ -198,8 +195,6 @@ void Party::quitParty(const QuitPartyRequest& request) {
         user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
                                                           "Successfully left the party!"));
     } catch (const ClosedQueue&) {}
-
-    endDayIfAllSleeping();
 }
 
 void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
@@ -301,15 +296,14 @@ void Party::sellItem(const SellItemRequest& request) {
         return;
     }
 
-    auto& queue = senders.at(request.username);
-
     try {
         processSell(request);
         sendToPlayer(
                 std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 0, "Successful transaction!"),
-                queue);
+                request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 1, e.what()), queue);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 1, e.what()),
+                     request.username);
     }
 }
 
@@ -318,15 +312,14 @@ void Party::buyItem(const BuyItemRequest& request) {
         return;
     }
 
-    auto& queue = senders.at(request.username);
-
     try {
         processBuy(request);
         sendToPlayer(
                 std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Successful transaction!"),
-                queue);
+                request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what()), queue);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what()),
+                     request.username);
     }
 }
 
@@ -376,14 +369,6 @@ void Party::harvestCrop(const std::string& username, const position_t& pos) {
 
 void Party::milkCow(const std::string& username, const position_t& pos) {
     game_state.milkCow(username, pos);
-}
-
-void Party::goToSleep(const std::string& username) {
-    if (!canAct(username)) {
-        return;
-    }
-    game_state.getPlayer(username).setSleeping(true);
-    endDayIfAllSleeping();
 }
 
 void Party::processBuy(const BuyItemRequest& request) {
@@ -458,7 +443,7 @@ void Party::sellInventoryItem(const SellItemRequest& request) {
         throw std::invalid_argument("NPC doesn't pay for this item");
     }
 
-    const uint32_t price = unit_price * request.amount;
+    const uint32_t price = unit_price * request.amount * game_state.sellPercent() / 100;
     const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");
@@ -473,12 +458,16 @@ void Party::modifyGold(const ModifyGoldRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    uint16_t current_gold = player.getGold();
-    if (current_gold + request.additional_gold < 0 ||
-        current_gold + request.additional_gold > INT16_MAX) {
-        /*ERROR*/
+    const int32_t new_gold = static_cast<int32_t>(player.getGold()) + request.additional_gold;
+    if (new_gold < 0 || new_gold > UINT16_MAX) {
+        sendToPlayer(
+                std::make_shared<StatusResponse>(Opcode::MODIFY_GOLD, 1, "Invalid gold amount"),
+                request.username);
+        return;
     }
-    player.setGold(current_gold + request.additional_gold);
+    player.setGold(static_cast<uint16_t>(new_gold));
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::MODIFY_GOLD, 0, "Gold updated!"),
+                 request.username);
 }
 
 void Party::setHP(const SetHPRequest& request) {
@@ -487,9 +476,13 @@ void Party::setHP(const SetHPRequest& request) {
     }
     auto& player = game_state.getPlayer(request.username);
     if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
-        /*ERROR*/
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
+                     request.username);
+        return;
     }
-    player.setHP(request.new_hp);
+    player.setHP(static_cast<uint8_t>(request.new_hp));
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 0, "HP updated!"),
+                 request.username);
 }
 
 void Party::setEnergy(const SetEnergyRequest& request) {
@@ -498,9 +491,14 @@ void Party::setEnergy(const SetEnergyRequest& request) {
     }
     auto& player = game_state.getPlayer(request.username);
     if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
-        /*ERROR*/
+        sendToPlayer(
+                std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
+                request.username);
+        return;
     }
-    player.setEnergy(request.new_energy);
+    player.setEnergy(static_cast<uint8_t>(request.new_energy));
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 0, "Energy updated!"),
+                 request.username);
 }
 
 void Party::donate(const DonateRequest& request) {
@@ -508,13 +506,13 @@ void Party::donate(const DonateRequest& request) {
         return;
     }
 
-    auto& queue = senders.at(request.username);
     try {
         game_state.donateBundle(request.username, request.bundle);
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
-                     queue);
+                     request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()), queue);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()),
+                     request.username);
     }
 }
 
@@ -572,7 +570,6 @@ void Party::run() {
                 break;
             }
 
-            bool player_removed = false;
             for (auto it = senders.begin(); it != senders.end();) {
                 try {
                     auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
@@ -583,11 +580,7 @@ void Party::run() {
                 } catch (const ClosedQueue&) {
                     game_state.removePlayer(it->first);
                     it = senders.erase(it);
-                    player_removed = true;
                 }
-            }
-            if (player_removed) {
-                endDayIfAllSleeping();
             }
 
             const DayChanges changes = game_state.update();
@@ -599,4 +592,84 @@ void Party::run() {
         }
         sleep_and_calc_next_it(t1, tick);
     }
+}
+
+void Party::placeDecoration(const std::string& username, const position_t& pos) {
+    game_state.placeDecoration(username, pos);
+}
+
+void Party::removeDecoration(const std::string& username, const position_t& pos) {
+    game_state.removeDecoration(username, pos);
+}
+
+void Party::openChest(const std::string& username, const position_t& pos) {
+    const Chest& chest = game_state.openChest(username, pos);
+
+    const auto it = senders.find(username);
+    if (it == senders.end())
+        return;
+    sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), username);
+}
+
+void Party::putInChest(const ChestPutRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    try {
+        Chest& chest = game_state.getOpenChest(request.username);
+        chest.putItem(game_state.getPlayer(request.username), request.slot);
+        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_PUT, 1, e.what()),
+                     request.username);
+    }
+}
+
+void Party::takeFromChest(const ChestTakeRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    try {
+        Chest& chest = game_state.getOpenChest(request.username);
+        chest.getItem(game_state.getPlayer(request.username), request.index);
+        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_TAKE, 1, e.what()),
+                     request.username);
+    }
+}
+
+void Party::closeChest(const ChestCloseRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.closeChest(request.username);
+}
+
+void Party::goToBed(const GoToBedRequest& req) {
+    auto& player = game_state.getPlayer(req.username);
+    if (player.getState() != PlayerState::ALIVE) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1,
+                                                      "Cannot go to bed right now"),
+                     req.username);
+        return;
+    }
+
+    player.setState(PlayerState::IN_BED);
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), req.username);
+}
+
+void Party::sleepPlayer(const SleepRequest& req) {
+    auto& p = game_state.getPlayer(req.username);
+    std::shared_ptr<StatusResponse> res;
+    if (!p.isInBed() || !canAct(req.username)) {
+        res = std::make_shared<StatusResponse>(SLEEP, 1, "Can only sleep in bed");
+    } else {
+        p.setState(PlayerState::ASLEEP);
+        res = std::make_shared<StatusResponse>(SLEEP, 0, "");
+    }
+
+    try {
+        sendToPlayer(res, req.username);
+    } catch (const ClosedQueue&) {}
 }
