@@ -9,6 +9,7 @@
 #include "../../core/context.h"
 #include "../../core/game_state.h"
 #include "../../core/game_state_visitor.h"
+#include "../../input/cheats/cheat_binder.h"
 #include "../../input/key_binder.h"
 #include "../components/button.h"
 #include "../components/label.h"
@@ -41,6 +42,7 @@ private:
     GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
+    CheatBinder cheat_binder;
     FocusManager focusManager;
     WorldView world_view;
     PauseMenu pause_menu;
@@ -55,6 +57,7 @@ private:
     InventoryHotbar* hotbar_p;
 
     void configureControls();
+    void configureCheats();
     void createPanels();
     void loadDemoData();
 
