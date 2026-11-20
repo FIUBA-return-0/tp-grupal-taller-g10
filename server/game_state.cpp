@@ -304,11 +304,17 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     const auto& current_map = player.getCurrentMap();
     const bool in_farm = current_map == "farm";
     const bool in_dungeon = current_map.starts_with("dungeon");
+    const bool in_house = houses.contains(current_map);
+    const bool can_decorate = in_farm || in_house;
 
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
     if (button == ClickButton::LEFT) {
+        // click izquierdo sobre un mueble: levantarlo (un cofre con cosas no se levanta)
+        if (can_decorate && hasDecorationAt(current_map, pos)) {
+            return ActionType::REMOVE_DECORATION;
+        }
         if (held_type == ItemType::SWORD && in_dungeon &&
             Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
             return ActionType::ATTACK;
@@ -329,13 +335,15 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         }
         return ActionType::NONE;
     }
-    const bool in_house = houses.contains(current_map);
-    if (in_farm || in_house) {
-        if (hasDecorationAt(current_map, pos)) {
-            return ActionType::REMOVE_DECORATION;
+
+    // click derecho: abrir cofres y colocar muebles, en la granja o en una casa
+    if (can_decorate) {
+        if (hasChestAt(current_map, pos)) {
+            return ActionType::OPEN_CHEST;
         }
         const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
                                       config.decorations.contains(held->type);
+        // en la granja, si hay cultivo o animal, el click derecho es para eso
         const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
         if (holds_decoration && farm_cell_free) {
             return ActionType::PLACE_DECORATION;
