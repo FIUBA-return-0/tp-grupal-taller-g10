@@ -63,7 +63,6 @@ GameScreen::GameScreen(Context& ctx):
 
     configureControls();
     createPanels();
-    loadDemoData();  //! para testear
 
     focusManager.transitionFocus(&keybinder, &keybinder);
 }
@@ -176,16 +175,6 @@ void GameScreen::addShopPanel() {
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
     panel->addComponent(std::move(shop));
     addPanel(std::move(panel));
-}
-
-void GameScreen::loadDemoData() {
-    InventoryDTO test_inventory{};
-    test_inventory.slots[0].type = ItemType::PICKAXE;
-    test_inventory.slots[1].type = ItemType::SHOVEL;
-    test_inventory.slots[2].type = ItemType::SWORD;
-    hotbar_p->updateSlots(test_inventory, 0);
-
-    game_state.updateNPC(NPCType::Marnie, {(rand() % 10) * 95 + 487, ((rand() % 10) + 1) * 95});
 }
 
 void GameScreen::draw(SDL2pp::Renderer& renderer) {

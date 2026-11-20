@@ -56,7 +56,6 @@ private:
 
     void configureControls();
     void createPanels();
-    void loadDemoData();
 
     void addHotbarPanel();
     void addChatPanel();
