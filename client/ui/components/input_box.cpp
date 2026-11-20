@@ -5,7 +5,6 @@ constexpr int MIN_VISIBLE_WIDTH = 0;
 constexpr int PADDING = 18;
 constexpr int CURSOR_WIDTH = 2;
 constexpr uint32_t CURSOR_BLINK_MS = 500;
-const SDL2pp::Color PLACEHOLDER_COLOR(170, 170, 170, 255);
 }  // namespace
 
 InputBox::InputBox(int x, int y, int width, int height, std::size_t max_length,
