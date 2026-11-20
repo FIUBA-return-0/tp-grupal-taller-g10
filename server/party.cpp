@@ -583,20 +583,20 @@ void Party::openChest(const std::string& username, const position_t& pos) {
     const auto it = senders.find(username);
     if (it == senders.end())
         return;
-    sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), it->second);
+    sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), username);
 }
 
 void Party::putInChest(const ChestPutRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
-    auto& queue = senders.at(request.username);
     try {
         Chest& chest = game_state.getOpenChest(request.username);
         chest.putItem(game_state.getPlayer(request.username), request.slot);
-        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), queue);
+        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_PUT, 1, e.what()), queue);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_PUT, 1, e.what()),
+                     request.username);
     }
 }
 
@@ -604,13 +604,13 @@ void Party::takeFromChest(const ChestTakeRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
-    auto& queue = senders.at(request.username);
     try {
         Chest& chest = game_state.getOpenChest(request.username);
         chest.getItem(game_state.getPlayer(request.username), request.index);
-        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), queue);
+        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_TAKE, 1, e.what()), queue);
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_TAKE, 1, e.what()),
+                     request.username);
     }
 }
 
