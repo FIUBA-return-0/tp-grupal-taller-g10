@@ -430,7 +430,7 @@ void Party::sellInventoryItem(const SellItemRequest& request) {
         throw std::invalid_argument("NPC doesn't pay for this item");
     }
 
-    const uint32_t price = unit_price * request.amount;
+    const uint32_t price = unit_price * request.amount * game_state.sellPercent() / 100;
     const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");
@@ -445,12 +445,16 @@ void Party::modifyGold(const ModifyGoldRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    uint16_t current_gold = player.getGold();
-    if (current_gold + request.additional_gold < 0 ||
-        current_gold + request.additional_gold > INT16_MAX) {
-        /*ERROR*/
+    const int32_t new_gold = static_cast<int32_t>(player.getGold()) + request.additional_gold;
+    if (new_gold < 0 || new_gold > UINT16_MAX) {
+        sendToPlayer(
+                std::make_shared<StatusResponse>(Opcode::MODIFY_GOLD, 1, "Invalid gold amount"),
+                request.username);
+        return;
     }
-    player.setGold(current_gold + request.additional_gold);
+    player.setGold(static_cast<uint16_t>(new_gold));
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::MODIFY_GOLD, 0, "Gold updated!"),
+                 request.username);
 }
 
 void Party::setHP(const SetHPRequest& request) {
@@ -459,9 +463,13 @@ void Party::setHP(const SetHPRequest& request) {
     }
     auto& player = game_state.getPlayer(request.username);
     if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
-        /*ERROR*/
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
+                     request.username);
+        return;
     }
-    player.setHP(request.new_hp);
+    player.setHP(static_cast<uint8_t>(request.new_hp));
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 0, "HP updated!"),
+                 request.username);
 }
 
 void Party::setEnergy(const SetEnergyRequest& request) {
@@ -470,9 +478,14 @@ void Party::setEnergy(const SetEnergyRequest& request) {
     }
     auto& player = game_state.getPlayer(request.username);
     if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
-        /*ERROR*/
+        sendToPlayer(
+                std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
+                request.username);
+        return;
     }
-    player.setEnergy(request.new_energy);
+    player.setEnergy(static_cast<uint8_t>(request.new_energy));
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 0, "Energy updated!"),
+                 request.username);
 }
 
 void Party::donate(const DonateRequest& request) {
