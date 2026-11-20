@@ -13,6 +13,7 @@
 class Player;
 class Map {
 private:
+    std::unordered_map<position_t, Teleport> teleports;
     editor::Catalog catalog;
     std::unordered_set<position_t> blocked_cells;
     std::unordered_set<position_t> available_cells;
@@ -40,7 +41,7 @@ public:
     void harvest(const position_t& pos);
     void water(const position_t& pos);
     void dry(const position_t& pos);
-    void dropItem(const position_t pos, const dropped_item_t& drop);
+    void dropItem(position_t pos, const dropped_item_t& drop);
     const std::unordered_set<position_t>& getBlocked() const;
     std::vector<position_t> getFreePositions() const;
 
@@ -49,6 +50,8 @@ public:
     void getState(FullState& full_state) const;
     const std::string& getName() const;
     void restoreTile(const position_t& pos, const TileId& id);
+    bool hasTeleportAt(position_t pos) const;
+    const Teleport& getTeleportFor(position_t pos) const;
 };
 
 #endif

@@ -171,3 +171,7 @@ void Map::getState(FullState& full_state) const {
 }
 
 const std::string& Map::getName() const { return m_reference.name; }
+
+bool Map::hasTeleportAt(const position_t pos) const { return teleports.contains(pos); }
+
+const Teleport& Map::getTeleportFor(const position_t pos) const { return teleports.at(pos); }

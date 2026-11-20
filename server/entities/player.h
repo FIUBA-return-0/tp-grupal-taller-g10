@@ -38,8 +38,9 @@ public:
 
     void updateGold(uint16_t amount);
     void setGold(uint16_t new_gold);
-    uint16_t getGold();
+    uint16_t getGold() const;
 
+    void changeMap(Map* destination_map, position_t destination_pos);
     void fillHotbar(const std::array<item_t, 9>& hbar);
     item_t* getSelected();
     void addItem(const item_t& item);

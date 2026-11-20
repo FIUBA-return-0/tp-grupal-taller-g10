@@ -33,6 +33,7 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         config(config) {
     // TODO(HOUSE): activar cuando el editor exporte los mapas de casas.
     // initializeHouses(maps, catalog);
+
     dungeon.generateMinerals(this->config);
 }
 
@@ -296,8 +297,14 @@ position_t GameState::move(const MoveRequest& movereq) {
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
         p.updateEnergy(-config.player_config.move_energy_cost);
+        if (current_map->hasTeleportAt(new_pos)) {
+            auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
+            auto& destination_map = getMapByName(destination_map_name);
+            p.changeMap(&destination_map, destination_pos);
+            public_player_info[movereq.getUsername()] = destination_pos;
+            return destination_pos;
+        }
     }
-
     public_player_info[movereq.getUsername()] = new_pos;
     return new_pos;
 }

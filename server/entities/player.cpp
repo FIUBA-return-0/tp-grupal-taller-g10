@@ -73,7 +73,12 @@ void Player::updateGold(uint16_t amount) { gold += amount; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 
-uint16_t Player::getGold() { return gold; }
+uint16_t Player::getGold() const { return gold; }
+
+void Player::changeMap(Map* destination_map, const position_t destination_pos) {
+    this->current_map = destination_map;
+    this->position = destination_pos;
+}
 
 void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
 

@@ -126,8 +126,8 @@ struct FullState {
 };
 
 struct Teleport {
-    Map* destination_map;
-    position_t destionation_pos;
+    std::string destination_map;
+    position_t destination_pos;
 };
 
 #endif
