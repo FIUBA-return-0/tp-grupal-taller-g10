@@ -358,3 +358,7 @@ void Farm::restoreDecorations(const std::map<ItemType, DecorationConfig>& config
                               const std::vector<DecorationData>& saved, IdGenerator& ids) {
     decorations.restore(map, configs, saved, ids);
 }
+
+std::optional<position_t> Farm::spotNextToBedOf(const std::string& username) const {
+    return decorations.spotNextToBedOf(username, map);
+}

@@ -18,6 +18,9 @@ class Harvest;
 class Player {
 public:
     static constexpr uint8_t MAX_STACK = 50;
+    // umbrales del enunciado, en porcentaje del maximo de la config
+    static constexpr int BADLY_HURT_PERCENT = 20;  // con menos vida pega la mitad
+    static constexpr int EXHAUSTED_PERCENT = 10;   // con menos energia camina a la mitad
 
     Player(const std::string& username, const PlayerConfig& player_config);
     const std::string& getUsername() const;
@@ -34,6 +37,12 @@ public:
     const std::string& getCurrentMap() const;
     bool isInBed() const;
     bool isSleeping() const;
+    // vida <= 20% del maximo: es la mitad de efectivo
+    bool isBadlyHurt() const;
+    // energia <= 10% del maximo: camina a la mitad de velocidad
+    bool isExhausted() const;
+    // con poca energia acepta un paso de cada dos; sin cansancio siempre true
+    bool canStep();
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
 
     void updateGold(uint16_t amount);
@@ -82,6 +91,7 @@ private:
     std::array<item_t, 9> hotbar;
     uint16_t gold;
     PlayerConfig config;
+    bool took_tired_step = false;
 };
 
 #endif

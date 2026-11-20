@@ -155,7 +155,6 @@ PlayerData PartyStore::loadPlayer(const toml::table& t) const {
     p.gold = t["gold"].value_or(0);
     p.hp = t["hp"].value_or(0);
     p.energy = t["energy"].value_or(0);
-    p.last_day = t["last_day"].value_or(0);
     p.position = positionFromTable(t["position"].as_table());
 
     if (const auto* hotbar = t["hotbar"].as_array()) {
@@ -186,7 +185,6 @@ void PartyStore::save(const PartyData& data) {
                        {"gold", int(p.gold)},
                        {"hp", int(p.hp)},
                        {"energy", int(p.energy)},
-                       {"last_day", int(p.last_day)},
                        {"position", positionToTable(p.position)}};
         toml::array hotbar;
         for (size_t i = 0; i < p.hotbar.size(); ++i) {

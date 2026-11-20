@@ -19,7 +19,6 @@ struct PlayerData {
     std::array<item_t, 9> hotbar;
     uint8_t hp;
     uint8_t energy;
-    uint16_t last_day;
 };
 
 struct CropData {

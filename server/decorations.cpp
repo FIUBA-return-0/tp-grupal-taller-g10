@@ -147,3 +147,21 @@ void Decorations::restore(Map& map, const std::map<ItemType, DecorationConfig>& 
         }
     }
 }
+
+std::optional<position_t> Decorations::spotNextToBedOf(const std::string& username,
+                                                       const Map& map) const {
+    const auto bed = std::ranges::find_if(placed, [&](const PlacedDecoration& deco) {
+        return deco.config.type == ItemType::BED && deco.owner == username;
+    });
+    if (bed == placed.end())
+        return std::nullopt;
+
+    for (int y = bed->origin.y - 1; y <= bed->origin.y + bed->config.height; ++y) {
+        for (int x = bed->origin.x - 1; x <= bed->origin.x + bed->config.width; ++x) {
+            const position_t cell{x, y};
+            if (!bed->covers(cell) && map.can_move(cell))
+                return cell;
+        }
+    }
+    return std::nullopt;
+}

@@ -47,6 +47,8 @@ private:
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);
     void giveReward(Player& player, const Reward& reward);
+    void moveNextToBed(const std::string& username, const std::string& map_name,
+                       position_t& position) const;
     bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
     std::vector<DropData> dropsData() const;
 

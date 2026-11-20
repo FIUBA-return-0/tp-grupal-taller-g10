@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -74,6 +75,7 @@ public:
                          std::vector<position_t> occupied, const std::string& owner);
     void ensureRemovable(const position_t& pos, const std::string& username) const;
     bool isNextToBedOf(const std::string& username, const position_t& pos) const;
+    std::optional<position_t> spotNextToBedOf(const std::string& username) const;
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;

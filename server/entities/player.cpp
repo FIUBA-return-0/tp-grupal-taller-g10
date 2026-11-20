@@ -269,3 +269,21 @@ void Player::selectSlot(const uint8_t slot) {
     }
     selected_slot = slot;
 }
+
+// se compara multiplicando en vez de dividir para no perder decimales con enteros
+bool Player::isBadlyHurt() const {
+    return current_hp * 100 <= config.default_hp * BADLY_HURT_PERCENT;
+}
+
+bool Player::isExhausted() const {
+    return current_energy * 100 <= config.default_energy * EXHAUSTED_PERCENT;
+}
+
+bool Player::canStep() {
+    if (!isExhausted()) {
+        took_tired_step = false;
+        return true;
+    }
+    took_tired_step = !took_tired_step;
+    return took_tired_step;
+}

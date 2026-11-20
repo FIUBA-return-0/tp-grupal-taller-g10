@@ -198,15 +198,32 @@ DayChanges GameState::updateDay() {
     return processNewDay();
 }
 
+// al empezar el dia cada jugador aparece al lado de su cama, si tiene una colocada en ese mapa
+void GameState::moveNextToBed(const std::string& username, const std::string& map_name,
+                              position_t& position) const {
+    if (map_name == "farm") {
+        if (const auto spot = farm.spotNextToBedOf(username))
+            position = *spot;
+    }
+    // TODO(HOUSE): despertar al lado de la cama si esta en la casa.
+    // if (const auto it = houses.find(map_name); it != houses.end()) {
+    //     if (const auto spot = it->second.spotNextToBedOf(username))
+    //         position = *spot;
+    // }
+}
+
 DayChanges GameState::processNewDay() {
     ++current_day;
 
-    for (auto& player: players | std::views::values) {
+    for (auto& [username, player]: players) {
         player.recoverForNewDay();
+        moveNextToBed(username, player.getCurrentMap(), player.position);
+        public_player_info[username] = player.position;
     }
     for (auto& [username, saved]: saved_players) {
         saved.hp = config.player_config.default_hp;
         saved.energy = config.player_config.default_energy;
+        moveNextToBed(username, "farm", saved.position);  // los desconectados cuentan como dormidos
     }
 
     market_bonus_active = market_bonus_pending;
@@ -309,6 +326,9 @@ bool GameState::addPlayer(const std::string& username) {
 
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
+    if (!p.canStep()) {
+        return p.position;  // cansado: se ignora uno de cada dos pasos
+    }
     const auto previous = p.position;
     const auto current_map = p.getCurrentMap();
     position_t new_pos = {};
@@ -565,8 +585,9 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const auto& current_map = player.getCurrentMap();
 
-    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(current_map), pos,
-                              config.player_config.default_weapon_dmg)) {
+    const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
+    const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
+    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(current_map), pos, dmg)) {
         throw std::invalid_argument("no enemy at that tile");
     }
     spendEnergy(player, config.player_config.damage_energy_cost);
