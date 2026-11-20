@@ -33,6 +33,9 @@ void ActionParser::dispatch(const ActionType action, const UseRequest& request) 
         case ActionType::REMOVE_DECORATION:
             party.removeDecoration(request.username, request.pos);
             break;
+        case ActionType::OPEN_CHEST:
+            party.openChest(request.username, request.pos);
+            break;
         case ActionType::NONE:
             break;
     }

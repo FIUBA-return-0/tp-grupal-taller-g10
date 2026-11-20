@@ -110,6 +110,7 @@ public:
     void mineOre(const std::string& username, const position_t& pos);
     void placeDecoration(const std::string& username, const position_t& pos);
     void removeDecoration(const std::string& username, const position_t& pos);
+    void openChest(const std::string& username, const position_t& pos);
 
     void stop() override;
     ~Party() override;

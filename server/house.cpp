@@ -40,3 +40,7 @@ ItemType House::removeDecoration(const position_t& pos) { return decorations.rem
 bool House::hasDecoration(const position_t& pos) const { return decorations.hasAt(pos); }
 
 ItemType House::decorationAt(const position_t& pos) const { return decorations.typeAt(pos); }
+
+bool House::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
+
+Chest& House::chestAt(const position_t& pos) { return decorations.chestAt(pos); }

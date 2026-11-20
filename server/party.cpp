@@ -596,3 +596,14 @@ void Party::placeDecoration(const std::string& username, const position_t& pos) 
 void Party::removeDecoration(const std::string& username, const position_t& pos) {
     game_state.removeDecoration(username, pos);
 }
+
+void Party::openChest(const std::string& username, const position_t& pos) {
+    game_state.getChest(username, pos);
+
+    const auto it = senders.find(username);
+    if (it == senders.end())
+        return;
+    try {
+        it->second->push(std::make_shared<StatusResponse>(Opcode::OPEN_CHEST, 0, "Opened chest!"));
+    } catch (const ClosedQueue&) {}
+}

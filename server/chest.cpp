@@ -1,5 +1,8 @@
 #include "chest.h"
 
+#include <algorithm>
+#include <iterator>
+#include <ranges>
 #include <stdexcept>
 
 Chest::Chest(): items{}, first_available_cell() {}

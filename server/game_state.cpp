@@ -311,7 +311,6 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
     if (button == ClickButton::LEFT) {
-        // click izquierdo sobre un mueble: levantarlo (un cofre con cosas no se levanta)
         if (can_decorate && hasDecorationAt(current_map, pos)) {
             return ActionType::REMOVE_DECORATION;
         }
@@ -326,8 +325,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         if (!in_farm) {
             return ActionType::NONE;
         }
-        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) &&
-            !farm.hasAnimal(pos)) {  // ASUMIDO: Farm::can_fertilize
+        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) && !farm.hasAnimal(pos)) {
             return ActionType::FERTILIZE;
         }
         if (held_type == ItemType::WATERING_CAN && farm.hasCrop(pos)) {
@@ -336,7 +334,6 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         return ActionType::NONE;
     }
 
-    // click derecho: abrir cofres y colocar muebles, en la granja o en una casa
     if (can_decorate) {
         if (hasChestAt(current_map, pos)) {
             return ActionType::OPEN_CHEST;
@@ -612,4 +609,18 @@ void GameState::removeDecoration(const std::string& username, const position_t& 
         farm.removeDecoration(pos);
     else
         house->removeDecoration(pos);
+}
+
+bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) const {
+    if (map_name == "farm")
+        return farm.hasChest(pos);
+    const auto it = houses.find(map_name);
+    return it != houses.end() && it->second.hasChest(pos);
+}
+
+Chest& GameState::getChest(const std::string& username, const position_t& pos) {
+    const auto& map_name = getPlayer(username).getCurrentMap();
+    if (map_name == "farm")
+        return farm.chestAt(pos);
+    return getOwnedHouse(username, map_name).chestAt(pos);
 }

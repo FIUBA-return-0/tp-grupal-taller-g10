@@ -336,3 +336,7 @@ ItemType Farm::removeDecoration(const position_t& pos) { return decorations.remo
 bool Farm::hasDecoration(const position_t& pos) const { return decorations.hasAt(pos); }
 
 ItemType Farm::decorationAt(const position_t& pos) const { return decorations.typeAt(pos); }
+
+bool Farm::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
+
+Chest& Farm::chestAt(const position_t& pos) { return decorations.chestAt(pos); }

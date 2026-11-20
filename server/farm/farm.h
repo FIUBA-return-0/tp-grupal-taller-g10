@@ -70,6 +70,8 @@ public:
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;
+    bool hasChest(const position_t& pos) const;
+    Chest& chestAt(const position_t& pos);
 };
 
 #endif
