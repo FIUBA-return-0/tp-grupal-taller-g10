@@ -85,13 +85,15 @@ CropData Crop::data(const position_t& pos) const {
             crop_attributes.days_planted,
             crop_attributes.times_watered,
             crop_attributes.care_factor,
+            crop_attributes.time_factor,
             crop_attributes.luck_factor};
 }
 
 void Crop::restoreState(const uint8_t days_planted, const uint8_t times_watered,
-                        const float care_factor, const float luck_factor) {
+                        const float care_factor, const float time_factor, const float luck_factor) {
     crop_attributes.days_planted = days_planted;
     crop_attributes.times_watered = times_watered;
     crop_attributes.care_factor = care_factor;
+    crop_attributes.time_factor = time_factor;
     crop_attributes.luck_factor = luck_factor;
 }

@@ -60,12 +60,23 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
 
     if (const auto saved = party_store.load()) {
         game_state.restoreState(*saved);
+        for (const auto& npc_data: saved->npcs) {
+            if (const auto it = npcs.find(npc_data.type); it != npcs.end()) {
+                it->second.restoreDailyOffset(npc_data.daily_offset);
+            }
+        }
     }
 
     connect(player_name, starter_player_queue, party_name, appearances);
 }
 
-void Party::saveState() { party_store.save(game_state.data()); }
+void Party::saveState() {
+    PartyData data = game_state.data();
+    for (const auto& [type, npc]: npcs) {
+        data.npcs.push_back({type, static_cast<uint32_t>(npc.getDailyOffset())});
+    }
+    party_store.save(data);
+}
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
@@ -598,6 +609,9 @@ void Party::run() {
             broadcastDayChanges(changes);
 
             if (changes.new_day) {
+                for (auto& npc: npcs | std::views::values) {
+                    npc.advanceDay();
+                }
                 saveState();
             }
         }

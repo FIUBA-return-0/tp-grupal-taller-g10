@@ -499,7 +499,7 @@ void GameState::restoreState(const PartyData& saved_data) {
         Crop crop(crop_data.seed, config.crops, config.quality_multipliers);
 
         crop.restoreState(crop_data.days_planted, crop_data.times_watered, crop_data.care_factor,
-                          crop_data.luck_factor);
+                          crop_data.time_factor, crop_data.luck_factor);
 
         farm.restoreCrop(crop_data.pos, std::move(crop));
     }

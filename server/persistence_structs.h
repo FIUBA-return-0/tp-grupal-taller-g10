@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "common/bundles.h"
+#include "common/npc_type.h"
 #include "common/types_temp.h"
 
 struct PlayerData {
@@ -25,6 +26,7 @@ struct CropData {
     uint8_t days_planted;
     uint8_t times_watered;
     float care_factor;
+    float time_factor;
     float luck_factor;
 };
 
@@ -42,6 +44,11 @@ struct DropData {
     item_t item;
 };
 
+struct NPCData {
+    NPCType type;
+    uint32_t daily_offset;  // rotacion del catalogo diario (Robin)
+};
+
 struct PartyData {
     uint16_t day = 1;
     bool market_bonus_active = false;
@@ -51,6 +58,7 @@ struct PartyData {
     std::vector<AnimalData> animals;
     std::vector<position_t> fertilized;
     std::vector<DropData> drops;
+    std::vector<NPCData> npcs;
     BundlesData bundles{};
 };
 

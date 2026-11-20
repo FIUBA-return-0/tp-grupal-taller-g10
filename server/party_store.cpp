@@ -160,6 +160,7 @@ void PartyStore::save(const PartyData& data) {
                                     {"days_planted", int(c.days_planted)},
                                     {"times_watered", int(c.times_watered)},
                                     {"care_factor", double(c.care_factor)},
+                                    {"time_factor", double(c.time_factor)},
                                     {"luck_factor", double(c.luck_factor)}});
     });
     root.insert("crops", std::move(crops));
@@ -187,6 +188,12 @@ void PartyStore::save(const PartyData& data) {
                                     {"item", itemToTable(d.item)}});
     });
     root.insert("drops", std::move(drops));
+
+    toml::array npcs;
+    std::ranges::for_each(data.npcs, [&](const NPCData& n) {
+        npcs.push_back(toml::table{{"type", int(n.type)}, {"daily_offset", int(n.daily_offset)}});
+    });
+    root.insert("npcs", std::move(npcs));
 
     std::ofstream out(path, std::ios::trunc);
     if (!out) {
@@ -227,6 +234,7 @@ std::optional<PartyData> PartyStore::load() const {
             c.days_planted = (*ct)["days_planted"].value_or(0);
             c.times_watered = (*ct)["times_watered"].value_or(0);
             c.care_factor = (*ct)["care_factor"].value_or(1.0f);
+            c.time_factor = (*ct)["time_factor"].value_or(1.0f);
             c.luck_factor = (*ct)["luck_factor"].value_or(1.0f);
             data.crops.push_back(c);
         }
@@ -269,6 +277,15 @@ std::optional<PartyData> PartyStore::load() const {
             d.item = itemFromTable(*item);
             if (d.item.quantity.value_or(0) > 0) {
                 data.drops.push_back(std::move(d));
+            }
+        }
+    }
+
+    if (const auto* npcs = tbl["npcs"].as_array()) {
+        for (const auto& node: *npcs) {
+            if (const auto* nt = node.as_table()) {
+                data.npcs.push_back({static_cast<NPCType>((*nt)["type"].value_or(0)),
+                                     static_cast<uint32_t>((*nt)["daily_offset"].value_or(0))});
             }
         }
     }
