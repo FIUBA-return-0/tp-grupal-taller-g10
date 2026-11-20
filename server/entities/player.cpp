@@ -22,15 +22,30 @@ Player::Player(const std::string& username, const PlayerConfig& player_config):
 
 const std::string& Player::getUsername() const { return username; }
 
+uint8_t Player::getHP() const { return current_hp; }
+
 uint8_t Player::getEnergy() const { return current_energy; }
 
-void Player::setHP(uint8_t new_hp) { current_hp = new_hp; }
+void Player::setHP(uint8_t new_hp) {
+    current_hp = new_hp;
+    if (current_hp == 0) {
+        setState(PlayerState::FAINTED);
+    }
+}
 
-void Player::setEnergy(uint8_t new_energy) { current_energy = new_energy; }
+void Player::setEnergy(uint8_t new_energy) {
+    current_energy = new_energy;
+    if (current_energy == 0) {
+        setState(PlayerState::FAINTED);
+    }
+}
 
 void Player::updateEnergy(const int diff) {
-    current_energy = static_cast<uint8_t>(
-            std::clamp(int(current_energy) + diff, 0, int(config.default_energy)));
+    const int updated = int(current_energy) + diff;
+    // gastar solo recorta en 0: si un cheat la puso por encima del maximo, se mantiene
+    // recuperar no pasa del maximo, pero tampoco baja a quien ya estaba por encima
+    const int top = std::max(int(current_energy), int(config.default_energy));
+    current_energy = static_cast<uint8_t>(diff < 0 ? std::max(0, updated) : std::min(updated, top));
     if (current_energy == 0) {
         setState(PlayerState::FAINTED);
     }

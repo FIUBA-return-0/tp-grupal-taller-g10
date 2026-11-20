@@ -38,6 +38,7 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::MODIFY_GOLD:
         case Opcode::SET_HP:
         case Opcode::SET_ENERGY:
+        case Opcode::DONATE:
             return StatusResponse::fromProtocol(protocol, op);
         case Opcode::NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);

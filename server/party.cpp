@@ -1,6 +1,7 @@
 #include "party.h"
 
 #include <chrono>
+#include <cstdint>
 #include <ranges>
 #include <string>
 #include <unordered_map>
@@ -497,7 +498,8 @@ void Party::setHP(const SetHPRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
+    // el enunciado pide poder probar niveles muy altos: el tope es lo que entra en uint8_t
+    if (request.new_hp < 0 || request.new_hp > UINT8_MAX) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
                      request.username);
         return;
@@ -512,7 +514,7 @@ void Party::setEnergy(const SetEnergyRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
+    if (request.new_energy < 0 || request.new_energy > UINT8_MAX) {
         sendToPlayer(
                 std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
                 request.username);
