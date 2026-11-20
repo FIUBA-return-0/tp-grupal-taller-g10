@@ -13,6 +13,9 @@
 #include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/chest_close_request.h"
+#include "common/requests/chest_put_request.h"
+#include "common/requests/chest_take_request.h"
 #include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
@@ -106,6 +109,12 @@ public:
     void fillBundles(const CompleteAllBundlesRequest& request);
     void attackEnemy(const std::string& username, const position_t& pos);
     void mineOre(const std::string& username, const position_t& pos);
+    void placeDecoration(const std::string& username, const position_t& pos);
+    void removeDecoration(const std::string& username, const position_t& pos);
+    void openChest(const std::string& username, const position_t& pos);
+    void putInChest(const ChestPutRequest& request);
+    void takeFromChest(const ChestTakeRequest& request);
+    void closeChest(const ChestCloseRequest& request);
 
     void stop() override;
     ~Party() override;

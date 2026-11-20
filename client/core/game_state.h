@@ -102,6 +102,8 @@ public:
 
     const std::map<std::pair<uint16_t, uint16_t>, CropModel>& getCrops() const;
 
+    std::optional<ItemType> getEquippedTool() const;
+
     float getDayProgress() const;
 };
 

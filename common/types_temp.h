@@ -116,6 +116,14 @@ struct world {
     std::vector<map_t> scenarios;
 };
 
+struct decoration_t {
+    uint32_t id;
+    ItemType type;
+    position_t pos;
+    uint8_t width;
+    uint8_t height;
+};
+
 struct FullState {
     std::unordered_map<std::string, position_t> players;
     daytime_t time_of_day{};
@@ -123,6 +131,7 @@ struct FullState {
     std::vector<animal_t> animals;
     std::vector<std::pair<position_t, dropped_item_t>> drops;
     std::vector<projectile_t> projectiles;
+    std::vector<decoration_t> decorations;
 };
 
 struct Teleport {

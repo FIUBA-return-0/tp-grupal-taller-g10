@@ -100,6 +100,10 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::HEALTH_BAR, "assets/ui/bars/health_bar.png"},
         {TextureID::ENERGY_BAR, "assets/ui/bars/energy_bar.png"},
         {TextureID::CLOCK, "assets/ui/bars/clock.png"},
-        {TextureID::CLOCK_HAND, "assets/ui/bars/clock_hand.png"}};
+        {TextureID::CLOCK_HAND, "assets/ui/bars/clock_hand.png"},
+
+        // font digits
+        {TextureID::SLOT_DIGITS, "assets/fonts/slot_digits.png", 5, 7, 10},
+        {TextureID::GOLD_DIGITS, "assets/fonts/gold_digits.png", 5, 7, 10}};
 
 #endif

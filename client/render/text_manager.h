@@ -30,6 +30,9 @@ public:
     Dimention getTextSize(FontID id, const std::string& text) const;
 
     SDL2pp::Surface renderLine(FontID id, const SDL2pp::Color& color, const std::string& text);
+
+    SDL2pp::Surface renderWrapped(FontID id, const SDL2pp::Color& color, const std::string& text,
+                                  int max_width);
 };
 
 #endif

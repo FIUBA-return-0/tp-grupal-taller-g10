@@ -5,38 +5,26 @@
 namespace {
 constexpr int WIDTH = 64;
 constexpr int HEIGHT = 52;
-constexpr int LABEL_PADDING = 5;
+
 constexpr int ITEM_SIZE = 39;
+
+constexpr int DIGIT_SCALE = 2;
+constexpr int QUANTITY_PADDING = 2;
+
+constexpr int FRAME_THICKNESS = 4;
+const SDL2pp::Color FRAME_COLOR(170, 0, 35, 255);
 }  // namespace
 
-InventorySlot::InventorySlot(int x, int y, TextureManager& textures, TextManager& texts,
-                             const ItemMap& item_map):
-
-        UIComponent(x, y, WIDTH, HEIGHT),
-        textures(textures),
-        item_map(item_map),
-        quantity_label(x + WIDTH / 2, y + HEIGHT / 2, "",
-                       TextStyle{FontID::SLOT, SDL2pp::Color(100, 100, 200, 255)}, texts) {}
-
-void InventorySlot::updateLabelPosition() {
-    quantity_label.setPosition(x + WIDTH - quantity_label.getWidth() - LABEL_PADDING,
-                               y + HEIGHT - quantity_label.getHeight() + 5 - LABEL_PADDING);
-}
-
-void InventorySlot::setPosition(int x, int y) {
-    UIComponent::setPosition(x, y);
-    updateLabelPosition();
-}
+InventorySlot::InventorySlot(int x, int y, TextureManager& textures, const ItemMap& item_map):
+        UIComponent(x, y, WIDTH, HEIGHT), textures(textures), item_map(item_map) {}
 
 void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
     selected = is_selected;
 
-    if (new_slot.type != ItemType::NONE && new_slot.quantity > 1) {
-        quantity_label.setText(std::to_string(new_slot.quantity));
-        updateLabelPosition();  // la position depende del numero
-    } else {
-        quantity_label.setText("");
-    }
+    if (new_slot.type != ItemType::NONE && new_slot.quantity > 1)
+        quantity = std::to_string(new_slot.quantity);
+    else
+        quantity.clear();
 
     const auto sprite = item_map.getSprite(new_slot.type, new_slot.quality);
 
@@ -52,28 +40,51 @@ void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
     }
 }
 
+void InventorySlot::drawSelectionFrame(SDL2pp::Renderer& renderer) {
+    renderer.SetDrawColor(FRAME_COLOR.r, FRAME_COLOR.g, FRAME_COLOR.b, FRAME_COLOR.a);
+
+    for (int i = 0; i < FRAME_THICKNESS; ++i) {
+        const int offset = FRAME_THICKNESS - i;
+        renderer.DrawRect(
+                SDL2pp::Rect(x - offset, y - offset, width + offset * 2, height + offset * 2));
+    }
+}
+
+
+void InventorySlot::drawQuantity(SDL2pp::Renderer& renderer) {
+    Sprite& digits = textures.get(TextureID::SLOT_DIGITS);
+
+    const int png_w = digits.getFrameW();
+    const int png_h = digits.getFrameH();
+    const int digit_w = png_w * DIGIT_SCALE;
+    const int digit_h = png_h * DIGIT_SCALE;
+
+    const int digit_count = static_cast<int>(quantity.size());
+    int digit_x = x + WIDTH - digit_count * digit_w - QUANTITY_PADDING;
+    const int digit_y = y + HEIGHT - digit_h - QUANTITY_PADDING;
+
+    for (const char c: quantity) {
+        const int digit = c - '0';
+
+        const SDL2pp::Rect from_png(digit * png_w, 0, png_w, png_h);
+        const SDL2pp::Rect on_screen(digit_x, digit_y, digit_w, digit_h);
+        renderer.Copy(digits.getTexture(), from_png, on_screen);
+
+        digit_x += digit_w;
+    }
+}
+
 void InventorySlot::draw(SDL2pp::Renderer& renderer) {
     // dibuja la textura del objeto si el slot tiene item
     if (item_image.has_value()) {
         item_image->draw(renderer);
     }
 
-    // dibuja el marco si el slot esta seleccionado
-    if (selected) {
-        renderer.SetDrawColor(170, 0, 35, 255);
+    if (selected)
+        drawSelectionFrame(renderer);
 
-        for (int i = 0; i < 4; ++i) {
-            renderer.DrawRect(SDL2pp::Rect(x + i, y + i, width - i * 2, height - i * 2));
-        }
-    }
-
-    if (quantity_label.getWidth() > 0) {
-        renderer.SetDrawColor(255, 255, 255, 200);
-        renderer.FillRect(SDL2pp::Rect(quantity_label.getX() - 2, quantity_label.getY() + 5 - 1,
-                                       quantity_label.getWidth() + 4,
-                                       quantity_label.getHeight() - 10 + 2));
-        quantity_label.draw(renderer);
-    }
+    if (!quantity.empty())
+        drawQuantity(renderer);
 }
 
 bool InventorySlot::handleEvent(const SDL_Event& event) {

@@ -1,5 +1,8 @@
 #include "chest.h"
 
+#include <algorithm>
+#include <iterator>
+#include <ranges>
 #include <stdexcept>
 
 Chest::Chest(): items{}, first_available_cell() {}
@@ -49,13 +52,13 @@ item_t Chest::getItem(Player& player, const uint8_t index) {
     return one;
 }
 
-void Chest::putItem(Player& player, item_t item) {
-    const item_t* selected = player.getSelected();
-    if (!selected || !(*selected == item)) {
-        throw std::invalid_argument("selected slot doesn't match the item");
+void Chest::putItem(Player& player, const uint8_t slot) {
+    const item_t* from = player.getSlot(slot);
+    if (!from) {
+        throw std::invalid_argument("empty hotbar slot");
     }
 
-    item_t one = item;
+    item_t one = *from;
     one.quantity = 1;
 
     item_t* target = findStackable(one);
@@ -63,7 +66,7 @@ void Chest::putItem(Player& player, item_t item) {
         throw std::invalid_argument("chest is full");
     }
 
-    player.consumeItem(player.selected_slot);
+    player.consumeItem(slot);
 
     if (target) {
         *target->quantity += 1;
@@ -72,3 +75,11 @@ void Chest::putItem(Player& player, item_t item) {
         updateFirstAvailable();
     }
 }
+
+bool Chest::isEmpty() const {
+    return std::ranges::none_of(items, [](const item_t& item) {
+        return item.quantity.has_value() && *item.quantity > 0;
+    });
+}
+
+const std::array<item_t, 30>& Chest::getItems() const { return items; }

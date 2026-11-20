@@ -11,7 +11,6 @@
 class ToolView {
 private:
     struct ToolData {
-        float width;
         float grip_x;
         float grip_y;
     };
@@ -23,6 +22,8 @@ private:
     struct Swing {
         Pose start, end;
     };
+
+    static constexpr float TOOL_WIDTH = 48;
 
     static constexpr int FRAMES = 4;
     static constexpr float CELL_W = 64;

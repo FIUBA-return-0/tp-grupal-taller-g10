@@ -14,7 +14,6 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
                      std::function<bool(std::shared_ptr<IParseable>)> send_map_interact):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
-        my_appearance(my_appearance),
         game_state(game_state),
         textures(texture_manager),
         sounds(sound_manager),
@@ -24,7 +23,9 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         map_view(texture_manager, camera),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
         crops_layer(texture_manager, camera, game_state.getCrops()),
-        drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {}
+        drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {
+    this->game_state.setPlayerAppearance(my_username, my_appearance);
+}
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
@@ -85,6 +86,9 @@ void WorldView::reconcilePlayerViews() {
         PlayerView& view = *player_views.at(username);
         view.setTarget(world_asset_pos);
         view.setAppearance(appearance);
+
+        if (username == this->my_username)
+            view.setEquippedTool(this->game_state.getEquippedTool());
     }
     std::vector<std::string> to_remove;
 
