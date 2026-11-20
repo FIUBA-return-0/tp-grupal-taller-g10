@@ -132,6 +132,7 @@ struct FullState {
     std::vector<std::pair<position_t, dropped_item_t>> drops;
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;
+    std::string map_name;
 };
 
 struct Teleport {

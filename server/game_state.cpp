@@ -280,6 +280,7 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
     // clase Mapped o algo asi
     const auto& map_name = current_map->getName();
+    full_state.map_name = map_name;
     if (map_name.starts_with("dungeon")) {
         dungeon.getState(full_state, recipient);
     } else if (map_name == "farm") {
