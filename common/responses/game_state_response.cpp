@@ -1,6 +1,7 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const FullState& full_state):
+        players(full_state.players),
         time(full_state.time_of_day),
         enemies(full_state.enemies),
         animals(full_state.animals),
@@ -75,6 +76,16 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
 
         full_state.drops.emplace_back(drop_pos, dropped_item_t{id, item});
     }
+
+    const auto projectile_count = static_cast<uint16_t>(protocol.readInt16());
+    full_state.projectiles.reserve(projectile_count);
+    for (uint16_t i = 0; i < projectile_count; ++i) {
+        const auto id = protocol.readUInt32();
+        const auto flame = static_cast<FlameType>(protocol.readByte());
+        const position_t pos{protocol.readInt16(), protocol.readInt16()};
+        full_state.projectiles.push_back({id, flame, pos});
+    }
+
     return std::make_shared<GameStateResponse>(full_state);
 }
 
