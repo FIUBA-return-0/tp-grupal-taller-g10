@@ -2,11 +2,13 @@
 #define DECORATIONS_H
 
 #include <cstdint>
+#include <unordered_map>
 #include <vector>
 
 #include "../common/configuration_structs.h"
 #include "../common/types_temp.h"
 
+#include "chest.h"
 #include "map.h"
 
 struct PlacedDecoration {
@@ -19,6 +21,7 @@ struct PlacedDecoration {
 
 class Decorations {
     std::vector<PlacedDecoration> placed;
+    std::unordered_map<uint32_t, Chest> chests;  // id del mueble -> contenido del cofre
 
     std::vector<PlacedDecoration>::const_iterator findAt(const position_t& pos) const;
 
@@ -28,7 +31,9 @@ public:
     ItemType remove(Map& map, const position_t& pos);
 
     bool hasAt(const position_t& pos) const;
+    bool hasChestAt(const position_t& pos) const;
     ItemType typeAt(const position_t& pos) const;
+    Chest& chestAt(const position_t& pos);
     void getState(FullState& full_state) const;
 };
 

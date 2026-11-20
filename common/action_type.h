@@ -13,7 +13,8 @@ enum class ActionType : uint8_t {
     ATTACK,
     MINE,
     PLACE_DECORATION,
-    REMOVE_DECORATION
+    REMOVE_DECORATION,
+    OPEN_CHEST
 };
 enum class ClickButton : uint8_t { LEFT = 0, RIGHT = 1 };
 

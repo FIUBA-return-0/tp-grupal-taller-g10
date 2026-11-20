@@ -31,12 +31,20 @@ void Decorations::place(Map& map, const DecorationConfig& config, const position
     if (config.solid)
         map.block(origin, config.width, config.height);
     placed.push_back({id, config, origin});
+    if (config.type == ItemType::CHEST)
+        chests.emplace(id, Chest());
 }
 
 ItemType Decorations::remove(Map& map, const position_t& pos) {
     const auto it = findAt(pos);
     if (it == placed.end())
         throw std::invalid_argument("no decoration there");
+
+    if (it->config.type == ItemType::CHEST) {
+        if (!chests.at(it->id).isEmpty())
+            throw std::invalid_argument("chest is not empty");
+        chests.erase(it->id);
+    }
 
     if (it->config.solid)
         map.unblock(it->origin, it->config.width, it->config.height);
@@ -59,4 +67,16 @@ void Decorations::getState(FullState& full_state) const {
         full_state.decorations.push_back(decoration_t{deco.id, deco.config.type, deco.origin,
                                                       deco.config.width, deco.config.height});
     }
+}
+
+bool Decorations::hasChestAt(const position_t& pos) const {
+    const auto it = findAt(pos);
+    return it != placed.end() && it->config.type == ItemType::CHEST;
+}
+
+Chest& Decorations::chestAt(const position_t& pos) {
+    const auto it = findAt(pos);
+    if (it == placed.end() || it->config.type != ItemType::CHEST)
+        throw std::invalid_argument("no chest there");
+    return chests.at(it->id);
 }

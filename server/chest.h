@@ -21,6 +21,7 @@ public:
     Chest();
     item_t getItem(Player& player, uint8_t index);
     void putItem(Player& player, item_t item);
+    bool isEmpty() const;
 };
 
 #endif

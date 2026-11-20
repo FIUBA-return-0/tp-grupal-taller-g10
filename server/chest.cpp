@@ -72,3 +72,9 @@ void Chest::putItem(Player& player, item_t item) {
         updateFirstAvailable();
     }
 }
+
+bool Chest::isEmpty() const {
+    return std::ranges::none_of(items, [](const item_t& item) {
+        return item.quantity.has_value() && *item.quantity > 0;
+    });
+}
