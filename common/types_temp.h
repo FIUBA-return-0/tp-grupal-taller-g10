@@ -122,6 +122,8 @@ struct decoration_t {
     uint8_t height;
 };
 
+enum class DayPhase : uint8_t { DAY = 0, EVENING = 1, NIGHT = 2 };
+
 struct FullState {
     std::unordered_map<std::string, position_t> players;
     daytime_t time_of_day{};
@@ -130,6 +132,7 @@ struct FullState {
     std::vector<std::pair<position_t, dropped_item_t>> drops;
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;
+    DayPhase dayphase;
 };
 
 

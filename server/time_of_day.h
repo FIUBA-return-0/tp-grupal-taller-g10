@@ -30,6 +30,7 @@ public:
     void nextDay();
     void recalculate();
     daytime_t getCurrentTime() const;
+    DayPhase getDayPhase() const;
     void restoreDay(uint16_t target_day);
 };
 
