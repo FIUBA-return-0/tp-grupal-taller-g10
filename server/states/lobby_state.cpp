@@ -11,6 +11,7 @@ std::unique_ptr<State> LobbyState::handleRequest(std::shared_ptr<IRequest> req) 
     req->accept(visitor);
 
     if (auto party_queue = visitor.getParty())
-        return std::make_unique<PartyState>(std::move(party_queue), game_monitor, sender_queue);
+        return std::make_unique<PartyState>(std::move(party_queue), game_monitor, sender_queue,
+                                            visitor.getUsername());
     return nullptr;
 }

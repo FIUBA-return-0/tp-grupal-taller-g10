@@ -30,6 +30,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::BUY_ITEM:
         case Opcode::SELL_ITEM:
         case Opcode::QUIT_PARTY:
+        case Opcode::SLEEP:
+        case Opcode::GO_TO_BED:
             return StatusResponse::fromProtocol(protocol, op);
         case Opcode::NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);

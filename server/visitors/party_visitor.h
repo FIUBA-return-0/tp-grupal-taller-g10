@@ -33,6 +33,8 @@ public:
     void visit(const ModifyGoldRequest& request) override;
     void visit(const SetHPRequest& request) override;
     void visit(const SetEnergyRequest& request) override;
+    void visit(const GoToBedRequest& request) override;
+    void visit(const SleepRequest& request) override;
 };
 
 #endif

@@ -52,7 +52,6 @@ void Player::takeDamage(uint16_t amount) {
 void Player::recoverForNewDay() {
     current_hp = config.default_hp;
     current_energy = config.default_energy;
-    sleeping = false;
     status = PlayerState::ALIVE;
 }
 
@@ -60,9 +59,10 @@ PlayerState Player::getState() const { return status; }
 
 const std::string& Player::getCurrentMap() const { return current_map; }
 
-void Player::setSleeping(const bool value) { sleeping = value; }
 
-bool Player::isSleeping() const { return sleeping; }
+bool Player::isInBed() const { return status == PlayerState::IN_BED; }
+
+bool Player::isSleeping() const { return status == PlayerState::ASLEEP; }
 
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
     return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
@@ -180,7 +180,7 @@ void Player::restoreState(const PlayerData& saved_data) {
     current_energy = saved_data.energy;
     hotbar = saved_data.hotbar;
 
-    sleeping = false;
+    setState(PlayerState::ALIVE);
 
     status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
 }

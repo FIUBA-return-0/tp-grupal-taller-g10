@@ -182,6 +182,12 @@ DayChanges GameState::processNewDay() {
     for (const auto& [pos, item]: changes.drops) {
         farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
     }
+    /*
+    *
+    broadcastDayChanges(changes);
+    saveState();
+     */
+
     changes.new_day = true;
     return changes;
 }

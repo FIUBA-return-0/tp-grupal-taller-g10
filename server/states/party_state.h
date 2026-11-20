@@ -1,6 +1,7 @@
 #ifndef PARTY_STATE_H
 #define PARTY_STATE_H
 #include <memory>
+#include <string>
 
 #include "../visitors/party_visitor.h"
 
@@ -17,10 +18,11 @@ private:
     std::shared_ptr<RecvQueue> party_queue;
     GameMonitor& game_monitor;
     std::shared_ptr<SenderQueue> sender_queue;
+    std::string username;
 
 public:
     explicit PartyState(std::shared_ptr<RecvQueue> party_queue, GameMonitor& game_monitor,
-                        std::shared_ptr<SenderQueue> sender_queue);
+                        std::shared_ptr<SenderQueue> sender_queue, std::string username);
     std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;
     ~PartyState() override = default;
 };
