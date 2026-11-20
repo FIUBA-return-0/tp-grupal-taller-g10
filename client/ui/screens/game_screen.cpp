@@ -124,7 +124,7 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
 }
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(
-            0, 0, ctx.textures, ctx.texts, ctx.item_map,
+            0, 0, ctx.textures, ctx.item_map,
             [this](uint8_t slot) { shop_controller->sellSlot(slot); });
 
     auto panel = std::make_unique<LinearLayout>(
