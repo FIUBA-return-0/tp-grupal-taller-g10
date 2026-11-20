@@ -51,6 +51,8 @@ private:
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
     std::unordered_map<std::string, House> houses;
+    // cofre que tiene abierto cada jugador: (mapa, posicion)
+    std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
 
     void assignHouse(const std::string& username);
@@ -101,6 +103,9 @@ public:
     void placeDecoration(const std::string& username, const position_t& pos);
     void removeDecoration(const std::string& username, const position_t& pos);
     Chest& getChest(const std::string& username, const position_t& pos);
+    Chest& openChest(const std::string& username, const position_t& pos);
+    Chest& getOpenChest(const std::string& username);
+    void closeChest(const std::string& username);
 };
 
 #endif

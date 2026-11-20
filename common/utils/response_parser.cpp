@@ -4,6 +4,7 @@
 
 #include "common/opcodes.h"
 #include "common/responses/action_response.h"
+#include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
@@ -30,7 +31,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::BUY_ITEM:
         case Opcode::SELL_ITEM:
         case Opcode::QUIT_PARTY:
-        case Opcode::OPEN_CHEST:
+        case Opcode::CHEST_PUT:
+        case Opcode::CHEST_TAKE:
             return StatusResponse::fromProtocol(protocol, op);
         case Opcode::NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);
@@ -58,6 +60,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return ActionResponse::fromProtocol(protocol);
         case Opcode::EMPTY_CROP:
             return EmptyCropResponse::fromProtocol(protocol);
+        case Opcode::OPEN_CHEST:
+            return ChestContentResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

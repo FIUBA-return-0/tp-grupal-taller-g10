@@ -43,6 +43,9 @@ public:
     void visit(const ModifyGoldRequest& request) override;
     void visit(const SetHPRequest& request) override;
     void visit(const SetEnergyRequest& request) override;
+    void visit(const ChestPutRequest& request) override;
+    void visit(const ChestTakeRequest& request) override;
+    void visit(const ChestCloseRequest& request) override;
 };
 
 #endif

@@ -36,7 +36,10 @@ enum Opcode {
     SET_ENERGY,
     DONATE,
     EMPTY_CROP,
-    OPEN_CHEST
+    OPEN_CHEST,
+    CHEST_PUT,
+    CHEST_TAKE,
+    CHEST_CLOSE
 };
 
 #endif

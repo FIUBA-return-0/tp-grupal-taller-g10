@@ -201,6 +201,7 @@ void GameState::removePlayer(const std::string& username) {
     }
 
     saved_players.insert_or_assign(username, it->second.data());
+    open_chests.erase(username);
 
     players.erase(it);
     public_player_info.erase(username);
@@ -619,8 +620,35 @@ bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) c
 }
 
 Chest& GameState::getChest(const std::string& username, const position_t& pos) {
-    const auto& map_name = getPlayer(username).getCurrentMap();
+    const Player& player = getPlayer(username);
+    if (std::abs(pos.x - player.position.x) > REACH || std::abs(pos.y - player.position.y) > REACH)
+        throw std::invalid_argument("chest out of reach");
+    const auto& map_name = player.getCurrentMap();
     if (map_name == "farm")
         return farm.chestAt(pos);
     return getOwnedHouse(username, map_name).chestAt(pos);
 }
+
+Chest& GameState::openChest(const std::string& username, const position_t& pos) {
+    Chest& chest = getChest(username, pos);
+    open_chests.insert_or_assign(username,
+                                 std::make_pair(getPlayer(username).getCurrentMap(), pos));
+    return chest;
+}
+
+Chest& GameState::getOpenChest(const std::string& username) {
+    const auto it = open_chests.find(username);
+    if (it == open_chests.end())
+        throw std::invalid_argument("no open chest");
+    const auto& [map_name, pos] = it->second;
+    try {
+        if (getPlayer(username).getCurrentMap() != map_name)
+            throw std::invalid_argument("chest is in another map");
+        return getChest(username, pos);
+    } catch (const std::invalid_argument&) {
+        open_chests.erase(it);
+        throw;
+    }
+}
+
+void GameState::closeChest(const std::string& username) { open_chests.erase(username); }

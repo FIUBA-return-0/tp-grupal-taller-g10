@@ -115,3 +115,6 @@ void LobbyVisitor::visit(const ModifyGoldRequest&) {}
 void LobbyVisitor::visit(const SetHPRequest&) {}
 void LobbyVisitor::visit(const SetEnergyRequest&) {}
 void LobbyVisitor::visit(const DonateRequest&) {}
+void LobbyVisitor::visit(const ChestPutRequest&) {}
+void LobbyVisitor::visit(const ChestTakeRequest&) {}
+void LobbyVisitor::visit(const ChestCloseRequest&) {}

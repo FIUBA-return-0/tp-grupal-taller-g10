@@ -7,6 +7,9 @@
 #include "../opcodes.h"
 #include "common/parseable.h"
 #include "common/requests/buy_item_request.h"
+#include "common/requests/chest_close_request.h"
+#include "common/requests/chest_put_request.h"
+#include "common/requests/chest_take_request.h"
 #include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
@@ -67,6 +70,12 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return SetHPRequest::fromProtocol(protocol);
         case Opcode::SET_ENERGY:
             return SetEnergyRequest::fromProtocol(protocol);
+        case Opcode::CHEST_PUT:
+            return ChestPutRequest::fromProtocol(protocol);
+        case Opcode::CHEST_TAKE:
+            return ChestTakeRequest::fromProtocol(protocol);
+        case Opcode::CHEST_CLOSE:
+            return ChestCloseRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));
