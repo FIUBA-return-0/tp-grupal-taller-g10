@@ -313,6 +313,7 @@ std::unordered_map<position_t, std::vector<dropped_item_t>> Farm::getDrops() con
 void Farm::getState(FullState& full_state) const {
     full_state.animals = getAnimalsInfo();
     map.getState(full_state);
+    decorations.getState(full_state);
 }
 
 position_t Farm::move(Player& player, int16_t x, int16_t y) {
@@ -342,3 +343,10 @@ bool Farm::hasChest(const position_t& pos) const { return decorations.hasChestAt
 Chest& Farm::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
 
 std::vector<std::pair<position_t, TileId>> Farm::soilState() const { return map.soilState(); }
+
+std::vector<DecorationData> Farm::decorationsData() const { return decorations.data(); }
+
+void Farm::restoreDecorations(const std::map<ItemType, DecorationConfig>& configs,
+                              const std::vector<DecorationData>& saved, IdGenerator& ids) {
+    decorations.restore(map, configs, saved, ids);
+}

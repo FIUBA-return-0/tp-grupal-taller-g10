@@ -2,14 +2,17 @@
 #define DECORATIONS_H
 
 #include <cstdint>
+#include <map>
 #include <unordered_map>
 #include <vector>
 
 #include "../common/configuration_structs.h"
 #include "../common/types_temp.h"
+#include "utils/id_generator.h"
 
 #include "chest.h"
 #include "map.h"
+#include "persistence_structs.h"
 
 struct PlacedDecoration {
     uint32_t id;
@@ -35,6 +38,11 @@ public:
     ItemType typeAt(const position_t& pos) const;
     Chest& chestAt(const position_t& pos);
     void getState(FullState& full_state) const;
+
+    std::vector<DecorationData> data() const;
+    // vuelve a colocar los muebles guardados con ids nuevos; los que ya no entran se descartan
+    void restore(Map& map, const std::map<ItemType, DecorationConfig>& configs,
+                 const std::vector<DecorationData>& saved, IdGenerator& ids);
 };
 
 #endif

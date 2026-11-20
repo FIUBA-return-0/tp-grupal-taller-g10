@@ -1,6 +1,8 @@
 #include "decorations.h"
 
 #include <algorithm>
+#include <iostream>
+#include <iterator>
 #include <stdexcept>
 
 bool PlacedDecoration::covers(const position_t& pos) const {
@@ -79,4 +81,46 @@ Chest& Decorations::chestAt(const position_t& pos) {
     if (it == placed.end() || it->config.type != ItemType::CHEST)
         throw std::invalid_argument("no chest there");
     return chests.at(it->id);
+}
+
+std::vector<DecorationData> Decorations::data() const {
+    std::vector<DecorationData> result;
+    result.reserve(placed.size());
+    std::ranges::transform(placed, std::back_inserter(result), [this](const PlacedDecoration& d) {
+        DecorationData saved{d.config.type, d.origin, {}};
+        if (const auto chest = chests.find(d.id); chest != chests.end()) {
+            const auto& items = chest->second.getItems();
+            for (uint8_t i = 0; i < items.size(); ++i) {
+                if (items[i].quantity.value_or(0) > 0) {
+                    saved.chest_items.emplace_back(i, items[i]);
+                }
+            }
+        }
+        return saved;
+    });
+    return result;
+}
+
+void Decorations::restore(Map& map, const std::map<ItemType, DecorationConfig>& configs,
+                          const std::vector<DecorationData>& saved, IdGenerator& ids) {
+    for (const auto& deco: saved) {
+        const auto cfg = configs.find(deco.type);
+        if (cfg == configs.end()) {
+            std::cerr << "Mueble descartado: tipo " << int(deco.type) << " sin config" << std::endl;
+            continue;
+        }
+        const uint32_t id = ids.next();
+        try {
+            place(map, cfg->second, deco.origin, id, {});
+        } catch (const std::invalid_argument& e) {
+            std::cerr << "Mueble descartado en (" << deco.origin.x << ", " << deco.origin.y
+                      << "): " << e.what() << std::endl;
+            continue;
+        }
+        if (const auto chest = chests.find(id); chest != chests.end()) {
+            for (const auto& [index, item]: deco.chest_items) {
+                chest->second.restoreItem(index, item);
+            }
+        }
+    }
 }

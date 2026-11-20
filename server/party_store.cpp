@@ -1,6 +1,7 @@
 #include "party_store.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <utility>
@@ -100,6 +101,49 @@ BundlesData PartyStore::loadBundles() const {
     return b;
 }
 
+toml::array PartyStore::decorationsToArray(const std::vector<DecorationData>& decorations) {
+    toml::array result;
+    std::ranges::for_each(decorations, [&](const DecorationData& d) {
+        toml::array chest_items;
+        std::ranges::for_each(d.chest_items, [&](const auto& cell) {
+            toml::table it = itemToTable(cell.second);
+            it.insert("slot", int(cell.first));
+            chest_items.push_back(std::move(it));
+        });
+        result.push_back(toml::table{{"type", int(d.type)},
+                                     {"origin", positionToTable(d.origin)},
+                                     {"chest_items", std::move(chest_items)}});
+    });
+    return result;
+}
+
+std::vector<DecorationData> PartyStore::decorationsFromArray(const toml::array* array) {
+    std::vector<DecorationData> result;
+    if (!array) {
+        return result;
+    }
+    for (const auto& node: *array) {
+        const auto* dt = node.as_table();
+        if (!dt) {
+            continue;
+        }
+        DecorationData d{};
+        d.type = static_cast<ItemType>((*dt)["type"].value_or(0));
+        d.origin = positionFromTable((*dt)["origin"].as_table());
+        if (const auto* items = (*dt)["chest_items"].as_array()) {
+            for (const auto& item_node: *items) {
+                const auto* it = item_node.as_table();
+                const int slot = it ? (*it)["slot"].value_or(-1) : -1;
+                if (slot >= 0 && slot <= UINT8_MAX) {
+                    d.chest_items.emplace_back(static_cast<uint8_t>(slot), itemFromTable(*it));
+                }
+            }
+        }
+        result.push_back(std::move(d));
+    }
+    return result;
+}
+
 PlayerData PartyStore::loadPlayer(const toml::table& t) const {
     PlayerData p{};
     p.name = t["name"].value_or(std::string());
@@ -195,6 +239,18 @@ void PartyStore::save(const PartyData& data) {
     });
     root.insert("npcs", std::move(npcs));
 
+    root.insert("farm_decorations", decorationsToArray(data.farm_decorations));
+    // TODO(HOUSE): guardar las casas cuando existan mapas de casas.
+    // toml::array houses;
+    // std::ranges::for_each(data.houses, [&](const HouseData& h) {
+    //     toml::table ht{{"map", h.map}, {"decorations", decorationsToArray(h.decorations)}};
+    //     if (h.owner) {
+    //         ht.insert("owner", *h.owner);
+    //     }
+    //     houses.push_back(std::move(ht));
+    // });
+    // root.insert("houses", std::move(houses));
+
     std::ofstream out(path, std::ios::trunc);
     if (!out) {
         throw std::runtime_error("could not write " + path);
@@ -289,6 +345,20 @@ std::optional<PartyData> PartyStore::load() const {
             }
         }
     }
+
+    data.farm_decorations = decorationsFromArray(tbl["farm_decorations"].as_array());
+    // TODO(HOUSE): cargar las casas cuando existan mapas de casas.
+    // if (const auto* houses = tbl["houses"].as_array()) {
+    //     for (const auto& node: *houses) {
+    //         if (const auto* ht = node.as_table()) {
+    //             HouseData h{};
+    //             h.map = (*ht)["map"].value_or(std::string());
+    //             h.owner = (*ht)["owner"].value<std::string>();
+    //             h.decorations = decorationsFromArray((*ht)["decorations"].as_array());
+    //             data.houses.push_back(std::move(h));
+    //         }
+    //     }
+    // }
 
     return data;
 }

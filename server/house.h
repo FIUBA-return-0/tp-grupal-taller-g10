@@ -1,6 +1,7 @@
 #ifndef HOUSE_H
 #define HOUSE_H
 
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -29,6 +30,10 @@ public:
 
     position_t move(Player& player, int16_t dx, int16_t dy);
     void dropItem(const position_t& pos, const dropped_item_t& item);
+
+    HouseData data() const;
+    void restore(const std::map<ItemType, DecorationConfig>& configs, const HouseData& saved,
+                 IdGenerator& ids);
 
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
                          const std::vector<position_t>& occupied);

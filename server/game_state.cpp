@@ -465,6 +465,11 @@ PartyData GameState::data() const {
     result.animals = farm.animalsData();
     result.fertilized = farm.getFertilizedTiles();
     result.drops = dropsData();
+    result.farm_decorations = farm.decorationsData();
+    // TODO(HOUSE): persistir las casas cuando existan mapas de casas.
+    // for (const auto& house: houses | std::views::values) {
+    //     result.houses.push_back(house.data());
+    // }
 
     for (const auto& [username, saved]: saved_players) {
         if (!players.contains(username)) {
@@ -507,6 +512,14 @@ void GameState::restoreState(const PartyData& saved_data) {
     for (const auto& animal_data: saved_data.animals) {
         farm.restoreAnimal(animal_data);
     }
+
+    farm.restoreDecorations(config.decorations, saved_data.farm_decorations, global_ids);
+    // TODO(HOUSE): restaurar las casas cuando existan mapas de casas.
+    // for (const auto& house_data: saved_data.houses) {
+    //     if (auto it = houses.find(house_data.map); it != houses.end()) {
+    //         it->second.restore(config.decorations, house_data, global_ids);
+    //     }
+    // }
 
     for (const auto& drop: saved_data.drops) {
         if (!dropInMap(drop.map, drop.pos, drop.item)) {

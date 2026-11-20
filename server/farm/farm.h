@@ -66,6 +66,9 @@ public:
     void dropItem(position_t position, dropped_item_t item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
+    std::vector<DecorationData> decorationsData() const;
+    void restoreDecorations(const std::map<ItemType, DecorationConfig>& configs,
+                            const std::vector<DecorationData>& saved, IdGenerator& ids);
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
                          std::vector<position_t> occupied);
     ItemType removeDecoration(const position_t& pos);

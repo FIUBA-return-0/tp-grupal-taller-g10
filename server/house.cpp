@@ -44,3 +44,11 @@ ItemType House::decorationAt(const position_t& pos) const { return decorations.t
 bool House::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
 
 Chest& House::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
+
+HouseData House::data() const { return {map.getMapInfo().name, owner, decorations.data()}; }
+
+void House::restore(const std::map<ItemType, DecorationConfig>& configs, const HouseData& saved,
+                    IdGenerator& ids) {
+    owner = saved.owner;
+    decorations.restore(map, configs, saved.decorations, ids);
+}
