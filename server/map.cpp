@@ -169,3 +169,21 @@ void Map::getState(FullState& full_state) const {
         }
     }
 }
+
+void Map::block(const position_t& origin, const int width, const int height) {
+    for (int x = origin.x; x < origin.x + width; ++x) {
+        for (int y = origin.y; y < origin.y + height; ++y) {
+            available_cells.erase({x, y});
+            blocked_cells.insert({x, y});
+        }
+    }
+}
+
+void Map::unblock(const position_t& origin, const int width, const int height) {
+    for (int x = origin.x; x < origin.x + width; ++x) {
+        for (int y = origin.y; y < origin.y + height; ++y) {
+            blocked_cells.erase({x, y});
+            available_cells.insert({x, y});
+        }
+    }
+}

@@ -9,6 +9,7 @@
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
+#include "../decorations.h"
 #include "../entities/animals/animal.h"
 #include "../map.h"
 #include "../utils/state_utils.h"
@@ -27,6 +28,7 @@ private:
     Map map;
     uint8_t& animalCount(ItemType type);
     std::shared_ptr<Animal> createAnimal(ItemType type) const;
+    Decorations decorations;
 
 public:
     explicit Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
@@ -63,6 +65,13 @@ public:
     void dropItem(position_t position, dropped_item_t item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
+    void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
+                         std::vector<position_t> occupied);
+    ItemType removeDecoration(const position_t& pos);
+    bool hasDecoration(const position_t& pos) const;
+    ItemType decorationAt(const position_t& pos) const;
+    bool hasChest(const position_t& pos) const;
+    Chest& chestAt(const position_t& pos);
 };
 
 #endif

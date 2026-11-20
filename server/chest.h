@@ -20,7 +20,9 @@ private:
 public:
     Chest();
     item_t getItem(Player& player, uint8_t index);
-    void putItem(Player& player, item_t item);
+    void putItem(Player& player, uint8_t slot);
+    bool isEmpty() const;
+    const std::array<item_t, 30>& getItems() const;
 };
 
 #endif

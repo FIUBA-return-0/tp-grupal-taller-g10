@@ -16,6 +16,7 @@
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
 #include "common/requests/use_request.h"
+#include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
@@ -579,6 +580,58 @@ void Party::run() {
         }
         sleep_and_calc_next_it(t1, tick);
     }
+}
+
+void Party::placeDecoration(const std::string& username, const position_t& pos) {
+    game_state.placeDecoration(username, pos);
+}
+
+void Party::removeDecoration(const std::string& username, const position_t& pos) {
+    game_state.removeDecoration(username, pos);
+}
+
+void Party::openChest(const std::string& username, const position_t& pos) {
+    const Chest& chest = game_state.openChest(username, pos);
+
+    const auto it = senders.find(username);
+    if (it == senders.end())
+        return;
+    sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), username);
+}
+
+void Party::putInChest(const ChestPutRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    try {
+        Chest& chest = game_state.getOpenChest(request.username);
+        chest.putItem(game_state.getPlayer(request.username), request.slot);
+        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_PUT, 1, e.what()),
+                     request.username);
+    }
+}
+
+void Party::takeFromChest(const ChestTakeRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    try {
+        Chest& chest = game_state.getOpenChest(request.username);
+        chest.getItem(game_state.getPlayer(request.username), request.index);
+        sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
+    } catch (const std::exception& e) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_TAKE, 1, e.what()),
+                     request.username);
+    }
+}
+
+void Party::closeChest(const ChestCloseRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.closeChest(request.username);
 }
 
 void Party::goToBed(const GoToBedRequest& req) {
