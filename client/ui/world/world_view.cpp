@@ -21,8 +21,8 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
         map_view(texture_manager, camera),
-        map_renderer(texture_manager),
-        patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
+        map_renderer(texture_manager, catalog),
+        patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
         drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
@@ -32,7 +32,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
     map.name = "mock";
     map.width = 80;
     map.height = 60;
-    map.tiles.assign(60, std::vector<TileCell>(80, TileCell{"grass"}));
+    map.tiles.assign(60, std::vector<TileCell>(80, TileCell{"grass_15"}));
     for (int y = 20; y < 30; ++y)
         for (int x = 30; x < 50; ++x) map.tiles[y][x] = TileCell{"fertilized_earth"};
     for (int x = 0; x < 80; ++x) map.tiles[0][x] = TileCell{"watered_earth"};

@@ -12,9 +12,10 @@
 class MapRenderer {
 private:
     TextureManager& texture_manager;
+    const editor::Catalog& catalog;
 
 public:
-    explicit MapRenderer(TextureManager& texture_manager);
+    MapRenderer(TextureManager& texture_manager, const editor::Catalog& catalog);
 
     SDL2pp::Texture renderMap(SDL2pp::Renderer& renderer, const MapModel& map);
 };
