@@ -14,8 +14,10 @@ class ReceiveMessageResponse: public IParseable, public IResponse {
 public:
     std::string sender;
     std::string content;
+    std::string receiver;
 
-    ReceiveMessageResponse(const std::string& sender, const std::string& content);
+    ReceiveMessageResponse(const std::string& sender, const std::string& content,
+                           const std::string& receiver = "");
 
     static std::shared_ptr<ReceiveMessageResponse> fromProtocol(Protocol& proto);
 

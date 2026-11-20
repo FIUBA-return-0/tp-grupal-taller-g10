@@ -5,13 +5,15 @@
 #include "common/utils/buffer_constructor.h"
 
 ReceiveMessageResponse::ReceiveMessageResponse(const std::string& sender,
-                                               const std::string& content):
-        sender(sender), content(content) {}
+                                               const std::string& content,
+                                               const std::string& receiver):
+        sender(sender), content(content), receiver(receiver) {}
 
 std::shared_ptr<ReceiveMessageResponse> ReceiveMessageResponse::fromProtocol(Protocol& proto) {
     auto sender = proto.readString();
     auto content = proto.readString();
-    return std::make_shared<ReceiveMessageResponse>(sender, content);
+    auto receiver = proto.readString();
+    return std::make_shared<ReceiveMessageResponse>(sender, content, receiver);
 }
 
 std::vector<char> ReceiveMessageResponse::parse() {
@@ -21,6 +23,8 @@ std::vector<char> ReceiveMessageResponse::parse() {
     buff.writeString(sender);
     buff.writeInt16(content.size());
     buff.writeString(content);
+    buff.writeInt16(receiver.size());  // 0 si es publico
+    buff.writeString(receiver);
     return buff.getBuffer();
 }
 

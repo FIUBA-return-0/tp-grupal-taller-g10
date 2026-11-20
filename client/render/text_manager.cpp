@@ -42,3 +42,11 @@ SDL2pp::Surface TextManager::renderLine(FontID id, const SDL2pp::Color& color,
                                         const std::string& text) {
     return fonts.at(id).RenderText_Blended(text, color);
 }
+
+SDL2pp::Surface TextManager::renderWrapped(FontID id, const SDL2pp::Color& color,
+                                           const std::string& text, int max_width) {
+    SDL_Surface* surface = TTF_RenderText_Blended_Wrapped(fonts.at(id).Get(), text.c_str(), color,
+                                                          static_cast<Uint32>(max_width));
+
+    return SDL2pp::Surface(surface);
+}

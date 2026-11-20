@@ -212,25 +212,37 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {
-    const auto speaker = message.sender;
-    const auto target = message.receiver;
-    const auto content = message.content;
-    const auto res = std::make_shared<ReceiveMessageResponse>(message.sender, message.content);
+    const std::string& sender = message.sender;
+    const std::string& receiver = message.receiver;
+    const auto res = std::make_shared<ReceiveMessageResponse>(sender, message.content, receiver);
 
     try {
-        if (target.empty()) {
+        // publico -> le llega a todos los conectados
+        if (receiver.empty()) {
             for (const auto& p_queue: senders | std::views::values) {
                 p_queue->push(res);
             }
-            chat_history.logMessage({speaker, target, content});
-        } else {
-            if (const auto it = senders.find(target); it == senders.end()) {
-                // TODO: mandarle status error al speaker
-            } else {
-                it->second->push(res);
-                chat_history.logMessage({speaker, target, content});
-            }
+            chat_history.logMessage({sender, receiver, message.content});
+            return;
         }
+
+        // privado -> solo le llega al destinatario si esta conectado
+        const auto sender_it = senders.find(sender);
+        const auto receiver_it = senders.find(receiver);
+
+        if (receiver_it == senders.end()) {
+            if (sender_it != senders.end())
+                sender_it->second->push(std::make_shared<ReceiveMessageResponse>(
+                        "", receiver + " is not connected"));
+            return;
+        }
+
+        receiver_it->second->push(res);
+
+        if (sender_it != senders.end() && receiver != sender)
+            sender_it->second->push(res);
+
+        chat_history.logMessage({sender, receiver, message.content});
 
     } catch (...) {}
 }

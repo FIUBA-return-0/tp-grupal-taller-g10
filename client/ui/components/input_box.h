@@ -2,6 +2,8 @@
 #define INPUT_BOX_H
 
 #include <algorithm>
+#include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -20,6 +22,11 @@ private:
     std::size_t max_length;
     std::string text;
     bool focused = false;
+
+    // textura del texto escrito (no se guarda en el cache del TextManager
+    // que si no acumularia una textura por cada letra tipeada)
+    std::optional<SDL2pp::Texture> rendered_text;
+    bool text_changed = true;
 
     std::function<void(const std::string&)> on_submit;
 
@@ -40,7 +47,7 @@ public:
 
     const std::string& getText() const;
 
-    void clear();  // pensado para el chat despues de enviar un mensaje
+    void clear();
 
     void setFocus(bool value);
 
