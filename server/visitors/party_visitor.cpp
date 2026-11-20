@@ -73,3 +73,5 @@ void PartyVisitor::visit(const ChestPutRequest& request) { party.putInChest(requ
 void PartyVisitor::visit(const ChestTakeRequest& request) { party.takeFromChest(request); }
 
 void PartyVisitor::visit(const ChestCloseRequest& request) { party.closeChest(request); }
+void PartyVisitor::visit(const GoToBedRequest& request) { party.goToBed(request); }
+void PartyVisitor::visit(const SleepRequest& request) { party.sleepPlayer(request); }

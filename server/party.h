@@ -66,10 +66,9 @@ private:
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
     bool canAct(const std::string& username);
-    void endDayIfAllSleeping();
     void broadcastDayChanges(const DayChanges& changes);
 
-    void sendToPlayer(const std::shared_ptr<IParseable>& msg, std::shared_ptr<SenderQueue>& q);
+    void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
     static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);
 
 public:
@@ -98,7 +97,6 @@ public:
     void waterPlant(const std::string& username, const position_t& pos);
     void harvestCrop(const std::string& username, const position_t& pos);
     void milkCow(const std::string& username, const position_t& pos);
-    void goToSleep(const std::string& username);
     void processBuy(const BuyItemRequest& request);
     void processSell(const SellItemRequest& request);
     void sellAnimal(const SellItemRequest& request);
@@ -121,6 +119,8 @@ public:
     void stop() override;
     ~Party() override;
     void run() override;
+    void goToBed(const GoToBedRequest& req);
+    void sleepPlayer(const SleepRequest& req);
 
     Party(const Party&) = delete;
     Party& operator=(const Party&) = delete;

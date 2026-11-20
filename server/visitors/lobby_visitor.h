@@ -46,6 +46,8 @@ public:
     void visit(const ChestPutRequest& request) override;
     void visit(const ChestTakeRequest& request) override;
     void visit(const ChestCloseRequest& request) override;
+    void visit(const GoToBedRequest& request) override;
+    void visit(const SleepRequest& request) override;
 };
 
 #endif

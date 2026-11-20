@@ -39,7 +39,9 @@ enum Opcode {
     OPEN_CHEST,
     CHEST_PUT,
     CHEST_TAKE,
-    CHEST_CLOSE
+    CHEST_CLOSE,
+    SLEEP,
+    GO_TO_BED
 };
 
 #endif

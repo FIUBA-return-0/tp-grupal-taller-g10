@@ -16,6 +16,7 @@
 #include "common/requests/customize_character_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/go_to_bed_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
@@ -27,6 +28,7 @@
 #include "common/requests/send_message_request.h"
 #include "common/requests/set_energy_request.h"
 #include "common/requests/set_hp_request.h"
+#include "common/requests/sleep_request.h"
 #include "common/requests/use_request.h"
 
 
@@ -58,17 +60,17 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return UseRequest::fromProtocol(protocol);
         case DONATE:
             return DonateRequest::fromProtocol(protocol);
-        case Opcode::CUSTOMIZE_CHARACTER:
+        case CUSTOMIZE_CHARACTER:
             return CustomizeCharacterRequest::fromProtocol(protocol);
-        case Opcode::COMPLETE_BUNDLE:
+        case COMPLETE_BUNDLE:
             return CompleteBundleRequest::fromProtocol(protocol);
-        case Opcode::COMPLETE_ALL_BUNDLES:
+        case COMPLETE_ALL_BUNDLES:
             return CompleteAllBundlesRequest::fromProtocol(protocol);
-        case Opcode::MODIFY_GOLD:
+        case MODIFY_GOLD:
             return ModifyGoldRequest::fromProtocol(protocol);
-        case Opcode::SET_HP:
+        case SET_HP:
             return SetHPRequest::fromProtocol(protocol);
-        case Opcode::SET_ENERGY:
+        case SET_ENERGY:
             return SetEnergyRequest::fromProtocol(protocol);
         case Opcode::CHEST_PUT:
             return ChestPutRequest::fromProtocol(protocol);
@@ -76,6 +78,10 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return ChestTakeRequest::fromProtocol(protocol);
         case Opcode::CHEST_CLOSE:
             return ChestCloseRequest::fromProtocol(protocol);
+        case SLEEP:
+            return SleepRequest::fromProtocol(protocol);
+        case GO_TO_BED:
+            return GoToBedRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));
