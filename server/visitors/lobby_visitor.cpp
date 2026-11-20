@@ -117,3 +117,6 @@ void LobbyVisitor::visit(const SetEnergyRequest&) {}
 void LobbyVisitor::visit(const GoToBedRequest&) {}
 void LobbyVisitor::visit(const SleepRequest&) {}
 void LobbyVisitor::visit(const DonateRequest&) {}
+void LobbyVisitor::visit(const ChestPutRequest&) {}
+void LobbyVisitor::visit(const ChestTakeRequest&) {}
+void LobbyVisitor::visit(const ChestCloseRequest&) {}

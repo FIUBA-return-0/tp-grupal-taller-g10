@@ -3,7 +3,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-enum class FontID { TITLE, BODY, BUTTON, SLOT, HUD };
+enum class FontID { TITLE, BODY, BUTTON, SLOT, HUD, CHAT };
 
 struct TextStyle {
     FontID font;

@@ -58,9 +58,15 @@ private:
     static void linkPortal(Map& source, ObjectRole source_role, const Map& destination,
                            ObjectRole destination_role, const editor::Catalog& catalog);
     std::unordered_map<std::string, House> houses;
+    // cofre que tiene abierto cada jugador: (mapa, posicion)
+    std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
 
     void assignHouse(const std::string& username);
+    std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
+    House& getOwnedHouse(const std::string& username, const std::string& map_name);
+    bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
+    bool hasChestAt(const std::string& map_name, const position_t& pos) const;
 
 
 public:
@@ -102,6 +108,12 @@ public:
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
     void mine(const std::string& username, const position_t& pos);
+    void placeDecoration(const std::string& username, const position_t& pos);
+    void removeDecoration(const std::string& username, const position_t& pos);
+    Chest& getChest(const std::string& username, const position_t& pos);
+    Chest& openChest(const std::string& username, const position_t& pos);
+    Chest& getOpenChest(const std::string& username);
+    void closeChest(const std::string& username);
 };
 
 #endif

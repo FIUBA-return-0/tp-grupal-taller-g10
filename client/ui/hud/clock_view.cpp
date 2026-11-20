@@ -15,8 +15,7 @@ constexpr int GOLD_SLOTS = 8;
 constexpr int GOLD_X = 17 * S;
 constexpr int GOLD_Y = 48 * S;
 constexpr int GOLD_STEP = 6 * S;
-constexpr int GOLD_SLOT_W = 5 * S;
-constexpr int GOLD_SLOT_H = 8 * S;
+constexpr int GOLD_DIGIT_TOP = 1 * S;
 
 constexpr int CLOCK_CENTER_X = 20 * S;
 constexpr int CLOCK_CENTER_Y = 20 * S;
@@ -30,7 +29,6 @@ constexpr double START_ANGLE = 180.0;
 constexpr double HAND_ROTATION = 180.0;
 
 const SDL2pp::Color TEXT_COLOR{91, 43, 42, 255};
-const SDL2pp::Color GOLD_COLOR{130, 0, 0, 255};
 constexpr int SPACE_WIDTH = 8;
 }  // namespace
 
@@ -113,13 +111,19 @@ void ClockView::drawCenteredText(SDL2pp::Renderer& renderer, const std::string& 
 }
 
 void ClockView::drawGold(SDL2pp::Renderer& renderer) {
-    const int digits = static_cast<int>(gold_text.size());
-    const int first_cell = GOLD_SLOTS - digits;
+    Sprite& digits = textures.get(TextureID::GOLD_DIGITS);
+    const int frame_w = digits.getFrameW();
+    const int frame_h = digits.getFrameH();
 
-    for (int i = 0; i < digits; ++i) {
-        const int cell_x = GOLD_X + (first_cell + i) * GOLD_STEP;
+    const int digit_count = static_cast<int>(gold_text.size());
+    const int first_cell = GOLD_SLOTS - digit_count;
 
-        drawCenteredText(renderer, std::string(1, gold_text[i]),
-                         SDL2pp::Rect(cell_x, GOLD_Y, GOLD_SLOT_W, GOLD_SLOT_H), GOLD_COLOR);
+    for (int i = 0; i < digit_count; ++i) {
+        const int digit = gold_text[i] - '0';
+        const int cell_x = x + GOLD_X + (first_cell + i) * GOLD_STEP;
+
+        SDL2pp::Rect from_png(digit * frame_w, 0, frame_w, frame_h);
+        SDL2pp::Rect on_screen(cell_x, y + GOLD_Y + GOLD_DIGIT_TOP, frame_w * S, frame_h * S);
+        renderer.Copy(digits.getTexture(), from_png, on_screen);
     }
 }

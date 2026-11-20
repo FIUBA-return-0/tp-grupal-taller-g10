@@ -81,6 +81,13 @@ struct MineralConfig {
     uint8_t min_room;
 };
 
+struct DecorationConfig {
+    ItemType type;
+    uint8_t width;
+    uint8_t height;
+    bool solid;
+};
+
 struct GameConfig {
     DayVelocity day_velocity;
     PlayerConfig player_config;
@@ -91,6 +98,7 @@ struct GameConfig {
     std::map<ItemType, CropConfig> crops;
     std::map<ItemType, AnimalConfig> animals;
     std::map<ItemType, MineralConfig> minerals;
+    std::map<ItemType, DecorationConfig> decorations;
 };
 
 #endif

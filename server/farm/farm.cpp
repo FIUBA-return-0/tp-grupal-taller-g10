@@ -1,6 +1,7 @@
 #include "farm.h"
 
 #include <algorithm>
+#include <iterator>
 #include <ranges>
 #include <stdexcept>
 #include <utility>
@@ -323,3 +324,20 @@ bool Farm::can_plant(position_t pos) const { return map.can_plant(pos); }
 void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreFertilized(data); }
 
 void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }
+
+void Farm::placeDecoration(const DecorationConfig& config, const position_t& pos, const uint32_t id,
+                           std::vector<position_t> occupied) {
+    std::ranges::copy(crops | std::views::keys, std::back_inserter(occupied));
+    std::ranges::copy(animals | std::views::keys, std::back_inserter(occupied));
+    decorations.place(map, config, pos, id, occupied);
+}
+
+ItemType Farm::removeDecoration(const position_t& pos) { return decorations.remove(map, pos); }
+
+bool Farm::hasDecoration(const position_t& pos) const { return decorations.hasAt(pos); }
+
+ItemType Farm::decorationAt(const position_t& pos) const { return decorations.typeAt(pos); }
+
+bool Farm::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
+
+Chest& Farm::chestAt(const position_t& pos) { return decorations.chestAt(pos); }

@@ -6,15 +6,15 @@ ToolView::ToolView(TextureManager& textures, const ItemMap& item_map):
 ToolView::ToolData ToolView::getToolData(ItemType tool) const {
     switch (tool) {
         case ItemType::PICKAXE:
-            return {64, 0.144f, 0.794f};
+            return {0.144f, 0.794f};
         case ItemType::SHOVEL:
-            return {64, 0.150f, 0.850f};
+            return {0.150f, 0.850f};
         case ItemType::SWORD:
-            return {64, 0.168f, 0.833f};
+            return {0.168f, 0.833f};
         case ItemType::WATERING_CAN:
-            return {48, 0.06f, 0.60f};
+            return {0.06f, 0.60f};
         default:
-            return {64, 0.144f, 0.794f};
+            return {0.144f, 0.794f};
     }
 }
 
@@ -83,7 +83,7 @@ void ToolView::drawAt(SDL2pp::Renderer& renderer, ItemType tool, bool mirrored, 
         grip_x = 1.0f - grip_x;
     }
 
-    const float width = data.width * scale;
+    const float width = TOOL_WIDTH * scale;
     const float height = width * sprite.getFrameH() / sprite.getFrameW();
 
     // punto de agarre dentro de la herramienta, esta gira alrededor de este punto

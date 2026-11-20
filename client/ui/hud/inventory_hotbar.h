@@ -19,8 +19,8 @@ private:
     std::function<void(uint8_t)> on_right_click;
 
 public:
-    InventoryHotbar(int x, int y, TextureManager& textures, TextManager& texts,
-                    const ItemMap& item_map, std::function<void(uint8_t)> on_right_click = {});
+    InventoryHotbar(int x, int y, TextureManager& textures, const ItemMap& item_map,
+                    std::function<void(uint8_t)> on_right_click = {});
 
     void setPosition(int x, int y) override;
     void updateChildrenPositions(int x, int y);

@@ -18,13 +18,11 @@
 namespace {
 constexpr int BOTTOM_MARGIN = 20;
 constexpr int RIGHT_MARGIN = 20;
+constexpr int LEFT_MARGIN = 20;
 constexpr int TOP_MARGIN = 20;
 
 constexpr int CLOCK_X = UIConstants::SCREEN_WIDTH - ClockView::WIDTH - RIGHT_MARGIN;
 constexpr int CLOCK_Y = TOP_MARGIN;
-
-[[maybe_unused]] constexpr int QUIT_BUTTON_X = CLOCK_X - UIConstants::BUTTON_WIDTH - RIGHT_MARGIN;
-[[maybe_unused]] constexpr int QUIT_BUTTON_Y = TOP_MARGIN;
 
 constexpr int SHOP_Y = CLOCK_Y + ClockView::HEIGHT + 24;
 
@@ -126,7 +124,7 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
 }
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(
-            0, 0, ctx.textures, ctx.texts, ctx.item_map,
+            0, 0, ctx.textures, ctx.item_map,
             [this](uint8_t slot) { shop_controller->sellSlot(slot); });
 
     auto panel = std::make_unique<LinearLayout>(
@@ -140,12 +138,13 @@ void GameScreen::addHotbarPanel() {
 }
 
 void GameScreen::addChatPanel() {
-    constexpr int CHAT_HEIGHT = 659 + 92 + 10;
-    auto panel = std::make_unique<Panel>(10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, 1500,
-                                         CHAT_HEIGHT);
+    constexpr int CHAT_X = LEFT_MARGIN;
+    constexpr int CHAT_Y = UIConstants::SCREEN_HEIGHT - ChatView::HEIGHT - BOTTOM_MARGIN;
+
+    auto panel = std::make_unique<Panel>(CHAT_X, CHAT_Y, ChatView::WIDTH, ChatView::HEIGHT);
 
     auto chat = std::make_unique<ChatView>(
-            10, UIConstants::SCREEN_HEIGHT - CHAT_HEIGHT - 10, ctx.textures, ctx.texts,
+            CHAT_X, CHAT_Y, ctx.textures, ctx.texts,
             [this](const std::string& text) { return chat_controller->sendMessage(text); },
             [this] { this->closeChat(); });
 
