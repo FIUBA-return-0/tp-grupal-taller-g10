@@ -41,6 +41,14 @@ void GameUIVisitor::visit(const StatusResponse& response) {
         return;
     }
 
-    if (response.getOpcode() == Opcode::BUY_ITEM || response.getOpcode() == Opcode::SELL_ITEM)
+    if (response.getOpcode() == Opcode::BUY_ITEM || response.getOpcode() == Opcode::SELL_ITEM) {
         shop_controller->handleStatus(response);
+        return;
+    }
+
+    // cheats
+    if (response.getOpcode() == Opcode::SET_HP || response.getOpcode() == Opcode::SET_ENERGY ||
+        response.getOpcode() == Opcode::MODIFY_GOLD) {
+        chat_controller->showSystemMessage(response.getMessage());
+    }
 }
