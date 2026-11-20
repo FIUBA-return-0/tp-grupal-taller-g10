@@ -110,9 +110,13 @@ toml::array PartyStore::decorationsToArray(const std::vector<DecorationData>& de
             it.insert("slot", int(cell.first));
             chest_items.push_back(std::move(it));
         });
-        result.push_back(toml::table{{"type", int(d.type)},
-                                     {"origin", positionToTable(d.origin)},
-                                     {"chest_items", std::move(chest_items)}});
+        toml::table dt{{"type", int(d.type)},
+                       {"origin", positionToTable(d.origin)},
+                       {"chest_items", std::move(chest_items)}};
+        if (d.owner) {
+            dt.insert("owner", *d.owner);
+        }
+        result.push_back(std::move(dt));
     });
     return result;
 }
@@ -130,6 +134,7 @@ std::vector<DecorationData> PartyStore::decorationsFromArray(const toml::array* 
         DecorationData d{};
         d.type = static_cast<ItemType>((*dt)["type"].value_or(0));
         d.origin = positionFromTable((*dt)["origin"].as_table());
+        d.owner = (*dt)["owner"].value<std::string>();
         if (const auto* items = (*dt)["chest_items"].as_array()) {
             for (const auto& item_node: *items) {
                 const auto* it = item_node.as_table();

@@ -648,10 +648,10 @@ void GameState::placeDecoration(const std::string& username, const position_t& p
     const auto occupied = playerPositionsIn(map_name);
 
     if (map_name == "farm") {
-        farm.placeDecoration(cfg->second, pos, global_ids.next(), occupied);
+        farm.placeDecoration(cfg->second, pos, global_ids.next(), occupied, username);
     } else {
         getOwnedHouse(username, map_name)
-                .placeDecoration(cfg->second, pos, global_ids.next(), occupied);
+                .placeDecoration(cfg->second, pos, global_ids.next(), occupied, username);
     }
     player.consumeItem(player.selected_slot);
 }
@@ -662,6 +662,12 @@ void GameState::removeDecoration(const std::string& username, const position_t& 
 
     const bool in_farm = map_name == "farm";
     House* house = in_farm ? nullptr : &getOwnedHouse(username, map_name);
+
+    // validar antes de dar el item: si no se puede romper, el jugador no recibe nada
+    if (in_farm)
+        farm.ensureRemovable(pos, username);
+    else
+        house->ensureRemovable(pos, username);
 
     item_t item{};
     item.category = ItemCategory::Decoration;
@@ -717,3 +723,12 @@ Chest& GameState::getOpenChest(const std::string& username) {
 }
 
 void GameState::closeChest(const std::string& username) { open_chests.erase(username); }
+
+bool GameState::isNextToOwnBed(const std::string& username) const {
+    const Player& player = players.at(username);
+    const auto& map_name = player.getCurrentMap();
+    if (map_name == "farm")
+        return farm.isNextToBedOf(username, player.position);
+    const auto it = houses.find(map_name);
+    return it != houses.end() && it->second.isNextToBedOf(username, player.position);
+}

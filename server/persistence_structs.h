@@ -49,6 +49,7 @@ struct DropData {
 struct DecorationData {
     ItemType type;  // el tamano y si es solido salen de la config
     position_t origin;
+    std::optional<std::string> owner;
     std::vector<std::pair<uint8_t, item_t>> chest_items;  // (celda, item); solo cofres
 };
 

@@ -36,7 +36,9 @@ public:
                  IdGenerator& ids);
 
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
-                         const std::vector<position_t>& occupied);
+                         const std::vector<position_t>& occupied, const std::string& owner);
+    void ensureRemovable(const position_t& pos, const std::string& username) const;
+    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;

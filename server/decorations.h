@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <map>
+#include <optional>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -18,6 +20,7 @@ struct PlacedDecoration {
     uint32_t id;
     DecorationConfig config;
     position_t origin;  // esquina superior izquierda
+    std::optional<std::string> owner;
 
     bool covers(const position_t& pos) const;
 };
@@ -30,11 +33,14 @@ class Decorations {
 
 public:
     void place(Map& map, const DecorationConfig& config, const position_t& origin, uint32_t id,
-               const std::vector<position_t>& occupied);
+               const std::vector<position_t>& occupied,
+               const std::optional<std::string>& owner = std::nullopt);
+    void ensureRemovable(const position_t& pos, const std::string& username) const;
     ItemType remove(Map& map, const position_t& pos);
 
     bool hasAt(const position_t& pos) const;
     bool hasChestAt(const position_t& pos) const;
+    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
     ItemType typeAt(const position_t& pos) const;
     Chest& chestAt(const position_t& pos);
     void getState(FullState& full_state) const;

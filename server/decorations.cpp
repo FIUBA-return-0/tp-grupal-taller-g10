@@ -15,7 +15,8 @@ std::vector<PlacedDecoration>::const_iterator Decorations::findAt(const position
 }
 
 void Decorations::place(Map& map, const DecorationConfig& config, const position_t& origin,
-                        const uint32_t id, const std::vector<position_t>& occupied) {
+                        const uint32_t id, const std::vector<position_t>& occupied,
+                        const std::optional<std::string>& owner) {
     for (int dx = 0; dx < config.width; ++dx) {
         for (int dy = 0; dy < config.height; ++dy) {
             const position_t cell{origin.x + dx, origin.y + dy};
@@ -32,7 +33,7 @@ void Decorations::place(Map& map, const DecorationConfig& config, const position
 
     if (config.solid)
         map.block(origin, config.width, config.height);
-    placed.push_back({id, config, origin});
+    placed.push_back({id, config, origin, owner});
     if (config.type == ItemType::CHEST)
         chests.emplace(id, Chest());
 }
@@ -53,6 +54,28 @@ ItemType Decorations::remove(Map& map, const position_t& pos) {
     const ItemType type = it->config.type;
     placed.erase(it);
     return type;
+}
+
+void Decorations::ensureRemovable(const position_t& pos, const std::string& username) const {
+    const auto it = findAt(pos);
+    if (it == placed.end())
+        throw std::invalid_argument("no decoration there");
+    if (it->owner && *it->owner != username)
+        throw std::invalid_argument("this decoration belongs to another player");
+    if (it->config.type == ItemType::CHEST && !chests.at(it->id).isEmpty())
+        throw std::invalid_argument("chest is not empty");
+}
+
+bool Decorations::isNextToBedOf(const std::string& username, const position_t& pos) const {
+    return std::ranges::any_of(placed, [&](const PlacedDecoration& deco) {
+        if (deco.config.type != ItemType::BED || deco.owner != username)
+            return false;
+        const int last_x = deco.origin.x + deco.config.width - 1;
+        const int last_y = deco.origin.y + deco.config.height - 1;
+        const int dx = std::max({deco.origin.x - pos.x, 0, pos.x - last_x});
+        const int dy = std::max({deco.origin.y - pos.y, 0, pos.y - last_y});
+        return dx <= 1 && dy <= 1;
+    });
 }
 
 bool Decorations::hasAt(const position_t& pos) const { return findAt(pos) != placed.end(); }
@@ -87,7 +110,7 @@ std::vector<DecorationData> Decorations::data() const {
     std::vector<DecorationData> result;
     result.reserve(placed.size());
     std::ranges::transform(placed, std::back_inserter(result), [this](const PlacedDecoration& d) {
-        DecorationData saved{d.config.type, d.origin, {}};
+        DecorationData saved{d.config.type, d.origin, d.owner, {}};
         if (const auto chest = chests.find(d.id); chest != chests.end()) {
             const auto& items = chest->second.getItems();
             for (uint8_t i = 0; i < items.size(); ++i) {
@@ -111,7 +134,7 @@ void Decorations::restore(Map& map, const std::map<ItemType, DecorationConfig>& 
         }
         const uint32_t id = ids.next();
         try {
-            place(map, cfg->second, deco.origin, id, {});
+            place(map, cfg->second, deco.origin, id, {}, deco.owner);
         } catch (const std::invalid_argument& e) {
             std::cerr << "Mueble descartado en (" << deco.origin.x << ", " << deco.origin.y
                       << "): " << e.what() << std::endl;

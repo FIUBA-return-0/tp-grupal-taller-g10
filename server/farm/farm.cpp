@@ -326,10 +326,18 @@ void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreF
 void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }
 
 void Farm::placeDecoration(const DecorationConfig& config, const position_t& pos, const uint32_t id,
-                           std::vector<position_t> occupied) {
+                           std::vector<position_t> occupied, const std::string& owner) {
     std::ranges::copy(crops | std::views::keys, std::back_inserter(occupied));
     std::ranges::copy(animals | std::views::keys, std::back_inserter(occupied));
-    decorations.place(map, config, pos, id, occupied);
+    decorations.place(map, config, pos, id, occupied, owner);
+}
+
+void Farm::ensureRemovable(const position_t& pos, const std::string& username) const {
+    decorations.ensureRemovable(pos, username);
+}
+
+bool Farm::isNextToBedOf(const std::string& username, const position_t& pos) const {
+    return decorations.isNextToBedOf(username, pos);
 }
 
 ItemType Farm::removeDecoration(const position_t& pos) { return decorations.remove(map, pos); }

@@ -104,6 +104,7 @@ public:
     void mine(const std::string& username, const position_t& pos);
     void placeDecoration(const std::string& username, const position_t& pos);
     void removeDecoration(const std::string& username, const position_t& pos);
+    bool isNextToOwnBed(const std::string& username) const;
     Chest& getChest(const std::string& username, const position_t& pos);
     Chest& openChest(const std::string& username, const position_t& pos);
     Chest& getOpenChest(const std::string& username);

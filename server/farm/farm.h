@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -70,7 +71,9 @@ public:
     void restoreDecorations(const std::map<ItemType, DecorationConfig>& configs,
                             const std::vector<DecorationData>& saved, IdGenerator& ids);
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
-                         std::vector<position_t> occupied);
+                         std::vector<position_t> occupied, const std::string& owner);
+    void ensureRemovable(const position_t& pos, const std::string& username) const;
+    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;

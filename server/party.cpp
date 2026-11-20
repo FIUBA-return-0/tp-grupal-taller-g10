@@ -680,6 +680,13 @@ void Party::goToBed(const GoToBedRequest& req) {
         return;
     }
 
+    if (!game_state.isNextToOwnBed(req.username)) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1,
+                                                      "You can only sleep in your own bed"),
+                     req.username);
+        return;
+    }
+
     player.setState(PlayerState::IN_BED);
     sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), req.username);
 }
