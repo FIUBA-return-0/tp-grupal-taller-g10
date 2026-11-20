@@ -29,8 +29,9 @@ Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref
                                {6, 4}}),
         map(map_ref, catalog) {}
 
-const map_t& Farm::getMap() const { return map.getMapInfo(); }
+Map* Farm::getMap() { return &map; }
 
+const map_t& Farm::getMapInfo() const { return map.getMapInfo(); }
 
 void Farm::fertilize(const position_t& pos) {
     if (animals.contains(pos)) {

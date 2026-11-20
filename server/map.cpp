@@ -169,3 +169,5 @@ void Map::getState(FullState& full_state) const {
         }
     }
 }
+
+const std::string& Map::getName() const { return m_reference.name; }

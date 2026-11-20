@@ -70,6 +70,7 @@ public:
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     bool addPlayer(const std::string& username);
+    Map& getMapByName(const std::string& name);
     position_t move(const MoveRequest& movereq);
 
     ActionType resolveAction(const std::string& username, const position_t& pos,

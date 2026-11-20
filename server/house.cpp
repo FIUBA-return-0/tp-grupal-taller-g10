@@ -18,7 +18,9 @@ void House::assignOwner(const std::string& username) {
 
 const std::unique_ptr<std::string>& House::getOwner() const { return owner; }
 
-map_t House::getMap() const { return map.getMapInfo(); }
+Map* House::getMap() { return &map; }
+
+const map_t& House::getMapInstance() const { return map.getMapInfo(); }
 
 void House::getState(FullState& state) { map.getState(state); }
 
