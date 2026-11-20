@@ -50,6 +50,7 @@ public:
     void getState(FullState& full_state) const;
     const std::string& getName() const;
     void restoreTile(const position_t& pos, const TileId& id);
+    void addTeleport(position_t pos, const Teleport& teleport);
     bool hasTeleportAt(position_t pos) const;
     const Teleport& getTeleportFor(position_t pos) const;
 };

@@ -5,6 +5,7 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <random>
 #include <ranges>
 #include <stdexcept>
@@ -19,6 +20,47 @@
 
 namespace {
 constexpr int REACH = 1;
+}  // namespace
+
+std::optional<position_t> GameState::findPortalMarker(const Map& map,
+                                                      const editor::Catalog& catalog,
+                                                      ObjectRole role) {
+    const auto& objects = map.getMapInfo().objects;
+    const auto marker = std::ranges::find_if(objects, [&](const auto& object) {
+        return catalog.getObject(object.definition_id).role == role;
+    });
+    if (marker == objects.end()) {
+        return std::nullopt;
+    }
+    return position_t{marker->x, marker->y};
+}
+
+position_t GameState::findPortalArrival(const Map& map, position_t marker) {
+    constexpr position_t offsets[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+    for (const auto offset: offsets) {
+        const auto arrival = marker + offset;
+        if (map.can_move(arrival)) {
+            return arrival;
+        }
+    }
+    throw std::invalid_argument("No walkable arrival next to portal in " + map.getName());
+}
+
+void GameState::linkPortal(Map& source, ObjectRole source_role, const Map& destination,
+                           ObjectRole destination_role, const editor::Catalog& catalog) {
+    const auto source_marker = findPortalMarker(source, catalog, source_role);
+    if (!source_marker) {
+        return;
+    }
+    const auto destination_marker = findPortalMarker(destination, catalog, destination_role);
+    if (!destination_marker) {
+        throw std::invalid_argument("Missing arrival marker for portal from " + source.getName() +
+                                    " to " + destination.getName());
+    }
+
+    source.addTeleport(
+            *source_marker,
+            Teleport{destination.getName(), findPortalArrival(destination, *destination_marker)});
 }
 
 GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
@@ -34,6 +76,21 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
     // TODO(HOUSE): activar cuando el editor exporte los mapas de casas.
     // initializeHouses(maps, catalog);
 
+    Map& farm_map = *farm.getMap();
+    Map& town_map = *town.getMap();
+    const Map& first_floor = getMapByName("dungeon1");
+    linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
+    linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
+    linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
+               catalog);
+    linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
+               catalog);
+
+    for (size_t floor = 1; floor < Dungeon::LEVEL_COUNT; ++floor) {
+        Map& current = getMapByName("dungeon" + std::to_string(floor));
+        const Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
+        linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE, catalog);
+    }
     dungeon.generateMinerals(this->config);
 }
 

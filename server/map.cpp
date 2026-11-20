@@ -172,6 +172,15 @@ void Map::getState(FullState& full_state) const {
 
 const std::string& Map::getName() const { return m_reference.name; }
 
+void Map::addTeleport(position_t pos, const Teleport& teleport) {
+    if (!can_move(pos)) {
+        throw std::invalid_argument("Portal must be on a walkable cell in " + getName());
+    }
+    if (!teleports.try_emplace(pos, teleport).second) {
+        throw std::invalid_argument("Duplicate portal cell in " + getName());
+    }
+}
+
 bool Map::hasTeleportAt(const position_t pos) const { return teleports.contains(pos); }
 
 const Teleport& Map::getTeleportFor(const position_t pos) const { return teleports.at(pos); }
