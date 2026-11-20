@@ -27,12 +27,11 @@ position_t PartyStore::positionFromTable(const toml::table* t) {
     return position_t{(*t)["x"].value_or(0), (*t)["y"].value_or(0)};
 }
 
-toml::table PartyStore::itemToTable(const uint8_t slot, const item_t& item) {
-    toml::table t{{"slot", int(slot)},
-                  {"type", int(item.type)},
+toml::table PartyStore::itemToTable(const item_t& item) {
+    toml::table t{{"type", int(item.type)},
                   {"category", int(item.category)},
                   {"quality", int(item.quality)},
-                  {"quantity", int(*item.quantity)}};
+                  {"quantity", int(item.quantity.value_or(0))}};
     if (item.buy_price) {
         t.insert("buy_price", int(*item.buy_price));
     }
@@ -144,7 +143,9 @@ void PartyStore::save(const PartyData& data) {
         for (size_t i = 0; i < p.hotbar.size(); ++i) {
             const auto& item = p.hotbar[i];
             if (item.quantity && *item.quantity > 0) {
-                hotbar.push_back(itemToTable(static_cast<uint8_t>(i), item));
+                toml::table it = itemToTable(item);
+                it.insert("slot", int(i));
+                hotbar.push_back(std::move(it));
             }
         }
         pt.insert("hotbar", std::move(hotbar));
@@ -178,6 +179,14 @@ void PartyStore::save(const PartyData& data) {
         fertilized.push_back(positionToTable(pos));
     });
     root.insert("fertilized", std::move(fertilized));
+
+    toml::array drops;
+    std::ranges::for_each(data.drops, [&](const DropData& d) {
+        drops.push_back(toml::table{{"map", d.map},
+                                    {"position", positionToTable(d.pos)},
+                                    {"item", itemToTable(d.item)}});
+    });
+    root.insert("drops", std::move(drops));
 
     std::ofstream out(path, std::ios::trunc);
     if (!out) {
@@ -243,6 +252,23 @@ std::optional<PartyData> PartyStore::load() const {
         for (const auto& node: *fertilized) {
             if (const auto* pt = node.as_table()) {
                 data.fertilized.push_back(positionFromTable(pt));
+            }
+        }
+    }
+
+    if (const auto* drops = tbl["drops"].as_array()) {
+        for (const auto& node: *drops) {
+            const auto* dt = node.as_table();
+            const auto* item = dt ? (*dt)["item"].as_table() : nullptr;
+            if (!item) {
+                continue;
+            }
+            DropData d{};
+            d.map = (*dt)["map"].value_or(std::string());
+            d.pos = positionFromTable((*dt)["position"].as_table());
+            d.item = itemFromTable(*item);
+            if (d.item.quantity.value_or(0) > 0) {
+                data.drops.push_back(std::move(d));
             }
         }
     }

@@ -36,6 +36,12 @@ struct AnimalData {
     uint16_t id;
 };
 
+struct DropData {
+    std::string map;
+    position_t pos;
+    item_t item;
+};
+
 struct PartyData {
     uint16_t day = 1;
     bool market_bonus_active = false;
@@ -44,6 +50,7 @@ struct PartyData {
     std::vector<CropData> crops;
     std::vector<AnimalData> animals;
     std::vector<position_t> fertilized;
+    std::vector<DropData> drops;
     BundlesData bundles{};
 };
 

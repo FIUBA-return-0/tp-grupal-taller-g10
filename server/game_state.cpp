@@ -58,29 +58,63 @@ void GameState::applyReward(const Reward& reward) {
     }
 }
 
+bool GameState::dropInMap(const std::string& map_name, const position_t& pos, const item_t& item) {
+    if (map_name == "farm") {
+        farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
+        return true;
+    }
+    if (map_name == "community_center") {
+        community_center.dropItem(pos, dropped_item_t{global_ids.next(), item});
+        return true;
+    }
+    if (map_name == "town") {
+        town.dropItem(pos, dropped_item_t{global_ids.next(), item});
+        return true;
+    }
+    if (map_name.starts_with("dungeon")) {
+        try {
+            dungeon.getLevelFromName(map_name).map.dropItem(pos, {global_ids.next(), item});
+            return true;
+        } catch (const std::invalid_argument&) {
+            return false;
+        }
+    }
+    // TODO(HOUSE): habilitar drops en las casas.
+    // if (auto it = houses.find(map_name); it != houses.end()) {
+    //     it->second.dropItem(pos, {global_ids.next(), item});
+    //     return true;
+    // }
+    return false;
+}
+
+namespace {
+void appendDrops(std::vector<DropData>& out, const std::string& map_name,
+                 const std::unordered_map<position_t, std::vector<dropped_item_t>>& drops) {
+    for (const auto& [pos, items]: drops) {
+        std::ranges::transform(items, std::back_inserter(out), [&](const dropped_item_t& d) {
+            return DropData{map_name, pos, d.item};
+        });
+    }
+}
+}  // namespace
+
+std::vector<DropData> GameState::dropsData() const {
+    std::vector<DropData> result;
+    appendDrops(result, "farm", farm.getDrops());
+    appendDrops(result, "community_center", community_center.getDrops());
+    appendDrops(result, "town", town.getDrops());
+    for (const auto& level: dungeon.getLevels()) {
+        appendDrops(result, level.map.getMapInfo().name, level.map.getDroppedItems());
+    }
+    return result;
+}
+
 void GameState::giveReward(Player& player, const Reward& reward) {
     for (const item_t& item: reward.items) {
         try {
             player.give(item);
         } catch (const std::invalid_argument&) {
-            const auto& current_map = player.getCurrentMap();
-
-            dropped_item_t new_drop = {global_ids.next(), item};
-
-            if (current_map == "farm")
-                farm.dropItem(player.position, new_drop);
-            if (current_map == "community_center")
-                community_center.dropItem(player.position, new_drop);
-            if (current_map.starts_with("dungeon")) {
-                auto& level = dungeon.getLevelFromName(current_map);
-                level.map.dropItem(player.position, {global_ids.next(), item});
-            }
-            // TODO(HOUSE): habilitar drops en las casas.
-            // if (auto it = houses.find(current_map); it != houses.end()) {
-            //     it->second.dropItem(player.position, new_drop);
-            // }
-            if (current_map == "town")
-                town.dropItem(player.position, new_drop);
+            dropInMap(player.getCurrentMap(), player.position, item);
         }
     }
 
@@ -430,6 +464,7 @@ PartyData GameState::data() const {
     result.crops = farm.cropsData();
     result.animals = farm.animalsData();
     result.fertilized = farm.getFertilizedTiles();
+    result.drops = dropsData();
 
     for (const auto& [username, saved]: saved_players) {
         if (!players.contains(username)) {
@@ -471,6 +506,13 @@ void GameState::restoreState(const PartyData& saved_data) {
 
     for (const auto& animal_data: saved_data.animals) {
         farm.restoreAnimal(animal_data);
+    }
+
+    for (const auto& drop: saved_data.drops) {
+        if (!dropInMap(drop.map, drop.pos, drop.item)) {
+            std::cerr << "Drop descartado: el mapa '" << drop.map << "' no admite drops"
+                      << std::endl;
+        }
     }
 
     community_center.restore(saved_data.bundles);

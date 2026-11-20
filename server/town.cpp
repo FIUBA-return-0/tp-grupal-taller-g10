@@ -10,3 +10,7 @@ position_t Town::move(Player& player, const int16_t offset_x, const int16_t offs
 }
 
 void Town::dropItem(const position_t pos, const dropped_item_t& item) { map.dropItem(pos, item); }
+
+const std::unordered_map<position_t, std::vector<dropped_item_t>>& Town::getDrops() const {
+    return map.getDroppedItems();
+}

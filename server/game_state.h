@@ -47,11 +47,12 @@ private:
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);
     void giveReward(Player& player, const Reward& reward);
+    bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
+    std::vector<DropData> dropsData() const;
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
     std::unordered_map<std::string, House> houses;
-    // cofre que tiene abierto cada jugador: (mapa, posicion)
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
 

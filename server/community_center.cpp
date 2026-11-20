@@ -305,3 +305,8 @@ std::vector<Reward> CommunityCenter::fillAllBundles() {
     }
     return rewards;
 }
+
+const std::unordered_map<position_t, std::vector<dropped_item_t>>& CommunityCenter::getDrops()
+        const {
+    return map.getDroppedItems();
+}
