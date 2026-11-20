@@ -50,3 +50,5 @@ void GameStateVisitor::visit(const ActionResponse& res) {
 void GameStateVisitor::visit(const PartyResponse& res) {
     this->game_state.setPlayerAppearance(res.getUsername(), res.getAppearance());
 }
+
+void GameStateVisitor::visit(const GetMapResponse& res) { this->game_state.setNewMap(res.map); }
