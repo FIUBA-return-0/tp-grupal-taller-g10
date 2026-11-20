@@ -93,6 +93,7 @@ public:
     PartyData data() const;
     void restoreState(const PartyData& data);
     std::vector<position_t> getFertilizedTiles() const;
+    std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;

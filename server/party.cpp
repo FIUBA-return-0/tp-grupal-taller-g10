@@ -160,6 +160,7 @@ std::shared_ptr<RecvQueue> Party::connect(
         }
     }
     send_npcs(user_queue);
+    sendFarmSnapshot(username);
     return recv_queue;
 }
 
@@ -203,6 +204,16 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
         try {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
+    }
+}
+
+void Party::sendFarmSnapshot(const std::string& username) {
+    for (const auto& [pos, tile]: game_state.getSoilState()) {
+        sendToPlayer(std::make_shared<NewTileResponse>(pos, tile), username);
+    }
+    for (const auto& crop: game_state.getCropsInfo()) {
+        sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
+                     username);
     }
 }
 

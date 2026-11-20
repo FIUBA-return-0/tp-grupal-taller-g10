@@ -56,6 +56,7 @@ public:
     void restoreAnimal(const AnimalData& data);
     std::vector<CropGrowth> getCropsInfo() const;
     std::vector<position_t> getFertilizedTiles() const;
+    std::vector<std::pair<position_t, TileId>> soilState() const;
     std::unordered_map<position_t, std::vector<dropped_item_t>> getDrops() const;
     void getState(FullState& full_state) const;
     position_t move(Player& player, int16_t x, int16_t y);

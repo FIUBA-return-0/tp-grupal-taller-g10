@@ -480,6 +480,10 @@ void GameState::restoreState(const PartyData& saved_data) {
 
 std::vector<position_t> GameState::getFertilizedTiles() const { return farm.getFertilizedTiles(); }
 
+std::vector<std::pair<position_t, TileId>> GameState::getSoilState() const {
+    return farm.soilState();
+}
+
 void GameState::donateBundle(const std::string& username, const BundleType bundle) {
     Player& player = getPlayer(username);
     if (community_center.donate(player, bundle)) {

@@ -340,3 +340,5 @@ ItemType Farm::decorationAt(const position_t& pos) const { return decorations.ty
 bool Farm::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
 
 Chest& Farm::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
+
+std::vector<std::pair<position_t, TileId>> Farm::soilState() const { return map.soilState(); }
