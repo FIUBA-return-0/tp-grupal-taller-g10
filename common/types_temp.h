@@ -132,5 +132,8 @@ struct FullState {
     std::vector<decoration_t> decorations;
 };
 
-
+struct Movement {
+    position_t direction{0, 0};
+    int64_t next_step_at = 0;
+};
 #endif
