@@ -1,6 +1,7 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const FullState& full_state):
+        visible_players(full_state.visible_players),
         players(full_state.players),
         time(full_state.time_of_day),
         enemies(full_state.enemies),
@@ -17,14 +18,25 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
     full_state.time_of_day.minute = protocol.readByte();
 
 
-    const uint16_t player_count = protocol.readInt16();
+    const uint16_t visible_player_count = protocol.readInt16();
 
-    for (int i = 0; i < player_count; i++) {
+    for (int i = 0; i < visible_player_count; i++) {
         auto username = protocol.readString();
         const auto x = protocol.readInt16();
         const auto y = protocol.readInt16();
 
-        full_state.players[username] = position_t{x, y};
+        full_state.visible_players[username] = position_t{x, y};
+    }
+
+    const uint16_t player_count = protocol.readInt16();
+
+    for (int i = 0; i < player_count; ++i) {
+        auto username = protocol.readString();
+        auto map = protocol.readString();
+        const auto x = protocol.readInt16();
+        const auto y = protocol.readInt16();
+
+        full_state.players.emplace_back(username, map, position_t{x, y});
     }
 
     const uint16_t enemy_count = protocol.readInt16();
@@ -107,7 +119,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
 }
 
 std::vector<char> GameStateResponse::parse() {
-    const size_t tam = 3 + players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
+    const size_t tam = 3 + visible_players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
     auto buff = BufferConstructor(tam);
 
     buff.writeByte(static_cast<uint8_t>(Opcode::GAME_STATE));
@@ -116,13 +128,24 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeByte(time.hour);
     buff.writeByte(time.minute);
 
-    buff.writeInt16(players.size());
+    buff.writeInt16(visible_players.size());
 
-    for (const auto& player: players) {
+    for (const auto& player: visible_players) {
         buff.writeInt16(player.first.size());
         buff.writeString(player.first);
         buff.writeInt16(player.second.x);
         buff.writeInt16(player.second.y);
+    }
+
+    buff.writeInt16(players.size());
+
+    for (const auto& [username, map, position]: players) {
+        buff.writeInt16(username.size());
+        buff.writeString(username);
+        buff.writeInt16(map.size());
+        buff.writeString(map);
+        buff.writeInt16(position.x);
+        buff.writeInt16(position.y);
     }
 
     buff.writeInt16(enemies.size());
