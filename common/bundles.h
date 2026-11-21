@@ -38,6 +38,7 @@ struct EnemyBundle {
     std::unordered_map<uint32_t, unsigned> orc_kills_by_group;
     std::unordered_set<int> skeleton_floors;
 
+    bool killed_consecutive_skeletons = false;
     bool killed_four_orcs_from_same_group = false;
     bool killed_vampire_pair = false;
     bool survived_skull_room = false;

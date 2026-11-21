@@ -76,7 +76,9 @@ toml::table PartyStore::bundlesToTable(const BundlesData& b) {
              toml::table{{"gold", int(b.money.gold_amount)}, {"completed", b.money.completed}}},
             {"enemies", toml::table{{"killed_four_orcs_from_same_group",
                                      b.enemies.killed_four_orcs_from_same_group},
-                                    {"killed_vampire_pair", b.enemies.killed_vampire_pair}}}};
+                                    {"killed_vampire_pair", b.enemies.killed_vampire_pair},
+                                    {"killed_consecutive_skeletons",
+                                     b.enemies.killed_consecutive_skeletons}}}};
 }
 
 BundlesData PartyStore::loadBundles() const {
@@ -105,6 +107,7 @@ BundlesData PartyStore::loadBundles() const {
     b.enemies.killed_four_orcs_from_same_group =
             flag("bundles.enemies.killed_four_orcs_from_same_group");
     b.enemies.killed_vampire_pair = flag("bundles.enemies.killed_vampire_pair");
+    b.enemies.killed_consecutive_skeletons = flag("bundles.enemies.killed_consecutive_skeletons");
     return b;
 }
 

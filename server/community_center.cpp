@@ -202,7 +202,7 @@ Reward CommunityCenter::collect_crops_bundle() const {
     reward.items = seed_reward;
     return reward;
 }
-void CommunityCenter::saveOrcKill(const uint32_t& group) {
+void CommunityCenter::logOrcKill(const uint32_t& group) {
     if (enemy_bundle.killed_four_orcs_from_same_group)
         return;
 
@@ -212,6 +212,18 @@ void CommunityCenter::saveOrcKill(const uint32_t& group) {
     }
 }
 void CommunityCenter::killedVampirePair() { enemy_bundle.killed_vampire_pair = true; }
+void CommunityCenter::logSkeletonKill(int level) {
+    if (enemy_bundle.killed_consecutive_skeletons) {
+        return;
+    }
+    auto& set = enemy_bundle.skeleton_floors;
+    set.emplace(level);
+
+    enemy_bundle.killed_consecutive_skeletons =
+            std::ranges::any_of(set.begin(), set.end(), [set](const auto& floor) {
+                return set.contains(floor - 1) && set.contains(floor + 1);
+            });
+}
 
 Reward CommunityCenter::collect_metals_bundle() {
     Reward reward;

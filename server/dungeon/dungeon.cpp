@@ -10,6 +10,7 @@
 
 #include "../entities/enemies/skull.h"
 #include "../entities/enemies/vampire.h"
+#include "server/entities/enemies/skeleton.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
                  const std::vector<map_t>& maps, const editor::Catalog& catalog):
@@ -132,21 +133,26 @@ HitResult Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const 
             enemies, [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
 
     if (target == enemies.end())
-        return {false, false, std::nullopt};
+        return {false, false, false, std::nullopt};
 
     (*target)->takeDamage(dmg);
 
+    HitResult res;
+    res.hit = true;
     if ((*target)->isDead()) {
         if (const auto& orc = std::dynamic_pointer_cast<Orc>(*target)) {
-            return {true, false, orc->getGroupId()};
+            res.group_id_hit = orc->getGroupId();
         }
         if (const auto& vampire = std::dynamic_pointer_cast<Vampire>(*target);
-            vampire->isPermanentlyDead()) {
-            return {false, true, std::nullopt};
+            vampire && vampire->isPermanentlyDead()) {
+            res.killed_vampire_pair = vampire->isPermanentlyDead();
+        }
+        if (const auto& skeleton = std::dynamic_pointer_cast<Skeleton>(*target)) {
+            res.killed_skeleton = true;
         }
     }
 
-    return {true, false, std::nullopt};
+    return res;
 }
 
 void Dungeon::update(const std::vector<Player*>& players, const GameConfig& config,

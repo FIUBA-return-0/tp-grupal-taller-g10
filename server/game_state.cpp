@@ -581,12 +581,17 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     }
     // mate un orco
     if (hit_result.group_id_hit) {
-        community_center.saveOrcKill(hit_result.group_id_hit.value());
+        community_center.logOrcKill(hit_result.group_id_hit.value());
     }
     // mate una pareja de vampiros
     if (hit_result.killed_vampire_pair) {
         community_center.killedVampirePair();
     }
+    if (hit_result.killed_skeleton) {
+        const auto level = std::stoi(map_name.substr(7));
+        community_center.logSkeletonKill(level);
+    }
+
     spendEnergy(player, config.player_config.damage_energy_cost);
 }
 
