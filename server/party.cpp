@@ -21,6 +21,7 @@
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
+#include "common/responses/get_map_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -160,8 +161,13 @@ std::shared_ptr<RecvQueue> Party::connect(
         }
     }
     send_npcs(user_queue);
+
+    for (const auto& map: game_state.getAllMaps()) {
+        user_queue->push(std::make_shared<GetMapResponse>(map));
+    }
     return recv_queue;
 }
+
 
 void Party::move(const MoveRequest& move_req) {
     if (!canAct(move_req.getUsername())) {
