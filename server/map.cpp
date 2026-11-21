@@ -1,7 +1,6 @@
 #include "map.h"
 
 #include <algorithm>
-#include <iostream>
 #include <iterator>
 #include <stdexcept>
 #include <utility>
@@ -96,7 +95,6 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
     if (!can_move(new_pos)) {
         return player.position;
     }
-    std::cout << player.position.x << " " << player.position.y << std::endl;
     player.position = new_pos;
     pickDrop(player);
     return new_pos;

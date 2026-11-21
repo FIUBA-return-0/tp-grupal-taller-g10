@@ -33,6 +33,8 @@ public:
     bool donate_money_bundle(Player& player);
 
     bool isCompleted(BundleType bundle) const;
+    // TODO: sumar el set de pelea cuando exista
+    bool allCompleted() const;
 
     Reward collect_crops_bundle() const;
     static Reward collect_metals_bundle();

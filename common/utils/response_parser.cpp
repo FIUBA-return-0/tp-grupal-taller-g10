@@ -7,6 +7,7 @@
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
+#include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
@@ -68,6 +69,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return EmptyCropResponse::fromProtocol(protocol);
         case Opcode::OPEN_CHEST:
             return ChestContentResponse::fromProtocol(protocol);
+        case Opcode::FINISH_GAME:
+            return FinishGameResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

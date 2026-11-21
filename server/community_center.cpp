@@ -197,6 +197,11 @@ bool CommunityCenter::isCompleted(const BundleType bundle) const {
     return false;
 }
 
+bool CommunityCenter::allCompleted() const {
+    return isCompleted(BundleType::CROPS) && isCompleted(BundleType::METALS) &&
+           isCompleted(BundleType::ANIMAL_PRODUCTS) && isCompleted(BundleType::MONEY);
+}
+
 Reward CommunityCenter::collect_crops_bundle() const {
     Reward reward;
     reward.items = seed_reward;

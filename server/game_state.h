@@ -112,6 +112,7 @@ public:
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;
     void fillBundles();
+    bool isGameFinished() const;
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
     void mine(const std::string& username, const position_t& pos);

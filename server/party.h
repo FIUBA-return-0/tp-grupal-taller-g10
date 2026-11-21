@@ -67,6 +67,9 @@ private:
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
     bool canAct(const std::string& username);
     void broadcastDayChanges(const DayChanges& changes);
+    // avisa a todos una sola vez, cuando se completa el ultimo set
+    void announceIfFinished();
+    bool finish_announced = false;
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
     static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);

@@ -20,6 +20,7 @@
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
+#include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/move_response.h"
@@ -123,6 +124,14 @@ void Party::broadcastDayChanges(const DayChanges& changes) {
     }
 }
 
+void Party::announceIfFinished() {
+    if (finish_announced || !game_state.isGameFinished()) {
+        return;
+    }
+    finish_announced = true;
+    broadcast(std::make_shared<FinishGameResponse>());
+}
+
 void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username) {
     auto q = senders.find(username);
     if (q == senders.end()) {
@@ -174,6 +183,9 @@ std::shared_ptr<RecvQueue> Party::connect(
     }
     send_npcs(user_queue);
     sendFarmSnapshot(username);
+    if (game_state.isGameFinished()) {
+        sendToPlayer(std::make_shared<FinishGameResponse>(), username);
+    }
     return recv_queue;
 }
 
@@ -535,6 +547,7 @@ void Party::donate(const DonateRequest& request) {
         game_state.donateBundle(request.username, request.bundle);
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
                      request.username);
+        announceIfFinished();
     } catch (const std::exception& e) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()),
                      request.username);
@@ -551,6 +564,7 @@ void Party::fillBundle(const CompleteBundleRequest& request) {
         return;
     }
     game_state.fillBundle(request.bundle_type);
+    announceIfFinished();
 }
 
 void Party::fillBundles(const CompleteAllBundlesRequest& request) {
@@ -558,7 +572,7 @@ void Party::fillBundles(const CompleteAllBundlesRequest& request) {
         return;
     }
     game_state.fillBundles();
-    /*TODO: mandar un finish game response*/
+    announceIfFinished();
 }
 
 void Party::attackEnemy(const std::string& username, const position_t& pos) {

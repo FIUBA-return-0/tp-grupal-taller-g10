@@ -220,7 +220,8 @@ std::vector<animal_t> Farm::getAnimalsInfo() const {
         const AnimalType type =
                 animal->getType() == ItemType::COW ? AnimalType::cow : AnimalType::chicken;
 
-        result.push_back({type, pos, animal_ids.at(pos)});
+        const bool ready = animal->getType() == ItemType::COW && animal->productReady();
+        result.push_back({type, pos, animal_ids.at(pos), ready});
     }
 
     return result;

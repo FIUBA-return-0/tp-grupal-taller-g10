@@ -50,8 +50,9 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const auto type = static_cast<AnimalType>(protocol.readByte());
         const int16_t x = protocol.readInt16();
         const int16_t y = protocol.readInt16();
+        const bool ready = protocol.readByte() != 0;
 
-        full_state.animals.push_back({type, {x, y}, id});
+        full_state.animals.push_back({type, {x, y}, id, ready});
     }
 
     const uint16_t drop_count = protocol.readInt16();
@@ -143,6 +144,7 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(animal.type));
         buff.writeInt16(animal.pos.x);
         buff.writeInt16(animal.pos.y);
+        buff.writeByte(animal.ready ? 1 : 0);
     }
 
     buff.writeInt16(static_cast<uint16_t>(drops.size()));

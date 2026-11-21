@@ -41,7 +41,8 @@ enum Opcode {
     CHEST_TAKE,
     CHEST_CLOSE,
     SLEEP,
-    GO_TO_BED
+    GO_TO_BED,
+    FINISH_GAME
 };
 
 #endif

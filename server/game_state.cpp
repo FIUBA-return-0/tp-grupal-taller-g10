@@ -317,12 +317,6 @@ DayChanges GameState::processNewDay() {
     for (const auto& [pos, item]: changes.drops) {
         farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
     }
-    /*
-    *
-    broadcastDayChanges(changes);
-    saveState();
-     */
-
     changes.new_day = true;
     return changes;
 }
@@ -672,6 +666,8 @@ void GameState::donateBundle(const std::string& username, const BundleType bundl
 uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
 
 uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }
+bool GameState::isGameFinished() const { return community_center.allCompleted(); }
+
 void GameState::fillBundles() {
     for (const Reward& reward: community_center.fillAllBundles()) {
         applyReward(reward);
