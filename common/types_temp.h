@@ -138,6 +138,11 @@ struct FullState {
     std::string map_name;
 };
 
+struct Movement {
+    position_t direction{0, 0};
+    int64_t next_step_at = 0;
+};
+
 struct Teleport {
     std::string destination_map;
     position_t destination_pos;

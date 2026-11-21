@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
 #include <ranges>
 #include <string>
 #include <unordered_map>
@@ -40,6 +41,7 @@
 
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
+constexpr int64_t MOVE_INTERVAL_US = 150'000;
 using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
@@ -196,10 +198,40 @@ std::shared_ptr<RecvQueue> Party::connect(
 
 
 void Party::move(const MoveRequest& move_req) {
-    if (!canAct(move_req.getUsername())) {
+    const auto& username = move_req.getUsername();
+    const position_t direction{move_req.offsetX(), move_req.offsetY()};
+
+    if (!senders.contains(username) || std::abs(direction.x) + std::abs(direction.y) > 1) {
         return;
     }
-    game_state.move(move_req);
+
+    auto& movement = movements[username];
+    movement.direction = direction;
+    stepMovement(username, movement, now());
+}
+
+void Party::stepMovement(const std::string& username, Movement& movement, int64_t current_time) {
+    if (movement.direction == position_t{0, 0}) {
+        return;
+    }
+    const auto& player = game_state.getPlayer(username);
+    if (player.getState() != PlayerState::ALIVE) {
+        movement.direction = {0, 0};
+        return;
+    }
+    if (current_time < movement.next_step_at) {
+        return;
+    }
+
+    movement.next_step_at = current_time + MOVE_INTERVAL_US;
+    try {
+        game_state.move(MoveRequest(username, movement.direction.x, movement.direction.y));
+    } catch (const std::exception& e) {
+        movement.direction = {0, 0};
+    }
+    if (player.getState() != PlayerState::ALIVE) {
+        movement.direction = {0, 0};
+    }
 }
 
 void Party::selectSlot(const SelectSlotRequest& request) {
@@ -221,6 +253,7 @@ void Party::quitParty(const QuitPartyRequest& request) {
 
     const auto user_queue = it->second;
     senders.erase(it);
+    movements.erase(request.username);
     game_state.removePlayer(request.username);
 
     try {
@@ -614,6 +647,10 @@ void Party::run() {
                 break;
             }
 
+            const auto current_time = now();
+            for (auto& [username, movement]: movements) {
+                stepMovement(username, movement, current_time);
+            }
             for (auto it = senders.begin(); it != senders.end();) {
                 try {
                     auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
@@ -622,6 +659,7 @@ void Party::run() {
                     it->second->push(player_status);
                     ++it;
                 } catch (const ClosedQueue&) {
+                    movements.erase(it->first);
                     game_state.removePlayer(it->first);
                     it = senders.erase(it);
                 }

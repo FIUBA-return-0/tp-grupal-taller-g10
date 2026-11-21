@@ -51,6 +51,10 @@ GameScreen::GameScreen(Context& ctx):
         response_visitor(game_state),
         response_ui_visitor(waiting_quit_response, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
+        movement_input_handler([this](int8_t diff_x, int8_t diff_y) {
+            return this->ctx.send(
+                    std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
+        }),
         cheat_binder(this->ctx),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
@@ -76,14 +80,6 @@ GameScreen::GameScreen(Context& ctx):
 }
 
 void GameScreen::configureControls() {
-    this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(-1, 0));
-    this->keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(1, 0));
-    this->keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(0, 1));
-    this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(0, -1));
     this->keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
                                     std::make_unique<CallbackCommand>([this] { toggleChat(); }));
     this->keybinder.registerCommand(SDL_SCANCODE_ESCAPE, KeyAction::DOWN,
@@ -132,11 +128,10 @@ void GameScreen::createPanels() {
     addShopPanel();
 }
 
-/* #include "../../../common/requests/water_plant_request.h"*/
 void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
-    /*this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));*/
 }
+
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(
             0, 0, ctx.textures, ctx.item_map,
@@ -261,6 +256,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (this->world_view.handleEvent(event))
+        return true;
+
+    if (this->movement_input_handler.handleEvent(event))
         return true;
 
     return false;
