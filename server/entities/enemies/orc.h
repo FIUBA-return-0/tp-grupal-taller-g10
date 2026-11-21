@@ -6,11 +6,14 @@
 
 
 class Orc: public Enemy {
+    uint32_t group_id;
+
 public:
     Orc(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-        uint32_t id);
+        uint32_t id, uint32_t group_id);
     std::vector<item_t> takeDrops(const EnemiesConfig& config) override;
     void onDeath() override{};
+    uint32_t getGroupId() const;
 };
 
 

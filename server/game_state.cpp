@@ -572,9 +572,13 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const auto& map_name = player.getMap()->getName();
 
-    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos,
-                              config.player_config.default_weapon_dmg)) {
+    HitResult hit_result = Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos,
+                                                config.player_config.default_weapon_dmg);
+    if (!hit_result.hit) {
         throw std::invalid_argument("no enemy at that tile");
+    }
+    if (hit_result.group_id_hit) {
+        community_center.saveOrcKill(hit_result.group_id_hit.value());
     }
     spendEnergy(player, config.player_config.damage_energy_cost);
 }

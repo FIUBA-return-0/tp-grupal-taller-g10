@@ -28,11 +28,17 @@ struct DungeonLevel {
     DungeonLevel(const map_t& map_ref, const editor::Catalog& catalog): map(map_ref, catalog) {}
 };
 
+struct HitResult {
+    bool hit = false;
+    std::optional<uint32_t> group_id_hit;
+};
+
 class Dungeon {
 public:
     static constexpr std::size_t LEVEL_COUNT = 10;
     Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed, const std::vector<map_t>& maps,
             const editor::Catalog& catalog);
+
     std::vector<map_t> getMaps() const;
 
     void updateLevel(DungeonLevel& level, const std::vector<Player*>& players,
@@ -48,7 +54,7 @@ public:
     void update(const std::vector<Player*>& players, const GameConfig& config,
                 IdGenerator& global_id);
 
-    static bool damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
+    static HitResult damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
     static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);
 
     void generateMinerals(const GameConfig& config);

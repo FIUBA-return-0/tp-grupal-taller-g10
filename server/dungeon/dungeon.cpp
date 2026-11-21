@@ -126,17 +126,23 @@ position_t Dungeon::move(Player& player, int16_t offset_x, int16_t offset_y) {
     return level.map.move_player(player, offset_x, offset_y);
 }
 
-bool Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const uint16_t dmg) {
+HitResult Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const uint16_t dmg) {
     auto& enemies = level.enemies;
-
     const auto target = std::ranges::find_if(
             enemies, [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
 
     if (target == enemies.end())
-        return false;
+        return {false, std::nullopt};
 
     (*target)->takeDamage(dmg);
-    return true;
+
+    if ((*target)->isDead()) {
+        if (const auto& orc = std::dynamic_pointer_cast<Orc>(*target)) {
+            return {true, orc->getGroupId()};
+        }
+    }
+
+    return {true, std::nullopt};
 }
 
 void Dungeon::update(const std::vector<Player*>& players, const GameConfig& config,

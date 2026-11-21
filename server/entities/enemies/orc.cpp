@@ -1,8 +1,8 @@
 #include "orc.h"
 
 Orc::Orc(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-         uint32_t id):
-        Enemy(EnemyType::orc, stats, behavior, spawn, id) {}
+         uint32_t id, uint32_t group_id):
+        Enemy(EnemyType::orc, stats, behavior, spawn, id), group_id(group_id) {}
 
 std::vector<item_t> Orc::takeDrops(const EnemiesConfig& config) {
     if (!isDead() || drops_generated) {
@@ -16,3 +16,4 @@ std::vector<item_t> Orc::takeDrops(const EnemiesConfig& config) {
 
     return drops;
 }
+uint32_t Orc::getGroupId() const { return group_id; }

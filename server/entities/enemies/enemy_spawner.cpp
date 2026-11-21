@@ -21,7 +21,7 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnSkeleton(
 std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnOrc(const GameConfig& config,
                                                            const std::vector<position_t>& positions,
                                                            IdGenerator& global_ids) {
-
+    const auto group_id = global_ids.next();
     const auto amount = static_cast<std::size_t>(randomBetween(3, 6));
 
     if (positions.size() < amount)
@@ -31,7 +31,7 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnOrc(const GameConfig& con
     res.reserve(amount);
 
     for (std::size_t i = 0; i < amount; ++i)
-        res.push_back(EnemyFactory::createOrc(config, positions[i], global_ids.next()));
+        res.push_back(EnemyFactory::createOrc(config, positions[i], global_ids.next(), group_id));
 
     return res;
 }
@@ -68,8 +68,8 @@ EnemySpawner::EnemySpawner(std::uint32_t seed): random(seed) {}
 
 std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         const GameConfig& config, std::vector<position_t> free_positions,
-        const std::vector<std::shared_ptr<Enemy>>& enemies, std::size_t max_enemies,
-        std::size_t level_index, IdGenerator& global_ids) {
+        const std::vector<std::shared_ptr<Enemy>>& enemies, size_t max_enemies, size_t level_index,
+        IdGenerator& global_ids) {
 
     if (level_index > 10 || level_index < 1)
         throw std::out_of_range("level index must be between 1 and 10");

@@ -16,7 +16,7 @@ public:
     static std::shared_ptr<Enemy> createSkeleton(const GameConfig& config, const position_t& spawn,
                                                  uint32_t id);
     static std::shared_ptr<Enemy> createOrc(const GameConfig& config, const position_t& spawn,
-                                            uint32_t global_ids);
+                                            uint32_t id, uint32_t group_id);
     static std::vector<std::shared_ptr<Enemy>> createVampirePair(const GameConfig& config,
                                                                  const position_t& spawn,
                                                                  IdGenerator& global_ids);
