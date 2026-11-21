@@ -19,9 +19,8 @@ class Map;
 class Player {
 public:
     static constexpr uint8_t MAX_STACK = 50;
-    // umbrales del enunciado, en porcentaje del maximo de la config
-    static constexpr int BADLY_HURT_PERCENT = 20;  // con menos vida pega la mitad
-    static constexpr int EXHAUSTED_PERCENT = 10;   // con menos energia camina a la mitad
+    static constexpr int BADLY_HURT_PERCENT = 20;
+    static constexpr int EXHAUSTED_PERCENT = 10;
 
     Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map);
     const std::string& getUsername() const;
