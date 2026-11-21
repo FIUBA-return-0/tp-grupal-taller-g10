@@ -211,6 +211,7 @@ void CommunityCenter::saveOrcKill(const uint32_t& group) {
         enemy_bundle.killed_four_orcs_from_same_group = true;
     }
 }
+void CommunityCenter::killedVampirePair() { enemy_bundle.killed_vampire_pair = true; }
 
 Reward CommunityCenter::collect_metals_bundle() {
     Reward reward;

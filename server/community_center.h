@@ -35,6 +35,7 @@ public:
 
     Reward collect_crops_bundle() const;
     void saveOrcKill(const uint32_t& value);
+    void killedVampirePair();
     static Reward collect_metals_bundle();
     static Reward collect_animal_products_bundle();
     static Reward collect_money_bundle();

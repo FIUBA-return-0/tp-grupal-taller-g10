@@ -30,6 +30,7 @@ struct DungeonLevel {
 
 struct HitResult {
     bool hit = false;
+    bool killed_vampire_pair = false;
     std::optional<uint32_t> group_id_hit;
 };
 

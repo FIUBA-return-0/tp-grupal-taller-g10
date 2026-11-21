@@ -12,6 +12,8 @@
 #include <string>
 #include <utility>
 
+#include <sys/socket.h>
+
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
@@ -577,8 +579,13 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     if (!hit_result.hit) {
         throw std::invalid_argument("no enemy at that tile");
     }
+    // mate un orco
     if (hit_result.group_id_hit) {
         community_center.saveOrcKill(hit_result.group_id_hit.value());
+    }
+    // mate una pareja de vampiros
+    if (hit_result.killed_vampire_pair) {
+        community_center.killedVampirePair();
     }
     spendEnergy(player, config.player_config.damage_energy_cost);
 }

@@ -132,17 +132,21 @@ HitResult Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const 
             enemies, [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
 
     if (target == enemies.end())
-        return {false, std::nullopt};
+        return {false, false, std::nullopt};
 
     (*target)->takeDamage(dmg);
 
     if ((*target)->isDead()) {
         if (const auto& orc = std::dynamic_pointer_cast<Orc>(*target)) {
-            return {true, orc->getGroupId()};
+            return {true, false, orc->getGroupId()};
+        }
+        if (const auto& vampire = std::dynamic_pointer_cast<Vampire>(*target);
+            vampire->isPermanentlyDead()) {
+            return {false, true, std::nullopt};
         }
     }
 
-    return {true, std::nullopt};
+    return {true, false, std::nullopt};
 }
 
 void Dungeon::update(const std::vector<Player*>& players, const GameConfig& config,
