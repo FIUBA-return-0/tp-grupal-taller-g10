@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -47,11 +48,23 @@ private:
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);
     void giveReward(Player& player, const Reward& reward);
+    // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
+    void wakeUp(Player& player);
+    void wakeUp(const std::string& username, PlayerData& saved) const;
+    std::optional<position_t> wakeUpSpot(const std::string& username,
+                                         const std::string& map_name) const;
+    bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
+    std::vector<DropData> dropsData() const;
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
+    static std::optional<position_t> findPortalMarker(const Map& map,
+                                                      const editor::Catalog& catalog,
+                                                      ObjectRole role);
+    static position_t findPortalArrival(const Map& map, position_t marker);
+    static void linkPortal(Map& source, ObjectRole source_role, const Map& destination,
+                           ObjectRole destination_role, const editor::Catalog& catalog);
     std::unordered_map<std::string, House> houses;
-    // cofre que tiene abierto cada jugador: (mapa, posicion)
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
 
@@ -60,6 +73,7 @@ private:
     House& getOwnedHouse(const std::string& username, const std::string& map_name);
     bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
     bool hasChestAt(const std::string& map_name, const position_t& pos) const;
+    bool hasBedAt(const std::string& map_name, const position_t& pos) const;
 
 
 public:
@@ -76,6 +90,7 @@ public:
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     bool addPlayer(const std::string& username);
+    Map& getMapByName(const std::string& name);
     position_t move(const MoveRequest& movereq);
 
     ActionType resolveAction(const std::string& username, const position_t& pos,
@@ -93,15 +108,18 @@ public:
     PartyData data() const;
     void restoreState(const PartyData& data);
     std::vector<position_t> getFertilizedTiles() const;
+    std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;
     void fillBundles();
+    bool isGameFinished() const;
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
     void mine(const std::string& username, const position_t& pos);
     void placeDecoration(const std::string& username, const position_t& pos);
     void removeDecoration(const std::string& username, const position_t& pos);
+    bool isNextToOwnBed(const std::string& username) const;
     Chest& getChest(const std::string& username, const position_t& pos);
     Chest& openChest(const std::string& username, const position_t& pos);
     Chest& getOpenChest(const std::string& username);

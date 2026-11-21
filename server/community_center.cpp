@@ -197,6 +197,11 @@ bool CommunityCenter::isCompleted(const BundleType bundle) const {
     return false;
 }
 
+bool CommunityCenter::allCompleted() const {
+    return isCompleted(BundleType::CROPS) && isCompleted(BundleType::METALS) &&
+           isCompleted(BundleType::ANIMAL_PRODUCTS) && isCompleted(BundleType::MONEY);
+}
+
 Reward CommunityCenter::collect_crops_bundle() const {
     Reward reward;
     reward.items = seed_reward;
@@ -287,7 +292,7 @@ void CommunityCenter::dropItem(const position_t pos, const dropped_item_t& item)
     map.dropItem(pos, item);
 }
 
-const map_t& CommunityCenter::getMap() const { return map.getMapInfo(); }
+const map_t& CommunityCenter::getMapInfo() const { return map.getMapInfo(); }
 
 void CommunityCenter::getState(FullState& full_state) const { map.getState(full_state); }
 
@@ -305,3 +310,9 @@ std::vector<Reward> CommunityCenter::fillAllBundles() {
     }
     return rewards;
 }
+
+const std::unordered_map<position_t, std::vector<dropped_item_t>>& CommunityCenter::getDrops()
+        const {
+    return map.getDroppedItems();
+}
+Map* CommunityCenter::getMap() { return &map; }

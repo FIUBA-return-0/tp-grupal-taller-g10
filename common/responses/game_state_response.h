@@ -1,9 +1,9 @@
 
 #ifndef GAME_STATE_RESPONSE_H
 #define GAME_STATE_RESPONSE_H
-
 #include <memory>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -20,7 +20,8 @@
 
 class GameStateResponse: public IResponse, public IParseable {
 public:
-    std::unordered_map<std::string, position_t> players;
+    std::unordered_map<std::string, position_t> visible_players;
+    const std::vector<std::tuple<std::string, std::string, position_t>> players;
     const daytime_t time;
     const std::vector<std::shared_ptr<enemy_t>> enemies;
     const std::vector<animal_t> animals;
@@ -28,6 +29,7 @@ public:
     const std::vector<projectile_t> projectiles;
     const std::vector<decoration_t> decorations;
     const DayPhase dayphase;
+    const std::string map_name;
 
     std::vector<char> parse() override;
 

@@ -7,6 +7,11 @@
 
 #include "../../../common/libs/queue.h"
 #include "../../../common/requests/quit_party_request.h"
+#include "../../input/cheats/commands/all_bundles_cheat.h"
+#include "../../input/cheats/commands/bundle_cheat.h"
+#include "../../input/cheats/commands/energy_cheat.h"
+#include "../../input/cheats/commands/gold_cheat.h"
+#include "../../input/cheats/commands/hp_cheat.h"
 #include "../../input/commands/callback_command.h"
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
@@ -46,6 +51,11 @@ GameScreen::GameScreen(Context& ctx):
         response_visitor(game_state),
         response_ui_visitor(waiting_quit_response, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
+        movement_input_handler([this](int8_t diff_x, int8_t diff_y) {
+            return this->ctx.send(
+                    std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
+        }),
+        cheat_binder(this->ctx),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
@@ -62,20 +72,13 @@ GameScreen::GameScreen(Context& ctx):
         clock_controller(game_state, clock_view) {
 
     configureControls();
+    configureCheats();
     createPanels();
 
     focusManager.transitionFocus(&keybinder, &keybinder);
 }
 
 void GameScreen::configureControls() {
-    this->keybinder.registerCommand(SDL_SCANCODE_A, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(-1, 0));
-    this->keybinder.registerCommand(SDL_SCANCODE_D, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(1, 0));
-    this->keybinder.registerCommand(SDL_SCANCODE_S, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(0, 1));
-    this->keybinder.registerCommand(SDL_SCANCODE_W, KeyAction::DOWN,
-                                    std::make_unique<KeyDownCommand>(0, -1));
     this->keybinder.registerCommand(SDL_SCANCODE_T, KeyAction::DOWN,
                                     std::make_unique<CallbackCommand>([this] { toggleChat(); }));
     this->keybinder.registerCommand(SDL_SCANCODE_ESCAPE, KeyAction::DOWN,
@@ -110,17 +113,24 @@ void GameScreen::configureControls() {
             std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(8); }));
 }
 
+void GameScreen::configureCheats() {
+    cheat_binder.registerCheat("hp", std::make_unique<HPCheat>());
+    cheat_binder.registerCheat("energy", std::make_unique<EnergyCheat>());
+    cheat_binder.registerCheat("gold", std::make_unique<GoldCheat>());
+    cheat_binder.registerCheat("bundle", std::make_unique<BundleCheat>());
+    cheat_binder.registerCheat("bundles", std::make_unique<AllBundlesCheat>());
+}
+
 void GameScreen::createPanels() {
     addHotbarPanel();
     addChatPanel();
     addShopPanel();
 }
 
-/* #include "../../../common/requests/water_plant_request.h"*/
 void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
-    /*this->ctx.send(std::make_shared<WaterPlantRequest>(position_t{2, 2}, ctx.my_username));*/
 }
+
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(
             0, 0, ctx.textures, ctx.item_map,
@@ -152,7 +162,9 @@ void GameScreen::addChatPanel() {
 
     chat_controller = std::make_unique<ChatController>(
             *chat_p, ctx.my_username, ctx.send, [this] { onChatOpened(); },
-            [this] { onChatClosed(); });
+            [this] { onChatClosed(); },
+            [this](const std::string& text) { return cheat_binder.execute(text); });
+
     response_ui_visitor.setChatController(*chat_controller);
 
     panel->addComponent(std::move(chat));
@@ -233,6 +245,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (this->world_view.handleEvent(event))
+        return true;
+
+    if (this->movement_input_handler.handleEvent(event))
         return true;
 
     return false;

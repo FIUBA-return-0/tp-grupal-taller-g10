@@ -53,6 +53,7 @@ private:
     std::unordered_map<uint32_t, std::unique_ptr<AnimalView>> animal_views;
 
     MapView map_view;
+    const editor::Catalog catalog;
     MapRenderer map_renderer;
     PatchLayer patch_layer;
     CropsLayer crops_layer;

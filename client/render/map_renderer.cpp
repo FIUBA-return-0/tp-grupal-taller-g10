@@ -1,8 +1,8 @@
 #include "map_renderer.h"
 
-MapRenderer::MapRenderer(TextureManager& texture_manager): texture_manager(texture_manager) {}
+MapRenderer::MapRenderer(TextureManager& texture_manager, const editor::Catalog& catalog):
+        texture_manager(texture_manager), catalog(catalog) {}
 
-#include <iostream>
 SDL2pp::Texture MapRenderer::renderMap(SDL2pp::Renderer& renderer, const MapModel& map) {
     SDL2pp::Texture target(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET,
                            map.width * UIConstants::TILE_WIDTH,
@@ -14,7 +14,7 @@ SDL2pp::Texture MapRenderer::renderMap(SDL2pp::Renderer& renderer, const MapMode
 
     for (int y = 0; y < map.height; ++y) {
         for (int x = 0; x < map.width; ++x) {
-            const auto tile = TilesMap::toSprite(map.tiles[y][x]);
+            const auto tile = TilesMap::toSprite(catalog, map.tiles[y][x]);
             if (!tile.has_value())
                 continue;
 

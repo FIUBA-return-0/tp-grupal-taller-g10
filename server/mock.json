@@ -5147,18 +5147,7 @@
         "mine_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon2": {
     "width": 16,
@@ -5381,18 +5370,7 @@
         "mine_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon3": {
     "width": 16,
@@ -5615,18 +5593,7 @@
         "mine_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon4": {
     "width": 16,
@@ -5849,18 +5816,7 @@
         "mine_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon5": {
     "width": 16,
@@ -6083,18 +6039,7 @@
         "lava_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon6": {
     "width": 16,
@@ -6317,18 +6262,7 @@
         "lava_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon7": {
     "width": 16,
@@ -6551,18 +6485,7 @@
         "lava_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon8": {
     "width": 16,
@@ -6785,18 +6708,7 @@
         "desert_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon9": {
     "width": 16,
@@ -7019,18 +6931,7 @@
         "desert_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      },
-      {
-        "definition_id": "level_descent",
-        "x": 13,
-        "y": 9
-      }
-    ]
+    "objects": []
   },
   "dungeon10": {
     "width": 16,
@@ -7253,13 +7154,7 @@
         "desert_wall_1"
       ]
     ],
-    "objects": [
-      {
-        "definition_id": "level_entrance",
-        "x": 2,
-        "y": 2
-      }
-    ]
+    "objects": []
   },
   "town": {
     "width": 24,

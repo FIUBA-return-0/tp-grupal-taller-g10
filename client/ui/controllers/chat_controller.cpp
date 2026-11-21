@@ -8,19 +8,22 @@
 namespace {
 constexpr std::size_t MAX_HISTORY = 100;
 constexpr char PRIVATE_PREFIX = '@';
-constexpr char CHEATS_PREFIX = '/';
+[[maybe_unused]] constexpr char CHEATS_PREFIX = '/';
 
 constexpr const char* SERVER_NAME = "Server";
+constexpr const char* INVALID_COMMAND = "Invalid command";
 }  // namespace
 
 ChatController::ChatController(ChatView& view, const std::string& username,
                                std::function<bool(std::shared_ptr<IParseable>)> send_request,
-                               std::function<void()> on_open, std::function<void()> on_close):
+                               std::function<void()> on_open, std::function<void()> on_close,
+                               std::function<bool(const std::string&)> on_command):
         view(view),
         username(username),
         send_request(std::move(send_request)),
         on_open(std::move(on_open)),
-        on_close(std::move(on_close)) {}
+        on_close(std::move(on_close)),
+        on_command(std::move(on_command)) {}
 
 void ChatController::open() {
     send_request(std::make_shared<OpenChatRequest>(username));
@@ -48,6 +51,11 @@ bool ChatController::sendRequest(const std::string& content, const std::string& 
 bool ChatController::sendMessage(const std::string& text) {
     if (text.empty())
         return false;
+
+    // cheats
+    if (text[0] == CHEATS_PREFIX)
+        return sendCommand(text);
+
 
     // chat publico
     if (text[0] != PRIVATE_PREFIX)
@@ -81,7 +89,7 @@ ChatEntry ChatController::toChatEntry(const std::string& sender, const std::stri
     return ChatEntry{sender, content, ChatMessageKind::PRIVATE};
 }
 
-void ChatController::addEntry(ChatEntry entry) {
+void ChatController::addChatEntry(ChatEntry entry) {
     history.push_back(std::move(entry));
 
     if (history.size() > MAX_HISTORY)
@@ -94,6 +102,7 @@ void ChatController::handleHistory(const OpenChatResponse& response) {
     history.clear();
 
     for (const auto& message: response.history) {
+        // cppcheck-suppress useStlAlgorithm
         history.push_back(toChatEntry(message.speaker, message.target, message.content));
     }
 
@@ -106,5 +115,17 @@ void ChatController::handleHistory(const OpenChatResponse& response) {
 }
 
 void ChatController::handleMessage(const ReceiveMessageResponse& response) {
-    addEntry(toChatEntry(response.sender, response.receiver, response.content));
+    addChatEntry(toChatEntry(response.sender, response.receiver, response.content));
+}
+
+bool ChatController::sendCommand(const std::string& text) {
+    if (!on_command(text)) {
+        showSystemMessage(INVALID_COMMAND);
+        return false;
+    }
+    return true;
+}
+
+void ChatController::showSystemMessage(const std::string& message) {
+    addChatEntry(ChatEntry{SERVER_NAME, message, ChatMessageKind::SYSTEM});
 }

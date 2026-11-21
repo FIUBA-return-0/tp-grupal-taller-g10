@@ -18,6 +18,8 @@
 
 #include "world/world_types.h"
 
+
+class Map;
 using TileId = std::string;
 struct position_t {
     int x;
@@ -89,6 +91,7 @@ struct animal_t {
     AnimalType type;
     position_t pos;
     uint16_t id;
+    bool ready = false;
 };
 
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE, IN_BED };
@@ -125,7 +128,9 @@ struct decoration_t {
 enum class DayPhase : uint8_t { DAY = 0, EVENING = 1, NIGHT = 2 };
 
 struct FullState {
-    std::unordered_map<std::string, position_t> players;
+    std::unordered_map<std::string, position_t> visible_players;  // no tiene sentido que sea un map
+    // [username,map_name,position]
+    std::vector<std::tuple<std::string, std::string, position_t>> players;
     daytime_t time_of_day{};
     std::vector<std::shared_ptr<enemy_t>> enemies;
     std::vector<animal_t> animals;
@@ -133,7 +138,17 @@ struct FullState {
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;
     DayPhase dayphase;
+    std::string map_name;
 };
 
+struct Movement {
+    position_t direction{0, 0};
+    int64_t next_step_at = 0;
+};
+
+struct Teleport {
+    std::string destination_map;
+    position_t destination_pos;
+};
 
 #endif
