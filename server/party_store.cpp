@@ -156,6 +156,7 @@ PlayerData PartyStore::loadPlayer(const toml::table& t) const {
     p.hp = t["hp"].value_or(0);
     p.energy = t["energy"].value_or(0);
     p.position = positionFromTable(t["position"].as_table());
+    p.map_name = t["map"].value_or(p.map_name);
 
     if (const auto* hotbar = t["hotbar"].as_array()) {
         for (const auto& node: *hotbar) {
@@ -181,11 +182,9 @@ void PartyStore::save(const PartyData& data) {
 
     toml::array players;
     for (const auto& p: data.players) {
-        toml::table pt{{"name", p.name},
-                       {"gold", int(p.gold)},
-                       {"hp", int(p.hp)},
-                       {"energy", int(p.energy)},
-                       {"position", positionToTable(p.position)}};
+        toml::table pt{{"name", p.name},    {"gold", int(p.gold)},
+                       {"hp", int(p.hp)},   {"energy", int(p.energy)},
+                       {"map", p.map_name}, {"position", positionToTable(p.position)}};
         toml::array hotbar;
         for (size_t i = 0; i < p.hotbar.size(); ++i) {
             const auto& item = p.hotbar[i];

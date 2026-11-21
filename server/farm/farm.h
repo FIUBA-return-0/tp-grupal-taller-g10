@@ -36,7 +36,8 @@ public:
     explicit Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
                   const editor::Catalog& catalog);
 
-    const map_t& getMap() const;
+    Map* getMap();
+    const map_t& getMapInfo() const;
     void fertilize(const position_t& pos);
     void plant(const position_t& pos, Crop crop);
     void water(const position_t& pos);

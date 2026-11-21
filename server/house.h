@@ -25,7 +25,8 @@ public:
 
     const std::optional<std::string>& getOwner() const;
 
-    map_t getMap() const;
+    Map* getMap();
+    const map_t& getMapInfo() const;
     void getState(FullState& state);
 
     position_t move(Player& player, int16_t dx, int16_t dy);

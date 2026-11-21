@@ -1,7 +1,10 @@
 #include "town.h"
 Town::Town(const map_t& map, const editor::Catalog& catalog): map(map, catalog) {}
 
-const map_t& Town::getMap() const { return map.getMapInfo(); }
+Map* Town::getMap() { return &map; }
+
+const map_t& Town::getMapInfo() const { return map.getMapInfo(); }
+
 
 void Town::getState(FullState& full_state) const { map.getState(full_state); }
 

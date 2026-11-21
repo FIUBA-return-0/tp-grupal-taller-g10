@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -54,6 +55,12 @@ private:
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
+    static std::optional<position_t> findPortalMarker(const Map& map,
+                                                      const editor::Catalog& catalog,
+                                                      ObjectRole role);
+    static position_t findPortalArrival(const Map& map, position_t marker);
+    static void linkPortal(Map& source, ObjectRole source_role, const Map& destination,
+                           ObjectRole destination_role, const editor::Catalog& catalog);
     std::unordered_map<std::string, House> houses;
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
@@ -79,6 +86,7 @@ public:
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     bool addPlayer(const std::string& username);
+    Map& getMapByName(const std::string& name);
     position_t move(const MoveRequest& movereq);
 
     ActionType resolveAction(const std::string& username, const position_t& pos,

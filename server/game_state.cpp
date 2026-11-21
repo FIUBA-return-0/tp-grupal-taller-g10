@@ -5,6 +5,7 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <random>
 #include <ranges>
 #include <stdexcept>
@@ -19,6 +20,47 @@
 
 namespace {
 constexpr int REACH = 1;
+}  // namespace
+
+std::optional<position_t> GameState::findPortalMarker(const Map& map,
+                                                      const editor::Catalog& catalog,
+                                                      ObjectRole role) {
+    const auto& objects = map.getMapInfo().objects;
+    const auto marker = std::ranges::find_if(objects, [&](const auto& object) {
+        return catalog.getObject(object.definition_id).role == role;
+    });
+    if (marker == objects.end()) {
+        return std::nullopt;
+    }
+    return position_t{marker->x, marker->y};
+}
+
+position_t GameState::findPortalArrival(const Map& map, position_t marker) {
+    constexpr position_t offsets[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+    for (const auto offset: offsets) {
+        const auto arrival = marker + offset;
+        if (map.can_move(arrival)) {
+            return arrival;
+        }
+    }
+    throw std::invalid_argument("No walkable arrival next to portal in " + map.getName());
+}
+
+void GameState::linkPortal(Map& source, ObjectRole source_role, const Map& destination,
+                           ObjectRole destination_role, const editor::Catalog& catalog) {
+    const auto source_marker = findPortalMarker(source, catalog, source_role);
+    if (!source_marker) {
+        return;
+    }
+    const auto destination_marker = findPortalMarker(destination, catalog, destination_role);
+    if (!destination_marker) {
+        throw std::invalid_argument("Missing arrival marker for portal from " + source.getName() +
+                                    " to " + destination.getName());
+    }
+
+    source.addTeleport(
+            *source_marker,
+            Teleport{destination.getName(), findPortalArrival(destination, *destination_marker)});
 }
 
 GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
@@ -33,6 +75,22 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         config(config) {
     // TODO(HOUSE): activar cuando el editor exporte los mapas de casas.
     // initializeHouses(maps, catalog);
+
+    Map& farm_map = *farm.getMap();
+    Map& town_map = *town.getMap();
+    const Map& first_floor = getMapByName("dungeon1");
+    linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
+    linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
+    linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
+               catalog);
+    linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
+               catalog);
+
+    for (size_t floor = 1; floor < Dungeon::LEVEL_COUNT; ++floor) {
+        Map& current = getMapByName("dungeon" + std::to_string(floor));
+        const Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
+        linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE, catalog);
+    }
     dungeon.generateMinerals(this->config);
 }
 
@@ -114,7 +172,16 @@ void GameState::giveReward(Player& player, const Reward& reward) {
         try {
             player.give(item);
         } catch (const std::invalid_argument&) {
-            dropInMap(player.getCurrentMap(), player.position, item);
+            auto* current_map = player.getMap();
+
+            dropped_item_t new_drop = {global_ids.next(), item};
+
+            current_map->dropItem(player.position, new_drop);
+
+            // TODO(HOUSE): habilitar drops en las casas.
+            // if (auto it = houses.find(current_map); it != houses.end()) {
+            //     it->second.dropItem(player.position, new_drop);
+            // }
         }
     }
 
@@ -168,17 +235,17 @@ Player& GameState::getPlayer(const std::string& username) {
 std::vector<map_t> GameState::getAllMaps() const {
     std::vector<map_t> res;
     auto dungeon_levels = dungeon.getMaps();
-    res.push_back(farm.getMap());
+    res.push_back(farm.getMapInfo());
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
-    // todo: aca irian los mapas de las calses de town y community_center...si tan
-    // solo tuviera una. res.push_back()
+
     // TODO(HOUSE): incluir mapas de casas cuando estén disponibles en el editor.
     // for (const auto& [name, house]: houses) {
     //     res.push_back(house.getMap());
     // }
-    res.push_back(community_center.getMap());
-    res.push_back(town.getMap());
+
+    res.push_back(community_center.getMapInfo());
+    res.push_back(town.getMapInfo());
     return res;
 }
 
@@ -217,7 +284,7 @@ DayChanges GameState::processNewDay() {
 
     for (auto& [username, player]: players) {
         player.recoverForNewDay();
-        moveNextToBed(username, player.getCurrentMap(), player.position);
+        moveNextToBed(username, player.getMap()->getName(), player.position);
         public_player_info[username] = player.position;
     }
     for (auto& [username, saved]: saved_players) {
@@ -269,24 +336,29 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 
     FullState full_state;
 
+    const Map* current_map = recipient.getMap();
+    // esto se tiene que ir mas adelante porque tengo que pasarle la ubicacion de todos
+    // por el mapa
     for (const auto& [name, player]: players) {
-        if (player.getCurrentMap() == recipient.getCurrentMap()) {
+        if (player.getMap() == current_map) {
             full_state.players.emplace(name, player.position);
         }
     }
 
     // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
     // clase Mapped o algo asi
-    if (recipient.getCurrentMap().starts_with("dungeon"))
+    const auto& map_name = current_map->getName();
+    full_state.map_name = map_name;
+    if (map_name.starts_with("dungeon")) {
         dungeon.getState(full_state, recipient);
-    if (recipient.getCurrentMap() == "farm")
+    } else if (map_name == "farm") {
         farm.getState(full_state);
-    if (recipient.getCurrentMap() == "community_center")
-        community_center.getState(full_state);
-    if (recipient.getCurrentMap() == "town")
-        town.getState(full_state);
+    } else {
+        current_map->getState(full_state);
+    }
+
     // TODO(HOUSE): enviar el estado de la casa al cliente.
-    // if (const auto it = houses.find(recipient.getCurrentMap()); it != houses.end()) {
+    // if (const auto it = houses.find(recipient.getMap()->getName()); it != houses.end()) {
     //     it->second.getState(full_state);
     // }
 
@@ -304,14 +376,15 @@ bool GameState::addPlayer(const std::string& username) {
 
     // TODO(HOUSE): asignar una casa cuando existan mapas de casas.
     // assignHouse(username);
+    const auto saved = saved_players.find(username);
+    const bool restoring = saved != saved_players.end();
 
-    auto [it, inserted] = players.try_emplace(username, username, config.player_config);
+    Map& spawn_map = getMapByName(restoring ? saved->second.map_name : "farm");
+
+    auto [it, inserted] = players.try_emplace(username, username, config.player_config, spawn_map);
 
     (void)inserted;
-
-    const auto saved = saved_players.find(username);
-
-    if (saved != saved_players.end()) {
+    if (restoring) {
         it->second.restoreState(saved->second);
         saved_players.erase(saved);
 
@@ -323,6 +396,21 @@ bool GameState::addPlayer(const std::string& username) {
     return false;
 }
 
+Map& GameState::getMapByName(const std::string& name) {
+    if (name == "farm") {
+        return *farm.getMap();
+    }
+    if (name == "town") {
+        return *town.getMap();
+    }
+    if (name == "community_center") {
+        return *community_center.getMap();
+    }
+    if (name.starts_with("dungeon")) {
+        return dungeon.getLevelFromName(name).map;
+    }
+    throw std::invalid_argument("Unknown map: " + name);
+}
 
 position_t GameState::move(const MoveRequest& movereq) {
     Player& p = getPlayer(movereq.getUsername());
@@ -330,25 +418,23 @@ position_t GameState::move(const MoveRequest& movereq) {
         return p.position;  // cansado: se ignora uno de cada dos pasos
     }
     const auto previous = p.position;
-    const auto current_map = p.getCurrentMap();
-    position_t new_pos = {};
-    if (current_map == "farm") {
-        new_pos = farm.move(p, movereq.offsetX(), movereq.offsetY());
-    } else if (current_map.starts_with("dungeon")) {
-        new_pos = dungeon.move(p, movereq.offsetX(), movereq.offsetY());
-        // TODO(HOUSE): habilitar movimiento dentro de las casas.
-        // } else if (auto it = houses.find(current_map); it != houses.end()) {
-        //     new_pos = it->second.move(p, movereq.offsetX(), movereq.offsetY());
-    } else if (current_map == "community_center") {
-        new_pos = community_center.move(p, movereq.offsetX(), movereq.offsetY());
-    } else if (current_map == "town") {
-        new_pos = town.move(p, movereq.offsetX(), movereq.offsetY());
-    }
+    auto* current_map = p.getMap();
+    position_t new_pos = current_map->move_player(p, movereq.offsetX(), movereq.offsetY());
+
+    // TODO(HOUSE): habilitar movimiento dentro de las casas.
+    // } else if (auto it = houses.find(current_map); it != houses.end()) {
+    //     new_pos = it->second.move(p, movereq.offsetX(), movereq.offsetY());
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
         p.updateEnergy(-config.player_config.move_energy_cost);
+        if (current_map->hasTeleportAt(new_pos)) {
+            auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
+            auto& destination_map = getMapByName(destination_map_name);
+            p.changeMap(&destination_map, destination_pos);
+            public_player_info[movereq.getUsername()] = destination_pos;
+            return destination_pos;
+        }
     }
-
     public_player_info[movereq.getUsername()] = new_pos;
     return new_pos;
 }
@@ -362,25 +448,25 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         return ActionType::NONE;
     }
 
-    const auto& current_map = player.getCurrentMap();
-    const bool in_farm = current_map == "farm";
-    const bool in_dungeon = current_map.starts_with("dungeon");
-    const bool in_house = houses.contains(current_map);
+    const auto& current_map_name = player.getMap()->getName();
+    const bool in_farm = current_map_name == "farm";
+    const bool in_dungeon = current_map_name.starts_with("dungeon");
+    const bool in_house = houses.contains(current_map_name);
     const bool can_decorate = in_farm || in_house;
 
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
     if (button == ClickButton::LEFT) {
-        if (can_decorate && hasDecorationAt(current_map, pos)) {
+        if (can_decorate && hasDecorationAt(current_map_name, pos)) {
             return ActionType::REMOVE_DECORATION;
         }
         if (held_type == ItemType::SWORD && in_dungeon &&
-            Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
+            Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map_name), pos)) {
             return ActionType::ATTACK;
         }
         if (held_type == ItemType::PICKAXE && in_dungeon &&
-            Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map), pos)) {
+            Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map_name), pos)) {
             return ActionType::MINE;
         }
         if (!in_farm) {
@@ -396,7 +482,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     }
 
     if (can_decorate) {
-        if (hasChestAt(current_map, pos)) {
+        if (hasChestAt(current_map_name, pos)) {
             return ActionType::OPEN_CHEST;
         }
         const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
@@ -583,11 +669,11 @@ void GameState::fillBundle(BundleType bundle) {
 
 void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    const auto& current_map = player.getCurrentMap();
+    const auto& map_name = player.getMap()->getName();
 
     const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
     const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
-    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(current_map), pos, dmg)) {
+    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos, dmg)) {
         throw std::invalid_argument("no enemy at that tile");
     }
     spendEnergy(player, config.player_config.damage_energy_cost);
@@ -599,11 +685,11 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     if (!held || held->type != ItemType::PICKAXE) {
         throw std::invalid_argument("selected slot does not hold a pickaxe");
     }
-    const auto& current_map = player.getCurrentMap();
-    if (!current_map.starts_with("dungeon")) {
+    const auto& current_map_name = player.getMap()->getName();
+    if (!current_map_name.starts_with("dungeon")) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
-    Dungeon::startMining(dungeon.getLevelFromName(current_map), player, pos);
+    Dungeon::startMining(dungeon.getLevelFromName(current_map_name), player, pos);
 }
 
 void GameState::initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog) {
@@ -633,7 +719,7 @@ void GameState::assignHouse(const std::string& username) {
 std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name) const {
     std::vector<position_t> positions;
     for (const auto& player: players | std::views::values) {
-        if (player.getCurrentMap() == map_name)
+        if (player.getMap()->getName() == map_name)
             positions.push_back(player.position);
     }
     return positions;
@@ -665,7 +751,7 @@ void GameState::placeDecoration(const std::string& username, const position_t& p
     if (cfg == config.decorations.end())
         throw std::invalid_argument("this decoration can't be placed");
 
-    const auto& map_name = player.getCurrentMap();
+    const auto& map_name = player.getMap()->getName();
     const auto occupied = playerPositionsIn(map_name);
 
     if (map_name == "farm") {
@@ -679,7 +765,7 @@ void GameState::placeDecoration(const std::string& username, const position_t& p
 
 void GameState::removeDecoration(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    const auto& map_name = player.getCurrentMap();
+    const auto& map_name = player.getMap()->getName();
 
     const bool in_farm = map_name == "farm";
     House* house = in_farm ? nullptr : &getOwnedHouse(username, map_name);
@@ -715,7 +801,7 @@ Chest& GameState::getChest(const std::string& username, const position_t& pos) {
     const Player& player = getPlayer(username);
     if (std::abs(pos.x - player.position.x) > REACH || std::abs(pos.y - player.position.y) > REACH)
         throw std::invalid_argument("chest out of reach");
-    const auto& map_name = player.getCurrentMap();
+    const auto& map_name = player.getMap()->getName();
     if (map_name == "farm")
         return farm.chestAt(pos);
     return getOwnedHouse(username, map_name).chestAt(pos);
@@ -724,7 +810,7 @@ Chest& GameState::getChest(const std::string& username, const position_t& pos) {
 Chest& GameState::openChest(const std::string& username, const position_t& pos) {
     Chest& chest = getChest(username, pos);
     open_chests.insert_or_assign(username,
-                                 std::make_pair(getPlayer(username).getCurrentMap(), pos));
+                                 std::make_pair(getPlayer(username).getMap()->getName(), pos));
     return chest;
 }
 
@@ -734,7 +820,7 @@ Chest& GameState::getOpenChest(const std::string& username) {
         throw std::invalid_argument("no open chest");
     const auto& [map_name, pos] = it->second;
     try {
-        if (getPlayer(username).getCurrentMap() != map_name)
+        if (getPlayer(username).getMap()->getName() != map_name)
             throw std::invalid_argument("chest is in another map");
         return getChest(username, pos);
     } catch (const std::invalid_argument&) {
@@ -747,7 +833,7 @@ void GameState::closeChest(const std::string& username) { open_chests.erase(user
 
 bool GameState::isNextToOwnBed(const std::string& username) const {
     const Player& player = players.at(username);
-    const auto& map_name = player.getCurrentMap();
+    const auto& map_name = player.getMap()->getName();
     if (map_name == "farm")
         return farm.isNextToBedOf(username, player.position);
     const auto it = houses.find(map_name);

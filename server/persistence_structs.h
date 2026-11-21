@@ -19,6 +19,7 @@ struct PlayerData {
     std::array<item_t, 9> hotbar;
     uint8_t hp;
     uint8_t energy;
+    std::string map_name = "farm";
 };
 
 struct CropData {

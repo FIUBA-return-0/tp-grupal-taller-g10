@@ -7,7 +7,8 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         animals(full_state.animals),
         drops(full_state.drops),
         projectiles(full_state.projectiles),
-        decorations(full_state.decorations) {}
+        decorations(full_state.decorations),
+        map_name(full_state.map_name) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     FullState full_state;
@@ -101,6 +102,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         full_state.decorations.push_back({id, type, {x, y}, width, height});
     }
 
+    full_state.map_name = protocol.readString();
     return std::make_shared<GameStateResponse>(full_state);
 }
 
@@ -176,6 +178,9 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(deco.width);
         buff.writeByte(deco.height);
     }
+
+    buff.writeInt16(static_cast<uint16_t>(map_name.size()));
+    buff.writeString(map_name);
 
     return buff.getBuffer();
 }
