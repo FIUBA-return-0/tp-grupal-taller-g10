@@ -224,7 +224,6 @@ std::vector<map_t> GameState::findDungeonMaps(const std::vector<map_t>& maps) {
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
 
-
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
     if (it == players.end()) {
@@ -232,8 +231,6 @@ Player& GameState::getPlayer(const std::string& username) {
     }
     return it->second;
 }
-
-// esto igual tiene que volar creo pq hay que pasar todo de una.
 std::vector<map_t> GameState::getAllMaps() const {
     std::vector<map_t> res;
     auto dungeon_levels = dungeon.getMaps();
@@ -348,11 +345,13 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     FullState full_state;
 
     const Map* current_map = recipient.getMap();
-    // esto se tiene que ir mas adelante porque tengo que pasarle la ubicacion de todos
-    // por el mapa
+
     for (const auto& [name, player]: players) {
-        if (player.getMap() == current_map) {
-            full_state.players.emplace(name, player.position);
+        const auto* m = player.getMap();
+        full_state.players.emplace_back(name, m->getName(), player.position);
+
+        if (m == current_map) {
+            full_state.visible_players.emplace(name, player.position);
         }
     }
 

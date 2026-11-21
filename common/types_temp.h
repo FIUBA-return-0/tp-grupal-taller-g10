@@ -126,7 +126,9 @@ struct decoration_t {
 };
 
 struct FullState {
-    std::unordered_map<std::string, position_t> players;
+    std::unordered_map<std::string, position_t> visible_players;  // no tiene sentido que sea un map
+    // [username,map_name,position]
+    std::vector<std::tuple<std::string, std::string, position_t>> players;
     daytime_t time_of_day{};
     std::vector<std::shared_ptr<enemy_t>> enemies;
     std::vector<animal_t> animals;
