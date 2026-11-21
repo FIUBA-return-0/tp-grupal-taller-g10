@@ -17,6 +17,7 @@ struct PlayerData {
     uint8_t hp;
     uint8_t energy;
     uint16_t last_day;
+    std::string map_name = "farm";
 };
 
 struct CropData {

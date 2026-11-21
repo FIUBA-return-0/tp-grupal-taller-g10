@@ -18,6 +18,8 @@
 
 #include "world/world_types.h"
 
+
+class Map;
 using TileId = std::string;
 struct position_t {
     int x;
@@ -130,7 +132,12 @@ struct FullState {
     std::vector<std::pair<position_t, dropped_item_t>> drops;
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;
+    std::string map_name;
 };
 
+struct Teleport {
+    std::string destination_map;
+    position_t destination_pos;
+};
 
 #endif

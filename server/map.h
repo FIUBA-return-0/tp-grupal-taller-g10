@@ -1,6 +1,7 @@
 #ifndef MAP_H
 #define MAP_H
 #include <memory>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -9,18 +10,19 @@
 #include "common/world/catalog.h"
 #include "entities/player.h"
 
-
+class Player;
 class Map {
 private:
+    std::unordered_map<position_t, Teleport> teleports;
     editor::Catalog catalog;
     std::unordered_set<position_t> blocked_cells;
     std::unordered_set<position_t> available_cells;
     std::unordered_set<position_t> fertilized_cells;
     std::unordered_set<position_t> planted_cells;
-    std::vector<char> parsed;
+    std::unordered_map<position_t, std::vector<dropped_item_t>> dropped_items;
+    // std::vector<char> parsed;
     int width;
     int height;
-    std::unordered_map<position_t, std::vector<dropped_item_t>> dropped_items;
     map_t m_reference;
     void setTile(const position_t& pos, const TileId& id);
 
@@ -39,14 +41,18 @@ public:
     void harvest(const position_t& pos);
     void water(const position_t& pos);
     void dry(const position_t& pos);
-    void dropItem(const position_t pos, const dropped_item_t& drop);
+    void dropItem(position_t pos, const dropped_item_t& drop);
     const std::unordered_set<position_t>& getBlocked() const;
     std::vector<position_t> getFreePositions() const;
 
     std::vector<position_t> fertilizedTiles() const;
     void restoreFertilized(const std::vector<position_t>& tiles);
     void getState(FullState& full_state) const;
+    const std::string& getName() const;
     void restoreTile(const position_t& pos, const TileId& id);
+    void addTeleport(position_t pos, const Teleport& teleport);
+    bool hasTeleportAt(position_t pos) const;
+    const Teleport& getTeleportFor(position_t pos) const;
     void block(const position_t& origin, int width, int height);
     void unblock(const position_t& origin, int width, int height);
 };
