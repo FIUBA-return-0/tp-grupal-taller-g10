@@ -7,6 +7,11 @@
 
 #include "../../../common/libs/queue.h"
 #include "../../../common/requests/quit_party_request.h"
+#include "../../input/cheats/commands/all_bundles_cheat.h"
+#include "../../input/cheats/commands/bundle_cheat.h"
+#include "../../input/cheats/commands/energy_cheat.h"
+#include "../../input/cheats/commands/gold_cheat.h"
+#include "../../input/cheats/commands/hp_cheat.h"
 #include "../../input/commands/callback_command.h"
 #include "../../input/commands/key_down_command.h"
 #include "../../input/key_action.h"
@@ -50,6 +55,7 @@ GameScreen::GameScreen(Context& ctx):
             return this->ctx.send(
                     std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
         }),
+        cheat_binder(this->ctx),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
@@ -66,6 +72,7 @@ GameScreen::GameScreen(Context& ctx):
         clock_controller(game_state, clock_view) {
 
     configureControls();
+    configureCheats();
     createPanels();
     loadDemoData();  //! para testear
 
@@ -105,6 +112,14 @@ void GameScreen::configureControls() {
     this->keybinder.registerCommand(
             SDL_SCANCODE_9, KeyAction::DOWN,
             std::make_unique<CallbackCommand>([this]() { sendSelectSlotRequest(8); }));
+}
+
+void GameScreen::configureCheats() {
+    cheat_binder.registerCheat("hp", std::make_unique<HPCheat>());
+    cheat_binder.registerCheat("energy", std::make_unique<EnergyCheat>());
+    cheat_binder.registerCheat("gold", std::make_unique<GoldCheat>());
+    cheat_binder.registerCheat("bundle", std::make_unique<BundleCheat>());
+    cheat_binder.registerCheat("bundles", std::make_unique<AllBundlesCheat>());
 }
 
 void GameScreen::createPanels() {
@@ -148,7 +163,9 @@ void GameScreen::addChatPanel() {
 
     chat_controller = std::make_unique<ChatController>(
             *chat_p, ctx.my_username, ctx.send, [this] { onChatOpened(); },
-            [this] { onChatClosed(); });
+            [this] { onChatClosed(); },
+            [this](const std::string& text) { return cheat_binder.execute(text); });
+
     response_ui_visitor.setChatController(*chat_controller);
 
     panel->addComponent(std::move(chat));

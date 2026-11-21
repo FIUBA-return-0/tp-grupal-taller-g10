@@ -287,7 +287,7 @@ void CommunityCenter::dropItem(const position_t pos, const dropped_item_t& item)
     map.dropItem(pos, item);
 }
 
-const map_t& CommunityCenter::getMap() const { return map.getMapInfo(); }
+const map_t& CommunityCenter::getMapInfo() const { return map.getMapInfo(); }
 
 void CommunityCenter::getState(FullState& full_state) const { map.getState(full_state); }
 
@@ -305,3 +305,5 @@ std::vector<Reward> CommunityCenter::fillAllBundles() {
     }
     return rewards;
 }
+
+Map* CommunityCenter::getMap() { return &map; }

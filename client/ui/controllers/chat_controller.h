@@ -20,30 +20,31 @@ private:
     std::function<bool(std::shared_ptr<IParseable>)> send_request;
     std::function<void()> on_open;
     std::function<void()> on_close;
+    std::function<bool(const std::string&)> on_command;
 
     static ChatEntry toChatEntry(const std::string& sender, const std::string& receiver,
                                  const std::string& content);
 
-    void addEntry(ChatEntry entry);
+    void addChatEntry(ChatEntry entry);
 
     bool sendRequest(const std::string& content, const std::string& receiver);
+
+    bool sendCommand(const std::string& text);
 
 public:
     ChatController(ChatView& view, const std::string& username,
                    std::function<bool(std::shared_ptr<IParseable>)> send_request,
-                   std::function<void()> on_open, std::function<void()> on_close);
+                   std::function<void()> on_open, std::function<void()> on_close,
+                   std::function<bool(const std::string&)> on_command);
 
     void open();
-
     void close();
-
     void toggle();
-
     bool sendMessage(const std::string& text);
-
     void handleHistory(const OpenChatResponse& response);
-
     void handleMessage(const ReceiveMessageResponse& response);
+
+    void showSystemMessage(const std::string& message);
 };
 
 #endif

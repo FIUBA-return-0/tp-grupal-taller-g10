@@ -9,10 +9,10 @@
 #include "../farm/harvest.h"
 #include "common/responses/player_status_response.h"
 
-Player::Player(const std::string& username, const PlayerConfig& player_config):
+Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
         position(position_t{0, 0}),
-        username(username),  // vemos si viene del toml o que
-        current_map("farm"),
+        current_map(&spawn_map),  // todo: ver como me lo traigo del toml cuando joineo
+        username(username),
         current_energy(static_cast<uint8_t>(player_config.default_energy)),
         current_hp(static_cast<uint8_t>(player_config.default_hp)),
         status(PlayerState::ALIVE),
@@ -57,7 +57,7 @@ void Player::recoverForNewDay() {
 
 PlayerState Player::getState() const { return status; }
 
-const std::string& Player::getCurrentMap() const { return current_map; }
+Map* Player::getMap() const { return current_map; }
 
 
 bool Player::isInBed() const { return status == PlayerState::IN_BED; }
@@ -73,7 +73,12 @@ void Player::updateGold(uint16_t amount) { gold += amount; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 
-uint16_t Player::getGold() { return gold; }
+uint16_t Player::getGold() const { return gold; }
+
+void Player::changeMap(Map* destination_map, const position_t destination_pos) {
+    this->current_map = destination_map;
+    this->position = destination_pos;
+}
 
 void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
 
@@ -185,6 +190,8 @@ void Player::restoreState(const PlayerData& saved_data) {
     status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
 }
 
+void Player::setState(const PlayerState new_state) { this->status = new_state; }
+
 bool Player::isEmpty(const item_t& slot) {
     return !slot.quantity.has_value() || *slot.quantity == 0;
 }
@@ -238,8 +245,6 @@ void Player::decrease(item_t& slot, const uint8_t amount) {
         slot = item_t{};
     }
 }
-
-void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }

@@ -14,16 +14,16 @@
 
 class PlayerStatusResponse;
 class Harvest;
+class Map;
 
 class Player {
 public:
     static constexpr uint8_t MAX_STACK = 50;
 
-    Player(const std::string& username, const PlayerConfig& player_config);
+    Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map);
     const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
-    uint8_t getHP() const;
     uint8_t getEnergy() const;
     void setHP(uint8_t new_hp);
     void setEnergy(uint8_t new_energy);
@@ -31,15 +31,16 @@ public:
     void takeDamage(uint16_t amount);
     void recoverForNewDay();
     PlayerState getState() const;
-    const std::string& getCurrentMap() const;
+    Map* getMap() const;
     bool isInBed() const;
     bool isSleeping() const;
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
 
     void updateGold(uint16_t amount);
     void setGold(uint16_t new_gold);
-    uint16_t getGold();
+    uint16_t getGold() const;
 
+    void changeMap(Map* destination_map, position_t destination_pos);
     void fillHotbar(const std::array<item_t, 9>& hbar);
     item_t* getSelected();
     void addItem(const item_t& item);
@@ -57,6 +58,7 @@ public:
     void setState(PlayerState new_state);
 
 private:
+    Map* current_map;
     static bool isEmpty(const item_t& slot);
     static bool canStack(const item_t& slot, const item_t& item);
     static void validateQuantity(const item_t& item);
@@ -67,15 +69,12 @@ private:
     void removeFrom(uint8_t slot, uint8_t amount);
     static void decrease(item_t& slot, uint8_t amount);
 
-    // temp
-
     // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
     // venir de ahi
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);
 
     std::string username;
-    std::string current_map;
     uint8_t current_energy;
     uint8_t current_hp;
     PlayerState status;

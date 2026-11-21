@@ -17,7 +17,9 @@ void House::assignOwner(const std::string& username) {
 
 const std::optional<std::string>& House::getOwner() const { return owner; }
 
-map_t House::getMap() const { return map.getMapInfo(); }
+Map* House::getMap() { return &map; }
+
+const map_t& House::getMapInfo() const { return map.getMapInfo(); }
 
 void House::getState(FullState& state) {
     map.getState(state);
