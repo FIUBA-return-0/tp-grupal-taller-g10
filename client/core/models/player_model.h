@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "../../../common/types_temp.h"
 #include "../positions.h"
 
 class PlayerModel {
@@ -20,6 +21,7 @@ public:
     uint8_t health;
     uint8_t energy;
     uint16_t gold = 0;
+    PlayerState state = PlayerState::ALIVE;
 
     OwnPlayerModel(uint8_t health, uint8_t energy): health(health), energy(energy) {}
 };

@@ -1,6 +1,5 @@
 #ifndef ENEMY_SPAWNER_H
 #define ENEMY_SPAWNER_H
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -14,8 +13,6 @@
 
 class EnemySpawner {
 
-    const std::array<EnemyType, 4> enemy_types = {EnemyType::skeleton, EnemyType::orc,
-                                                  EnemyType::vampire, EnemyType::skull};
     std::mt19937 random;
     int randomBetween(int min, int max);
 

@@ -9,18 +9,25 @@
 #include "../i_updatable.h"
 
 #include "camera.h"
+#include "interpolated_position.h"
 
 class ProjectileView: public UIComponent, public IUpdatable {
 private:
+    static constexpr int SIZE = 24;
+    static constexpr float HALF_TILE_ASSET_PX = 8.0f;
+
     FlameType flame;
-    WorldAssetPosition target_pos;
-    WorldAssetPosition current_pos;
+    InterpolatedPosition position;
+
+    static WorldAssetPosition centerOfTile(const projectile_t& projectile, const Camera& camera);
+    static SDL2pp::Color colorOf(FlameType flame);
 
 public:
-    ProjectileView(FlameType flame, WorldAssetPosition pos, int size);
+    ProjectileView(const projectile_t& projectile, const Camera& camera);
 
-    void setTarget(WorldAssetPosition pos);
-    void setScreenPosition(const Camera& camera);
+    // Toma la ultima posicion que mando el servidor
+    void syncWith(const projectile_t& projectile, const Camera& camera);
+    void projectOntoScreen(const Camera& camera);
 
     void update(float delta_time) override;
     void draw(SDL2pp::Renderer& renderer) override;

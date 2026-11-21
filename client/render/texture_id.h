@@ -30,6 +30,13 @@ enum class TextureID {
     COW_VIEW,
     CHICKEN_VIEW,
 
+    // monsters
+    SKELETON_VIEW,
+    ORC_VIEW,
+    VAMPIRE_VIEW,
+    SKULL_VIEW,
+    FLAMES,
+
     // characters
     PLAYER_ACTIONS,
     HAIRS,

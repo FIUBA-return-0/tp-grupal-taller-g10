@@ -17,7 +17,7 @@ harvest_energy_cost = 3
 
 [global_config.enemies]
 spawn_interval_ticks = 600
-max_enemies_per_level = 2
+max_enemies_per_level = 6
 enemies = ["skeleton", "orc", "vampire", "skull"]
 enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
 enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }

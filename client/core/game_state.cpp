@@ -22,10 +22,11 @@ void GameState::updateOnePlayer(const std::string& username, position_t position
 }
 
 void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy,
-                                      const uint16_t gold) {
+                                      const uint16_t gold, const PlayerState state) {
     this->own_player_model.health = health;
     this->own_player_model.energy = energy;
     this->own_player_model.gold = gold;
+    this->own_player_model.state = state;
 }
 
 const OwnPlayerModel& GameState::getOwnPlayerModel() const { return this->own_player_model; }
@@ -67,12 +68,19 @@ void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>
     for (const auto& net_enemy: net_enemies) {
         const WorldPosition tile{static_cast<uint16_t>(net_enemy->pos.x),
                                  static_cast<uint16_t>(net_enemy->pos.y)};
-        this->enemies.try_emplace(net_enemy->id, EnemyModel(net_enemy->id, net_enemy->type, tile,
-                                                            net_enemy->hp, net_enemy->max_hp));
 
-        auto& enemy = this->enemies.at(net_enemy->id);
+        auto& enemy =
+                this->enemies
+                        .try_emplace(net_enemy->id, EnemyModel(net_enemy->id, net_enemy->type, tile,
+                                                               net_enemy->hp, net_enemy->max_hp))
+                        .first->second;
+
+        if (net_enemy->last_action == EnemyActionType::ATTACK)
+            enemy.attack_count++;
+
         enemy.position = tile;
         enemy.hp = net_enemy->hp;
+        enemy.max_hp = net_enemy->max_hp;
 
         incoming_ids.insert(net_enemy->id);
     }
@@ -136,6 +144,17 @@ void GameState::reconcileDrops(
     for (const auto& id: to_remove) {
         this->drops.erase(id);
     }
+}
+
+void GameState::reconcileProjectiles(const std::vector<projectile_t>& net_projectiles) {
+    this->projectiles.clear();
+    for (const auto& net_projectile: net_projectiles) {
+        this->projectiles.emplace(net_projectile.id, net_projectile);
+    }
+}
+
+const std::unordered_map<uint32_t, projectile_t>& GameState::getProjectiles() const {
+    return this->projectiles;
 }
 
 void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
