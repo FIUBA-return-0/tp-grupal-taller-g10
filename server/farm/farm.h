@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
+#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -57,6 +59,7 @@ public:
     void restoreAnimal(const AnimalData& data);
     std::vector<CropGrowth> getCropsInfo() const;
     std::vector<position_t> getFertilizedTiles() const;
+    std::vector<std::pair<position_t, TileId>> soilState() const;
     std::unordered_map<position_t, std::vector<dropped_item_t>> getDrops() const;
     void getState(FullState& full_state) const;
     position_t move(Player& player, int16_t x, int16_t y);
@@ -66,8 +69,14 @@ public:
     void dropItem(position_t position, dropped_item_t item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
+    std::vector<DecorationData> decorationsData() const;
+    void restoreDecorations(const std::map<ItemType, DecorationConfig>& configs,
+                            const std::vector<DecorationData>& saved, IdGenerator& ids);
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
-                         std::vector<position_t> occupied);
+                         std::vector<position_t> occupied, const std::string& owner);
+    void ensureRemovable(const position_t& pos, const std::string& username) const;
+    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
+    std::optional<position_t> spotNextToBedOf(const std::string& username) const;
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;

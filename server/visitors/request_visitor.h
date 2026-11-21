@@ -6,8 +6,8 @@
 #include "common/queues_types.h"
 
 
-class GoToBedRequest;
 class SleepRequest;
+class LeaveBedRequest;
 class OpenChatRequest;
 class MoveRequest;
 class JoinRequest;
@@ -55,8 +55,8 @@ public:
     virtual void visit(const ChestPutRequest& request) = 0;
     virtual void visit(const ChestTakeRequest& request) = 0;
     virtual void visit(const ChestCloseRequest& request) = 0;
-    virtual void visit(const GoToBedRequest& request) = 0;
     virtual void visit(const SleepRequest& request) = 0;
+    virtual void visit(const LeaveBedRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

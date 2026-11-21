@@ -83,3 +83,11 @@ bool Chest::isEmpty() const {
 }
 
 const std::array<item_t, 30>& Chest::getItems() const { return items; }
+
+void Chest::restoreItem(const uint8_t index, const item_t& item) {
+    if (index >= items.size()) {
+        throw std::invalid_argument("chest slot out of range");
+    }
+    items[index] = item;
+    updateFirstAvailable();
+}

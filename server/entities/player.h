@@ -19,11 +19,14 @@ class Map;
 class Player {
 public:
     static constexpr uint8_t MAX_STACK = 50;
+    static constexpr int BADLY_HURT_PERCENT = 20;
+    static constexpr int EXHAUSTED_PERCENT = 10;
 
     Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map);
     const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;
+    uint8_t getHP() const;
     uint8_t getEnergy() const;
     void setHP(uint8_t new_hp);
     void setEnergy(uint8_t new_energy);
@@ -34,6 +37,12 @@ public:
     Map* getMap() const;
     bool isInBed() const;
     bool isSleeping() const;
+    // vida <= 20% del maximo: es la mitad de efectivo
+    bool isBadlyHurt() const;
+    // energia <= 10% del maximo: camina a la mitad de velocidad
+    bool isExhausted() const;
+    // con poca energia acepta un paso de cada dos; sin cansancio siempre true
+    bool canStep();
     std::shared_ptr<PlayerStatusResponse> getCurrentStatus() const;
 
     void updateGold(uint16_t amount);
@@ -81,6 +90,7 @@ private:
     std::array<item_t, 9> hotbar;
     uint16_t gold;
     PlayerConfig config;
+    bool took_tired_step = false;
 };
 
 #endif

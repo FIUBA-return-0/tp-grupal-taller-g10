@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "../common/types_temp.h"
@@ -46,6 +47,7 @@ public:
     std::vector<position_t> getFreePositions() const;
 
     std::vector<position_t> fertilizedTiles() const;
+    std::vector<std::pair<position_t, TileId>> soilState() const;
     void restoreFertilized(const std::vector<position_t>& tiles);
     void getState(FullState& full_state) const;
     const std::string& getName() const;

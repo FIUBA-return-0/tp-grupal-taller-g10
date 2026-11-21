@@ -3,10 +3,13 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "common/bundles.h"
+#include "common/npc_type.h"
 #include "common/types_temp.h"
 
 struct PlayerData {
@@ -16,7 +19,6 @@ struct PlayerData {
     std::array<item_t, 9> hotbar;
     uint8_t hp;
     uint8_t energy;
-    uint16_t last_day;
     std::string map_name = "farm";
 };
 
@@ -26,6 +28,7 @@ struct CropData {
     uint8_t days_planted;
     uint8_t times_watered;
     float care_factor;
+    float time_factor;
     float luck_factor;
 };
 
@@ -37,6 +40,30 @@ struct AnimalData {
     uint16_t id;
 };
 
+struct DropData {
+    std::string map;
+    position_t pos;
+    item_t item;
+};
+
+struct DecorationData {
+    ItemType type;  // el tamano y si es solido salen de la config
+    position_t origin;
+    std::optional<std::string> owner;
+    std::vector<std::pair<uint8_t, item_t>> chest_items;  // (celda, item); solo cofres
+};
+
+struct HouseData {
+    std::string map;
+    std::optional<std::string> owner;
+    std::vector<DecorationData> decorations;
+};
+
+struct NPCData {
+    NPCType type;
+    uint32_t daily_offset;  // rotacion del catalogo diario (Robin)
+};
+
 struct PartyData {
     uint16_t day = 1;
     bool market_bonus_active = false;
@@ -45,6 +72,10 @@ struct PartyData {
     std::vector<CropData> crops;
     std::vector<AnimalData> animals;
     std::vector<position_t> fertilized;
+    std::vector<DropData> drops;
+    std::vector<NPCData> npcs;
+    std::vector<DecorationData> farm_decorations;
+    std::vector<HouseData> houses;
     BundlesData bundles{};
 };
 

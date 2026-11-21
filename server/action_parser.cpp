@@ -36,6 +36,9 @@ void ActionParser::dispatch(const ActionType action, const UseRequest& request) 
         case ActionType::OPEN_CHEST:
             party.openChest(request.username, request.pos);
             break;
+        case ActionType::GO_TO_BED:
+            party.goToBed(request.username);
+            break;
         case ActionType::NONE:
             break;
     }
