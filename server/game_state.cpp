@@ -358,6 +358,11 @@ position_t GameState::move(const MoveRequest& movereq) {
         if (current_map->hasTeleportAt(new_pos)) {
             auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
             auto& destination_map = getMapByName(destination_map_name);
+            const auto& source_name = current_map->getName();
+            if (source_name == "dungeon10" && dungeon.hasSkullAt(source_name) &&
+                !p.hasTakenDamage()) {
+                community_center.completeSkull();
+            }
             p.changeMap(&destination_map, destination_pos);
             public_player_info[movereq.getUsername()] = destination_pos;
             return destination_pos;

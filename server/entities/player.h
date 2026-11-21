@@ -56,6 +56,7 @@ public:
     PlayerData data() const;
     void restoreState(const PlayerData& data);
     void setState(PlayerState new_state);
+    bool hasTakenDamage() const;
 
 private:
     Map* current_map;
@@ -73,6 +74,8 @@ private:
     // venir de ahi
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);
+    // para la dungeon
+    bool took_damage = false;
 
     std::string username;
     uint8_t current_energy;

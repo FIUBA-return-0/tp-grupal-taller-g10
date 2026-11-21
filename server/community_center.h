@@ -37,6 +37,7 @@ public:
     void logOrcKill(const uint32_t& value);
     void killedVampirePair();
     void logSkeletonKill(int level);
+    void completeSkull();
     static Reward collect_metals_bundle();
     static Reward collect_animal_products_bundle();
     static Reward collect_money_bundle();

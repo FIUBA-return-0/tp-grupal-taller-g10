@@ -55,6 +55,7 @@ public:
 
     void update(const std::vector<Player*>& players, const GameConfig& config,
                 IdGenerator& global_id);
+    bool hasSkullAt(const std::string& level_name);
 
     static HitResult damageEnemy(const DungeonLevel& level, position_t pos, uint16_t dmg);
     static bool hasEnemyAt(const DungeonLevel& level, const position_t& pos);

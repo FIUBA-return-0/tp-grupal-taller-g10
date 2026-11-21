@@ -224,6 +224,7 @@ void CommunityCenter::logSkeletonKill(int level) {
                 return set.contains(floor - 1) && set.contains(floor + 1);
             });
 }
+void CommunityCenter::completeSkull() { enemy_bundle.survived_skull_room = true; }
 
 Reward CommunityCenter::collect_metals_bundle() {
     Reward reward;

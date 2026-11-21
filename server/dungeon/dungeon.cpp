@@ -161,6 +161,11 @@ void Dungeon::update(const std::vector<Player*>& players, const GameConfig& conf
         updateLevel(dungeon_level, players, config, global_id);
     }
 }
+bool Dungeon::hasSkullAt(const std::string& level_name) {
+    const auto& level = getLevelFromName(level_name);
+    return std::ranges::any_of(level.enemies.begin(), level.enemies.end(),
+                               [](const auto& e) { return e->getType() == EnemyType::skull; });
+}
 
 void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                             IdGenerator& global_ids) {

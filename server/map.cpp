@@ -95,7 +95,6 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
     if (!can_move(new_pos)) {
         return player.position;
     }
-    std::cout << player.position.x << " " << player.position.y << std::endl;
     player.position = new_pos;
     pickDrop(player);
     return new_pos;
@@ -184,6 +183,7 @@ void Map::addTeleport(position_t pos, const Teleport& teleport) {
 bool Map::hasTeleportAt(const position_t pos) const { return teleports.contains(pos); }
 
 const Teleport& Map::getTeleportFor(const position_t pos) const { return teleports.at(pos); }
+
 void Map::block(const position_t& origin, const int width, const int height) {
     for (int x = origin.x; x < origin.x + width; ++x) {
         for (int y = origin.y; y < origin.y + height; ++y) {
