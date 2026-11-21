@@ -70,6 +70,7 @@ struct enemy_t {
     uint16_t hp;
     uint16_t max_hp;
     position_t pos;
+    EnemyActionType last_action;
 };
 
 enum class FlameType : uint8_t { BLUE = 0, GREEN };
