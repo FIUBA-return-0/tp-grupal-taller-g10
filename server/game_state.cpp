@@ -12,6 +12,7 @@
 #include <string>
 #include <utility>
 
+#include "common/furniture.h"
 #include "common/requests/move_request.h"
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
@@ -499,7 +500,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
             return ActionType::GO_TO_BED;
         }
         const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
-                                      config.decorations.contains(held->type);
+                                      Furniture::isFurniture(held->type);
         // en la granja, si hay cultivo o animal, el click derecho es para eso
         const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
         if (holds_decoration && farm_cell_free) {
@@ -632,11 +633,11 @@ void GameState::restoreState(const PartyData& saved_data) {
         farm.restoreAnimal(animal_data);
     }
 
-    farm.restoreDecorations(config.decorations, saved_data.farm_decorations, global_ids);
+    farm.restoreDecorations(Furniture::all(), saved_data.farm_decorations, global_ids);
     // TODO(HOUSE): restaurar las casas cuando existan mapas de casas.
     // for (const auto& house_data: saved_data.houses) {
     //     if (auto it = houses.find(house_data.map); it != houses.end()) {
-    //         it->second.restore(config.decorations, house_data, global_ids);
+    //         it->second.restore(Furniture::all(), house_data, global_ids);
     //     }
     // }
 
@@ -762,8 +763,8 @@ void GameState::placeDecoration(const std::string& username, const position_t& p
     if (!held || held->category != ItemCategory::Decoration)
         throw std::invalid_argument("selected slot does not hold a decoration");
 
-    const auto cfg = config.decorations.find(held->type);
-    if (cfg == config.decorations.end())
+    const auto cfg = Furniture::all().find(held->type);
+    if (cfg == Furniture::all().end())
         throw std::invalid_argument("this decoration can't be placed");
 
     const auto& map_name = player.getMap()->getName();

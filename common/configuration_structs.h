@@ -99,7 +99,6 @@ struct GameConfig {
     std::map<ItemType, CropConfig> crops;
     std::map<ItemType, AnimalConfig> animals;
     std::map<ItemType, MineralConfig> minerals;
-    std::map<ItemType, DecorationConfig> decorations;
 };
 
 #endif
