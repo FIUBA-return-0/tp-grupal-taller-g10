@@ -517,7 +517,6 @@ void Party::setHP(const SetHPRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    // el enunciado pide poder probar niveles muy altos: el tope es lo que entra en uint8_t
     if (request.new_hp < 0 || request.new_hp > UINT8_MAX) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
                      request.username);
