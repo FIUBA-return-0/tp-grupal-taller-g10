@@ -89,6 +89,7 @@ ItemType ConfigParser::parseType(const std::string& s) const {
 GameConfig ConfigParser::parseGameConfig() const {
     GameConfig cfg;
     cfg.day_velocity = parseDayVelocity(require<std::string>("global_config.day_velocity"));
+    cfg.max_players = requireInRange<uint8_t>("party_config.max_players", 0, 255);
     cfg.player_config = parsePlayerConfig();
     cfg.enemies_config = parseEnemiesConfig();
     cfg.npcs = parseNPCs();

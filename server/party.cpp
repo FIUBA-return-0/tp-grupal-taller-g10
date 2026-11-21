@@ -52,7 +52,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
         catalog(editor::Catalog()),
-        game_state(2, configuration, catalog, loadMaps(catalog, "")),
+        game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
+                   loadMaps(catalog, "")),
         party_store(party_code, "./parties") {
 
     for (auto& [type, config]: configuration.npcs) {

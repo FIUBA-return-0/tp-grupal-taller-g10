@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 #include "../farm/harvest.h"
+#include "../map.h"
 #include "common/responses/player_status_response.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
@@ -191,6 +192,7 @@ PlayerData Player::data() const {
     data.hp = current_hp;
     data.energy = current_energy;
     data.position = position;
+    data.map_name = current_map->getName();
     data.hotbar = hotbar;
 
     return data;
@@ -275,7 +277,6 @@ void Player::selectSlot(const uint8_t slot) {
     selected_slot = slot;
 }
 
-// se compara multiplicando en vez de dividir para no perder decimales con enteros
 bool Player::isBadlyHurt() const {
     return current_hp * 100 <= config.default_hp * BADLY_HURT_PERCENT;
 }

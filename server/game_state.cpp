@@ -20,6 +20,8 @@
 
 namespace {
 constexpr int REACH = 1;
+// donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
+constexpr position_t FARM_SPAWN{0, 0};
 }  // namespace
 
 std::optional<position_t> GameState::findPortalMarker(const Map& map,
@@ -265,18 +267,33 @@ DayChanges GameState::updateDay() {
     return processNewDay();
 }
 
-// al empezar el dia cada jugador aparece al lado de su cama, si tiene una colocada en ese mapa
-void GameState::moveNextToBed(const std::string& username, const std::string& map_name,
-                              position_t& position) const {
-    if (map_name == "farm") {
-        if (const auto spot = farm.spotNextToBedOf(username))
-            position = *spot;
-    }
+// si tiene cama aparece al lado; si no, y estaba fuera de la granja (desmayado en la mazmorra,
+// por ejemplo), vuelve al spawn de la granja; si ya estaba en la granja sin cama, se queda donde
+// esta
+std::optional<position_t> GameState::wakeUpSpot(const std::string& username,
+                                                const std::string& map_name) const {
+    if (const auto bed = farm.spotNextToBedOf(username))
+        return bed;
     // TODO(HOUSE): despertar al lado de la cama si esta en la casa.
-    // if (const auto it = houses.find(map_name); it != houses.end()) {
-    //     if (const auto spot = it->second.spotNextToBedOf(username))
-    //         position = *spot;
+    // for (const auto& house: houses | std::views::values) {
+    //     if (const auto spot = house.spotNextToBedOf(username))
+    //         return spot;
     // }
+    if (map_name != "farm")
+        return FARM_SPAWN;
+    return std::nullopt;
+}
+
+void GameState::wakeUp(Player& player) {
+    if (const auto spot = wakeUpSpot(player.getUsername(), player.getMap()->getName()))
+        player.changeMap(farm.getMap(), *spot);
+}
+
+void GameState::wakeUp(const std::string& username, PlayerData& saved) const {
+    if (const auto spot = wakeUpSpot(username, saved.map_name)) {
+        saved.map_name = "farm";
+        saved.position = *spot;
+    }
 }
 
 DayChanges GameState::processNewDay() {
@@ -284,13 +301,13 @@ DayChanges GameState::processNewDay() {
 
     for (auto& [username, player]: players) {
         player.recoverForNewDay();
-        moveNextToBed(username, player.getMap()->getName(), player.position);
+        wakeUp(player);
         public_player_info[username] = player.position;
     }
     for (auto& [username, saved]: saved_players) {
         saved.hp = config.player_config.default_hp;
         saved.energy = config.player_config.default_energy;
-        moveNextToBed(username, "farm", saved.position);  // los desconectados cuentan como dormidos
+        wakeUp(username, saved);
     }
 
     market_bonus_active = market_bonus_pending;

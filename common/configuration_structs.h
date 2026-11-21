@@ -90,6 +90,7 @@ struct DecorationConfig {
 
 struct GameConfig {
     DayVelocity day_velocity;
+    uint8_t max_players;
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;

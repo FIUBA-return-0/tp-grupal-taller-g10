@@ -48,8 +48,11 @@ private:
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);
     void giveReward(Player& player, const Reward& reward);
-    void moveNextToBed(const std::string& username, const std::string& map_name,
-                       position_t& position) const;
+    // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
+    void wakeUp(Player& player);
+    void wakeUp(const std::string& username, PlayerData& saved) const;
+    std::optional<position_t> wakeUpSpot(const std::string& username,
+                                         const std::string& map_name) const;
     bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
     std::vector<DropData> dropsData() const;
 
