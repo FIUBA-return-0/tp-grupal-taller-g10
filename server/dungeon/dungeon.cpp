@@ -86,8 +86,8 @@ std::vector<enemy_t> Dungeon::getEnemiesInfo(const std::string& level_name) {
     std::vector<enemy_t> result;
     result.reserve(enemies.size());
     std::ranges::transform(enemies, std::back_inserter(result), [](const auto& enemy) {
-        return enemy_t{enemy->getId(), enemy->getType(), enemy->getHp(), enemy->getMaxHp(),
-                       enemy->getPosition()};
+        return enemy_t{enemy->getId(),    enemy->getType(),     enemy->getHp(),
+                       enemy->getMaxHp(), enemy->getPosition(), enemy->getLastAction()};
     });
     return result;
 }
@@ -162,6 +162,7 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
 
         const auto previous = enemy->getPosition();
         const auto [kind, target_idx] = enemy->update(positions);
+        EnemyActionType done = kind;
 
         if (kind == EnemyActionType::ATTACK) {
             // la skull no pega directo, dispara una llama hacia donde esta el jugador
@@ -177,12 +178,15 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
             const bool enemy_here = std::ranges::any_of(level.enemies, [&](const auto& other) {
                 return other != enemy && other->getPosition() == next;
             });
-            // idem pero con jugadr
+            // idem pero con jugador
             const bool player_here = std::ranges::any_of(
                     players, [&](const auto* player) { return player->position == next; });
-            if (!map.can_move(next) || enemy_here || player_here)
+            if (!map.can_move(next) || enemy_here || player_here) {
                 enemy->setPosition(previous);
+                done = EnemyActionType::NONE;
+            }
         }
+        enemy->setLastAction(done);
     }
     // limpio los vampiros si ambos estan muertos
     std::erase_if(level.enemies, [](const auto& enemy) {

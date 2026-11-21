@@ -19,7 +19,8 @@
 
 namespace {
 constexpr int REACH = 1;
-}
+constexpr int ATTACK_REACH = 2;
+}  // namespace
 
 GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
                      const std::vector<map_t>& maps):
@@ -303,8 +304,10 @@ ActionType GameState::resolveAction(const std::string& username, const position_
                                     const ClickButton button) {
     Player& player = getPlayer(username);
 
-    if (std::abs(pos.x - player.position.x) > REACH ||
-        std::abs(pos.y - player.position.y) > REACH) {
+    // misma distancia que usan los enemigos (Chebyshev): las diagonales cuentan como 1
+    const int distance =
+            std::max(std::abs(pos.x - player.position.x), std::abs(pos.y - player.position.y));
+    if (distance > ATTACK_REACH) {
         return ActionType::NONE;
     }
 
@@ -317,13 +320,21 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
+    // el ataque va primero porque es lo unico con alcance 2. No cambia nada para el resto: en el
+    // dungeon no hay decoraciones, y fuera del dungeon no se puede atacar
+    if (button == ClickButton::LEFT && held_type == ItemType::SWORD && in_dungeon &&
+        Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
+        return ActionType::ATTACK;
+    }
+
+    // todo lo demas solo sobre el tile pegado al jugador
+    if (distance > REACH) {
+        return ActionType::NONE;
+    }
+
     if (button == ClickButton::LEFT) {
         if (can_decorate && hasDecorationAt(current_map, pos)) {
             return ActionType::REMOVE_DECORATION;
-        }
-        if (held_type == ItemType::SWORD && in_dungeon &&
-            Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map), pos)) {
-            return ActionType::ATTACK;
         }
         if (held_type == ItemType::PICKAXE && in_dungeon &&
             Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map), pos)) {

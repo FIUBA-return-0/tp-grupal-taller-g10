@@ -10,9 +10,9 @@
 #include "common/responses/player_status_response.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config):
-        position(position_t{0, 0}),
+        position(position_t{10, 10}),
         username(username),  // vemos si viene del toml o que
-        current_map("farm"),
+        current_map("dungeon1"),
         current_energy(static_cast<uint8_t>(player_config.default_energy)),
         current_hp(static_cast<uint8_t>(player_config.default_hp)),
         status(PlayerState::ALIVE),
@@ -66,7 +66,7 @@ bool Player::isSleeping() const { return status == PlayerState::ASLEEP; }
 
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
     return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
-                                                  selected_slot, gold);
+                                                  selected_slot, gold, status);
 }
 
 void Player::updateGold(uint16_t amount) { gold += amount; }
