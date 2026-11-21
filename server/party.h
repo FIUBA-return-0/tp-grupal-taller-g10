@@ -20,6 +20,7 @@
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/leave_bed_request.h"
 #include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -123,8 +124,9 @@ public:
     void stop() override;
     ~Party() override;
     void run() override;
-    void goToBed(const GoToBedRequest& req);
+    void goToBed(const std::string& username);
     void sleepPlayer(const SleepRequest& req);
+    void leaveBed(const LeaveBedRequest& req);
 
     Party(const Party&) = delete;
     Party& operator=(const Party&) = delete;

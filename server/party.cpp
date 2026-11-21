@@ -12,7 +12,7 @@
 
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
-#include "common/requests/go_to_bed_request.h"
+#include "common/requests/leave_bed_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
@@ -111,8 +111,9 @@ std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     return Crop(seed_type, configuration.crops, configuration.quality_multipliers);
 }
 
+// desmayado, acostado o dormido no se puede jugar: de la cama solo se sale con ok o cancelar
 bool Party::canAct(const std::string& username) {
-    return game_state.getPlayer(username).getState() != PlayerState::FAINTED;
+    return game_state.getPlayer(username).getState() == PlayerState::ALIVE;
 }
 
 void Party::broadcastDayChanges(const DayChanges& changes) {
@@ -688,30 +689,43 @@ void Party::closeChest(const ChestCloseRequest& request) {
     game_state.closeChest(request.username);
 }
 
-void Party::goToBed(const GoToBedRequest& req) {
-    auto& player = game_state.getPlayer(req.username);
+// se dispara con el click derecho sobre una cama (UseRequest). Si falla, avisa con el
+// StatusResponse y tira invalid_argument para que no se haga el broadcast de la accion
+void Party::goToBed(const std::string& username) {
+    auto& player = game_state.getPlayer(username);
+    std::string error;
     if (player.getState() != PlayerState::ALIVE) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1,
-                                                      "Cannot go to bed right now"),
-                     req.username);
-        return;
+        error = "Cannot go to bed right now";
+    } else if (!game_state.isNextToOwnBed(username)) {
+        error = "You can only sleep in your own bed";
     }
 
-    if (!game_state.isNextToOwnBed(req.username)) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1,
-                                                      "You can only sleep in your own bed"),
-                     req.username);
-        return;
+    if (!error.empty()) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1, error), username);
+        throw std::invalid_argument(error);
     }
 
     player.setState(PlayerState::IN_BED);
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), req.username);
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), username);
+}
+
+// boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir
+void Party::leaveBed(const LeaveBedRequest& req) {
+    auto& player = game_state.getPlayer(req.username);
+    std::shared_ptr<StatusResponse> res;
+    if (!player.isInBed()) {
+        res = std::make_shared<StatusResponse>(LEAVE_BED, 1, "You are not in bed");
+    } else {
+        player.setState(PlayerState::ALIVE);
+        res = std::make_shared<StatusResponse>(LEAVE_BED, 0, "");
+    }
+    sendToPlayer(res, req.username);
 }
 
 void Party::sleepPlayer(const SleepRequest& req) {
     auto& p = game_state.getPlayer(req.username);
     std::shared_ptr<StatusResponse> res;
-    if (!p.isInBed() || !canAct(req.username)) {
+    if (!p.isInBed()) {
         res = std::make_shared<StatusResponse>(SLEEP, 1, "Can only sleep in bed");
     } else {
         p.setState(PlayerState::ASLEEP);

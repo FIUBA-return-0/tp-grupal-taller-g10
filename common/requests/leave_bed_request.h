@@ -1,5 +1,5 @@
-#ifndef GO_TO_BED_REQUEST_H
-#define GO_TO_BED_REQUEST_H
+#ifndef LEAVE_BED_REQUEST_H
+#define LEAVE_BED_REQUEST_H
 #include <memory>
 #include <string>
 #include <utility>
@@ -11,14 +11,14 @@
 #include "request.h"
 
 class RequestVisitor;
-class GoToBedRequest: public IRequest, public IParseable {
+class LeaveBedRequest: public IRequest, public IParseable {
 public:
     std::string username;
 
-    explicit GoToBedRequest(std::string username);
+    explicit LeaveBedRequest(std::string username);
     void accept(RequestVisitor& visitor) const override;
     std::vector<char> parse() override;
-    static std::shared_ptr<GoToBedRequest> fromProtocol(Protocol& protocol);
+    static std::shared_ptr<LeaveBedRequest> fromProtocol(Protocol& protcol);
 };
 
 #endif

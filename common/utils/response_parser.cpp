@@ -36,6 +36,7 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::CHEST_TAKE:
         case Opcode::SLEEP:
         case Opcode::GO_TO_BED:
+        case Opcode::LEAVE_BED:
         case Opcode::MODIFY_GOLD:
         case Opcode::SET_HP:
         case Opcode::SET_ENERGY:

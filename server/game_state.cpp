@@ -495,6 +495,9 @@ ActionType GameState::resolveAction(const std::string& username, const position_
         if (hasChestAt(current_map_name, pos)) {
             return ActionType::OPEN_CHEST;
         }
+        if (hasBedAt(current_map_name, pos)) {
+            return ActionType::GO_TO_BED;
+        }
         const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
                                       config.decorations.contains(held->type);
         // en la granja, si hay cultivo o animal, el click derecho es para eso
@@ -807,6 +810,14 @@ bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) c
         return farm.hasChest(pos);
     const auto it = houses.find(map_name);
     return it != houses.end() && it->second.hasChest(pos);
+}
+
+bool GameState::hasBedAt(const std::string& map_name, const position_t& pos) const {
+    if (!hasDecorationAt(map_name, pos))
+        return false;
+    if (map_name == "farm")
+        return farm.decorationAt(pos) == ItemType::BED;
+    return houses.at(map_name).decorationAt(pos) == ItemType::BED;
 }
 
 Chest& GameState::getChest(const std::string& username, const position_t& pos) {

@@ -73,6 +73,7 @@ private:
     House& getOwnedHouse(const std::string& username, const std::string& map_name);
     bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
     bool hasChestAt(const std::string& map_name, const position_t& pos) const;
+    bool hasBedAt(const std::string& map_name, const position_t& pos) const;
 
 
 public:
