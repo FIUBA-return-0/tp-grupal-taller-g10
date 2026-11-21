@@ -1,13 +1,15 @@
 #include "game_state_response.h"
 
 GameStateResponse::GameStateResponse(const FullState& full_state):
+        visible_players(full_state.visible_players),
         players(full_state.players),
         time(full_state.time_of_day),
         enemies(full_state.enemies),
         animals(full_state.animals),
         drops(full_state.drops),
         projectiles(full_state.projectiles),
-        decorations(full_state.decorations) {}
+        decorations(full_state.decorations),
+        map_name(full_state.map_name) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
     FullState full_state;
@@ -16,14 +18,25 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
     full_state.time_of_day.minute = protocol.readByte();
 
 
-    const uint16_t player_count = protocol.readInt16();
+    const uint16_t visible_player_count = protocol.readInt16();
 
-    for (int i = 0; i < player_count; i++) {
+    for (int i = 0; i < visible_player_count; i++) {
         auto username = protocol.readString();
         const auto x = protocol.readInt16();
         const auto y = protocol.readInt16();
 
-        full_state.players[username] = position_t{x, y};
+        full_state.visible_players[username] = position_t{x, y};
+    }
+
+    const uint16_t player_count = protocol.readInt16();
+
+    for (int i = 0; i < player_count; ++i) {
+        auto username = protocol.readString();
+        auto map = protocol.readString();
+        const auto x = protocol.readInt16();
+        const auto y = protocol.readInt16();
+
+        full_state.players.emplace_back(username, map, position_t{x, y});
     }
 
     const uint16_t enemy_count = protocol.readInt16();
@@ -50,8 +63,9 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const auto type = static_cast<AnimalType>(protocol.readByte());
         const int16_t x = protocol.readInt16();
         const int16_t y = protocol.readInt16();
+        const bool ready = protocol.readByte() != 0;
 
-        full_state.animals.push_back({type, {x, y}, id});
+        full_state.animals.push_back({type, {x, y}, id, ready});
     }
 
     const uint16_t drop_count = protocol.readInt16();
@@ -102,11 +116,12 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         full_state.decorations.push_back({id, type, {x, y}, width, height});
     }
 
+    full_state.map_name = protocol.readString();
     return std::make_shared<GameStateResponse>(full_state);
 }
 
 std::vector<char> GameStateResponse::parse() {
-    const size_t tam = 3 + players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
+    const size_t tam = 3 + visible_players.size() * 21;  // => 9*3 de la hotbar + 3 de vida y nombre
     auto buff = BufferConstructor(tam);
 
     buff.writeByte(static_cast<uint8_t>(Opcode::GAME_STATE));
@@ -115,13 +130,24 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeByte(time.hour);
     buff.writeByte(time.minute);
 
-    buff.writeInt16(players.size());
+    buff.writeInt16(visible_players.size());
 
-    for (const auto& player: players) {
+    for (const auto& player: visible_players) {
         buff.writeInt16(player.first.size());
         buff.writeString(player.first);
         buff.writeInt16(player.second.x);
         buff.writeInt16(player.second.y);
+    }
+
+    buff.writeInt16(players.size());
+
+    for (const auto& [username, map, position]: players) {
+        buff.writeInt16(username.size());
+        buff.writeString(username);
+        buff.writeInt16(map.size());
+        buff.writeString(map);
+        buff.writeInt16(position.x);
+        buff.writeInt16(position.y);
     }
 
     buff.writeInt16(enemies.size());
@@ -143,6 +169,7 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(animal.type));
         buff.writeInt16(animal.pos.x);
         buff.writeInt16(animal.pos.y);
+        buff.writeByte(animal.ready ? 1 : 0);
     }
 
     buff.writeInt16(static_cast<uint16_t>(drops.size()));
@@ -178,6 +205,9 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(deco.width);
         buff.writeByte(deco.height);
     }
+
+    buff.writeInt16(static_cast<uint16_t>(map_name.size()));
+    buff.writeString(map_name);
 
     return buff.getBuffer();
 }

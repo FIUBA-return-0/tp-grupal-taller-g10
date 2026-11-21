@@ -23,6 +23,7 @@ public:
     void putItem(Player& player, uint8_t slot);
     bool isEmpty() const;
     const std::array<item_t, 30>& getItems() const;
+    void restoreItem(uint8_t index, const item_t& item);
 };
 
 #endif

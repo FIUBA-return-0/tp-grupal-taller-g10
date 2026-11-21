@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/requests/move_request.h"
 #include "../../../common/requests/select_slot_request.h"
 #include "../../../server/entities/npc/npc_attributes.h"
 #include "../../core/context.h"
@@ -11,6 +12,7 @@
 #include "../../core/game_state_visitor.h"
 #include "../../input/cheats/cheat_binder.h"
 #include "../../input/key_binder.h"
+#include "../../input/movement_input_handler.h"
 #include "../components/button.h"
 #include "../components/label.h"
 #include "../controllers/chat_controller.h"
@@ -42,6 +44,7 @@ private:
     GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
+    MovementInputHandler movement_input_handler;
     CheatBinder cheat_binder;
     FocusManager focusManager;
     WorldView world_view;

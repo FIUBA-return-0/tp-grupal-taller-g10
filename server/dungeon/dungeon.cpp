@@ -39,9 +39,8 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
     auto& map = level.map;
     std::vector<Player*> level_players;
 
-    std::ranges::copy_if(players, std::back_inserter(level_players), [&map](auto* player) {
-        return player && player->getCurrentMap() == map.getMapInfo().name;
-    });
+    std::ranges::copy_if(players, std::back_inserter(level_players),
+                         [&map](auto* player) { return player && player->getMap() == &map; });
 
     for (const auto& enemy: level.enemies) {
         auto drops = enemy->takeDrops(config.enemies_config);
@@ -106,11 +105,12 @@ DungeonLevel& Dungeon::getLevelFromName(const std::string& name) {
 }
 
 void Dungeon::getState(FullState& full_state, const Player& recipient) {
-    const auto enemies = getEnemiesInfo(recipient.getCurrentMap());
+    const auto& map_name = recipient.getMap()->getName();
+    const auto enemies = getEnemiesInfo(map_name);
     full_state.enemies.reserve(enemies.size());
     std::ranges::transform(enemies, std::back_inserter(full_state.enemies),
                            [](const auto& enemy) { return std::make_shared<enemy_t>(enemy); });
-    const auto& level = getLevelFromName(recipient.getCurrentMap());
+    const auto& level = getLevelFromName(map_name);
 
     full_state.projectiles.reserve(level.projectiles.size());
     std::ranges::transform(level.projectiles, std::back_inserter(full_state.projectiles),
@@ -122,7 +122,7 @@ void Dungeon::getState(FullState& full_state, const Player& recipient) {
 }
 
 position_t Dungeon::move(Player& player, int16_t offset_x, int16_t offset_y) {
-    auto& level = getLevelFromName(player.getCurrentMap());
+    auto& level = getLevelFromName(player.getMap()->getName());
     return level.map.move_player(player, offset_x, offset_y);
 }
 
@@ -326,3 +326,5 @@ void Dungeon::updateMining(DungeonLevel& level, const std::vector<Player*>& play
         }
     }
 }
+
+const std::vector<DungeonLevel>& Dungeon::getLevels() const { return levels; }

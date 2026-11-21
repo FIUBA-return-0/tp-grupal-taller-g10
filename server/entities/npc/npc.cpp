@@ -94,6 +94,16 @@ void NonPlayableCharacter::advanceDay() {
     updateCatalog();
 }
 
+std::size_t NonPlayableCharacter::getDailyOffset() const { return daily_offset; }
+
+void NonPlayableCharacter::restoreDailyOffset(const std::size_t offset) {
+    if (attributes.products.empty()) {
+        return;
+    }
+    daily_offset = offset % attributes.products.size();
+    updateCatalog();
+}
+
 void NonPlayableCharacter::updateCatalog() {
     active_catalog.clear();
 

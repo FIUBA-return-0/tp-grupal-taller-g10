@@ -30,8 +30,9 @@ Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref
                                {6, 4}}),
         map(map_ref, catalog) {}
 
-const map_t& Farm::getMap() const { return map.getMapInfo(); }
+Map* Farm::getMap() { return &map; }
 
+const map_t& Farm::getMapInfo() const { return map.getMapInfo(); }
 
 void Farm::fertilize(const position_t& pos) {
     if (animals.contains(pos)) {
@@ -219,7 +220,8 @@ std::vector<animal_t> Farm::getAnimalsInfo() const {
         const AnimalType type =
                 animal->getType() == ItemType::COW ? AnimalType::cow : AnimalType::chicken;
 
-        result.push_back({type, pos, animal_ids.at(pos)});
+        const bool ready = animal->getType() == ItemType::COW && animal->productReady();
+        result.push_back({type, pos, animal_ids.at(pos), ready});
     }
 
     return result;
@@ -313,6 +315,7 @@ std::unordered_map<position_t, std::vector<dropped_item_t>> Farm::getDrops() con
 void Farm::getState(FullState& full_state) const {
     full_state.animals = getAnimalsInfo();
     map.getState(full_state);
+    decorations.getState(full_state);
 }
 
 position_t Farm::move(Player& player, int16_t x, int16_t y) {
@@ -325,10 +328,18 @@ void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreF
 void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }
 
 void Farm::placeDecoration(const DecorationConfig& config, const position_t& pos, const uint32_t id,
-                           std::vector<position_t> occupied) {
+                           std::vector<position_t> occupied, const std::string& owner) {
     std::ranges::copy(crops | std::views::keys, std::back_inserter(occupied));
     std::ranges::copy(animals | std::views::keys, std::back_inserter(occupied));
-    decorations.place(map, config, pos, id, occupied);
+    decorations.place(map, config, pos, id, occupied, owner);
+}
+
+void Farm::ensureRemovable(const position_t& pos, const std::string& username) const {
+    decorations.ensureRemovable(pos, username);
+}
+
+bool Farm::isNextToBedOf(const std::string& username, const position_t& pos) const {
+    return decorations.isNextToBedOf(username, pos);
 }
 
 ItemType Farm::removeDecoration(const position_t& pos) { return decorations.remove(map, pos); }
@@ -340,3 +351,16 @@ ItemType Farm::decorationAt(const position_t& pos) const { return decorations.ty
 bool Farm::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
 
 Chest& Farm::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
+
+std::vector<std::pair<position_t, TileId>> Farm::soilState() const { return map.soilState(); }
+
+std::vector<DecorationData> Farm::decorationsData() const { return decorations.data(); }
+
+void Farm::restoreDecorations(const std::map<ItemType, DecorationConfig>& configs,
+                              const std::vector<DecorationData>& saved, IdGenerator& ids) {
+    decorations.restore(map, configs, saved, ids);
+}
+
+std::optional<position_t> Farm::spotNextToBedOf(const std::string& username) const {
+    return decorations.spotNextToBedOf(username, map);
+}

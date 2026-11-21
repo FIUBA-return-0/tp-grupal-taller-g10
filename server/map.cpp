@@ -1,7 +1,7 @@
 #include "map.h"
 
 #include <algorithm>
-#include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -95,7 +95,6 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
     if (!can_move(new_pos)) {
         return player.position;
     }
-    std::cout << player.position.x << " " << player.position.y << std::endl;
     player.position = new_pos;
     pickDrop(player);
     return new_pos;
@@ -150,6 +149,16 @@ std::vector<position_t> Map::fertilizedTiles() const {
     return {fertilized_cells.begin(), fertilized_cells.end()};
 }
 
+std::vector<std::pair<position_t, TileId>> Map::soilState() const {
+    std::vector<std::pair<position_t, TileId>> result;
+    result.reserve(fertilized_cells.size());
+    std::ranges::transform(fertilized_cells, std::back_inserter(result),
+                           [this](const position_t& pos) {
+                               return std::make_pair(pos, m_reference.tiles[pos.y][pos.x].id);
+                           });
+    return result;
+}
+
 void Map::restoreFertilized(const std::vector<position_t>& positions) {
     for (const auto& pos: positions) {
         if (can_fertilize(pos)) {
@@ -170,6 +179,20 @@ void Map::getState(FullState& full_state) const {
     }
 }
 
+const std::string& Map::getName() const { return m_reference.name; }
+
+void Map::addTeleport(position_t pos, const Teleport& teleport) {
+    if (!can_move(pos)) {
+        throw std::invalid_argument("Portal must be on a walkable cell in " + getName());
+    }
+    if (!teleports.try_emplace(pos, teleport).second) {
+        throw std::invalid_argument("Duplicate portal cell in " + getName());
+    }
+}
+
+bool Map::hasTeleportAt(const position_t pos) const { return teleports.contains(pos); }
+
+const Teleport& Map::getTeleportFor(const position_t pos) const { return teleports.at(pos); }
 void Map::block(const position_t& origin, const int width, const int height) {
     for (int x = origin.x; x < origin.x + width; ++x) {
         for (int y = origin.y; y < origin.y + height; ++y) {

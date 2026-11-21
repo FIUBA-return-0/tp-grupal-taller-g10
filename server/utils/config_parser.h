@@ -46,7 +46,6 @@ private:
     std::map<ItemType, MineralConfig> parseMinerals() const;
     MineralConfig parseMineral(const std::string& id) const;
     item_t parseMineralProduct(const std::string& path) const;
-    std::map<ItemType, DecorationConfig> parseDecorations() const;
 };
 
 #endif

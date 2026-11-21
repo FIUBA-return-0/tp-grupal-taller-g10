@@ -90,6 +90,7 @@ struct DecorationConfig {
 
 struct GameConfig {
     DayVelocity day_velocity;
+    uint8_t max_players;
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
@@ -98,7 +99,6 @@ struct GameConfig {
     std::map<ItemType, CropConfig> crops;
     std::map<ItemType, AnimalConfig> animals;
     std::map<ItemType, MineralConfig> minerals;
-    std::map<ItemType, DecorationConfig> decorations;
 };
 
 #endif

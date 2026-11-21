@@ -17,6 +17,7 @@ private:
     CropAttributes crop_attributes;
     HarvestAttributes harvest_attributes;
     static ItemQuality parseQuality(float quality_factor);
+    static float randomLuck();
     std::unordered_map<ItemQuality, float> quality_multipliers;
 
 public:
@@ -33,7 +34,7 @@ public:
     Harvest harvest() const;
     CropData data(const position_t& pos) const;
     void restoreState(uint8_t days_planted, uint8_t times_watered, float care_factor,
-                      float luck_factor);
+                      float time_factor, float luck_factor);
 };
 
 #endif

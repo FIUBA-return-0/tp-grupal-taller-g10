@@ -8,7 +8,7 @@
 namespace {
 constexpr std::size_t MAX_HISTORY = 100;
 constexpr char PRIVATE_PREFIX = '@';
-constexpr char CHEATS_PREFIX = '/';
+[[maybe_unused]] constexpr char CHEATS_PREFIX = '/';
 
 constexpr const char* SERVER_NAME = "Server";
 constexpr const char* INVALID_COMMAND = "Invalid command";
@@ -102,6 +102,7 @@ void ChatController::handleHistory(const OpenChatResponse& response) {
     history.clear();
 
     for (const auto& message: response.history) {
+        // cppcheck-suppress useStlAlgorithm
         history.push_back(toChatEntry(message.speaker, message.target, message.content));
     }
 

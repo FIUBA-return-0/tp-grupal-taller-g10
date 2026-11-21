@@ -14,6 +14,8 @@ std::vector<char> GetMapResponse::parse() {
     auto buff = BufferConstructor(3 + 2 * map.height * map.width);
 
     buff.writeByte(Opcode::GET_MAP);
+    buff.writeInt16(map.name.size());
+    buff.writeString(map.name);
     buff.writeByte(map.width);
     buff.writeByte(map.height);
 
@@ -28,6 +30,7 @@ std::vector<char> GetMapResponse::parse() {
 }
 std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol) {
     map_t res;
+    res.name = protocol.readString();
     res.width = protocol.readByte();
     res.height = protocol.readByte();
     res.tiles.reserve(res.height);

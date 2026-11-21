@@ -7,12 +7,13 @@
 #include <stdexcept>
 
 #include "../farm/harvest.h"
+#include "../map.h"
 #include "common/responses/player_status_response.h"
 
-Player::Player(const std::string& username, const PlayerConfig& player_config):
-        position(position_t{10, 10}),
-        username(username),  // vemos si viene del toml o que
-        current_map("dungeon1"),
+Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
+        position(position_t{0, 0}),
+        current_map(&spawn_map),  // todo: ver como me lo traigo del toml cuando joineo
+        username(username),
         current_energy(static_cast<uint8_t>(player_config.default_energy)),
         current_hp(static_cast<uint8_t>(player_config.default_hp)),
         status(PlayerState::ALIVE),
@@ -22,15 +23,30 @@ Player::Player(const std::string& username, const PlayerConfig& player_config):
 
 const std::string& Player::getUsername() const { return username; }
 
+uint8_t Player::getHP() const { return current_hp; }
+
 uint8_t Player::getEnergy() const { return current_energy; }
 
-void Player::setHP(uint8_t new_hp) { current_hp = new_hp; }
+void Player::setHP(uint8_t new_hp) {
+    current_hp = new_hp;
+    if (current_hp == 0) {
+        setState(PlayerState::FAINTED);
+    }
+}
 
-void Player::setEnergy(uint8_t new_energy) { current_energy = new_energy; }
+void Player::setEnergy(uint8_t new_energy) {
+    current_energy = new_energy;
+    if (current_energy == 0) {
+        setState(PlayerState::FAINTED);
+    }
+}
 
 void Player::updateEnergy(const int diff) {
-    current_energy = static_cast<uint8_t>(
-            std::clamp(int(current_energy) + diff, 0, int(config.default_energy)));
+    const int updated = int(current_energy) + diff;
+    // gastar solo recorta en 0: si un cheat la puso por encima del maximo, se mantiene
+    // recuperar no pasa del maximo, pero tampoco baja a quien ya estaba por encima
+    const int top = std::max(int(current_energy), int(config.default_energy));
+    current_energy = static_cast<uint8_t>(diff < 0 ? std::max(0, updated) : std::min(updated, top));
     if (current_energy == 0) {
         setState(PlayerState::FAINTED);
     }
@@ -50,14 +66,17 @@ void Player::takeDamage(uint16_t amount) {
 }
 
 void Player::recoverForNewDay() {
-    current_hp = config.default_hp;
-    current_energy = config.default_energy;
+    const bool rested = status == PlayerState::ASLEEP || status == PlayerState::IN_BED;
+    const int hp = rested ? config.default_hp : std::max(1, config.default_hp / 2);
+    const int energy = rested ? config.default_energy : std::max(1, config.default_energy / 2);
+    current_hp = static_cast<uint8_t>(hp);
+    current_energy = static_cast<uint8_t>(energy);
     status = PlayerState::ALIVE;
 }
 
 PlayerState Player::getState() const { return status; }
 
-const std::string& Player::getCurrentMap() const { return current_map; }
+Map* Player::getMap() const { return current_map; }
 
 
 bool Player::isInBed() const { return status == PlayerState::IN_BED; }
@@ -73,7 +92,12 @@ void Player::updateGold(uint16_t amount) { gold += amount; }
 
 void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 
-uint16_t Player::getGold() { return gold; }
+uint16_t Player::getGold() const { return gold; }
+
+void Player::changeMap(Map* destination_map, const position_t destination_pos) {
+    this->current_map = destination_map;
+    this->position = destination_pos;
+}
 
 void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
 
