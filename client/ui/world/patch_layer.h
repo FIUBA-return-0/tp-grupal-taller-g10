@@ -20,10 +20,12 @@ private:
     TextureManager& texture_manager;
     Camera& camera;
     const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& patches;
+    const editor::Catalog& catalog;
 
 public:
     PatchLayer(TextureManager& texture_manager, Camera& camera,
-               const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& patches);
+               const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& patches,
+               const editor::Catalog& catalog);
 
     void draw(SDL2pp::Renderer& renderer) override;
 };
