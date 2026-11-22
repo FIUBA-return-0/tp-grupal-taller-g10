@@ -126,6 +126,11 @@ struct decoration_t {
     uint8_t height;
 };
 
+struct mineral_t {
+    position_t pos;
+    ItemType type;
+};
+
 enum class DayPhase : uint8_t { DAY = 0, EVENING = 1, NIGHT = 2 };
 
 struct FullState {
@@ -138,6 +143,7 @@ struct FullState {
     std::vector<std::pair<position_t, dropped_item_t>> drops;
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;
+    std::vector<mineral_t> minerals;
     DayPhase dayphase;
     std::string map_name;
 };

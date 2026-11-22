@@ -9,6 +9,7 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         drops(full_state.drops),
         projectiles(full_state.projectiles),
         decorations(full_state.decorations),
+        minerals(full_state.minerals),
         dayphase(full_state.dayphase),
         map_name(full_state.map_name) {}
 
@@ -116,6 +117,17 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const uint8_t height = protocol.readByte();
         full_state.decorations.push_back({id, type, {x, y}, width, height});
     }
+
+    const uint16_t mineral_count = protocol.readInt16();
+    full_state.minerals.reserve(mineral_count);
+
+    for (uint16_t i = 0; i < mineral_count; ++i) {
+        const auto type = static_cast<ItemType>(protocol.readByte());
+        const int16_t x = protocol.readInt16();
+        const int16_t y = protocol.readInt16();
+        full_state.minerals.push_back({{x, y}, type});
+    }
+
     full_state.dayphase = static_cast<DayPhase>(protocol.readByte());
 
     full_state.map_name = protocol.readString();
@@ -207,6 +219,15 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(deco.width);
         buff.writeByte(deco.height);
     }
+
+    buff.writeInt16(static_cast<uint16_t>(minerals.size()));
+
+    for (const auto& mineral: minerals) {
+        buff.writeByte(static_cast<uint8_t>(mineral.type));
+        buff.writeInt16(mineral.pos.x);
+        buff.writeInt16(mineral.pos.y);
+    }
+
 
     buff.writeByte(static_cast<uint8_t>(dayphase));
     buff.writeInt16(static_cast<uint16_t>(map_name.size()));

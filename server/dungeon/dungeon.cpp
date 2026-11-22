@@ -118,6 +118,13 @@ void Dungeon::getState(FullState& full_state, const Player& recipient) {
                                return projectile_t{p.getId(), p.getFlame(), p.getPosition()};
                            });
 
+    const auto minerals = level.mine.info();
+    full_state.minerals.reserve(minerals.size());
+    std::ranges::transform(minerals, std::back_inserter(full_state.minerals),
+                           [](const auto& mineral) {
+                               return mineral_t{mineral.first, mineral.second};
+                           });
+
     level.map.getState(full_state);
 }
 
