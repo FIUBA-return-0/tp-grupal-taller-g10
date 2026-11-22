@@ -20,6 +20,7 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.reconcileDrops(response.drops);
     game_state.reconcileProjectiles(response.projectiles);
     game_state.setDayPhase(response.dayphase);
+    game_state.reconcileCurrentMap(response.map_name);
 }
 
 void GameStateVisitor::visit(const StatusResponse&) {
@@ -54,4 +55,4 @@ void GameStateVisitor::visit(const PartyResponse& res) {
     this->game_state.setPlayerAppearance(res.getUsername(), res.getAppearance());
 }
 
-void GameStateVisitor::visit(const GetMapResponse& res) { this->game_state.setNewMap(res.map); }
+void GameStateVisitor::visit(const GetMapResponse& res) { this->game_state.addMap(res.map); }

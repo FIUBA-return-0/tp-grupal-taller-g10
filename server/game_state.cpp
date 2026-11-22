@@ -450,6 +450,9 @@ position_t GameState::move(const MoveRequest& movereq) {
                 community_center.completeSkull();
             }
             p.changeMap(&destination_map, destination_pos);
+            std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
+                      << destination_map.getName() << " (" << destination_pos.x << ", "
+                      << destination_pos.y << ")" << std::endl;
             public_player_info[movereq.getUsername()] = destination_pos;
             return destination_pos;
         }

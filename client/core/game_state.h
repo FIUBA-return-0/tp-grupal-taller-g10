@@ -41,11 +41,13 @@ private:
     std::unordered_map<std::string, CharacterAppearance> players_appearence;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
+
+    std::unordered_map<std::string, MapModel> maps;
+    std::optional<std::string> current_map;
+
     std::vector<PlayerActionEvent> pending_actions;
 
     daytime_t game_time;
-    std::optional<MapModel> map;
-    bool there_is_new_map;
     DayPhase day_phase;
 
     std::array<item_t, 9> hotbar{};
@@ -86,7 +88,9 @@ public:
 
     void setPlayerAppearance(const std::string& username, const CharacterAppearance& appearance);
 
-    void setNewMap(const map_t& map);
+    void addMap(const map_t& map);
+
+    void reconcileCurrentMap(const std::string& map_name);
 
     void setDayPhase(DayPhase phase);
 
@@ -122,10 +126,8 @@ public:
 
     PlayerState getOwnPlayerState() const;
 
-    bool thereIsNewMap() const;
-
-    const std::optional<MapModel>& getMap() const;
-    void setHandledNewMap();
+    const std::optional<std::string>& getCurrentMapName() const;
+    const MapModel* getCurrentMap() const;
 
     DayPhase getDayPhase() const;
 };
