@@ -29,6 +29,7 @@ struct PlayerConfig {
     uint8_t plant_energy_cost;
     uint8_t water_energy_cost;
     uint8_t harvest_energy_cost;
+    uint8_t mine_energy_cost;
 };
 
 struct EnemiesConfig {

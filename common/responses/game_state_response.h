@@ -28,6 +28,7 @@ public:
     const std::vector<std::pair<position_t, dropped_item_t>> drops;
     const std::vector<projectile_t> projectiles;
     const std::vector<decoration_t> decorations;
+    const std::vector<mineral_t> minerals;
     const DayPhase dayphase;
     const std::string map_name;
 

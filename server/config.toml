@@ -14,6 +14,7 @@ fertilize_energy_cost = 3
 plant_energy_cost = 2
 water_energy_cost = 2
 harvest_energy_cost = 3
+mine_energy_cost = 4
 
 [global_config.enemies]
 spawn_interval_ticks = 600
