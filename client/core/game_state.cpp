@@ -237,3 +237,5 @@ std::optional<ItemType> GameState::getEquippedTool() const {
 
     return item_selected.type;
 }
+
+PlayerState GameState::getOwnPlayerState() const { return this->own_player_model.player_state; }

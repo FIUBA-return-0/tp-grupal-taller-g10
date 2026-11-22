@@ -6,6 +6,7 @@
 
 #include "../../../common/requests/move_request.h"
 #include "../../../common/requests/select_slot_request.h"
+#include "../../../common/requests/sleep_request.h"
 #include "../../../server/entities/npc/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
@@ -17,6 +18,7 @@
 #include "../components/label.h"
 #include "../controllers/chat_controller.h"
 #include "../controllers/clock_controller.h"
+#include "../controllers/pass_day_controller.h"
 #include "../controllers/shop_controller.h"
 #include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
@@ -28,6 +30,7 @@
 #include "../hud/status_bar_view.h"
 #include "../i_response_handler.h"
 #include "../i_updatable.h"
+#include "../overlays/pass_day_overlay.h"
 #include "../overlays/pause_menu.h"
 #include "../world/world_view.h"
 
@@ -46,7 +49,7 @@ private:
     KeyBinder keybinder;
     MovementInputHandler movement_input_handler;
     CheatBinder cheat_binder;
-    FocusManager focusManager;
+    FocusManager focus_manager;
     WorldView world_view;
     PauseMenu pause_menu;
 
@@ -56,6 +59,9 @@ private:
 
     ClockView clock_view;
     ClockController clock_controller;
+
+    PassDayOverlay pass_day_overlay;
+    PassDayController pass_day_controller;
 
     InventoryHotbar* hotbar_p;
 

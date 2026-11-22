@@ -105,6 +105,8 @@ public:
     std::optional<ItemType> getEquippedTool() const;
 
     float getDayProgress() const;
+
+    PlayerState getOwnPlayerState() const;
 };
 
 #endif
