@@ -8,6 +8,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "world_validator.h"
+
 nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario) {
     auto terrain = nlohmann::json::array();
 
@@ -20,12 +22,11 @@ nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario
     }
 
     auto objects = nlohmann::json::array();
-    std::transform(scenario.getObjects().begin(), scenario.getObjects().end(),
-                   std::back_inserter(objects), [](const PlacedObject& object) {
-                       return nlohmann::json{{"definition_id", object.definition_id},
-                                             {"x", object.x},
-                                             {"y", object.y}};
-                   });
+    std::ranges::transform(
+            scenario.getObjects(), std::back_inserter(objects), [](const PlacedObject& object) {
+                return nlohmann::json{
+                        {"definition_id", object.definition_id}, {"x", object.x}, {"y", object.y}};
+            });
 
     return {{"width", scenario.getWidth()},
             {"height", scenario.getHeight()},
@@ -36,6 +37,12 @@ nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario
 void editor::WorldExporter::exportTo(const std::string& path,
                                      const std::vector<Scenario>& scenarios) {
     auto document = nlohmann::json::object();
+    try {
+        WorldValidator::validate(scenarios, Catalog());
+    } catch (const std::exception& e) {
+        throw std::runtime_error("Errror validating scene format. " + std::string(e.what()));
+    }
+
     for (const auto& scenario: scenarios) {
         if (scenario.getName().empty() || document.contains(scenario.getName())) {
             throw std::invalid_argument("Empty or duplicate scenario name: " + scenario.getName());

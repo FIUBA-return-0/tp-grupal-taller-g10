@@ -710,8 +710,7 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
     const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
 
-    HitResult hit_result = Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos,
-                                                dmg);
+    HitResult hit_result = Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos, dmg);
     if (!hit_result.hit) {
         throw std::invalid_argument("no enemy at that tile");
     }

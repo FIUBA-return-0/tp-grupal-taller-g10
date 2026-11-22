@@ -12,6 +12,7 @@ set(EDITOR_BACKEND_SOURCES
         scenario.cpp
         editor_controller.cpp
         world_exporter.cpp
+        world_validator.cpp
 )
 
 add_executable(taller_editor main.cpp ${EDITOR_BACKEND_SOURCES})
@@ -25,9 +26,9 @@ target_sources(taller_editor PRIVATE editor_window.cpp sprite_cache.cpp terrain_
 target_link_libraries(taller_editor PRIVATE Qt6::Widgets)
 
 include(CTest)
-if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/backend_tests.cpp")
+if (BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/backend_tests.cpp")
     add_executable(editor_backend_tests tests/backend_tests.cpp ${EDITOR_BACKEND_SOURCES})
     target_include_directories(editor_backend_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(editor_backend_tests PRIVATE nlohmann_json::nlohmann_json)
     add_test(NAME editor_backend_tests COMMAND editor_backend_tests)
-endif()
+endif ()
