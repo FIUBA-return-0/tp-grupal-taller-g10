@@ -38,6 +38,7 @@ private:
     std::unordered_map<uint32_t, AnimalModel> animals;
     std::unordered_map<uint32_t, DropItemModel> drops;
     std::unordered_map<uint32_t, projectile_t> projectiles;
+    std::vector<mineral_t> minerals;
     std::unordered_map<std::string, CharacterAppearance> players_appearence;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
@@ -65,6 +66,8 @@ public:
     void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops);
 
     void reconcileProjectiles(const std::vector<projectile_t>& net_projectiles);
+
+    void updateMinerals(const std::vector<mineral_t>& net_minerals);
 
     void updateOnePlayer(const std::string& username, position_t position);
 
@@ -110,6 +113,8 @@ public:
     const std::unordered_map<uint32_t, DropItemModel>& getDrops() const;
 
     const std::unordered_map<uint32_t, projectile_t>& getProjectiles() const;
+
+    const std::vector<mineral_t>& getMinerals() const;
 
     const daytime_t& getTime() const;
 

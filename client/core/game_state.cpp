@@ -154,9 +154,15 @@ void GameState::reconcileProjectiles(const std::vector<projectile_t>& net_projec
     }
 }
 
+void GameState::updateMinerals(const std::vector<mineral_t>& net_minerals) {
+    this->minerals = net_minerals;
+}
+
 const std::unordered_map<uint32_t, projectile_t>& GameState::getProjectiles() const {
     return this->projectiles;
 }
+
+const std::vector<mineral_t>& GameState::getMinerals() const { return this->minerals; }
 
 void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
     this->hotbar = hotbar;

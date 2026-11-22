@@ -29,6 +29,7 @@
 #include "day_cycle_layer.h"
 #include "drops_layer.h"
 #include "map_view.h"
+#include "minerals_layer.h"
 #include "npc_view.h"
 #include "patch_layer.h"
 #include "player_view.h"
@@ -59,8 +60,10 @@ private:
 
     MapView map_view;
     const editor::Catalog catalog;
+
     PatchLayer patch_layer;
     CropsLayer crops_layer;
+    MineralsLayer minerals_layer;
     DropsLayer drops_layer;
     DayCycleLayer day_cycle_layer;
 

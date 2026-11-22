@@ -20,6 +20,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         map_view(game_state, camera, texture_manager),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
+        minerals_layer(texture_manager, camera, game_state.getMinerals()),
         drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
 }
@@ -28,6 +29,7 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.draw(renderer);
     this->patch_layer.draw(renderer);
     this->crops_layer.draw(renderer);
+    this->minerals_layer.draw(renderer);
     this->drops_layer.draw(renderer);
 
     combat_layer.drawEnemies(renderer);
