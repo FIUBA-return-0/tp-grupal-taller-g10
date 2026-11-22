@@ -44,7 +44,7 @@ void WorldView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
         return;
 
     const auto& map = this->game_state.getMap().value();
-    this->map_view.setMap(std::move(this->map_renderer.renderMap(renderer, map)));
+    this->map_view.setMap(this->map_renderer.renderMap(renderer, map));
     this->camera.setNewMapSize(map.width, map.height);
 
     this->game_state.setHandledNewMap();
@@ -70,6 +70,8 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
     }
+
+    this->day_cycle_layer.draw(renderer);
 }
 
 void WorldView::update(float delta_time) {
@@ -78,11 +80,13 @@ void WorldView::update(float delta_time) {
     this->reconcileNPCViews();
     this->reconcileEnemyViews();
     this->reconcileAnimalViews();
+    this->reconcileDayCyclePhase();
 
     for (auto& [id, view]: player_views) view->update(delta_time);
     for (auto& [id, view]: enemy_views) view->update(delta_time);
     for (auto& [id, view]: animal_views) view->update(delta_time);
     this->drops_layer.update(delta_time);
+    this->day_cycle_layer.update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
@@ -195,6 +199,11 @@ void WorldView::updateEnemyViewsScreenPosition() {
     for (auto& [id, view]: enemy_views) {
         view->setScreenPosition(camera);
     }
+}
+
+void WorldView::reconcileDayCyclePhase() {
+    // TODO snap al primero
+    this->day_cycle_layer.setPhase(game_state.getDayPhase());
 }
 
 bool WorldView::handleUseEvent(const SDL_Event& event) {

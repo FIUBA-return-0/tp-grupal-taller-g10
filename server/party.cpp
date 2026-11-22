@@ -186,14 +186,20 @@ std::shared_ptr<RecvQueue> Party::connect(
         }
     }
     send_npcs(user_queue);
+    sendMaps(username);
     sendFarmSnapshot(username);
     if (game_state.isGameFinished()) {
         sendToPlayer(std::make_shared<FinishGameResponse>(), username);
     }
-    for (const auto& map: game_state.getAllMaps()) {
-        user_queue->push(std::make_shared<GetMapResponse>(map));
-    }
     return recv_queue;
+}
+
+void Party::sendMaps(const std::string& player) {
+    auto all_maps = game_state.getAllMaps();
+    for (const auto& map: all_maps) {
+        auto res = std::make_shared<GetMapResponse>(map);
+        sendToPlayer(res, player);
+    }
 }
 
 

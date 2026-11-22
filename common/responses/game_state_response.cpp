@@ -9,6 +9,7 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         drops(full_state.drops),
         projectiles(full_state.projectiles),
         decorations(full_state.decorations),
+        dayphase(full_state.dayphase),
         map_name(full_state.map_name) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
@@ -114,6 +115,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const uint8_t height = protocol.readByte();
         full_state.decorations.push_back({id, type, {x, y}, width, height});
     }
+    full_state.dayphase = static_cast<DayPhase>(protocol.readByte());
 
     full_state.map_name = protocol.readString();
     return std::make_shared<GameStateResponse>(full_state);
@@ -204,6 +206,7 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(deco.height);
     }
 
+    buff.writeByte(static_cast<uint8_t>(dayphase));
     buff.writeInt16(static_cast<uint16_t>(map_name.size()));
     buff.writeString(map_name);
 

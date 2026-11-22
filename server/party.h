@@ -87,6 +87,7 @@ public:
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
             const std::string& party_name,
             const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    void sendMaps(const std::string& player);
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
     void quitParty(const QuitPartyRequest& request);

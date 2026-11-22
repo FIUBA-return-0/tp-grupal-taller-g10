@@ -16,7 +16,7 @@
 
 class MapView: public IRenderable {
 private:
-    TextureManager& texture_manager;
+    [[maybe_unused]] TextureManager& texture_manager;
     Camera& camera;
 
     std::optional<SDL2pp::Texture> map;

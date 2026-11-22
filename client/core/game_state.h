@@ -44,6 +44,7 @@ private:
     daytime_t game_time;
     std::optional<MapModel> map;
     bool there_is_new_map;
+    DayPhase day_phase;
 
     std::array<item_t, 9> hotbar{};
     uint8_t selected_slot;
@@ -83,6 +84,8 @@ public:
 
     void setNewMap(const map_t& map);
 
+    void setDayPhase(DayPhase phase);
+
     CharacterAppearance getPlayerAppearance(const std::string& username) const;
 
     std::vector<PlayerActionEvent> consumePlayerActions();
@@ -115,6 +118,8 @@ public:
 
     const std::optional<MapModel>& getMap() const;
     void setHandledNewMap();
+
+    DayPhase getDayPhase() const;
 };
 
 #endif
