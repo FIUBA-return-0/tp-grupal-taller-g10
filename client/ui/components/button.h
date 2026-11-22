@@ -18,6 +18,7 @@ private:
     SoundID sound_hover = SoundID::BUTTON_HOVER;
     SoundID sound_click;
     bool is_hovered = false;
+    bool enabled = true;
 
     std::function<void()> on_click;
 
@@ -33,6 +34,8 @@ public:
     void draw(SDL2pp::Renderer& renderer) override;
 
     bool handleEvent(const SDL_Event& event) override;
+
+    void setEnabled(bool enabled);
 };
 
 #endif

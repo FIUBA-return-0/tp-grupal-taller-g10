@@ -1,5 +1,8 @@
 #include "focus_manager.h"
 
+FocusManager::FocusManager(IFocusable* default_f, IEventHandler* default_eh):
+        default_f(default_f), default_eh(default_eh) {}
+
 void FocusManager::transitionFocus(IFocusable* next_f, IEventHandler* next_eh) {
     if (current_focused == next_f)
         return;
@@ -19,3 +22,5 @@ bool FocusManager::handleEvent(const SDL_Event& event) {
     }
     return false;
 }
+
+void FocusManager::transitionToDefault() { this->transitionFocus(default_f, default_eh); }
