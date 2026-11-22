@@ -556,12 +556,12 @@ void Party::setHP(const SetHPRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.new_hp < 0 || request.new_hp > UINT8_MAX) {
+    if (request.new_hp < 0) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
                      request.username);
         return;
     }
-    player.setHP(static_cast<uint8_t>(request.new_hp));
+    player.setHP(static_cast<uint16_t>(request.new_hp));
     sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 0, "HP updated!"),
                  request.username);
 }
@@ -571,13 +571,13 @@ void Party::setEnergy(const SetEnergyRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.new_energy < 0 || request.new_energy > UINT8_MAX) {
+    if (request.new_energy < 0) {
         sendToPlayer(
                 std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
                 request.username);
         return;
     }
-    player.setEnergy(static_cast<uint8_t>(request.new_energy));
+    player.setEnergy(static_cast<uint16_t>(request.new_energy));
     sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 0, "Energy updated!"),
                  request.username);
 }

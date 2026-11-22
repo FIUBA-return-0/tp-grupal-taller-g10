@@ -1,7 +1,7 @@
 #include "player_status_response.h"
 
-PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint8_t hp,
-                                           const uint8_t energy,
+PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint16_t hp,
+                                           const uint16_t energy,
                                            const std::array<item_t, 9>& hotbar, const uint8_t slot,
                                            uint16_t current_gold, PlayerState state):
         username(username),
@@ -14,8 +14,8 @@ PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const ui
 
 std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protocol& protocol) {
     auto username = protocol.readString();
-    const uint8_t hp = protocol.readByte();
-    const uint8_t energy = protocol.readByte();
+    const uint16_t hp = protocol.readInt16();
+    const uint16_t energy = protocol.readInt16();
     std::array<item_t, 9> hotbar{};
 
     // hotbar type-category-quality-quantity
@@ -48,8 +48,8 @@ std::vector<char> PlayerStatusResponse::parse() {
     buff.writeInt16(username.size());
     buff.writeString(username);
 
-    buff.writeByte(hp);
-    buff.writeByte(energy);
+    buff.writeInt16(hp);
+    buff.writeInt16(energy);
 
     for (const auto& item: hotbar) {
         buff.writeByte(static_cast<uint8_t>(item.type));

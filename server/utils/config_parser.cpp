@@ -103,10 +103,9 @@ GameConfig ConfigParser::parseGameConfig() const {
 
 PlayerConfig ConfigParser::parsePlayerConfig() const {
     PlayerConfig cfg;
-    cfg.default_energy = requireInRange<uint16_t>("global_config.player.default_energy", 1, 255);
-    cfg.default_hp = requireInRange<uint16_t>("global_config.player.default_hp", 1, 255);
+    cfg.default_energy = requireInRange<uint16_t>("global_config.player.default_energy", 1, 32767);
+    cfg.default_hp = requireInRange<uint16_t>("global_config.player.default_hp", 1, 32767);
     cfg.default_weapon_dmg = requireInRange<uint16_t>("global_config.player.weapon_damage", 0, 200);
-    cfg.move_energy_cost = requireInRange<uint8_t>("global_config.player.move_energy_cost", 0, 255);
     cfg.damage_energy_cost =
             requireInRange<uint8_t>("global_config.player.damage_energy_cost", 0, 255);
     cfg.fertilize_energy_cost =

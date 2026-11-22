@@ -17,8 +17,8 @@ struct PlayerData {
     position_t position;
     uint16_t gold;
     std::array<item_t, 9> hotbar;
-    uint8_t hp;
-    uint8_t energy;
+    uint16_t hp;
+    uint16_t energy;
     std::string map_name = "farm";
 };
 
