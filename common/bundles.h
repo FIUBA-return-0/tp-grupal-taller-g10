@@ -2,6 +2,8 @@
 #define BUNDLES_H
 
 #include <cstdint>
+#include <unordered_map>
+#include <unordered_set>
 
 enum class BundleType { CROPS, METALS, ANIMAL_PRODUCTS, MONEY };
 
@@ -32,11 +34,23 @@ struct MoneyBundle {
     bool completed;
 };
 
+struct EnemyBundle {
+    std::unordered_map<uint32_t, unsigned> orc_kills_by_group;
+    std::unordered_set<int> skeleton_floors;
+
+    bool killed_consecutive_skeletons = false;
+    bool killed_four_orcs_from_same_group = false;
+    bool killed_vampire_pair = false;
+    bool survived_skull_room = false;
+};
+
 struct BundlesData {
     CropsBundle crops;
     MetalsBundle metals;
     AnimalProductsBundle animal_products;
     MoneyBundle money;
+    EnemyBundle enemies;
 };
+
 
 #endif

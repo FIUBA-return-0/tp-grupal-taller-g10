@@ -9,6 +9,7 @@
 #include "../farm/harvest.h"
 #include "../map.h"
 #include "common/responses/player_status_response.h"
+#include "server/map.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
         position(position_t{0, 0}),
@@ -57,6 +58,7 @@ void Player::takeDamage(uint16_t amount) {
         return;
     }
     updateEnergy(-config.damage_energy_cost);
+    took_damage = true;
     if (amount >= current_hp) {
         current_hp = 0;
         setState(PlayerState::FAINTED);
@@ -111,6 +113,9 @@ void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 uint16_t Player::getGold() const { return gold; }
 
 void Player::changeMap(Map* destination_map, const position_t destination_pos) {
+    if (destination_map->getName().starts_with("dungeon")) {
+        took_damage = false;
+    }
     this->current_map = destination_map;
     this->position = destination_pos;
 }
@@ -224,6 +229,10 @@ void Player::restoreState(const PlayerData& saved_data) {
 
     status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
 }
+
+void Player::setState(const PlayerState new_state) { this->status = new_state; }
+
+bool Player::hasTakenDamage() const { return took_damage; }
 
 bool Player::isEmpty(const item_t& slot) {
     return !slot.quantity.has_value() || *slot.quantity == 0;
