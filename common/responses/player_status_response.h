@@ -22,9 +22,11 @@ public:
     std::array<item_t, 9> hotbar;
     uint8_t selected_slot;
     uint16_t current_gold;
+    PlayerState state;
 
     PlayerStatusResponse(const std::string& username, uint8_t hp, uint8_t energy,
-                         const std::array<item_t, 9>& hotbar, uint8_t slot, uint16_t current_gold);
+                         const std::array<item_t, 9>& hotbar, uint8_t slot, uint16_t current_gold,
+                         PlayerState state);
 
     static std::shared_ptr<PlayerStatusResponse> fromProtocol(Protocol& protocol);
 

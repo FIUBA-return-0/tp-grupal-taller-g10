@@ -24,13 +24,21 @@ void Button::draw(SDL2pp::Renderer& renderer) {
         texture.SetColorMod(200, 200, 200);
     }
 
-    SDL2pp::Rect rect(x, y, width, height);
-    renderer.Copy(texture, sprite.source(source), rect);
+    SDL2pp::Rect dst(x, y, width, height);
+    renderer.Copy(texture, sprite.source(source), dst);
+
+    if (!enabled) {
+        renderer.SetDrawColor(26, 13, 5, 153);
+        renderer.FillRect(dst);
+    }
 
     texture.SetColorMod(255, 255, 255);
 }
 
 bool Button::handleEvent(const SDL_Event& event) {
+    if (!enabled)
+        return false;
+
     if (event.type == SDL_MOUSEMOTION) {
         bool was_hovered = is_hovered;
         is_hovered = isMouseOver(event.motion.x, event.motion.y);
@@ -49,3 +57,5 @@ bool Button::handleEvent(const SDL_Event& event) {
     }
     return false;
 }
+
+void Button::setEnabled(bool enabled) { this->enabled = enabled; }

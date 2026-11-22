@@ -37,10 +37,12 @@ private:
     std::unordered_map<uint32_t, EnemyModel> enemies;
     std::unordered_map<uint32_t, AnimalModel> animals;
     std::unordered_map<uint32_t, DropItemModel> drops;
+    std::unordered_map<uint32_t, projectile_t> projectiles;
     std::unordered_map<std::string, CharacterAppearance> players_appearence;
     std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
     std::vector<PlayerActionEvent> pending_actions;
+
     daytime_t game_time;
     std::optional<MapModel> map;
     bool there_is_new_map;
@@ -52,10 +54,6 @@ private:
 public:
     GameState();
 
-    void updateOnePlayer(const std::string& username, position_t position);
-
-    void updateOwnPlayerStatus(const uint8_t health, const uint8_t energy, const uint16_t gold);
-
     void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
 
     void reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies);
@@ -63,6 +61,12 @@ public:
     void reconcileAnimalModels(const std::vector<animal_t>& net_animals);
 
     void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops);
+
+    void reconcileProjectiles(const std::vector<projectile_t>& net_projectiles);
+
+    void updateOnePlayer(const std::string& username, position_t position);
+
+    void updateOwnPlayerStatus(uint8_t health, uint8_t energy, uint16_t gold, PlayerState state);
 
     void updateNPC(NPCType type, position_t position);
 
@@ -101,6 +105,8 @@ public:
 
     const std::unordered_map<uint32_t, DropItemModel>& getDrops() const;
 
+    const std::unordered_map<uint32_t, projectile_t>& getProjectiles() const;
+
     const daytime_t& getTime() const;
 
     const std::array<item_t, 9>& getHotbar() const;
@@ -113,6 +119,8 @@ public:
     std::optional<ItemType> getEquippedTool() const;
 
     float getDayProgress() const;
+
+    PlayerState getOwnPlayerState() const;
 
     bool thereIsNewMap() const;
 

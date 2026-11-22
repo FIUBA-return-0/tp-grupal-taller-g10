@@ -62,16 +62,15 @@ EnemyStats EnemyFactory::getStats(const GameConfig& config, EnemyType type) {
 }
 
 EnemyBehavior EnemyFactory::getBaseBehavior(EnemyType type) {
-    // remil harcodeado, traer del toml
     switch (type) {
-        case EnemyType::skeleton:
-            return {CombatType::MELEE, 10, 1, 20, 40};
-        case EnemyType::orc:
-            return {CombatType::MELEE, 8, 1, 15, 30};
-        case EnemyType::vampire:
-            return {CombatType::MELEE, 12, 1, 10, 20};
-        case EnemyType::skull:
-            return {CombatType::RANGED, 15, 5, 25, 50};
+        case EnemyType::skeleton:  // ataca cada 1.5 s
+            return {CombatType::MELEE, 10, 1, 25, 90};
+        case EnemyType::orc:       // ataca cada 1.25 s
+            return {CombatType::MELEE, 8, 1, 40, 75};
+        case EnemyType::vampire:   // ataca cada 1 s
+            return {CombatType::MELEE, 12, 1, 15, 60};
+        case EnemyType::skull:     // dispara cada 2 s
+            return {CombatType::RANGED, 15, 5, 30, 120};
     }
     return {CombatType::MELEE, 0, 0, 0, 0};
 }

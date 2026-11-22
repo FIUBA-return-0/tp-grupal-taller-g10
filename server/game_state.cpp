@@ -21,6 +21,7 @@
 
 namespace {
 constexpr int REACH = 1;
+constexpr int ATTACK_REACH = 2;
 // donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
 constexpr position_t FARM_SPAWN{0, 0};
 }  // namespace
@@ -461,8 +462,9 @@ ActionType GameState::resolveAction(const std::string& username, const position_
                                     const ClickButton button) {
     Player& player = getPlayer(username);
 
-    if (std::abs(pos.x - player.position.x) > REACH ||
-        std::abs(pos.y - player.position.y) > REACH) {
+    const int distance =
+            std::max(std::abs(pos.x - player.position.x), std::abs(pos.y - player.position.y));
+    if (distance > ATTACK_REACH) {
         return ActionType::NONE;
     }
 
@@ -474,6 +476,15 @@ ActionType GameState::resolveAction(const std::string& username, const position_
 
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
+
+    if (button == ClickButton::LEFT && held_type == ItemType::SWORD && in_dungeon &&
+        Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map_name), pos)) {
+        return ActionType::ATTACK;
+    }
+
+    if (distance > REACH) {
+        return ActionType::NONE;
+    }
 
     if (button == ClickButton::LEFT) {
         if (can_decorate && hasDecorationAt(current_map_name, pos)) {

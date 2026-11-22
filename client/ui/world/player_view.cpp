@@ -12,30 +12,18 @@ PlayerView::PlayerView(TextureManager& textures, SoundManager& sounds, const Ite
         tool_view(textures, item_map),
         username(std::move(username)),
         appearance(appearance),
-        target_pos(pos),
-        current_pos(pos) {}
+        position(pos, true) {}
 
-void PlayerView::setTarget(WorldAssetPosition n_pos) { this->target_pos = n_pos; }
+void PlayerView::setTarget(WorldAssetPosition n_pos) { this->position.setTarget(n_pos); }
 
 void PlayerView::setScreenPosition(const Camera& camera) {
-    auto screen_pos = camera.fromWorldAssetToScreenPosition(this->current_pos);
+    const ScreenPosition screen_pos = this->position.onScreen(camera);
     this->setPosition(screen_pos.x, screen_pos.y);
 }
 
-WorldAssetPosition PlayerView::getCurrentPos() const { return this->current_pos; }
+WorldAssetPosition PlayerView::getCurrentPos() const { return this->position.get(); }
 
 void PlayerView::setEquippedTool(std::optional<ItemType> tool) { this->equipped_tool = tool; }
-
-void PlayerView::updatePosition(float delta_time, float dx, float dy) {
-    const float t = 1.0f - std::exp(-C_TO_T_SPEED * delta_time);
-    this->current_pos.x += dx * t;
-    this->current_pos.y += dy * t;
-
-    if (std::abs(target_pos.x - current_pos.x) < 0.5f)
-        current_pos.x = target_pos.x;
-    if (std::abs(target_pos.y - current_pos.y) < 0.5f)
-        current_pos.y = target_pos.y;
-}
 
 Facing PlayerView::directionFrom(float dx, float dy) {
     if (std::abs(dx) >= std::abs(dy))
@@ -84,11 +72,11 @@ int PlayerView::elapsedFrames(float delta_time, float frame_time) {
     return frames;
 }
 
-void PlayerView::updateWalkAnimation(float delta_time, float dx, float dy) {
-    this->is_moving = (std::abs(dx) >= 0.5f || std::abs(dy) >= 0.5f);
+void PlayerView::updateWalkAnimation(float delta_time, WorldAssetPosition offset) {
+    this->is_moving = InterpolatedPosition::isMoving(offset);
 
     if (is_moving) {
-        updateFacing(dx, dy);
+        updateFacing(offset.x, offset.y);
         advanceWalkFrame(delta_time);
     } else {
         resetAnimation();
@@ -138,18 +126,43 @@ void PlayerView::getUp() {
         finishAction();
 }
 
-void PlayerView::mine() { startAction(PlayerAction::MINE); }
-void PlayerView::water() {
-    sound_manager.play(SoundID::WATER_CROP);
-    startAction(PlayerAction::WATER);
+void PlayerView::playServerAction(ActionType action, int dx, int dy) {
+    faceTowards(dx, dy);
+
+    switch (action) {
+        case ActionType::FERTILIZE:
+            sound_manager.play(SoundID::SHOVEL_DIRT);
+            startAction(PlayerAction::SHOVEL);
+            break;
+        case ActionType::WATER:
+            sound_manager.play(SoundID::WATER_CROP);
+            startAction(PlayerAction::WATER);
+            break;
+        case ActionType::ATTACK:
+            startAction(PlayerAction::ATTACK);
+            break;
+        case ActionType::MINE:
+            startAction(PlayerAction::MINE);
+            break;
+        default:
+            break;  // TODO resto de animaciones
+    }
 }
-void PlayerView::shovel() {
-    sound_manager.play(SoundID::SHOVEL_DIRT);
-    startAction(PlayerAction::SHOVEL);
+
+void PlayerView::syncOwnStatus(const OwnPlayerModel& status) {
+    const bool was_fainted = last_state == PlayerState::FAINTED;
+    const bool is_fainted = status.state == PlayerState::FAINTED;
+
+    if (!was_fainted && is_fainted)
+        startAction(PlayerAction::FAINT);
+    else if (was_fainted && !is_fainted)
+        getUp();
+    else if (!is_fainted && status.health < last_health)
+        startAction(PlayerAction::HURT);
+
+    last_health = status.health;
+    last_state = status.state;
 }
-void PlayerView::attack() { startAction(PlayerAction::ATTACK); }
-void PlayerView::takeDamage() { startAction(PlayerAction::HURT); }
-void PlayerView::faint() { startAction(PlayerAction::FAINT); }
 
 void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant) {
     // en el caso de que no tenga sombrero, etc
@@ -208,15 +221,14 @@ void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
 }
 
 void PlayerView::update(float delta_time) {
-    const float dx = this->target_pos.x - this->current_pos.x;
-    const float dy = this->target_pos.y - this->current_pos.y;
+    const WorldAssetPosition offset = this->position.offsetToTarget();
 
-    updatePosition(delta_time, dx, dy);
+    this->position.approach(delta_time);
 
     if (current_action != PlayerAction::WALK)
         updateActionAnimation(delta_time);
     else
-        updateWalkAnimation(delta_time, dx, dy);
+        updateWalkAnimation(delta_time, offset);
 }
 
 void PlayerView::draw(SDL2pp::Renderer& renderer) {

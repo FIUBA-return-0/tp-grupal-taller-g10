@@ -3,13 +3,14 @@
 PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint8_t hp,
                                            const uint8_t energy,
                                            const std::array<item_t, 9>& hotbar, const uint8_t slot,
-                                           uint16_t current_gold):
+                                           uint16_t current_gold, PlayerState state):
         username(username),
         energy(energy),
         hp(hp),
         hotbar(hotbar),
         selected_slot(slot),
-        current_gold(current_gold) {}
+        current_gold(current_gold),
+        state(state) {}
 
 std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protocol& protocol) {
     auto username = protocol.readString();
@@ -34,8 +35,10 @@ std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protoco
 
     uint16_t gold = protocol.readInt16();
 
+    const auto state = static_cast<PlayerState>(protocol.readByte());
+
     return std::make_shared<PlayerStatusResponse>(std::move(username), hp, energy, hotbar,
-                                                  selected_slot, gold);
+                                                  selected_slot, gold, state);
 }
 
 std::vector<char> PlayerStatusResponse::parse() {
@@ -57,6 +60,7 @@ std::vector<char> PlayerStatusResponse::parse() {
 
     buff.writeByte(selected_slot);
     buff.writeInt16(current_gold);
+    buff.writeByte(static_cast<uint8_t>(state));
     return buff.getBuffer();
 }
 

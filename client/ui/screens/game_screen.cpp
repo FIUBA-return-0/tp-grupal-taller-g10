@@ -56,6 +56,7 @@ GameScreen::GameScreen(Context& ctx):
                     std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
         }),
         cheat_binder(this->ctx),
+        focus_manager(&keybinder, &keybinder),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
@@ -69,13 +70,17 @@ GameScreen::GameScreen(Context& ctx):
                    ctx.textures),
         status_bar_controller(game_state, health_bar, energy_bar),
         clock_view(CLOCK_X, CLOCK_Y, ctx.textures, ctx.texts),
-        clock_controller(game_state, clock_view) {
+        clock_controller(game_state, clock_view),
+        pass_day_overlay(
+                0, 0, ctx.textures, ctx.sounds, ctx.texts,
+                [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); }),
+        pass_day_controller(game_state, pass_day_overlay, focus_manager) {
 
     configureControls();
     configureCheats();
     createPanels();
 
-    focusManager.transitionFocus(&keybinder, &keybinder);
+    focus_manager.transitionToDefault();
 }
 
 void GameScreen::configureControls() {
@@ -197,6 +202,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->health_bar.draw(renderer);
     this->energy_bar.draw(renderer);
     this->pause_menu.draw(renderer);
+    this->pass_day_overlay.draw(renderer);
 }
 
 void GameScreen::updateHotbar() {
@@ -222,9 +228,9 @@ void GameScreen::update(float delta_time) {
     this->world_view.update(delta_time);
     this->updateHotbar();
 
-    status_bar_controller.updateStatusBar();
-
-    clock_controller.updateClock();
+    this->status_bar_controller.updateStatusBar();
+    this->clock_controller.updateClock();
+    this->pass_day_controller.reconcilePassDayOverlay();
 }
 
 IResponseHandler* GameScreen::asResponseHandler() { return this; }
@@ -241,7 +247,7 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (shop_p->isVisible() && hotbar_p->handleEvent(event))
         return true;
 
-    if (focusManager.handleEvent(event))
+    if (focus_manager.handleEvent(event))
         return true;
 
     if (this->world_view.handleEvent(event))
@@ -259,10 +265,10 @@ void GameScreen::onShopOpened() {
     if (chat_p->isVisible())
         closeChat();
 
-    focusManager.transitionFocus(shop_p, shop_p);
+    focus_manager.transitionFocus(shop_p, shop_p);
 }
 
-void GameScreen::onShopClosed() { focusManager.transitionFocus(&keybinder, &keybinder); }
+void GameScreen::onShopClosed() { focus_manager.transitionFocus(&keybinder, &keybinder); }
 
 void GameScreen::closeShop() { shop_controller->close(); }
 
@@ -299,10 +305,10 @@ void GameScreen::returnToMainMenu() {
 void GameScreen::onChatOpened() {
     closeShop();
 
-    this->focusManager.transitionFocus(chat_p, chat_p);
+    this->focus_manager.transitionFocus(chat_p, chat_p);
 }
 
-void GameScreen::onChatClosed() { this->focusManager.transitionFocus(&keybinder, &keybinder); }
+void GameScreen::onChatClosed() { this->focus_manager.transitionFocus(&keybinder, &keybinder); }
 
 void GameScreen::closeChat() { chat_controller->close(); }
 
@@ -310,10 +316,10 @@ void GameScreen::toggleChat() { chat_controller->toggle(); }
 
 void GameScreen::openPauseMenu() {
     this->pause_menu.setVisible(true);
-    this->focusManager.transitionFocus(&pause_menu, &pause_menu);
+    this->focus_manager.transitionFocus(&pause_menu, &pause_menu);
 }
 
 void GameScreen::closePauseMenu() {
     this->pause_menu.setVisible(false);
-    this->focusManager.transitionFocus(&keybinder, &keybinder);
+    this->focus_manager.transitionFocus(&keybinder, &keybinder);
 }

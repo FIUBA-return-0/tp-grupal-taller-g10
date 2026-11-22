@@ -12,8 +12,8 @@ void Label::updateDimentions() {
     this->height = dimentions.height;
 }
 
-void Label::setText(std::string&& new_text) {
-    text = std::move(new_text);
+void Label::setText(const std::string& new_text) {
+    text = new_text;
     this->updateDimentions();
 }
 
