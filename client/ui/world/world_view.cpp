@@ -1,11 +1,7 @@
 #include "world_view.h"
 
+#include <algorithm>
 #include <utility>
-
-namespace {
-constexpr int PLAYER_WIDTH = 64;
-constexpr int PLAYER_HEIGHT = 128;
-}  // namespace
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
@@ -20,6 +16,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         item_map(item_map),
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
+        combat_layer(game_state, texture_manager, camera),
         map_view(texture_manager, camera),
         map_renderer(texture_manager, catalog),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
@@ -58,9 +55,7 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->crops_layer.draw(renderer);
     this->drops_layer.draw(renderer);
 
-    for (auto& [type, view]: enemy_views) {
-        view->draw(renderer);
-    }
+    combat_layer.drawEnemies(renderer);
     for (auto& [type, view]: animal_views) {
         view->draw(renderer);
     }
@@ -70,21 +65,28 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
     }
-
     this->day_cycle_layer.draw(renderer);
+    combat_layer.drawProjectiles(renderer);
 }
 
 void WorldView::update(float delta_time) {
+    if (this->tool_cooldown > 0.0f)
+        this->tool_cooldown = std::max(0.0f, this->tool_cooldown - delta_time);
+
     this->reconcilePlayerViews();
     this->playPlayerActions();
     this->reconcileNPCViews();
-    this->reconcileEnemyViews();
     this->reconcileAnimalViews();
     this->reconcileDayCyclePhase();
 
+    auto own_player_it = player_views.find(my_username);
+    PlayerView* own_player =
+            own_player_it == player_views.end() ? nullptr : own_player_it->second.get();
+    this->combat_layer.syncWithServerSnapshot(own_player);
+
     for (auto& [id, view]: player_views) view->update(delta_time);
-    for (auto& [id, view]: enemy_views) view->update(delta_time);
     for (auto& [id, view]: animal_views) view->update(delta_time);
+    this->combat_layer.advanceAnimations(delta_time);
     this->drops_layer.update(delta_time);
     this->day_cycle_layer.update(delta_time);
 
@@ -93,8 +95,8 @@ void WorldView::update(float delta_time) {
         this->camera.follow(it->second->getCurrentPos());
 
     this->updatePlayerViewsScreenPosition();
-    this->updateEnemyViewsScreenPosition();
     this->updateAnimalViewsScreenPosition();
+    this->combat_layer.projectOntoScreen();
 }
 
 void WorldView::reconcilePlayerViews() {
@@ -147,57 +149,10 @@ void WorldView::playPlayerActions() {
         if (view_it == this->player_views.end() || model_it == models.end())
             continue;
 
-        PlayerView& view = *view_it->second;
-
         const WorldPosition& from = model_it->second.position;
-        view.faceTowards(static_cast<int>(event.target.x) - static_cast<int>(from.x),
-                         static_cast<int>(event.target.y) - static_cast<int>(from.y));
-
-        // animaciones
-        switch (event.action) {
-            case ActionType::FERTILIZE:
-                view.shovel();
-                break;
-            case ActionType::WATER:
-                view.water();
-                break;
-            default:
-                break;  // TODO resto de animaciones
-        }
-    }
-}
-
-void WorldView::reconcileEnemyViews() {
-    auto& models = this->game_state.getEnemyModels();
-
-    for (const auto& [id, model]: models) {
-        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
-
-        auto it = this->enemy_views.find(id);
-        if (it == this->enemy_views.end()) {
-            this->enemy_views.try_emplace(
-                    id, std::make_unique<EnemyView>(this->textures, world_asset_pos, PLAYER_WIDTH,
-                                                    PLAYER_HEIGHT));
-        }
-
-        this->enemy_views.at(id)->setTarget(world_asset_pos);
-    }
-
-    std::vector<uint32_t> to_remove;
-
-    for (const auto& [id, view]: this->enemy_views) {
-        if (!models.contains(id))
-            to_remove.push_back(id);
-    }
-
-    for (const auto& id: to_remove) {
-        this->enemy_views.erase(id);
-    }
-}
-
-void WorldView::updateEnemyViewsScreenPosition() {
-    for (auto& [id, view]: enemy_views) {
-        view->setScreenPosition(camera);
+        view_it->second->playServerAction(
+                event.action, static_cast<int>(event.target.x) - static_cast<int>(from.x),
+                static_cast<int>(event.target.y) - static_cast<int>(from.y));
     }
 }
 
@@ -218,12 +173,17 @@ bool WorldView::handleUseEvent(const SDL_Event& event) {
     else
         return false;
 
+    if (this->tool_cooldown > 0.0f)
+        return true;
+
     WorldPosition pos = this->camera.fromScreenToWorldPosition(
             {static_cast<int16_t>(event.button.x), static_cast<int16_t>(event.button.y)});
 
-    this->send_map_interact(std::make_shared<UseRequest>(
+    const bool sent = this->send_map_interact(std::make_shared<UseRequest>(
             this->my_username, position_t{static_cast<int>(pos.x), static_cast<int>(pos.y)},
             click_button));
+    if (sent)
+        this->tool_cooldown = TOOL_COOLDOWN;
 
     return true;
 }

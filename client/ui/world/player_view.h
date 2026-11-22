@@ -8,9 +8,12 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../../common/action_type.h"
 #include "../../../common/character_appearance.h"
 #include "../../../common/item_type.h"
+#include "../../../common/types_temp.h"
 #include "../../audio/sound_manager.h"
+#include "../../core/models/player_model.h"
 #include "../../core/positions.h"
 #include "../../render/animation.h"
 #include "../../render/item_map.h"
@@ -20,12 +23,11 @@
 #include "../i_updatable.h"
 
 #include "camera.h"
+#include "interpolated_position.h"
 #include "tool_view.h"
 
 class PlayerView: public UIComponent, public IUpdatable {
 private:
-    static constexpr float C_TO_T_SPEED = 15;  // que tan rapido current se acerca a target
-
     static constexpr float WALK_FRAME_TIME = 0.1f;
     static constexpr float ACTION_FRAME_TIME = 0.12f;
 
@@ -39,8 +41,7 @@ private:
     std::string username;
     CharacterAppearance appearance;
 
-    WorldAssetPosition target_pos;   // donde el servidor dice que esta el jugador
-    WorldAssetPosition current_pos;  // donde se dibuja, en cada frame current se acerca a target
+    InterpolatedPosition position;
 
     Facing facing = Facing::DOWN;
     PlayerAction current_action = PlayerAction::WALK;  // walk = ninguna accion especial
@@ -50,22 +51,22 @@ private:
 
     std::optional<ItemType> equipped_tool;
 
-    void updatePosition(float delta_time, float dx, float dy);
+    uint8_t last_health = 0;
+    PlayerState last_state = PlayerState::ALIVE;
 
-    // Direccion
     static Facing directionFrom(float dx, float dy);
     void updateFacing(float dx, float dy);
 
-    // Animacion
     void resetAnimation();
     int elapsedFrames(float delta_time, float frame_time);
-    void updateWalkAnimation(float delta_time, float dx, float dy);
+    void updateWalkAnimation(float delta_time, WorldAssetPosition offset);
     void advanceWalkFrame(float delta_time);
 
-    // Acciones
     void startAction(PlayerAction action);
     void updateActionAnimation(float delta_time);
     void finishAction();
+    void faceTowards(int dx, int dy);
+    void getUp();
 
     // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
@@ -82,17 +83,10 @@ public:
     void setAppearance(const CharacterAppearance& appearance);
     void setEquippedTool(std::optional<ItemType> tool);
 
-    // Gira al personaje hacia un tile desde donde esta parado
-    void faceTowards(int dx, int dy);
+    // anima una accion que el servidor dice que hizo este jugador sobre un tile a (dx, dy)
+    void playServerAction(ActionType action, int dx, int dy);
 
-    // Acciones
-    void mine();
-    void water();
-    void shovel();
-    void attack();
-    void takeDamage();
-    void faint();
-    void getUp();
+    void syncOwnStatus(const OwnPlayerModel& status);
 
     WorldAssetPosition getCurrentPos() const;
 

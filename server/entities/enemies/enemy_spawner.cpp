@@ -73,7 +73,9 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
 
     if (level_index > 10 || level_index < 1)
         throw std::out_of_range("level index must be between 1 and 10");
-    if (enemies.size() >= max_enemies || free_positions.empty())
+
+    const auto& enemy_types = config.enemies_config.enemies;
+    if (enemy_types.empty() || enemies.size() >= max_enemies || free_positions.empty())
         return {};
 
     const std::unordered_set<position_t> unique_positions(free_positions.begin(),

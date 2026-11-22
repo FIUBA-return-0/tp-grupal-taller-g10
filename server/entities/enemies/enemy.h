@@ -14,7 +14,6 @@
 int dist(const position_t& a, const position_t& b);
 
 enum class CombatType : uint8_t { MELEE = 0, RANGED };
-enum class EnemyActionType : uint8_t { NONE = 0, MOVE, ATTACK };
 
 struct EnemyAction {  // que hago y contraquien
     EnemyActionType kind = EnemyActionType::NONE;
@@ -48,6 +47,7 @@ protected:
     uint16_t attack_timer = 0;
     uint32_t id;
     bool drops_generated = false;
+    EnemyActionType last_action = EnemyActionType::NONE;
 
     Enemy(EnemyType type, const EnemyStats& stats, const EnemyBehavior& behavior,
           const position_t& spawn, uint32_t id);
@@ -69,6 +69,8 @@ public:
     const position_t& getPosition() const;
     const position_t& getPrevPosition() const;
     void setPosition(const position_t& pos);
+    void setLastAction(EnemyActionType action);
+    EnemyActionType getLastAction() const;
     uint16_t getHp() const;
     uint16_t getMaxHp() const;
     uint16_t getDamage() const;
