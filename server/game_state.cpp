@@ -445,6 +445,9 @@ position_t GameState::move(const MoveRequest& movereq) {
             auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
             auto& destination_map = getMapByName(destination_map_name);
             p.changeMap(&destination_map, destination_pos);
+            std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
+                      << destination_map.getName() << " (" << destination_pos.x << ", "
+                      << destination_pos.y << ")" << std::endl;
             public_player_info[movereq.getUsername()] = destination_pos;
             return destination_pos;
         }
