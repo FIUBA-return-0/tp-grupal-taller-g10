@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../../../common/item_type.h"
+#include "../../../common/world/world_types.h"
 #include "../positions.h"
 
 struct MapModel {
@@ -13,7 +14,7 @@ struct MapModel {
     uint8_t width = 0;
     uint8_t height = 0;
     std::vector<std::vector<std::string>> tiles;
-    // std::vector<PlacedObject> objects; TODO
+    std::vector<PlacedObject> objects;
 };
 
 #endif
