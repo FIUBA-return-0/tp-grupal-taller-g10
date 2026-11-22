@@ -83,6 +83,22 @@ bool Player::isInBed() const { return status == PlayerState::IN_BED; }
 
 bool Player::isSleeping() const { return status == PlayerState::ASLEEP; }
 
+bool Player::isBadlyHurt() const {
+    return current_hp * 100 <= config.default_hp * BADLY_HURT_PERCENT;
+}
+
+bool Player::isExhausted() const {
+    return current_energy * 100 <= config.default_energy * EXHAUSTED_PERCENT;
+}
+
+bool Player::canStep() {
+    if (!isExhausted()) {
+        took_tired_step = false;
+        return true;
+    }
+    took_tired_step = !took_tired_step;
+    return took_tired_step;
+}
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
     return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
                                                   selected_slot, gold, status);
