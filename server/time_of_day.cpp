@@ -54,6 +54,16 @@ void TimeOfDay::recalculate() {
 
 daytime_t TimeOfDay::getCurrentTime() const { return daytime_t{day, hour, minute}; }
 
+DayPhase TimeOfDay::getDayPhase() const {
+    if (hour >= 6 && hour < 18) {
+        return DayPhase::DAY;
+    }
+    if (hour >= 18 && hour < 20) {
+        return DayPhase::EVENING;
+    }
+    return DayPhase::NIGHT;
+}
+
 void TimeOfDay::restoreDay(const uint16_t target_day) {
     total_ticks = 0;
     day = 1;

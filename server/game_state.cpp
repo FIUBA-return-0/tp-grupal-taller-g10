@@ -378,6 +378,8 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 
     full_state.time_of_day = time.getCurrentTime();
 
+
+    full_state.dayphase = time.getDayPhase();
     return std::make_shared<GameStateResponse>(full_state);
 }
 

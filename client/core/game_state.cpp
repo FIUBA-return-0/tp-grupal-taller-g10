@@ -9,6 +9,8 @@ constexpr uint8_t INITIAL_MINUTE = 0;
 GameState::GameState():
         own_player_model({0, 0}),
         game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE},
+        there_is_new_map(false),
+        day_phase(DayPhase::DAY),
         selected_slot(0) {}
 
 void GameState::updateOnePlayer(const std::string& username, position_t position) {
@@ -198,6 +200,23 @@ void GameState::setPlayerAppearance(const std::string& username,
     this->players_appearence.insert_or_assign(username, appearance);
 }
 
+void GameState::setNewMap(const map_t& map) {
+    MapModel model;
+    model.name = map.name;
+    model.width = map.width;
+    model.height = map.height;
+
+    for (const auto& row: map.tiles) {
+        auto& out = model.tiles.emplace_back(row.size());
+        std::transform(row.begin(), row.end(), out.begin(), [](const TileCell& c) { return c.id; });
+    }
+
+    this->map = model;
+    this->there_is_new_map = true;
+}
+
+void GameState::setDayPhase(DayPhase phase) { this->day_phase = phase; }
+
 CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
     const auto it = this->players_appearence.find(username);
     if (it == this->players_appearence.end())
@@ -256,3 +275,11 @@ std::optional<ItemType> GameState::getEquippedTool() const {
 
     return item_selected.type;
 }
+
+bool GameState::thereIsNewMap() const { return this->there_is_new_map; }
+
+const std::optional<MapModel>& GameState::getMap() const { return this->map; }
+
+void GameState::setHandledNewMap() { this->there_is_new_map = false; }
+
+DayPhase GameState::getDayPhase() const { return this->day_phase; }

@@ -1,30 +1,31 @@
 #include "camera.h"
 
 namespace {
-constexpr int16_t TILE_TO_PX = 16;
 constexpr int16_t ZOOM = 4;
-
-constexpr int16_t MAP_W_PX = 1280;
-constexpr int16_t MAP_H_PX = 960;
 }  // namespace
 
-Camera::Camera(): world_asset_render_origin({0, 0}), world_asset_render_end({0, 0}), zoom(ZOOM) {}
+Camera::Camera():
+        world_asset_render_origin({0, 0}),
+        world_asset_render_end({0, 0}),
+        zoom(ZOOM),
+        map_width(0),
+        map_height(0) {}
+
+float Camera::centerOrigin(float player, float visible, float map) {
+    if (map <= visible)
+        return (map - visible) / 2.0f;
+    return std::clamp(player - visible / 2.0f, 0.0f, map - visible);
+}
 
 void Camera::follow(WorldAssetPosition player_pos_interp) {
     const float visible_w = static_cast<float>(UIConstants::SCREEN_WIDTH) / zoom;
     const float visible_h = static_cast<float>(UIConstants::SCREEN_HEIGHT) / zoom;
 
-    WorldAssetPosition centered_player;
-    centered_player.x = player_pos_interp.x - visible_w / 2.0f;
-    centered_player.y = player_pos_interp.y - visible_h / 2.0f;
+    const float map_w_px = map_width * UIConstants::TILE_WIDTH;
+    const float map_h_px = map_height * UIConstants::TILE_HEIGHT;
 
-    WorldAssetPosition screen_end;
-    screen_end.x = std::max(0.0f, MAP_W_PX - visible_w);
-    screen_end.y = std::max(0.0f, MAP_H_PX - visible_h);
-
-    // la camera no se sale del tamaño maximo del mapa
-    this->world_asset_render_origin.x = std::clamp<int16_t>(centered_player.x, 0, screen_end.x);
-    this->world_asset_render_origin.y = std::clamp<int16_t>(centered_player.y, 0, screen_end.y);
+    this->world_asset_render_origin.x = centerOrigin(player_pos_interp.x, visible_w, map_w_px);
+    this->world_asset_render_origin.y = centerOrigin(player_pos_interp.y, visible_h, map_h_px);
 
     this->world_asset_render_end.x = this->world_asset_render_origin.x + visible_w;
     this->world_asset_render_end.y = this->world_asset_render_origin.y + visible_h;
@@ -36,7 +37,8 @@ ScreenPosition Camera::fromWorldAssetToScreenPosition(WorldAssetPosition pos) co
 }
 
 WorldAssetPosition Camera::fromWorldtoWorldAssetPossition(WorldPosition pos) const {
-    return {static_cast<float>(pos.x * TILE_TO_PX), static_cast<float>(pos.y * TILE_TO_PX)};
+    return {static_cast<float>(pos.x * UIConstants::TILE_WIDTH),
+            static_cast<float>(pos.y * UIConstants::TILE_HEIGHT)};
 }
 
 ScreenPosition Camera::fromWorldtoScreenPossition(WorldPosition pos) const {
@@ -44,16 +46,16 @@ ScreenPosition Camera::fromWorldtoScreenPossition(WorldPosition pos) const {
 }
 
 WorldAssetPosition Camera::fromWorldtoWorldAssetSpritePossition(WorldPosition pos) const {
-    return {static_cast<float>((pos.x + .5f) * TILE_TO_PX),
-            static_cast<float>((pos.y + 1.0f) * TILE_TO_PX)};
+    return {static_cast<float>((pos.x + .5f) * UIConstants::TILE_WIDTH),
+            static_cast<float>((pos.y + 1.0f) * UIConstants::TILE_HEIGHT)};
 }
 
 WorldPosition Camera::fromScreenToWorldPosition(ScreenPosition pos) const {
     const float asset_x = static_cast<float>(pos.x) / zoom + world_asset_render_origin.x;
     const float asset_y = static_cast<float>(pos.y) / zoom + world_asset_render_origin.y;
 
-    const uint16_t tile_x = static_cast<uint16_t>(std::floor(asset_x / TILE_TO_PX));
-    const uint16_t tile_y = static_cast<uint16_t>(std::floor(asset_y / TILE_TO_PX));
+    const uint16_t tile_x = static_cast<uint16_t>(std::floor(asset_x / UIConstants::TILE_WIDTH));
+    const uint16_t tile_y = static_cast<uint16_t>(std::floor(asset_y / UIConstants::TILE_HEIGHT));
 
     return {tile_x, tile_y};
 }
@@ -67,3 +69,8 @@ WorldAssetPosition Camera::getTopLeftVisible() const { return this->world_asset_
 WorldAssetPosition Camera::getBottomRightVisible() const { return this->world_asset_render_end; }
 
 int16_t Camera::getZoom() { return this->zoom; }
+
+void Camera::setNewMapSize(uint16_t map_width, uint16_t map_height) {
+    this->map_width = map_width;
+    this->map_height = map_height;
+}

@@ -9,6 +9,7 @@
 #include "../../common/responses/crop_change_response.h"
 #include "../../common/responses/empty_crop_response.h"
 #include "../../common/responses/game_state_response.h"
+#include "../../common/responses/get_map_response.h"
 #include "../../common/responses/move_response.h"
 #include "../../common/responses/new_tile_response.h"
 #include "../../common/responses/npc_response.h"
@@ -36,6 +37,7 @@ public:
     void visit(const EmptyCropResponse&) override;
     void visit(const ActionResponse&) override;
     void visit(const PartyResponse&) override;
+    void visit(const GetMapResponse&) override;
 };
 
 #endif

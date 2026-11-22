@@ -17,6 +17,7 @@
 #include "../../core/models/patch_model.h"
 #include "../../core/positions.h"
 #include "../../render/item_map.h"
+#include "../../render/map_renderer.h"
 #include "../../render/npcs_map.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
@@ -26,6 +27,7 @@
 #include "camera.h"
 #include "combat_layer.h"
 #include "crops_layer.h"
+#include "day_cycle_layer.h"
 #include "drops_layer.h"
 #include "map_view.h"
 #include "npc_view.h"
@@ -57,9 +59,12 @@ private:
     CombatLayer combat_layer;
 
     MapView map_view;
+    const editor::Catalog catalog;
+    MapRenderer map_renderer;
     PatchLayer patch_layer;
     CropsLayer crops_layer;
     DropsLayer drops_layer;
+    DayCycleLayer day_cycle_layer;
 
     NPCsMap npcs_map;
 
@@ -70,6 +75,8 @@ private:
     void reconcileAnimalViews();
     void updateAnimalViewsScreenPosition();
     bool handleUseEvent(const SDL_Event& event);
+    void updateMapIfNeeded(SDL2pp::Renderer& renderer);
+    void reconcileDayCyclePhase();
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
