@@ -211,6 +211,8 @@ void GameState::setNewMap(const map_t& map) {
         std::transform(row.begin(), row.end(), out.begin(), [](const TileCell& c) { return c.id; });
     }
 
+    model.objects = map.objects;
+
     this->map = model;
     this->there_is_new_map = true;
 }

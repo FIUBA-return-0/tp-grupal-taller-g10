@@ -7578,21 +7578,9 @@
       ]
     ],
     "objects": [
-      {
-        "definition_id": "community_center",
-        "x": 6,
-        "y": 2
-      },
-      {
-        "definition_id": "house_green",
-        "x": 3,
-        "y": 11
-      },
-      {
-        "definition_id": "tree_oak",
-        "x": 18,
-        "y": 12
-      }
+      { "definition_id": "community_center", "x": 6, "y": 0 },
+      { "definition_id": "house_green",      "x": 3, "y": 8 },
+      { "definition_id": "tree_oak",         "x": 18, "y": 12 }
     ]
   },
   "community_center": {
