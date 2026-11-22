@@ -1,11 +1,7 @@
 #include "world_view.h"
 
+#include <algorithm>
 #include <utility>
-
-namespace {
-constexpr int PLAYER_WIDTH = 64;
-constexpr int PLAYER_HEIGHT = 128;
-}  // namespace
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
@@ -20,22 +16,46 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         item_map(item_map),
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
+        combat_layer(game_state, texture_manager, camera),
         map_view(texture_manager, camera),
-        patch_layer(texture_manager, camera, this->game_state.getMapPatches()),
+        map_renderer(texture_manager, catalog),
+        patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
         drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
+
+    // MAP MOCK; TODO REMOVE
+    map_t map;
+    map.name = "mock";
+    map.width = 80;
+    map.height = 60;
+    map.tiles.assign(60, std::vector<TileCell>(80, TileCell{"grass_15"}));
+    for (int y = 20; y < 30; ++y)
+        for (int x = 30; x < 50; ++x) map.tiles[y][x] = TileCell{"fertilized_earth"};
+    for (int x = 0; x < 80; ++x) map.tiles[0][x] = TileCell{"watered_earth"};
+    this->game_state.setNewMap(map);
+}
+
+void WorldView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
+    if (!this->game_state.thereIsNewMap())
+        return;
+
+    const auto& map = this->game_state.getMap().value();
+    this->map_view.setMap(this->map_renderer.renderMap(renderer, map));
+    this->camera.setNewMapSize(map.width, map.height);
+
+    this->game_state.setHandledNewMap();
 }
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
+    this->updateMapIfNeeded(renderer);
+
     this->map_view.draw(renderer);
     this->patch_layer.draw(renderer);
     this->crops_layer.draw(renderer);
     this->drops_layer.draw(renderer);
 
-    for (auto& [type, view]: enemy_views) {
-        view->draw(renderer);
-    }
+    combat_layer.drawEnemies(renderer);
     for (auto& [type, view]: animal_views) {
         view->draw(renderer);
     }
@@ -45,27 +65,38 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
     }
+    this->day_cycle_layer.draw(renderer);
+    combat_layer.drawProjectiles(renderer);
 }
 
 void WorldView::update(float delta_time) {
+    if (this->tool_cooldown > 0.0f)
+        this->tool_cooldown = std::max(0.0f, this->tool_cooldown - delta_time);
+
     this->reconcilePlayerViews();
     this->playPlayerActions();
     this->reconcileNPCViews();
-    this->reconcileEnemyViews();
     this->reconcileAnimalViews();
+    this->reconcileDayCyclePhase();
+
+    auto own_player_it = player_views.find(my_username);
+    PlayerView* own_player =
+            own_player_it == player_views.end() ? nullptr : own_player_it->second.get();
+    this->combat_layer.syncWithServerSnapshot(own_player);
 
     for (auto& [id, view]: player_views) view->update(delta_time);
-    for (auto& [id, view]: enemy_views) view->update(delta_time);
     for (auto& [id, view]: animal_views) view->update(delta_time);
+    this->combat_layer.advanceAnimations(delta_time);
     this->drops_layer.update(delta_time);
+    this->day_cycle_layer.update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
     if (it != this->player_views.end())
         this->camera.follow(it->second->getCurrentPos());
 
     this->updatePlayerViewsScreenPosition();
-    this->updateEnemyViewsScreenPosition();
     this->updateAnimalViewsScreenPosition();
+    this->combat_layer.projectOntoScreen();
 }
 
 void WorldView::reconcilePlayerViews() {
@@ -118,58 +149,16 @@ void WorldView::playPlayerActions() {
         if (view_it == this->player_views.end() || model_it == models.end())
             continue;
 
-        PlayerView& view = *view_it->second;
-
         const WorldPosition& from = model_it->second.position;
-        view.faceTowards(static_cast<int>(event.target.x) - static_cast<int>(from.x),
-                         static_cast<int>(event.target.y) - static_cast<int>(from.y));
-
-        // animaciones
-        switch (event.action) {
-            case ActionType::FERTILIZE:
-                view.shovel();
-                break;
-            case ActionType::WATER:
-                view.water();
-                break;
-            default:
-                break;  // TODO resto de animaciones
-        }
+        view_it->second->playServerAction(
+                event.action, static_cast<int>(event.target.x) - static_cast<int>(from.x),
+                static_cast<int>(event.target.y) - static_cast<int>(from.y));
     }
 }
 
-void WorldView::reconcileEnemyViews() {
-    auto& models = this->game_state.getEnemyModels();
-
-    for (const auto& [id, model]: models) {
-        auto world_asset_pos = camera.fromWorldtoWorldAssetSpritePossition(model.position);
-
-        auto it = this->enemy_views.find(id);
-        if (it == this->enemy_views.end()) {
-            this->enemy_views.try_emplace(
-                    id, std::make_unique<EnemyView>(this->textures, world_asset_pos, PLAYER_WIDTH,
-                                                    PLAYER_HEIGHT));
-        }
-
-        this->enemy_views.at(id)->setTarget(world_asset_pos);
-    }
-
-    std::vector<uint32_t> to_remove;
-
-    for (const auto& [id, view]: this->enemy_views) {
-        if (!models.contains(id))
-            to_remove.push_back(id);
-    }
-
-    for (const auto& id: to_remove) {
-        this->enemy_views.erase(id);
-    }
-}
-
-void WorldView::updateEnemyViewsScreenPosition() {
-    for (auto& [id, view]: enemy_views) {
-        view->setScreenPosition(camera);
-    }
+void WorldView::reconcileDayCyclePhase() {
+    // TODO snap al primero
+    this->day_cycle_layer.setPhase(game_state.getDayPhase());
 }
 
 bool WorldView::handleUseEvent(const SDL_Event& event) {
@@ -184,12 +173,17 @@ bool WorldView::handleUseEvent(const SDL_Event& event) {
     else
         return false;
 
+    if (this->tool_cooldown > 0.0f)
+        return true;
+
     WorldPosition pos = this->camera.fromScreenToWorldPosition(
             {static_cast<int16_t>(event.button.x), static_cast<int16_t>(event.button.y)});
 
-    this->send_map_interact(std::make_shared<UseRequest>(
+    const bool sent = this->send_map_interact(std::make_shared<UseRequest>(
             this->my_username, position_t{static_cast<int>(pos.x), static_cast<int>(pos.y)},
             click_button));
+    if (sent)
+        this->tool_cooldown = TOOL_COOLDOWN;
 
     return true;
 }

@@ -14,6 +14,11 @@ private:
     WorldAssetPosition world_asset_render_end;
     int16_t zoom;
 
+    uint16_t map_width;
+    uint16_t map_height;
+
+    float centerOrigin(float player, float visible, float map);
+
 public:
     Camera();
 
@@ -32,6 +37,8 @@ public:
     WorldAssetPosition getBottomRightVisible() const;
 
     int16_t getZoom();
+
+    void setNewMapSize(uint16_t map_width, uint16_t map_height);
 };
 
 #endif

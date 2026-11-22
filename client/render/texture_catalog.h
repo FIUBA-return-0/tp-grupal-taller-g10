@@ -42,6 +42,13 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::COW_VIEW, "assets/world/animals/cow.png", 32, 32, 4},
         {TextureID::CHICKEN_VIEW, "assets/world/animals/chicken.png", 32, 32, 4},
 
+        // monsters
+        {TextureID::SKELETON_VIEW, "assets/characters/enemies/skeleton.png", 48, 48, 17},
+        {TextureID::ORC_VIEW, "assets/characters/enemies/orc.png", 48, 48, 8},
+        {TextureID::VAMPIRE_VIEW, "assets/characters/enemies/vampire.png", 48, 48, 16},
+        {TextureID::SKULL_VIEW, "assets/characters/enemies/skeleton.png", 48, 48, 4},
+        {TextureID::FLAMES, "assets/characters/enemies/flames.png", 16, 16, 1},
+
         // characters
         {TextureID::PLAYER_ACTIONS, "assets/characters/player/player_actions.png",
          TextureConstants::PLAYER_FRAME_W, TextureConstants::PLAYER_FRAME_H,

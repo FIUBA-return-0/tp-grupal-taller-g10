@@ -68,7 +68,6 @@ private:
     void configureControls();
     void configureCheats();
     void createPanels();
-    void loadDemoData();
 
     void addHotbarPanel();
     void addChatPanel();

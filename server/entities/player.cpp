@@ -85,7 +85,7 @@ bool Player::isSleeping() const { return status == PlayerState::ASLEEP; }
 
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
     return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
-                                                  selected_slot, gold);
+                                                  selected_slot, gold, status);
 }
 
 void Player::updateGold(uint16_t amount) { gold += amount; }
@@ -192,7 +192,6 @@ PlayerData Player::data() const {
     data.hp = current_hp;
     data.energy = current_energy;
     data.position = position;
-    data.map_name = current_map->getName();
     data.hotbar = hotbar;
 
     return data;
@@ -209,8 +208,6 @@ void Player::restoreState(const PlayerData& saved_data) {
 
     status = (current_hp == 0 || current_energy == 0) ? PlayerState::FAINTED : PlayerState::ALIVE;
 }
-
-void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 bool Player::isEmpty(const item_t& slot) {
     return !slot.quantity.has_value() || *slot.quantity == 0;
@@ -266,6 +263,8 @@ void Player::decrease(item_t& slot, const uint8_t amount) {
     }
 }
 
+void Player::setState(const PlayerState new_state) { this->status = new_state; }
+
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }
 
@@ -275,21 +274,4 @@ void Player::selectSlot(const uint8_t slot) {
         throw std::invalid_argument("can only select slots 0-8");
     }
     selected_slot = slot;
-}
-
-bool Player::isBadlyHurt() const {
-    return current_hp * 100 <= config.default_hp * BADLY_HURT_PERCENT;
-}
-
-bool Player::isExhausted() const {
-    return current_energy * 100 <= config.default_energy * EXHAUSTED_PERCENT;
-}
-
-bool Player::canStep() {
-    if (!isExhausted()) {
-        took_tired_step = false;
-        return true;
-    }
-    took_tired_step = !took_tired_step;
-    return took_tired_step;
 }

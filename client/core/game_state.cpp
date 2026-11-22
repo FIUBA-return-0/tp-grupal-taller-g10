@@ -9,6 +9,8 @@ constexpr uint8_t INITIAL_MINUTE = 0;
 GameState::GameState():
         own_player_model({0, 0}),
         game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE},
+        there_is_new_map(false),
+        day_phase(DayPhase::DAY),
         selected_slot(0) {}
 
 void GameState::updateOnePlayer(const std::string& username, position_t position) {
@@ -22,10 +24,11 @@ void GameState::updateOnePlayer(const std::string& username, position_t position
 }
 
 void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy,
-                                      const uint16_t gold) {
+                                      const uint16_t gold, const PlayerState state) {
     this->own_player_model.health = health;
     this->own_player_model.energy = energy;
     this->own_player_model.gold = gold;
+    this->own_player_model.state = state;
 }
 
 const OwnPlayerModel& GameState::getOwnPlayerModel() const { return this->own_player_model; }
@@ -67,12 +70,19 @@ void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>
     for (const auto& net_enemy: net_enemies) {
         const WorldPosition tile{static_cast<uint16_t>(net_enemy->pos.x),
                                  static_cast<uint16_t>(net_enemy->pos.y)};
-        this->enemies.try_emplace(net_enemy->id, EnemyModel(net_enemy->id, net_enemy->type, tile,
-                                                            net_enemy->hp, net_enemy->max_hp));
 
-        auto& enemy = this->enemies.at(net_enemy->id);
+        auto& enemy =
+                this->enemies
+                        .try_emplace(net_enemy->id, EnemyModel(net_enemy->id, net_enemy->type, tile,
+                                                               net_enemy->hp, net_enemy->max_hp))
+                        .first->second;
+
+        if (net_enemy->last_action == EnemyActionType::ATTACK)
+            enemy.attack_count++;
+
         enemy.position = tile;
         enemy.hp = net_enemy->hp;
+        enemy.max_hp = net_enemy->max_hp;
 
         incoming_ids.insert(net_enemy->id);
     }
@@ -138,6 +148,17 @@ void GameState::reconcileDrops(
     }
 }
 
+void GameState::reconcileProjectiles(const std::vector<projectile_t>& net_projectiles) {
+    this->projectiles.clear();
+    for (const auto& net_projectile: net_projectiles) {
+        this->projectiles.emplace(net_projectile.id, net_projectile);
+    }
+}
+
+const std::unordered_map<uint32_t, projectile_t>& GameState::getProjectiles() const {
+    return this->projectiles;
+}
+
 void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
     this->hotbar = hotbar;
     this->selected_slot = selected_slot;
@@ -178,6 +199,23 @@ void GameState::setPlayerAppearance(const std::string& username,
                                     const CharacterAppearance& appearance) {
     this->players_appearence.insert_or_assign(username, appearance);
 }
+
+void GameState::setNewMap(const map_t& map) {
+    MapModel model;
+    model.name = map.name;
+    model.width = map.width;
+    model.height = map.height;
+
+    for (const auto& row: map.tiles) {
+        auto& out = model.tiles.emplace_back(row.size());
+        std::transform(row.begin(), row.end(), out.begin(), [](const TileCell& c) { return c.id; });
+    }
+
+    this->map = model;
+    this->there_is_new_map = true;
+}
+
+void GameState::setDayPhase(DayPhase phase) { this->day_phase = phase; }
 
 CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
     const auto it = this->players_appearence.find(username);
@@ -239,3 +277,11 @@ std::optional<ItemType> GameState::getEquippedTool() const {
 }
 
 PlayerState GameState::getOwnPlayerState() const { return this->own_player_model.player_state; }
+
+bool GameState::thereIsNewMap() const { return this->there_is_new_map; }
+
+const std::optional<MapModel>& GameState::getMap() const { return this->map; }
+
+void GameState::setHandledNewMap() { this->there_is_new_map = false; }
+
+DayPhase GameState::getDayPhase() const { return this->day_phase; }

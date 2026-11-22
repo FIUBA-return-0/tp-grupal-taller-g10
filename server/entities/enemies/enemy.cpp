@@ -105,6 +105,8 @@ EnemyType Enemy::getType() const { return type; }
 const position_t& Enemy::getPosition() const { return position; }
 const position_t& Enemy::getPrevPosition() const { return prev_position; }
 void Enemy::setPosition(const position_t& pos) { position = pos; }
+void Enemy::setLastAction(EnemyActionType action) { last_action = action; }
+EnemyActionType Enemy::getLastAction() const { return last_action; }
 uint16_t Enemy::getHp() const { return hp; }
 uint16_t Enemy::getMaxHp() const { return max_hp; }
 uint16_t Enemy::getDamage() const { return damage; }
