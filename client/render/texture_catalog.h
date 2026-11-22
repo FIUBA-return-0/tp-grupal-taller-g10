@@ -32,6 +32,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         // world
         {TextureID::MAP_MOCK, "assets/world/map_mock.png", 64, 128, 4},
         {TextureID::TILES, "assets/world/tiles.png", 16, 16, 3},
+        {TextureID::OBJECTS, "assets/world/objects.png"},
         {TextureID::ORES, "assets/world/ores.png", 32, 32, 3},
 
         {TextureID::STRAWBERRY_VIEW, "assets/world/crops_growth/strawberry.png", 16, 32, 5},

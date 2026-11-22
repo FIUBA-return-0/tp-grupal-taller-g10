@@ -14,10 +14,10 @@ std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
 }
 
 std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const position_t& spawn,
-                                               uint32_t id) {
+                                               uint32_t id, uint32_t group_id) {
     EnemyStats stats = getStats(config, EnemyType::orc);
     EnemyBehavior behavior = getBaseBehavior(EnemyType::orc);
-    return std::make_shared<Orc>(stats, behavior, spawn, id);
+    return std::make_shared<Orc>(stats, behavior, spawn, id, group_id);
 }
 
 std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameConfig& config,

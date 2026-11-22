@@ -18,6 +18,7 @@ enum class TextureID {
     // world
     MAP_MOCK,  // TEMP
     TILES,
+    OBJECTS,
     ORES,
 
     // plantas (animacion)

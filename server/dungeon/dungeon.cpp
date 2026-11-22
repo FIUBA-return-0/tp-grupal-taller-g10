@@ -10,6 +10,7 @@
 
 #include "../entities/enemies/skull.h"
 #include "../entities/enemies/vampire.h"
+#include "server/entities/enemies/skeleton.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
                  const std::vector<map_t>& maps, const editor::Catalog& catalog):
@@ -126,17 +127,32 @@ position_t Dungeon::move(Player& player, int16_t offset_x, int16_t offset_y) {
     return level.map.move_player(player, offset_x, offset_y);
 }
 
-bool Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const uint16_t dmg) {
+HitResult Dungeon::damageEnemy(const DungeonLevel& level, position_t pos, const uint16_t dmg) {
     auto& enemies = level.enemies;
-
     const auto target = std::ranges::find_if(
             enemies, [&](const auto& e) { return !e->isDead() && e->getPosition() == pos; });
 
     if (target == enemies.end())
-        return false;
+        return {false, false, false, std::nullopt};
 
     (*target)->takeDamage(dmg);
-    return true;
+
+    HitResult res;
+    res.hit = true;
+    if ((*target)->isDead()) {
+        if (const auto& orc = std::dynamic_pointer_cast<Orc>(*target)) {
+            res.group_id_hit = orc->getGroupId();
+        }
+        if (const auto& vampire = std::dynamic_pointer_cast<Vampire>(*target);
+            vampire && vampire->isPermanentlyDead()) {
+            res.killed_vampire_pair = vampire->isPermanentlyDead();
+        }
+        if (const auto& skeleton = std::dynamic_pointer_cast<Skeleton>(*target)) {
+            res.killed_skeleton = true;
+        }
+    }
+
+    return res;
 }
 
 void Dungeon::update(const std::vector<Player*>& players, const GameConfig& config,
@@ -144,6 +160,11 @@ void Dungeon::update(const std::vector<Player*>& players, const GameConfig& conf
     for (auto& dungeon_level: levels) {
         updateLevel(dungeon_level, players, config, global_id);
     }
+}
+bool Dungeon::hasSkullAt(const std::string& level_name) {
+    const auto& level = getLevelFromName(level_name);
+    return std::ranges::any_of(level.enemies.begin(), level.enemies.end(),
+                               [](const auto& e) { return e->getType() == EnemyType::skull; });
 }
 
 void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,

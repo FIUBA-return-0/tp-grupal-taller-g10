@@ -207,6 +207,29 @@ Reward CommunityCenter::collect_crops_bundle() const {
     reward.items = seed_reward;
     return reward;
 }
+void CommunityCenter::logOrcKill(const uint32_t& group) {
+    if (enemy_bundle.killed_four_orcs_from_same_group)
+        return;
+
+    enemy_bundle.orc_kills_by_group[group] += 1;
+    if (enemy_bundle.orc_kills_by_group[group] == 4) {
+        enemy_bundle.killed_four_orcs_from_same_group = true;
+    }
+}
+void CommunityCenter::killedVampirePair() { enemy_bundle.killed_vampire_pair = true; }
+void CommunityCenter::logSkeletonKill(int level) {
+    if (enemy_bundle.killed_consecutive_skeletons) {
+        return;
+    }
+    auto& set = enemy_bundle.skeleton_floors;
+    set.emplace(level);
+
+    enemy_bundle.killed_consecutive_skeletons =
+            std::ranges::any_of(set.begin(), set.end(), [set](const auto& floor) {
+                return set.contains(floor - 1) && set.contains(floor + 1);
+            });
+}
+void CommunityCenter::completeSkull() { enemy_bundle.survived_skull_room = true; }
 
 Reward CommunityCenter::collect_metals_bundle() {
     Reward reward;
@@ -255,7 +278,7 @@ Reward CommunityCenter::collect(const BundleType bundle) const {
 }
 
 BundlesData CommunityCenter::data() const {
-    return {crops_bundle, metals_bundle, animal_products_bundle, money_bundle};
+    return {crops_bundle, metals_bundle, animal_products_bundle, money_bundle, enemy_bundle};
 }
 
 void CommunityCenter::restore(const BundlesData& saved_data) {
@@ -263,6 +286,7 @@ void CommunityCenter::restore(const BundlesData& saved_data) {
     metals_bundle = saved_data.metals;
     animal_products_bundle = saved_data.animal_products;
     money_bundle = saved_data.money;
+    enemy_bundle = saved_data.enemies;
 }
 
 bool CommunityCenter::fill(const BundleType bundle) {

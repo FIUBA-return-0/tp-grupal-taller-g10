@@ -444,6 +444,11 @@ position_t GameState::move(const MoveRequest& movereq) {
         if (current_map->hasTeleportAt(new_pos)) {
             auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
             auto& destination_map = getMapByName(destination_map_name);
+            const auto& source_name = current_map->getName();
+            if (source_name == "dungeon10" && dungeon.hasSkullAt(source_name) &&
+                !p.hasTakenDamage()) {
+                community_center.completeSkull();
+            }
             p.changeMap(&destination_map, destination_pos);
             std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
                       << destination_map.getName() << " (" << destination_pos.x << ", "
@@ -702,12 +707,27 @@ void GameState::fillBundle(BundleType bundle) {
 void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const auto& map_name = player.getMap()->getName();
-
     const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
     const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
-    if (!Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos, dmg)) {
+
+    HitResult hit_result = Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos,
+                                                dmg);
+    if (!hit_result.hit) {
         throw std::invalid_argument("no enemy at that tile");
     }
+    // mate un orco
+    if (hit_result.group_id_hit) {
+        community_center.logOrcKill(hit_result.group_id_hit.value());
+    }
+    // mate una pareja de vampiros
+    if (hit_result.killed_vampire_pair) {
+        community_center.killedVampirePair();
+    }
+    if (hit_result.killed_skeleton) {
+        const auto level = std::stoi(map_name.substr(7));
+        community_center.logSkeletonKill(level);
+    }
+
     spendEnergy(player, config.player_config.damage_energy_cost);
 }
 

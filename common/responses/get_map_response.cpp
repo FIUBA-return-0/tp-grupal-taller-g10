@@ -34,9 +34,9 @@ std::vector<char> GetMapResponse::parse() {
         buff.writeInt16(obj.y);
     }
 
-
     return buff.getBuffer();
 }
+
 std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol) {
     map_t res;
     res.name = protocol.readString();
@@ -56,7 +56,7 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
         res.tiles.push_back(std::move(row));
     }
 
-    const auto obj_amount = protocol.readInt16();
+    const auto obj_amount = static_cast<uint16_t>(protocol.readInt16());
     res.objects.reserve(obj_amount);
 
     for (int16_t i = 0; i < obj_amount; i++) {
@@ -66,7 +66,6 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
         obj.y = protocol.readInt16();
         res.objects.push_back(std::move(obj));
     }
-
 
     return std::make_shared<GetMapResponse>(res);
 }

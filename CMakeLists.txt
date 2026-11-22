@@ -96,7 +96,8 @@ add_custom_command(TARGET server POST_BUILD
 
 if (WITH_SDL)
     find_package(SDL2pp REQUIRED)
-    add_executable(client ${CLIENT_FILES})
+    add_executable(client ${CLIENT_FILES}
+            client/render/objects_map.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

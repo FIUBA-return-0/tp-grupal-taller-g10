@@ -58,21 +58,28 @@ item_t PartyStore::itemFromTable(const toml::table& t) {
 }
 
 toml::table PartyStore::bundlesToTable(const BundlesData& b) {
-    return toml::table{{"crops", toml::table{{"strawberries", int(b.crops.strawberries_amount)},
-                                             {"green_onions", int(b.crops.green_onions_amount)},
-                                             {"potatoes", int(b.crops.potatoes_amount)},
-                                             {"pumpkins", int(b.crops.pumpkins_amount)},
-                                             {"completed", b.crops.completed}}},
-                       {"metals", toml::table{{"coal", int(b.metals.coal_amount)},
-                                              {"lapis_lazuli", int(b.metals.lapis_lazuli_amount)},
-                                              {"silver", int(b.metals.silver_amount)},
-                                              {"gold", int(b.metals.gold_amount)},
-                                              {"completed", b.metals.completed}}},
-                       {"animal_products", toml::table{{"milk", int(b.animal_products.milk_amount)},
-                                                       {"eggs", int(b.animal_products.eggs_amount)},
-                                                       {"completed", b.animal_products.completed}}},
-                       {"money", toml::table{{"gold", int(b.money.gold_amount)},
-                                             {"completed", b.money.completed}}}};
+    return toml::table{
+            {"crops", toml::table{{"strawberries", int(b.crops.strawberries_amount)},
+                                  {"green_onions", int(b.crops.green_onions_amount)},
+                                  {"potatoes", int(b.crops.potatoes_amount)},
+                                  {"pumpkins", int(b.crops.pumpkins_amount)},
+                                  {"completed", b.crops.completed}}},
+            {"metals", toml::table{{"coal", int(b.metals.coal_amount)},
+                                   {"lapis_lazuli", int(b.metals.lapis_lazuli_amount)},
+                                   {"silver", int(b.metals.silver_amount)},
+                                   {"gold", int(b.metals.gold_amount)},
+                                   {"completed", b.metals.completed}}},
+            {"animal_products", toml::table{{"milk", int(b.animal_products.milk_amount)},
+                                            {"eggs", int(b.animal_products.eggs_amount)},
+                                            {"completed", b.animal_products.completed}}},
+            {"money",
+             toml::table{{"gold", int(b.money.gold_amount)}, {"completed", b.money.completed}}},
+            {"enemies",
+             toml::table{{"killed_four_orcs_from_same_group",
+                          b.enemies.killed_four_orcs_from_same_group},
+                         {"killed_vampire_pair", b.enemies.killed_vampire_pair},
+                         {"killed_consecutive_skeletons", b.enemies.killed_consecutive_skeletons},
+                         {"survived_skull_room", b.enemies.survived_skull_room}}}};
 }
 
 BundlesData PartyStore::loadBundles() const {
@@ -98,6 +105,12 @@ BundlesData PartyStore::loadBundles() const {
 
     b.money.gold_amount = num("bundles.money.gold");
     b.money.completed = flag("bundles.money.completed");
+
+    b.enemies.killed_four_orcs_from_same_group =
+            flag("bundles.enemies.killed_four_orcs_from_same_group");
+    b.enemies.killed_vampire_pair = flag("bundles.enemies.killed_vampire_pair");
+    b.enemies.killed_consecutive_skeletons = flag("bundles.enemies.killed_consecutive_skeletons");
+    b.enemies.survived_skull_room = flag("budnles.enemies.survived_skull_room");
     return b;
 }
 
