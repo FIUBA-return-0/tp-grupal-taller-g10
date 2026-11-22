@@ -120,6 +120,8 @@ public:
 
     float getDayProgress() const;
 
+    PlayerState getOwnPlayerState() const;
+
     bool thereIsNewMap() const;
 
     const std::optional<MapModel>& getMap() const;
