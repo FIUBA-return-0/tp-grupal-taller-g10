@@ -1,6 +1,7 @@
 #ifndef SCENARIO_H
 #define SCENARIO_H
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "../common/world/catalog.h"
@@ -15,6 +16,9 @@ class Scenario {
     std::vector<TileId> terrain;        // las tiles del terreno
     std::vector<PlacedObject> objects;  // cualquier cosa que se ponga por encima (estructuras)
     const Catalog& catalog;
+    const std::unordered_set<ObjectRole> teleports = {
+            ObjectRole::TO_TOWN, ObjectRole::TO_FARM, ObjectRole::DUNGEON_ENTRANCE,
+            ObjectRole::LEVEL_DESCENT, ObjectRole::LEVEL_ENTRANCE};
 
 public:
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,

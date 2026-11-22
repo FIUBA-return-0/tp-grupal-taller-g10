@@ -1,5 +1,6 @@
 #include "scenario.h"
 
+#include <algorithm>
 #include <stdexcept>
 
 using namespace editor;  // NOLINT(build/namespaces)
@@ -85,6 +86,16 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
             }
         }
     }
+
+    if (teleports.contains(definition.role)) {
+        const auto already_in = std::ranges::any_of(
+                objects.begin(), objects.end(), [&definition, this](const auto& o) {
+                    return catalog.getObject(o.definition_id).role == definition.role;
+                });
+        if (already_in)
+            return false;
+    }
+
     objects.push_back(PlacedObject{"", new_object, x, y});
     return true;
 }
