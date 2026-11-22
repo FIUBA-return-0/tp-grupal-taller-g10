@@ -719,6 +719,8 @@ void GameState::mine(const std::string& username, const position_t& pos) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
     Dungeon::startMining(dungeon.getLevelFromName(current_map_name), player, pos);
+    // se cobra al arrancar a picar: si despues se cancela o la piedra se rompe, ya se canso
+    spendEnergy(player, config.player_config.mine_energy_cost);
 }
 
 void GameState::initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog) {

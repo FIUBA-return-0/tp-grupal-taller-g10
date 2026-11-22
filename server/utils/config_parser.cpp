@@ -117,6 +117,7 @@ PlayerConfig ConfigParser::parsePlayerConfig() const {
             requireInRange<uint8_t>("global_config.player.water_energy_cost", 0, 255);
     cfg.harvest_energy_cost =
             requireInRange<uint8_t>("global_config.player.harvest_energy_cost", 0, 255);
+    cfg.mine_energy_cost = requireInRange<uint8_t>("global_config.player.mine_energy_cost", 0, 255);
     return cfg;
 }
 
