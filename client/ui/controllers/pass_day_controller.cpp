@@ -17,7 +17,9 @@ void PassDayController::reconcilePassDayOverlay() {
     if (state == PlayerState::FAINTED) {
         open();
         this->view.disableButton();
+        this->view.setFaintedText();
     } else if (state == PlayerState::IN_BED) {
+        this->view.setSleepText();
         open();
     } else if (state == PlayerState::ALIVE) {
         close();

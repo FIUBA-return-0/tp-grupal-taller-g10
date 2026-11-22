@@ -2,6 +2,7 @@
 #define PASS_DAY_OVERLAY
 
 #include <memory>
+#include <string>
 #include <utility>
 
 #include "../../audio/sound_manager.h"
@@ -19,7 +20,10 @@ private:
     std::unique_ptr<LinearLayout> components_container;
     std::function<void()> send_ok;
 
+    Label* info_label_p = nullptr;
     Button* ok_button_p = nullptr;
+
+    void setOkedSleepText();
 
 public:
     PassDayOverlay(int x, int y, TextureManager& textures, SoundManager& sounds, TextManager& texts,
@@ -33,6 +37,9 @@ public:
     void looseFocus() override;
 
     void disableButton();
+
+    void setFaintedText();
+    void setSleepText();
 };
 
 #endif
