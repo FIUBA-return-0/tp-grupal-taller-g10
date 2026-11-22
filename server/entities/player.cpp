@@ -288,7 +288,6 @@ void Player::decrease(item_t& slot, const uint8_t amount) {
     }
 }
 
-void Player::setState(const PlayerState new_state) { this->status = new_state; }
 
 // cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }
