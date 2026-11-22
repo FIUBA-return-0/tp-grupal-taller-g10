@@ -9,7 +9,7 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         drops(full_state.drops),
         projectiles(full_state.projectiles),
         decorations(full_state.decorations),
-        dayphase(full_state.dayphase) {}
+        dayphase(full_state.dayphase),
         map_name(full_state.map_name) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {

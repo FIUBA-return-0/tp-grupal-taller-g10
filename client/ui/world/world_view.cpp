@@ -44,7 +44,7 @@ void WorldView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
         return;
 
     const auto& map = this->game_state.getMap().value();
-    this->map_view.setMap(std::move(this->map_renderer.renderMap(renderer, map)));
+    this->map_view.setMap(this->map_renderer.renderMap(renderer, map));
     this->camera.setNewMapSize(map.width, map.height);
 
     this->game_state.setHandledNewMap();
