@@ -26,6 +26,15 @@ std::vector<char> GetMapResponse::parse() {
         }
     }
 
+    buff.writeInt16(map.objects.size());
+    for (const auto& obj: map.objects) {
+        buff.writeInt16(obj.definition_id.size());
+        buff.writeString(obj.definition_id);
+        buff.writeInt16(obj.x);
+        buff.writeInt16(obj.y);
+    }
+
+
     return buff.getBuffer();
 }
 std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol) {
@@ -46,6 +55,18 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
 
         res.tiles.push_back(std::move(row));
     }
+
+    const auto obj_amount = protocol.readInt16();
+    res.objects.reserve(obj_amount);
+
+    for (size_t i = 0; i < obj_amount; i++) {
+        PlacedObject obj;
+        obj.definition_id = protocol.readString();
+        obj.x = protocol.readInt16();
+        obj.y = protocol.readInt16();
+        res.objects.push_back(std::move(obj));
+    }
+
 
     return std::make_shared<GetMapResponse>(res);
 }
