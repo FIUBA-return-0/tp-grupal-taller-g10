@@ -69,6 +69,8 @@ void Application::run() {
             SDL_Delay(FRAME_TARGET_TIME - frame_time);
         }
     }
+
+    this->shutdown();
 }
 
 void Application::loadPreloadedResources() {
@@ -139,4 +141,29 @@ void Application::startNetworkThreads() {
 
     receiver->start();
     sender->start();
+}
+
+void Application::shutdown() {
+    if (requests)
+        requests->close();
+    if (responses)
+        responses->close();
+
+    if (receiver)
+        receiver->stop();
+    if (sender)
+        sender->stop();
+
+    if (protocol)
+        protocol->shutdown();
+
+    if (receiver)
+        receiver->join();
+    if (sender)
+        sender->join();
+
+    if (server_connector) {
+        server_connector->stop();
+        server_connector->join();
+    }
 }
