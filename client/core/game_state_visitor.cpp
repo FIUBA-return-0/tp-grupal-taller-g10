@@ -19,6 +19,7 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.reconcileAnimalModels(response.animals);
     game_state.reconcileDrops(response.drops);
     game_state.reconcileProjectiles(response.projectiles);
+    game_state.updateMinerals(response.minerals);
     game_state.setDayPhase(response.dayphase);
     game_state.reconcileCurrentMap(response.map_name);
 }
