@@ -23,7 +23,6 @@ struct PlayerConfig {
     uint16_t default_energy;
     uint16_t default_hp;
     uint16_t default_weapon_dmg;
-    uint8_t move_energy_cost;
     uint8_t damage_energy_cost;
     uint8_t fertilize_energy_cost;
     uint8_t plant_energy_cost;

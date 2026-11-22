@@ -15,8 +15,8 @@ Player::Player(const std::string& username, const PlayerConfig& player_config, M
         position(position_t{0, 0}),
         current_map(&spawn_map),  // todo: ver como me lo traigo del toml cuando joineo
         username(username),
-        current_energy(static_cast<uint8_t>(player_config.default_energy)),
-        current_hp(static_cast<uint8_t>(player_config.default_hp)),
+        current_energy(player_config.default_energy),
+        current_hp(player_config.default_hp),
         status(PlayerState::ALIVE),
         hotbar(std::array<item_t, 9>()),
         gold(std::rand() % 101),
@@ -24,18 +24,18 @@ Player::Player(const std::string& username, const PlayerConfig& player_config, M
 
 const std::string& Player::getUsername() const { return username; }
 
-uint8_t Player::getHP() const { return current_hp; }
+uint16_t Player::getHP() const { return current_hp; }
 
-uint8_t Player::getEnergy() const { return current_energy; }
+uint16_t Player::getEnergy() const { return current_energy; }
 
-void Player::setHP(uint8_t new_hp) {
+void Player::setHP(uint16_t new_hp) {
     current_hp = new_hp;
     if (current_hp == 0) {
         setState(PlayerState::FAINTED);
     }
 }
 
-void Player::setEnergy(uint8_t new_energy) {
+void Player::setEnergy(uint16_t new_energy) {
     current_energy = new_energy;
     if (current_energy == 0) {
         setState(PlayerState::FAINTED);
@@ -47,7 +47,8 @@ void Player::updateEnergy(const int diff) {
     // gastar solo recorta en 0: si un cheat la puso por encima del maximo, se mantiene
     // recuperar no pasa del maximo, pero tampoco baja a quien ya estaba por encima
     const int top = std::max(int(current_energy), int(config.default_energy));
-    current_energy = static_cast<uint8_t>(diff < 0 ? std::max(0, updated) : std::min(updated, top));
+    current_energy =
+            static_cast<uint16_t>(diff < 0 ? std::max(0, updated) : std::min(updated, top));
     if (current_energy == 0) {
         setState(PlayerState::FAINTED);
     }
@@ -71,8 +72,8 @@ void Player::recoverForNewDay() {
     const bool rested = status == PlayerState::ASLEEP || status == PlayerState::IN_BED;
     const int hp = rested ? config.default_hp : std::max(1, config.default_hp / 2);
     const int energy = rested ? config.default_energy : std::max(1, config.default_energy / 2);
-    current_hp = static_cast<uint8_t>(hp);
-    current_energy = static_cast<uint8_t>(energy);
+    current_hp = static_cast<uint16_t>(hp);
+    current_energy = static_cast<uint16_t>(energy);
     status = PlayerState::ALIVE;
 }
 
