@@ -87,7 +87,7 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
         }
     }
 
-    if (teleports.contains(definition.role)) {
+    if (unique_roles.contains(definition.role)) {
         const auto already_in = std::ranges::any_of(
                 objects.begin(), objects.end(), [&definition, this](const auto& o) {
                     return catalog.getObject(o.definition_id).role == definition.role;

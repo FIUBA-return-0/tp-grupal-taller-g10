@@ -16,9 +16,11 @@ class Scenario {
     std::vector<TileId> terrain;        // las tiles del terreno
     std::vector<PlacedObject> objects;  // cualquier cosa que se ponga por encima (estructuras)
     const Catalog& catalog;
-    const std::unordered_set<ObjectRole> teleports = {
-            ObjectRole::TO_TOWN, ObjectRole::TO_FARM, ObjectRole::DUNGEON_ENTRANCE,
-            ObjectRole::LEVEL_DESCENT, ObjectRole::LEVEL_ENTRANCE};
+    const std::unordered_set<ObjectRole> unique_roles = {
+            ObjectRole::TO_TOWN,       ObjectRole::TO_FARM,        ObjectRole::DUNGEON_ENTRANCE,
+            ObjectRole::LEVEL_DESCENT, ObjectRole::LEVEL_ENTRANCE, ObjectRole::COMMUNITY_CENTER,
+            ObjectRole::PIERRE,        ObjectRole::MARNIE,         ObjectRole::ROBIN,
+            ObjectRole::CLINT};
 
 public:
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
