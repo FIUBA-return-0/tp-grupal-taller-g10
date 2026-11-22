@@ -135,6 +135,9 @@ public:
             {"desert_3", "Desert stones", {"tiles.png", 80, 64, 16, 16}, true, false},
             {"desert_4", "Desert bricks", {"tiles.png", 96, 64, 16, 16}, true, false},
             {"desert_wall_1", "Desert wall", {"tiles.png", 112, 64, 16, 16}, false, false},
+
+            {"fertilized_earth", "Fertilized earth", {"tiles.png", 0, 160, 16, 16}, true, true},
+            {"watered_earth", "Watered earth", {"tiles.png", 16, 160, 16, 16}, true, true},
     };
 
     // ObjectDefinition -> id, nombre, sprite, ancho/alto en celdas, solido, rol

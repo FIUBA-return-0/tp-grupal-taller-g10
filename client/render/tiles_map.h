@@ -4,19 +4,20 @@
 #include <optional>
 
 #include "../../common/types_temp.h"
+#include "../../common/world/catalog.h"
+#include "../ui/constants.h"
 
 #include "sprite_ref.h"
 
 namespace TilesMap {
 
-inline std::optional<SpriteRef> toSprite(const TileId& id) {
-    if (id == "grass")
-        return SpriteRef::sheet(TextureID::TILES, 0, 0);
-    if (id == "fertilized_earth")
-        return SpriteRef::sheet(TextureID::TILES, 1, 0);
-    if (id == "watered_earth")
-        return SpriteRef::sheet(TextureID::TILES, 2, 0);
-    return std::nullopt;
+inline std::optional<SpriteRef> toSprite(const editor::Catalog& catalog, const TileId& id) {
+    if (!catalog.hasTile(id))
+        return std::nullopt;
+
+    const SpriteType& sprite = catalog.getTile(id).sprite;
+    return SpriteRef::sheet(TextureID::TILES, sprite.source_x / UIConstants::TILE_WIDTH,
+                            sprite.source_y / UIConstants::TILE_HEIGHT);
 }
 
 }  // namespace TilesMap

@@ -21,6 +21,7 @@
 #include "models/crop_model.h"
 #include "models/drop_item_model.h"
 #include "models/enemy_model.h"
+#include "models/map_model.h"
 #include "models/npc_model.h"
 #include "models/patch_model.h"
 #include "models/player_model.h"
@@ -41,6 +42,9 @@ private:
     std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
     std::vector<PlayerActionEvent> pending_actions;
     daytime_t game_time;
+    std::optional<MapModel> map;
+    bool there_is_new_map;
+    DayPhase day_phase;
 
     std::array<item_t, 9> hotbar{};
     uint8_t selected_slot;
@@ -78,6 +82,10 @@ public:
 
     void setPlayerAppearance(const std::string& username, const CharacterAppearance& appearance);
 
+    void setNewMap(const map_t& map);
+
+    void setDayPhase(DayPhase phase);
+
     CharacterAppearance getPlayerAppearance(const std::string& username) const;
 
     std::vector<PlayerActionEvent> consumePlayerActions();
@@ -105,6 +113,13 @@ public:
     std::optional<ItemType> getEquippedTool() const;
 
     float getDayProgress() const;
+
+    bool thereIsNewMap() const;
+
+    const std::optional<MapModel>& getMap() const;
+    void setHandledNewMap();
+
+    DayPhase getDayPhase() const;
 };
 
 #endif

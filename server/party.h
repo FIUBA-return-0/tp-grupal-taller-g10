@@ -20,6 +20,7 @@
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/leave_bed_request.h"
 #include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
@@ -54,6 +55,8 @@ private:
     GameConfig configuration;
     editor::Catalog catalog;
     GameState game_state;
+    std::unordered_map<std::string, Movement> movements;
+    void stepMovement(const std::string& username, Movement& movement, int64_t current_time);
     PartyStore party_store;
     void saveState();
     std::unordered_map<NPCType, NonPlayableCharacter> npcs;
@@ -67,6 +70,9 @@ private:
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
     bool canAct(const std::string& username);
     void broadcastDayChanges(const DayChanges& changes);
+    // avisa a todos una sola vez, cuando se completa el ultimo set
+    void announceIfFinished();
+    bool finish_announced = false;
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
     static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);
@@ -81,10 +87,12 @@ public:
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
             const std::string& party_name,
             const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    void sendMaps(const std::string& player);
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
     void quitParty(const QuitPartyRequest& request);
     void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
+    void sendFarmSnapshot(const std::string& username);
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;
     void interactWithNPC(const NPCInteractRequest& request);
@@ -119,8 +127,9 @@ public:
     void stop() override;
     ~Party() override;
     void run() override;
-    void goToBed(const GoToBedRequest& req);
+    void goToBed(const std::string& username);
     void sleepPlayer(const SleepRequest& req);
+    void leaveBed(const LeaveBedRequest& req);
 
     Party(const Party&) = delete;
     Party& operator=(const Party&) = delete;

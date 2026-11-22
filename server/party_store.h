@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "utils/toml_parser.h"
 
@@ -21,9 +22,11 @@ private:
 
     static toml::table positionToTable(const position_t& pos);
     static position_t positionFromTable(const toml::table* t);
-    static toml::table itemToTable(uint8_t slot, const item_t& item);
+    static toml::table itemToTable(const item_t& item);
     static item_t itemFromTable(const toml::table& t);
     static toml::table bundlesToTable(const BundlesData& b);
+    static toml::array decorationsToArray(const std::vector<DecorationData>& decorations);
+    static std::vector<DecorationData> decorationsFromArray(const toml::array* array);
     BundlesData loadBundles() const;
     PlayerData loadPlayer(const toml::table& t) const;
 };

@@ -3,7 +3,7 @@
 #include <memory>
 #include <utility>
 
-#include "common/requests/go_to_bed_request.h"
+#include "common/requests/leave_bed_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/sleep_request.h"
 
@@ -18,10 +18,11 @@ PartyState::PartyState(std::shared_ptr<RecvQueue> party_queue, GameMonitor& game
 
 
 std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) {
-    if (auto bed = std::dynamic_pointer_cast<GoToBedRequest>(req); bed && bed->username != username)
-        return nullptr;
     if (auto sleep = std::dynamic_pointer_cast<SleepRequest>(req);
         sleep && sleep->username != username)
+        return nullptr;
+    if (auto leave = std::dynamic_pointer_cast<LeaveBedRequest>(req);
+        leave && leave->username != username)
         return nullptr;
 
     if (auto msg = std::dynamic_pointer_cast<IParseable>(req))

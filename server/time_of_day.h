@@ -5,6 +5,7 @@
 #include <tuple>
 #include <unordered_map>
 
+#include "common/configuration_structs.h"
 #include "common/day_cicle.h"
 #include "common/types_temp.h"
 /*
@@ -26,10 +27,13 @@ private:                                     // contamos minutos 86400 en el dia
 
 public:
     explicit TimeOfDay(uint8_t day_speed);
+    // ticks de juego que avanza el reloj por frame; medio = 14 minutos reales por dia
+    static uint8_t speedFor(DayVelocity velocity);
     bool updateTick();
     void nextDay();
     void recalculate();
     daytime_t getCurrentTime() const;
+    DayPhase getDayPhase() const;
     void restoreDay(uint16_t target_day);
 };
 

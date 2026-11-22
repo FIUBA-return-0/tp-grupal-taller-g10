@@ -49,6 +49,7 @@ public:
     std::vector<enemy_t> getEnemiesInfo(const std::string& level_name);
     const std::vector<Projectile>& getProjectiles(const std::string& level_name);
     DungeonLevel& getLevelFromName(const std::string& string);
+    const std::vector<DungeonLevel>& getLevels() const;
     void getState(FullState& full_state, const Player& recipient);
 
     position_t move(Player& player, int16_t offset_x, int16_t offset_y);

@@ -343,3 +343,5 @@ void Dungeon::updateMining(DungeonLevel& level, const std::vector<Player*>& play
         }
     }
 }
+
+const std::vector<DungeonLevel>& Dungeon::getLevels() const { return levels; }

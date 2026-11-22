@@ -1,7 +1,7 @@
 #include "map.h"
 
 #include <algorithm>
-#include <iostream>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -147,6 +147,16 @@ std::vector<position_t> Map::getFreePositions() const {
 
 std::vector<position_t> Map::fertilizedTiles() const {
     return {fertilized_cells.begin(), fertilized_cells.end()};
+}
+
+std::vector<std::pair<position_t, TileId>> Map::soilState() const {
+    std::vector<std::pair<position_t, TileId>> result;
+    result.reserve(fertilized_cells.size());
+    std::ranges::transform(fertilized_cells, std::back_inserter(result),
+                           [this](const position_t& pos) {
+                               return std::make_pair(pos, m_reference.tiles[pos.y][pos.x].id);
+                           });
+    return result;
 }
 
 void Map::restoreFertilized(const std::vector<position_t>& positions) {

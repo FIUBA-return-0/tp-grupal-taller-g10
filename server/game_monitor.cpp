@@ -10,6 +10,7 @@
 #include "common/queues_types.h"
 #include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
+#include "utils/configuration.h"
 #include "utils/persistence_parser.h"
 
 #include "party_store.h"
@@ -79,8 +80,12 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
     if (!existing_codes.contains(code)) {
         throw std::invalid_argument("party not found");
     }
-    if (persistence.parsePlayers(code).contains(username)) {
+    const auto players = persistence.parsePlayers(code);
+    if (players.contains(username)) {
         throw std::invalid_argument("you already joined this party");
+    }
+    if (players.size() >= Configuration::getInstance()->getGameConfig().max_players) {
+        throw std::invalid_argument("the party is full");
     }
 
     persistence.registerPlayer(username, code, appearance);

@@ -1,6 +1,8 @@
 #include "party.h"
 
 #include <chrono>
+#include <cstdint>
+#include <cstdlib>
 #include <ranges>
 #include <string>
 #include <unordered_map>
@@ -11,7 +13,7 @@
 
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
-#include "common/requests/go_to_bed_request.h"
+#include "common/requests/leave_bed_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
@@ -19,6 +21,7 @@
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
+#include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
@@ -38,6 +41,7 @@
 
 // TODO pasar a constante
 constexpr int64_t FRAMERATE = 1000000 / 60;
+constexpr int64_t MOVE_INTERVAL_US = 150'000;
 using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
@@ -52,7 +56,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
         catalog(editor::Catalog()),
-        game_state(2, configuration, catalog, loadMaps(catalog, "")),
+        game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
+                   loadMaps(catalog, "")),
         party_store(party_code, "./parties") {
 
     for (auto& [type, config]: configuration.npcs) {
@@ -61,12 +66,23 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
 
     if (const auto saved = party_store.load()) {
         game_state.restoreState(*saved);
+        for (const auto& npc_data: saved->npcs) {
+            if (const auto it = npcs.find(npc_data.type); it != npcs.end()) {
+                it->second.restoreDailyOffset(npc_data.daily_offset);
+            }
+        }
     }
 
     connect(player_name, starter_player_queue, party_name, appearances);
 }
 
-void Party::saveState() { party_store.save(game_state.data()); }
+void Party::saveState() {
+    PartyData data = game_state.data();
+    for (const auto& [type, npc]: npcs) {
+        data.npcs.push_back({type, static_cast<uint32_t>(npc.getDailyOffset())});
+    }
+    party_store.save(data);
+}
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
@@ -98,8 +114,9 @@ std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
     return Crop(seed_type, configuration.crops, configuration.quality_multipliers);
 }
 
+// desmayado, acostado o dormido no se puede jugar: de la cama solo se sale con ok o cancelar
 bool Party::canAct(const std::string& username) {
-    return game_state.getPlayer(username).getState() != PlayerState::FAINTED;
+    return game_state.getPlayer(username).getState() == PlayerState::ALIVE;
 }
 
 void Party::broadcastDayChanges(const DayChanges& changes) {
@@ -109,6 +126,14 @@ void Party::broadcastDayChanges(const DayChanges& changes) {
     for (const auto& g: changes.grown) {
         broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
     }
+}
+
+void Party::announceIfFinished() {
+    if (finish_announced || !game_state.isGameFinished()) {
+        return;
+    }
+    finish_announced = true;
+    broadcast(std::make_shared<FinishGameResponse>());
 }
 
 void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username) {
@@ -161,19 +186,58 @@ std::shared_ptr<RecvQueue> Party::connect(
         }
     }
     send_npcs(user_queue);
-
-    for (const auto& map: game_state.getAllMaps()) {
-        user_queue->push(std::make_shared<GetMapResponse>(map));
+    sendMaps(username);
+    sendFarmSnapshot(username);
+    if (game_state.isGameFinished()) {
+        sendToPlayer(std::make_shared<FinishGameResponse>(), username);
     }
     return recv_queue;
 }
 
+void Party::sendMaps(const std::string& player) {
+    auto all_maps = game_state.getAllMaps();
+    for (const auto& map: all_maps) {
+        auto res = std::make_shared<GetMapResponse>(map);
+        sendToPlayer(res, player);
+    }
+}
+
 
 void Party::move(const MoveRequest& move_req) {
-    if (!canAct(move_req.getUsername())) {
+    const auto& username = move_req.getUsername();
+    const position_t direction{move_req.offsetX(), move_req.offsetY()};
+
+    if (!senders.contains(username) || std::abs(direction.x) + std::abs(direction.y) > 1) {
         return;
     }
-    game_state.move(move_req);
+
+    auto& movement = movements[username];
+    movement.direction = direction;
+    stepMovement(username, movement, now());
+}
+
+void Party::stepMovement(const std::string& username, Movement& movement, int64_t current_time) {
+    if (movement.direction == position_t{0, 0}) {
+        return;
+    }
+    const auto& player = game_state.getPlayer(username);
+    if (player.getState() != PlayerState::ALIVE) {
+        movement.direction = {0, 0};
+        return;
+    }
+    if (current_time < movement.next_step_at) {
+        return;
+    }
+
+    movement.next_step_at = current_time + MOVE_INTERVAL_US;
+    try {
+        game_state.move(MoveRequest(username, movement.direction.x, movement.direction.y));
+    } catch (const std::exception& e) {
+        movement.direction = {0, 0};
+    }
+    if (player.getState() != PlayerState::ALIVE) {
+        movement.direction = {0, 0};
+    }
 }
 
 void Party::selectSlot(const SelectSlotRequest& request) {
@@ -195,6 +259,7 @@ void Party::quitParty(const QuitPartyRequest& request) {
 
     const auto user_queue = it->second;
     senders.erase(it);
+    movements.erase(request.username);
     game_state.removePlayer(request.username);
 
     try {
@@ -209,6 +274,16 @@ void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
         try {
             user_queue->try_push(npc_res);
         } catch (const ClosedQueue&) {}
+    }
+}
+
+void Party::sendFarmSnapshot(const std::string& username) {
+    for (const auto& [pos, tile]: game_state.getSoilState()) {
+        sendToPlayer(std::make_shared<NewTileResponse>(pos, tile), username);
+    }
+    for (const auto& crop: game_state.getCropsInfo()) {
+        sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
+                     username);
     }
 }
 
@@ -481,7 +556,7 @@ void Party::setHP(const SetHPRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.new_hp < 0 || request.new_hp > configuration.player_config.default_hp) {
+    if (request.new_hp < 0 || request.new_hp > UINT8_MAX) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
                      request.username);
         return;
@@ -496,7 +571,7 @@ void Party::setEnergy(const SetEnergyRequest& request) {
         return;
     }
     auto& player = game_state.getPlayer(request.username);
-    if (request.new_energy < 0 || request.new_energy > configuration.player_config.default_energy) {
+    if (request.new_energy < 0 || request.new_energy > UINT8_MAX) {
         sendToPlayer(
                 std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
                 request.username);
@@ -516,6 +591,7 @@ void Party::donate(const DonateRequest& request) {
         game_state.donateBundle(request.username, request.bundle);
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
                      request.username);
+        announceIfFinished();
     } catch (const std::exception& e) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()),
                      request.username);
@@ -532,6 +608,7 @@ void Party::fillBundle(const CompleteBundleRequest& request) {
         return;
     }
     game_state.fillBundle(request.bundle_type);
+    announceIfFinished();
 }
 
 void Party::fillBundles(const CompleteAllBundlesRequest& request) {
@@ -539,7 +616,7 @@ void Party::fillBundles(const CompleteAllBundlesRequest& request) {
         return;
     }
     game_state.fillBundles();
-    /*TODO: mandar un finish game response*/
+    announceIfFinished();
 }
 
 void Party::attackEnemy(const std::string& username, const position_t& pos) {
@@ -576,6 +653,10 @@ void Party::run() {
                 break;
             }
 
+            const auto current_time = now();
+            for (auto& [username, movement]: movements) {
+                stepMovement(username, movement, current_time);
+            }
             for (auto it = senders.begin(); it != senders.end();) {
                 try {
                     auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
@@ -584,6 +665,7 @@ void Party::run() {
                     it->second->push(player_status);
                     ++it;
                 } catch (const ClosedQueue&) {
+                    movements.erase(it->first);
                     game_state.removePlayer(it->first);
                     it = senders.erase(it);
                 }
@@ -593,6 +675,9 @@ void Party::run() {
             broadcastDayChanges(changes);
 
             if (changes.new_day) {
+                for (auto& npc: npcs | std::views::values) {
+                    npc.advanceDay();
+                }
                 saveState();
             }
         }
@@ -652,23 +737,43 @@ void Party::closeChest(const ChestCloseRequest& request) {
     game_state.closeChest(request.username);
 }
 
-void Party::goToBed(const GoToBedRequest& req) {
-    auto& player = game_state.getPlayer(req.username);
+// se dispara con el click derecho sobre una cama (UseRequest). Si falla, avisa con el
+// StatusResponse y tira invalid_argument para que no se haga el broadcast de la accion
+void Party::goToBed(const std::string& username) {
+    auto& player = game_state.getPlayer(username);
+    std::string error;
     if (player.getState() != PlayerState::ALIVE) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1,
-                                                      "Cannot go to bed right now"),
-                     req.username);
-        return;
+        error = "Cannot go to bed right now";
+    } else if (!game_state.isNextToOwnBed(username)) {
+        error = "You can only sleep in your own bed";
+    }
+
+    if (!error.empty()) {
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1, error), username);
+        throw std::invalid_argument(error);
     }
 
     player.setState(PlayerState::IN_BED);
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), req.username);
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), username);
+}
+
+// boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir
+void Party::leaveBed(const LeaveBedRequest& req) {
+    auto& player = game_state.getPlayer(req.username);
+    std::shared_ptr<StatusResponse> res;
+    if (!player.isInBed()) {
+        res = std::make_shared<StatusResponse>(LEAVE_BED, 1, "You are not in bed");
+    } else {
+        player.setState(PlayerState::ALIVE);
+        res = std::make_shared<StatusResponse>(LEAVE_BED, 0, "");
+    }
+    sendToPlayer(res, req.username);
 }
 
 void Party::sleepPlayer(const SleepRequest& req) {
     auto& p = game_state.getPlayer(req.username);
     std::shared_ptr<StatusResponse> res;
-    if (!p.isInBed() || !canAct(req.username)) {
+    if (!p.isInBed()) {
         res = std::make_shared<StatusResponse>(SLEEP, 1, "Can only sleep in bed");
     } else {
         p.setState(PlayerState::ASLEEP);

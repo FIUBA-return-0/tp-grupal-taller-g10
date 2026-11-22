@@ -35,6 +35,10 @@ public:
 
     void advanceDay();
 
+    std::size_t getDailyOffset() const;
+
+    void restoreDailyOffset(std::size_t offset);
+
 private:
     NPCType type;
     NPCAttributes attributes;

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <map>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -32,6 +33,8 @@ public:
     bool donate_money_bundle(Player& player);
 
     bool isCompleted(BundleType bundle) const;
+    // TODO: sumar el set de pelea cuando exista
+    bool allCompleted() const;
 
     Reward collect_crops_bundle() const;
     void logOrcKill(const uint32_t& value);
@@ -51,6 +54,8 @@ public:
     bool fill(BundleType bundle);
 
     void dropItem(position_t pos, const dropped_item_t& item);
+    const std::unordered_map<position_t, std::vector<dropped_item_t>>& getDrops() const;
+    const map_t& getMap() const;
     const map_t& getMapInfo() const;
     void getState(FullState& full_state) const;
     position_t move(Player& player, int16_t offset_x, int16_t offset_y);

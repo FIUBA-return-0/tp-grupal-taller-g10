@@ -9,6 +9,7 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         drops(full_state.drops),
         projectiles(full_state.projectiles),
         decorations(full_state.decorations),
+        dayphase(full_state.dayphase),
         map_name(full_state.map_name) {}
 
 std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& protocol) {
@@ -62,8 +63,9 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const auto type = static_cast<AnimalType>(protocol.readByte());
         const int16_t x = protocol.readInt16();
         const int16_t y = protocol.readInt16();
+        const bool ready = protocol.readByte() != 0;
 
-        full_state.animals.push_back({type, {x, y}, id});
+        full_state.animals.push_back({type, {x, y}, id, ready});
     }
 
     const uint16_t drop_count = protocol.readInt16();
@@ -113,6 +115,7 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         const uint8_t height = protocol.readByte();
         full_state.decorations.push_back({id, type, {x, y}, width, height});
     }
+    full_state.dayphase = static_cast<DayPhase>(protocol.readByte());
 
     full_state.map_name = protocol.readString();
     return std::make_shared<GameStateResponse>(full_state);
@@ -166,6 +169,7 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(animal.type));
         buff.writeInt16(animal.pos.x);
         buff.writeInt16(animal.pos.y);
+        buff.writeByte(animal.ready ? 1 : 0);
     }
 
     buff.writeInt16(static_cast<uint16_t>(drops.size()));
@@ -202,6 +206,7 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(deco.height);
     }
 
+    buff.writeByte(static_cast<uint8_t>(dayphase));
     buff.writeInt16(static_cast<uint16_t>(map_name.size()));
     buff.writeString(map_name);
 

@@ -7,6 +7,18 @@
 
 TimeOfDay::TimeOfDay(const uint8_t day_speed): speed(day_speed) {}
 
+uint8_t TimeOfDay::speedFor(const DayVelocity velocity) {
+    switch (velocity) {
+        case DayVelocity::slow:
+            return 1;
+        case DayVelocity::medium:
+            return 2;
+        case DayVelocity::fast:
+            return 6;
+    }
+    return 2;
+}
+
 bool TimeOfDay::updateTick() {
     const auto previous_day = day;
 
@@ -41,6 +53,16 @@ void TimeOfDay::recalculate() {
 }
 
 daytime_t TimeOfDay::getCurrentTime() const { return daytime_t{day, hour, minute}; }
+
+DayPhase TimeOfDay::getDayPhase() const {
+    if (hour >= 6 && hour < 18) {
+        return DayPhase::DAY;
+    }
+    if (hour >= 18 && hour < 20) {
+        return DayPhase::EVENING;
+    }
+    return DayPhase::NIGHT;
+}
 
 void TimeOfDay::restoreDay(const uint16_t target_day) {
     total_ticks = 0;
