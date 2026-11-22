@@ -1,11 +1,15 @@
 #include "map_view.h"
 
-MapView::MapView(TextureManager& texture_manager, Camera& camera):
-        texture_manager(texture_manager), camera(camera) {}
+MapView::MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager):
+        game_state(game_state), camera(camera), map_renderer(texture_manager, catalog) {}
 
 void MapView::draw(SDL2pp::Renderer& renderer) {
-    if (!map)
+    this->updateMapIfNeeded(renderer);
+
+    if (!current_map_name.has_value())
         return;
+
+    const auto& tex = maps.at(current_map_name.value());
 
     auto origin = this->camera.getTopLeftVisible();
     WorldAssetPosition src_origin = {std::max(0.0f, origin.x), std::max(0.0f, origin.y)};
@@ -13,7 +17,7 @@ void MapView::draw(SDL2pp::Renderer& renderer) {
     const float view_width = static_cast<float>(UIConstants::SCREEN_WIDTH) / camera.getZoom();
     const float view_height = static_cast<float>(UIConstants::SCREEN_HEIGHT) / camera.getZoom();
 
-    const auto tex_size = map->GetSize();
+    const auto tex_size = tex.GetSize();
     const float vis_w = std::min<float>(view_width, tex_size.x);
     const float vis_h = std::min<float>(view_height, tex_size.y);
 
@@ -31,9 +35,26 @@ void MapView::draw(SDL2pp::Renderer& renderer) {
 
     SDL_FRect dst{dst_x, dst_y, src.w * zoom, src.h * zoom};
 
-    if (SDL_RenderCopyF(renderer.Get(), this->map.value().Get(), &src, &dst) != 0) {
+    if (SDL_RenderCopyF(renderer.Get(), tex.Get(), &src, &dst) != 0) {
         throw std::runtime_error("Error con SDL_RenderCopyF en MapView");
     }
 }
 
-void MapView::setMap(SDL2pp::Texture&& texture) { this->map = std::move(texture); }
+void MapView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
+    auto server_map = this->game_state.getCurrentMapName();
+    if (!server_map.has_value())
+        return;
+
+    if (this->current_map_name.has_value() && this->current_map_name.value() == server_map.value())
+        return;
+
+    const auto map = this->game_state.getCurrentMap();
+    auto it = maps.find(map->name);
+
+    if (it == maps.end()) {
+        this->maps.emplace(map->name, this->map_renderer.renderMap(renderer, *map));
+    }
+
+    this->current_map_name.emplace(map->name);
+    this->camera.setNewMapSize(map->width, map->height);
+}

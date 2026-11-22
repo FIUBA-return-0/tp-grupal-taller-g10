@@ -59,7 +59,7 @@ std::shared_ptr<GetMapResponse> GetMapResponse::fromProtocol(Protocol& protocol)
     const auto obj_amount = protocol.readInt16();
     res.objects.reserve(obj_amount);
 
-    for (size_t i = 0; i < obj_amount; i++) {
+    for (int16_t i = 0; i < obj_amount; i++) {
         PlacedObject obj;
         obj.definition_id = protocol.readString();
         obj.x = protocol.readInt16();
