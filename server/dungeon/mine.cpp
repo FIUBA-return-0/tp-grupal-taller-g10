@@ -3,6 +3,8 @@
 #include <cmath>
 #include <stdexcept>
 
+#include "../constants.h"
+
 Mine::Mine(): generator(std::random_device{}()) {}
 
 void Mine::placeMineral(ItemType type, const position_t& position, unsigned room,
@@ -22,8 +24,8 @@ void Mine::placeMineral(ItemType type, const position_t& position, unsigned room
 }
 
 MiningResult Mine::hit(const position_t& player_position, const position_t& mineral_position) {
-    if (std::abs(player_position.x - mineral_position.x) > 1 ||
-        std::abs(player_position.y - mineral_position.y) > 1) {
+    if (std::abs(player_position.x - mineral_position.x) > PLAYER_REACH ||
+        std::abs(player_position.y - mineral_position.y) > PLAYER_REACH) {
         throw std::invalid_argument("Player is too far from mineral");
     }
     const auto it = minerals.find(mineral_position);

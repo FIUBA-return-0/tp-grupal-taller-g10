@@ -3,6 +3,7 @@
 #include "common/types_temp.h"
 
 const int SHUT_RDWR = 2;
+inline constexpr int PLAYER_REACH = 2;
 
 const char UNEXPECTED_ERROR[] = "Unexpected error\n";
 const char ACCEPTOR_SHUTDOWN[] = "Acceptor shutdown\n";
