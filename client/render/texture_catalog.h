@@ -28,9 +28,10 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::TOOLS, "assets/items/tools.png", 16, 16, 4},
         {TextureID::ANIMALS, "assets/items/animals.png", 52, 52, 2},
         {TextureID::FURNITURE, "assets/items/furniture.png", 52, 52, 4},
+        {TextureID::EGG, "assets/items/egg.png", 10, 11, 1},
+        {TextureID::MILK, "assets/items/milk.png", 10, 12, 1},
 
         // world
-        {TextureID::MAP_MOCK, "assets/world/map_mock.png", 64, 128, 4},
         {TextureID::TILES, "assets/world/tiles.png", 16, 16, 3},
         {TextureID::OBJECTS, "assets/world/objects.png"},
         {TextureID::ORES, "assets/world/ores.png", 32, 32, 3},
@@ -88,6 +89,8 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
 
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
         {TextureID::COIN, "assets/ui/icons/coin.png"},
+        {TextureID::ICON_ALERT, "assets/ui/icons/icon_alert.png"},
+        {TextureID::ICON_CHAT, "assets/ui/icons/icon_chat.png"},
 
         {TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png"},
         {TextureID::BUTTON_NEW, "assets/ui/buttons/button_new.png"},

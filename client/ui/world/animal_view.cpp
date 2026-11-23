@@ -3,6 +3,7 @@
 namespace {
 constexpr float C_TO_T_SPEED = 15;
 constexpr float ANIM_FRAME_T = 0.1f;
+constexpr int COW_TOP_PADDING_PX = 11;
 }  // namespace
 
 AnimalView::AnimalView(TextureManager& textures, TextureID texture_id, WorldAssetPosition pos,
@@ -11,7 +12,8 @@ AnimalView::AnimalView(TextureManager& textures, TextureID texture_id, WorldAsse
         texture_manager(textures),
         target_pos(pos),
         current_pos(pos),
-        texture_id(texture_id) {}
+        texture_id(texture_id),
+        ready_icon(textures) {}
 
 void AnimalView::setScreenPosition(const Camera& camera) {
     auto screen_pos = camera.fromWorldAssetToScreenPosition(this->current_pos);
@@ -19,6 +21,8 @@ void AnimalView::setScreenPosition(const Camera& camera) {
 }
 
 void AnimalView::setTarget(WorldAssetPosition n_pos) { this->target_pos = n_pos; }
+
+void AnimalView::setReady(bool is_ready) { this->ready = is_ready; }
 
 void AnimalView::updateFacing(float dx, float dy) {
     Facing new_facing;
@@ -45,6 +49,8 @@ void AnimalView::updateAnimation(float delta_time) {
 }
 
 void AnimalView::update(float delta_time) {
+    this->ready_icon.update(delta_time);
+
     const float dx = (this->target_pos.x - this->current_pos.x);
     const float dy = (this->target_pos.y - this->current_pos.y);
 
@@ -77,6 +83,13 @@ void AnimalView::draw(SDL2pp::Renderer& renderer) {
     SDL2pp::Rect dst(this->x - this->width / 2, this->y - this->height, this->width, this->height);
 
     renderer.Copy(tex, src, dst);
+
+    if (this->ready) {
+        const int zoom = this->width / sprite.getFrameW();
+        const int top_padding = COW_TOP_PADDING_PX * zoom;
+        const SDL2pp::Rect icon_target(dst.x, dst.y + top_padding, dst.w, dst.h - top_padding);
+        this->ready_icon.drawAbove(renderer, icon_target, zoom);
+    }
 }
 
 WorldAssetPosition AnimalView::getCurrentPos() const { return this->current_pos; }

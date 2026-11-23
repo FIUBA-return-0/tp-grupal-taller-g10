@@ -5,7 +5,12 @@
 
 CropsLayer::CropsLayer(TextureManager& texture_manager, Camera& camera,
                        const std::map<std::pair<uint16_t, uint16_t>, CropModel>& crops):
-        texture_manager(texture_manager), camera(camera), crops(crops) {}
+        texture_manager(texture_manager),
+        camera(camera),
+        crops(crops),
+        ready_icon(texture_manager) {}
+
+void CropsLayer::update(float delta_time) { this->ready_icon.update(delta_time); }
 
 void CropsLayer::draw(SDL2pp::Renderer& renderer) {
     for (const auto& [pos, crop]: this->crops) {
@@ -35,6 +40,9 @@ void CropsLayer::drawCrop(SDL2pp::Renderer& renderer, const CropModel& crop) {
     const SDL2pp::Rect src(frame * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
     const SDL2pp::Rect dst(screen_pos.x, screen_pos.y, width, height);
     renderer.Copy(sprite.getTexture(), src, dst);
+
+    if (crop.stage >= READY_STAGE)
+        ready_icon.drawBeside(renderer, dst, zoom);
 }
 
 int CropsLayer::frameFor(uint8_t stage, int frame_count) {
