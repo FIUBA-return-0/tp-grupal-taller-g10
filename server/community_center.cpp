@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <iterator>
+#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -261,18 +262,38 @@ Reward CommunityCenter::collect_money_bundle() {
     return reward;
 }
 
+uint32_t CommunityCenter::donatedAmount(const BundleType bundle) const {
+    const auto items = info(bundle).items;
+    return std::accumulate(items.begin(), items.end(), uint32_t{0},
+                           [](uint32_t total, const BundleItemProgress& progress) {
+                               return total + progress.current;
+                           });
+}
+
 bool CommunityCenter::donate(Player& player, const BundleType bundle) {
+    if (isCompleted(bundle)) {
+        throw std::invalid_argument("This bundle is already completed");
+    }
+    const uint32_t before = donatedAmount(bundle);
+    bool completed = false;
     switch (bundle) {
         case BundleType::CROPS:
-            return donate_crops_bundle(player);
+            completed = donate_crops_bundle(player);
+            break;
         case BundleType::METALS:
-            return donate_metals_bundle(player);
+            completed = donate_metals_bundle(player);
+            break;
         case BundleType::ANIMAL_PRODUCTS:
-            return donate_animal_products_bundle(player);
+            completed = donate_animal_products_bundle(player);
+            break;
         case BundleType::MONEY:
-            return donate_money_bundle(player);
+            completed = donate_money_bundle(player);
+            break;
     }
-    return false;
+    if (donatedAmount(bundle) == before) {
+        throw std::invalid_argument("You have nothing to donate to this bundle");
+    }
+    return completed;
 }
 
 Reward CommunityCenter::collect(const BundleType bundle) const {

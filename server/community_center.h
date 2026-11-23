@@ -48,6 +48,8 @@ public:
     static Reward collect_money_bundle();
 
     Reward collect(BundleType bundle) const;
+    // tira invalid_argument si el bundle ya esta completo o el jugador no tenia nada para donar;
+    // devuelve true si con esta donacion se completo
     bool donate(Player& player, BundleType bundle);
     BundlesData data() const;
     // habitacion del community center en la que se dona cada bundle
@@ -78,6 +80,8 @@ private:
     uint8_t* metalCounterFor(ItemType type);
     uint8_t* animalProductCounterFor(ItemType type);
     static uint8_t metalsRequired(ItemType type);
+    // suma de lo donado a todos los items del bundle, para saber si una donacion saco algo
+    uint32_t donatedAmount(BundleType bundle) const;
     static uint8_t animalProductsRequired(ItemType type);
 
     CropsBundle crops_bundle;
