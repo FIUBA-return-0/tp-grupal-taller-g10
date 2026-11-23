@@ -10,7 +10,7 @@
 
 namespace {
 constexpr int INPUT_HEIGHT = 80;
-constexpr std::size_t MAX_LENGTH = 20;
+constexpr std::size_t MAX_LENGTH = 255;
 }  // namespace
 
 FormField::FormField(int x, int y, int width, int height, std::string label,

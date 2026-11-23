@@ -58,34 +58,31 @@ bool InputBox::handleEvent(const SDL_Event& event) {
 
     if (event.type == SDL_TEXTINPUT) {
         handleTextInput(event);
-
+        return true;
     } else if (event.type == SDL_KEYDOWN) {
-        handleKeyDown(event.key.keysym.sym);
-
-    } else {
-        return false;
+        if (handleKeyDown(event))
+            return true;
     }
 
-    return true;
+    return false;
 }
 
-void InputBox::handleTextInput(const SDL_Event& event) {
-    const std::string input = event.text.text;
-
-    if (this->text.size() + input.size() <= this->max_length) {
-        this->text += input;
+void InputBox::insertText(const std::string& text) {
+    if (this->text.size() + text.size() <= this->max_length) {
+        this->text += text;
         this->text_changed = true;
     }
 }
 
-void InputBox::handleKeyDown(SDL_Keycode key) {
-    switch (key) {
+void InputBox::handleTextInput(const SDL_Event& event) { this->insertText(event.text.text); }
+
+bool InputBox::handleKeyDown(const SDL_Event& event) {
+    switch (event.key.keysym.sym) {
         case SDLK_BACKSPACE:
             eraseLastChar();
             break;
 
         case SDLK_RETURN:
-
         case SDLK_KP_ENTER:
             if (this->on_submit)
                 on_submit(text);
@@ -95,9 +92,29 @@ void InputBox::handleKeyDown(SDL_Keycode key) {
             setFocus(false);
             break;
 
+        case SDLK_v:
+            return this->handlePaste(event);
+
         default:
-            break;
+            return false;
     }
+
+    return true;
+}
+
+bool InputBox::handlePaste(const SDL_Event& event) {
+    const bool ctrl = (event.key.keysym.mod & KMOD_CTRL) != 0;
+
+    if (ctrl && event.key.keysym.sym == SDLK_v && SDL_HasClipboardText()) {
+        char* clip = SDL_GetClipboardText();
+        if (clip) {
+            insertText(clip);
+            SDL_free(clip);
+        }
+        return true;
+    }
+
+    return false;
 }
 
 void InputBox::draw(SDL2pp::Renderer& renderer) {
