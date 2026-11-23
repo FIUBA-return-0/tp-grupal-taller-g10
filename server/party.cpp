@@ -694,8 +694,6 @@ void Party::run() {
             const DayChanges changes = game_state.update();
             broadcastDayChanges(changes);
 
-            // donaciones, cheats u objetivos del set de pelea cumplidos en la mazmorra: se le
-            // reenvia el progreso a quien este en una habitacion y se chequea si termino el juego
             if (game_state.consumeBundleChanges()) {
                 refreshBundleInfo();
                 announceIfFinished();
