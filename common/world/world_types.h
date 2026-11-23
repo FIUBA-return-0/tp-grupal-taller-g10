@@ -39,7 +39,8 @@ enum class ObjectRole {
     ANIMALS_BUNDLE,
     GOLD_BUNDLE,
     ENEMY_BUNDLE,
-    MINE_BUNDLE
+    MINE_BUNDLE,
+    TO_COMMUNITY_CENTER
 
 };
 
