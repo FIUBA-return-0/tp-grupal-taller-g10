@@ -22,6 +22,7 @@ struct Reward {
     uint16_t gold = 0;                                  // oro directo
     std::vector<std::pair<ItemType, uint8_t>> animals;  // animales para la granja
     bool market_bonus = false;                          // descuento/doble venta desde mañana
+    uint8_t stats_bonus_percent = 0;  // sube la vida y energia maximas de los jugadores
 };
 
 class CommunityCenter {
@@ -35,8 +36,9 @@ public:
     bool donate_money_bundle(Player& player);
 
     bool isCompleted(BundleType bundle) const;
-    // TODO: sumar el set de pelea cuando exista
     bool allCompleted() const;
+    // true si algun bundle cambio desde la ultima llamada (para reenviarle el progreso al cliente)
+    bool consumeChanges();
 
     Reward collect_crops_bundle() const;
     void logOrcKill(const uint32_t& value);
@@ -46,6 +48,7 @@ public:
     static Reward collect_metals_bundle();
     static Reward collect_animal_products_bundle();
     static Reward collect_money_bundle();
+    static Reward collect_enemy_bundle();
 
     Reward collect(BundleType bundle) const;
     // tira invalid_argument si el bundle ya esta completo o el jugador no tenia nada para donar;
@@ -89,6 +92,7 @@ private:
     AnimalProductsBundle animal_products_bundle;
     MoneyBundle money_bundle;
     EnemyBundle enemy_bundle;
+    bool changed = false;
     std::unordered_set<ItemType> needed_crops;
     std::unordered_set<ItemType> needed_metals;
     std::unordered_set<ItemType> needed_animal_products;

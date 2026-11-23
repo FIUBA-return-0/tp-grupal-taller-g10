@@ -8,7 +8,9 @@
 
 #include "item_type.h"
 
-enum class BundleType { CROPS, METALS, ANIMAL_PRODUCTS, MONEY };
+enum class BundleType { CROPS, METALS, ANIMAL_PRODUCTS, MONEY, ENEMY };
+
+enum class BundleGoalType { CONSECUTIVE_SKELETONS, VAMPIRE_PAIR, ORC_GROUP, SKULL_NO_DAMAGE };
 
 struct CropsBundle {
     uint8_t strawberries_amount;
@@ -55,9 +57,16 @@ struct BundleItemProgress {
     uint16_t current;
 };
 
+struct BundleGoal {
+    BundleGoalType goal;
+    bool done;
+};
+
+// los bundles de items usan items y dejan goals vacio; el de pelea usa goals y deja items vacio
 struct BundleInfo {
     BundleType type;
     std::vector<BundleItemProgress> items;
+    std::vector<BundleGoal> goals;
     bool completed;
 };
 

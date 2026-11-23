@@ -611,7 +611,6 @@ void Party::donate(const DonateRequest& request) {
         game_state.donateBundle(request.username, request.bundle);
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
                      request.username);
-        refreshBundleInfo();
         announceIfFinished();
     } catch (const std::exception& e) {
         sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()),
@@ -629,7 +628,6 @@ void Party::fillBundle(const CompleteBundleRequest& request) {
         return;
     }
     game_state.fillBundle(request.bundle_type);
-    refreshBundleInfo();
     announceIfFinished();
 }
 
@@ -638,7 +636,6 @@ void Party::fillBundles(const CompleteAllBundlesRequest& request) {
         return;
     }
     game_state.fillBundles();
-    refreshBundleInfo();
     announceIfFinished();
 }
 
@@ -696,6 +693,13 @@ void Party::run() {
 
             const DayChanges changes = game_state.update();
             broadcastDayChanges(changes);
+
+            // donaciones, cheats u objetivos del set de pelea cumplidos en la mazmorra: se le
+            // reenvia el progreso a quien este en una habitacion y se chequea si termino el juego
+            if (game_state.consumeBundleChanges()) {
+                refreshBundleInfo();
+                announceIfFinished();
+            }
 
             if (changes.new_day) {
                 for (auto& npc: npcs | std::views::values) {

@@ -120,6 +120,14 @@ void GameState::applyReward(const Reward& reward) {
     }
 }
 
+void GameState::rewardEnemyBundleIfCompleted(const bool was_completed) {
+    if (!was_completed && community_center.isCompleted(BundleType::ENEMY)) {
+        applyReward(community_center.collect(BundleType::ENEMY));
+    }
+}
+
+bool GameState::consumeBundleChanges() { return community_center.consumeChanges(); }
+
 bool GameState::dropInMap(const std::string& map_name, const position_t& pos, const item_t& item) {
     if (map_name == "farm") {
         farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
@@ -188,6 +196,8 @@ void GameState::giveReward(Player& player, const Reward& reward) {
             // }
         }
     }
+
+    player.boostMaxStats(reward.stats_bonus_percent, true);
 
     uint32_t gold = reward.gold;
     for (const auto& [type, amount]: reward.animals) {
@@ -400,6 +410,12 @@ bool GameState::addPlayer(const std::string& username) {
     auto [it, inserted] = players.try_emplace(username, username, config.player_config, spawn_map);
 
     (void)inserted;
+    // el premio del set de pelea es para todos: tambien para quien entra despues de completarlo.
+    // Si viene de una partida guardada su vida y energia actuales ya estaban guardadas
+    if (community_center.isCompleted(BundleType::ENEMY)) {
+        it->second.boostMaxStats(community_center.collect(BundleType::ENEMY).stats_bonus_percent,
+                                 !restoring);
+    }
     if (restoring) {
         it->second.restoreState(saved->second);
         saved_players.erase(saved);
@@ -448,7 +464,9 @@ position_t GameState::move(const MoveRequest& movereq) {
             const auto& source_name = current_map->getName();
             if (source_name == "dungeon10" && dungeon.hasSkullAt(source_name) &&
                 !p.hasTakenDamage()) {
+                const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
                 community_center.completeSkull();
+                rewardEnemyBundleIfCompleted(was_completed);
             }
             p.changeMap(&destination_map, destination_pos);
             std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
@@ -723,6 +741,7 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     if (!hit_result.hit) {
         throw std::invalid_argument("no enemy at that tile");
     }
+    const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
     // mate un orco
     if (hit_result.group_id_hit) {
         community_center.logOrcKill(hit_result.group_id_hit.value());
@@ -735,6 +754,7 @@ void GameState::attack(const std::string& username, const position_t& pos) {
         const auto level = std::stoi(map_name.substr(7));
         community_center.logSkeletonKill(level);
     }
+    rewardEnemyBundleIfCompleted(was_completed);
 
     spendEnergy(player, config.player_config.damage_energy_cost);
 }
