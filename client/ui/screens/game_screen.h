@@ -18,6 +18,7 @@
 #include "../components/image.h"
 #include "../components/label.h"
 #include "../controllers/chat_controller.h"
+#include "../controllers/chest_controller.h"
 #include "../controllers/clock_controller.h"
 #include "../controllers/pass_day_controller.h"
 #include "../controllers/shop_controller.h"
@@ -25,6 +26,7 @@
 #include "../focus_manager.h"
 #include "../game_ui_visitor.h"
 #include "../hud/chat_view.h"
+#include "../hud/chest_view.h"
 #include "../hud/clock_view.h"
 #include "../hud/inventory_hotbar.h"
 #include "../hud/shop_view.h"
@@ -43,8 +45,10 @@ private:
     ChatView* chat_p;
     Image* chat_notice_p;
     ShopView* shop_p;
+    ChestView* chest_p;
     std::unique_ptr<ChatController> chat_controller;
     std::unique_ptr<ShopController> shop_controller;
+    std::unique_ptr<ChestController> chest_controller;
     bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
     GameUIVisitor response_ui_visitor;
@@ -74,11 +78,16 @@ private:
     void addHotbarPanel();
     void addChatPanel();
     void addShopPanel();
+    void addChestPanel();
 
     void interactWithNPC(NPCType npc);
     void onShopOpened();
     void onShopClosed();
     void closeShop();
+
+    void onChestOpened();
+    void onChestClosed();
+    void closeChest();
 
     void quitParty();
     void returnToMainMenu();

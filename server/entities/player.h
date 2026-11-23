@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../../common/configuration_structs.h"
+#include "../../common/inventory_rules.h"
 #include "../../common/types_temp.h"
 #include "../persistence_structs.h"
 
@@ -18,7 +19,6 @@ class Map;
 
 class Player {
 public:
-    static constexpr uint8_t MAX_STACK = 50;
     static constexpr int BADLY_HURT_PERCENT = 20;
     static constexpr int EXHAUSTED_PERCENT = 10;
 
@@ -50,7 +50,7 @@ public:
     uint16_t getGold() const;
 
     void changeMap(Map* destination_map, position_t destination_pos);
-    void fillHotbar(const std::array<item_t, 9>& hbar);
+    void fillHotbar(const std::array<item_t, INVENTORY_SLOTS>& hbar);
     item_t* getSelected();
     void addItem(const item_t& item);
     uint8_t receive(const item_t& item);
@@ -90,7 +90,7 @@ private:
     uint16_t current_energy;
     uint16_t current_hp;
     PlayerState status;
-    std::array<item_t, 9> hotbar;
+    std::array<item_t, INVENTORY_SLOTS> hotbar;
     uint16_t gold;
     PlayerConfig config;
     bool took_tired_step = false;

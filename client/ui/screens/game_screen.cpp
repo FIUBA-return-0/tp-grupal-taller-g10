@@ -1,5 +1,6 @@
 #include "game_screen.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
@@ -31,6 +32,8 @@ constexpr int CLOCK_Y = TOP_MARGIN;
 
 constexpr int SHOP_Y = CLOCK_Y + ClockView::HEIGHT + 24;
 
+constexpr int CHEST_GAP = 12;
+
 constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
 constexpr int BAR_GAP = 10;
@@ -49,6 +52,7 @@ GameScreen::GameScreen(Context& ctx):
         chat_p(nullptr),
         chat_notice_p(nullptr),
         shop_p(nullptr),
+        chest_p(nullptr),
         response_visitor(game_state),
         response_ui_visitor(waiting_quit_response, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
@@ -131,6 +135,7 @@ void GameScreen::createPanels() {
     addHotbarPanel();
     addChatPanel();
     addShopPanel();
+    addChestPanel();
 }
 
 void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
@@ -138,7 +143,9 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
 }
 
 void GameScreen::addHotbarPanel() {
-    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.item_map);
+    auto hotbar = std::make_unique<InventoryHotbar>(
+            0, 0, ctx.textures, ctx.item_map,
+            [this](uint8_t slot) { chest_controller->putInChest(slot); });
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
@@ -203,6 +210,30 @@ void GameScreen::addShopPanel() {
     addPanel(std::move(panel));
 }
 
+void GameScreen::addChestPanel() {
+    const int CHEST_X = (UIConstants::SCREEN_WIDTH - ChestView::WIDTH) / 2;
+    const int CHEST_Y = UIConstants::SCREEN_HEIGHT - BOTTOM_MARGIN - hotbar_p->getHeight() -
+                        CHEST_GAP - ChestView::HEIGHT;
+
+    auto chest = std::make_unique<ChestView>(
+            CHEST_X, CHEST_Y, ctx.textures, ctx.item_map, *hotbar_p,
+            [this](uint8_t index) { chest_controller->takeFromChest(index); },
+            [this] { closeChest(); });
+
+    chest->setVisible(false);
+    chest_p = chest.get();
+
+    chest_controller = std::make_unique<ChestController>(
+            *chest_p, ctx.my_username, ctx.send, [this] { onChestOpened(); },
+            [this] { onChestClosed(); });
+    response_ui_visitor.setChestController(*chest_controller);
+
+    auto panel =
+            std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
+    panel->addComponent(std::move(chest));
+    addPanel(std::move(panel));
+}
+
 void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->world_view.draw(renderer);
     Screen::draw(renderer);
@@ -218,7 +249,7 @@ void GameScreen::updateHotbar() {
     InventoryDTO dto;
 
     auto hotbar = this->game_state.getHotbar();
-    for (int i = 0; i < 9; i++) {
+    for (std::size_t i = 0; i < INVENTORY_SLOTS; i++) {
         dto.slots[i].quality = hotbar[i].quality;
         dto.slots[i].type = hotbar[i].type;
 
@@ -279,6 +310,20 @@ void GameScreen::onShopClosed() { focus_manager.transitionFocus(&keybinder, &key
 
 void GameScreen::closeShop() { shop_controller->close(); }
 
+void GameScreen::onChestOpened() {
+    movement_input_handler.stop();
+
+    if (chat_p->isVisible())
+        closeChat();
+    closeShop();
+
+    focus_manager.transitionFocus(chest_p, chest_p);
+}
+
+void GameScreen::onChestClosed() { focus_manager.transitionFocus(&keybinder, &keybinder); }
+
+void GameScreen::closeChest() { chest_controller->close(); }
+
 void GameScreen::quitParty() {
     if (waiting_quit_response)
         return;
@@ -303,6 +348,7 @@ void GameScreen::returnToMainMenu() {
         closeChat();
 
     closeShop();
+    closeChest();
 
     ctx.party_name.clear();
     ctx.my_appearance = {};

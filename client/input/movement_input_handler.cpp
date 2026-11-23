@@ -40,3 +40,8 @@ void MovementInputHandler::sendIfChanged() {
         last_dy = dy;
     }
 }
+
+void MovementInputHandler::stop() {
+    up = down = left = right = 0;
+    sendIfChanged();
+}

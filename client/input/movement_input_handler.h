@@ -19,6 +19,7 @@ private:
 public:
     explicit MovementInputHandler(std::function<bool(int8_t, int8_t)> send);
     bool handleEvent(const SDL_Event& event) override;
+    void stop();
 };
 
 #endif

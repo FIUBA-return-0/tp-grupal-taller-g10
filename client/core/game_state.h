@@ -14,6 +14,7 @@
 
 #include "../../common/character_appearance.h"
 #include "../../common/enemy_type.h"
+#include "../../common/inventory_rules.h"
 #include "../../common/npc_type.h"
 #include "../../common/types_temp.h"
 #include "common/day_cicle.h"
@@ -52,7 +53,7 @@ private:
     daytime_t game_time;
     DayPhase day_phase;
 
-    std::array<item_t, 9> hotbar{};
+    std::array<item_t, INVENTORY_SLOTS> hotbar{};
     uint8_t selected_slot;
 
 public:
@@ -80,7 +81,7 @@ public:
 
     void updateTime(const daytime_t& new_time);
 
-    void updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot);
+    void updateHotbar(const std::array<item_t, INVENTORY_SLOTS>& hotbar, uint8_t selected_slot);
 
     void updateSelectedSlot(uint8_t selected_slot);
 
@@ -123,7 +124,7 @@ public:
 
     const daytime_t& getTime() const;
 
-    const std::array<item_t, 9>& getHotbar() const;
+    const std::array<item_t, INVENTORY_SLOTS>& getHotbar() const;
     uint8_t getSelectedSlot() const;
 
     const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& getMapPatches() const;

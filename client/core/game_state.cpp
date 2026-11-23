@@ -182,7 +182,8 @@ const std::unordered_map<uint32_t, projectile_t>& GameState::getProjectiles() co
 
 const std::vector<mineral_t>& GameState::getMinerals() const { return this->minerals; }
 
-void GameState::updateHotbar(const std::array<item_t, 9>& hotbar, uint8_t selected_slot) {
+void GameState::updateHotbar(const std::array<item_t, INVENTORY_SLOTS>& hotbar,
+                             uint8_t selected_slot) {
     this->hotbar = hotbar;
     this->selected_slot = selected_slot;
 }
@@ -281,7 +282,7 @@ const std::unordered_map<uint32_t, DropItemModel>& GameState::getDrops() const {
     return this->drops;
 }
 
-const std::array<item_t, 9>& GameState::getHotbar() const { return this->hotbar; }
+const std::array<item_t, INVENTORY_SLOTS>& GameState::getHotbar() const { return this->hotbar; }
 uint8_t GameState::getSelectedSlot() const { return this->selected_slot; }
 
 const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& GameState::getMapPatches() const {

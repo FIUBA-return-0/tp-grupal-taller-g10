@@ -169,7 +169,7 @@ std::array<item_t, 9> ConfigParser::parseInitialKit() const {
         throw std::runtime_error("initial_kit tiene más de 9 ítems");
     }
 
-    std::array<item_t, 9> res{};
+    std::array<item_t, INVENTORY_SLOTS> res{};
     for (size_t i = 0; i < names.size(); ++i) {
         res[i] = parseKitItem(names[i]);
     }

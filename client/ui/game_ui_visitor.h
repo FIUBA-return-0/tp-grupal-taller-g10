@@ -3,6 +3,7 @@
 
 #include <functional>
 
+#include "../../common/responses/chest_content_response.h"
 #include "../../common/responses/get_catalog_response.h"
 #include "../../common/responses/npc_interact_response.h"
 #include "../../common/responses/open_chat_response.h"
@@ -13,11 +14,13 @@
 
 class ChatController;
 class ShopController;
+class ChestController;
 
 class GameUIVisitor: public ResponseVisitor {
 private:
     ChatController* chat_controller = nullptr;
     ShopController* shop_controller = nullptr;
+    ChestController* chest_controller = nullptr;
     bool& waiting_quit_response;
     std::function<void()> return_to_menu;
 
@@ -28,12 +31,15 @@ public:
 
     void setShopController(ShopController& controller);
 
+    void setChestController(ChestController& controller);
+
     using ResponseVisitor::visit;
     void visit(const OpenChatResponse& r) override;
     void visit(const ReceiveMessageResponse& r) override;
     void visit(const NPCInteractResponse& r) override;
     void visit(const GetCatalogResponse& r) override;
     void visit(const StatusResponse& r) override;
+    void visit(const ChestContentResponse& r) override;
 };
 
 #endif
