@@ -28,6 +28,7 @@ constexpr int ATTACK_REACH = 2;
 constexpr position_t FARM_SPAWN{0, 0};
 }  // namespace
 
+// busca un objeto cualquiera en realidad, pero siempre uso para un portal
 std::optional<position_t> GameState::findPortalMarker(const Map& map,
                                                       const editor::Catalog& catalog,
                                                       ObjectRole role) {
@@ -751,40 +752,57 @@ void GameState::mine(const std::string& username, const position_t& pos) {
 }
 
 void GameState::initializeHouses(const editor::Catalog& catalog) {
-    Map& exterior = *farm.getMap();
-    const map_t interior_map =
-            JsonParser(catalog).parseMapFile("./house_interior.json", "interior_map");
+    const JsonParser parser(catalog);
+    const auto cabin_template = parser.parseMapFile("./house_interior.json", "interior_map");
+
+    Map& farm_map = *farm.getMap();
     int house_counter = 0;
-    for (const auto& object: exterior.getMapInfo().objects) {
+    for (const auto& object: farm_map.getMapInfo().objects) {
         const auto& definition = catalog.getObject(object.definition_id);
-        if (definition.role != ObjectRole::CABIN || !definition.door_offset) {
-            continue;
+        if (definition.role == ObjectRole::CABIN && definition.door_offset) {
+            const auto& offset = *definition.door_offset;
+            auto cabin_map = cabin_template;
+            cabin_map.name = "house" + std::to_string(++house_counter);
+            linkHouse(farm_map, {object.x + offset.x, object.y + offset.y}, cabin_map,
+                      ObjectRole::TO_FARM, catalog);
         }
-
-        const auto& offset = *definition.door_offset;
-        const position_t door{object.x + offset.x, object.y + offset.y};
-        const std::string name = "house" + std::to_string(++house_counter);
-
-        // mec opio asi que puedo pasar y van a ser independientes
-        auto cabin_map = interior_map;
-        cabin_map.name = name;
-
-        auto [house, inserted] = houses.try_emplace(name, cabin_map, catalog);
-        if (!inserted) {
-            throw std::invalid_argument("Duplicate cabin in farm: " + name);
-        }
-
-        Map& interior = *house->second.getMap();
-        const auto exit = findPortalMarker(interior, catalog, ObjectRole::TO_FARM);
-        if (!exit) {
-            throw std::invalid_argument("Missing exit in " + name);
-        }
-
-        const auto inside_arrival = findPortalArrival(interior, *exit);
-        const auto outside_arrival = findPortalArrival(exterior, door);
-        exterior.addTeleport(door, {name, inside_arrival});
-        interior.addTeleport(*exit, {exterior.getName(), outside_arrival});
     }
+
+    Map& town_map = *town.getMap();
+    for (const auto& object: town_map.getMapInfo().objects) {
+        const auto& definition = catalog.getObject(object.definition_id);
+        const auto role = definition.role;
+        if (definition.door_offset && (role == ObjectRole::MARNIE || role == ObjectRole::CLINT ||
+                                       role == ObjectRole::PIERRE || role == ObjectRole::ROBIN)) {
+
+            const auto& offset = *definition.door_offset;
+            const auto interior =
+                    parser.parseMapFile("./" + definition.id + ".json", definition.id);
+
+            linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
+                      ObjectRole::TO_TOWN, catalog);
+        }
+    }
+}
+
+void GameState::linkHouse(Map& exterior, position_t door, const map_t& interior_map,
+                          ObjectRole exit_role, const editor::Catalog& catalog) {
+    const auto& name = interior_map.name;
+    auto [house, inserted] = houses.try_emplace(name, interior_map, catalog);
+    if (!inserted) {
+        throw std::invalid_argument("Duplicate house in " + exterior.getName() + ": " + name);
+    }
+
+    Map& interior = *house->second.getMap();
+    const auto exit = findPortalMarker(interior, catalog, exit_role);
+    if (!exit) {
+        throw std::invalid_argument("Missing exit in " + name);
+    }
+
+    const auto inside_arrival = findPortalArrival(interior, *exit);
+    const auto outside_arrival = findPortalArrival(exterior, door);
+    exterior.addTeleport(door, {name, inside_arrival});
+    interior.addTeleport(*exit, {exterior.getName(), outside_arrival});
 }
 
 void GameState::assignHouse(const std::string& username) {
