@@ -1,44 +1,31 @@
-
 #ifndef MINERAL_H
 #define MINERAL_H
 
-#include <chrono>
 #include <cstdint>
-#include <optional>
 #include <random>
-#include <string>
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
 
-enum class MiningState { IDLE, MINING, READY, BROKEN };
+// DAMAGED: todavia aguanta golpes; COLLECTED: se termino de picar y da el mineral;
+// BROKEN: se termino de picar pero se rompio y no da nada
+enum class HitOutcome { DAMAGED, COLLECTED, BROKEN };
 
 class Mineral {
 public:
-    using Clock = std::chrono::steady_clock;
-
     Mineral(ItemType type, MineralConfig config);
 
-    void startMining(const std::string& username, const position_t& player_position);
+    // un golpe de pico; en el ultimo golpe se decide si se rompe o se recolecta
+    HitOutcome hit(std::mt19937& generator);
 
-    void update(const std::optional<position_t>& current_position, Clock::time_point now,
-                std::mt19937& generator);
-
-    void cancel();
-
-    MiningState getState() const;
     ItemType getType() const;
-    const std::string& getMiner() const;
     uint8_t getOrcPercent() const;
     item_t reward() const;
 
 private:
     ItemType type;
     MineralConfig config;
-    MiningState state = MiningState::IDLE;
-    std::string miner;
-    position_t initial_position{};
-    Clock::time_point start_time{};
+    uint8_t hits_remaining;
 };
 
 #endif

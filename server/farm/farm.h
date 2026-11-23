@@ -4,6 +4,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <random>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -24,12 +25,15 @@ private:
     std::unordered_map<position_t, Crop> crops;
     std::unordered_map<position_t, std::shared_ptr<Animal>> animals;
     std::map<ItemType, AnimalConfig> animal_configs;
-    std::vector<position_t> free_animal_positions;
+    std::mt19937 rng;
     uint8_t cows_amount = 0;
     uint8_t chickens_amount = 0;
     Map map;
     uint8_t& animalCount(ItemType type);
     std::shared_ptr<Animal> createAnimal(ItemType type) const;
+    bool isFreeForAnimal(const position_t& pos) const;
+    uint16_t randomMoveCooldown();
+    void moveAnimal(const position_t& from, const position_t& to);
     Decorations decorations;
 
 public:
@@ -44,6 +48,8 @@ public:
     Harvest harvestAt(const position_t& pos) const;
     void finishHarvest(const position_t& pos);
     DayChanges updateDay();
+    // un tick de movimiento: cada animal da un paso aleatorio cuando se le vence la espera
+    void updateAnimals();
     item_t getMilk(const position_t& position) const;
     void collectMilk(const position_t& position);
     void addAnimals(ItemType type, uint8_t amount);

@@ -54,7 +54,6 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
         return enemy->getType() == EnemyType::orc && enemy->isDead();
     });
 
-    updateMining(level, level_players, global_ids);
     // primero los proyectiles: la llama recien disparada arranca a moverse el tick siguiente
     updateProjectiles(level, level_players);
     updateEnemies(level, level_players, global_ids);
@@ -327,31 +326,14 @@ bool Dungeon::hasMineralAt(const DungeonLevel& level, const position_t& pos) {
     return level.mine.contains(pos);
 }
 
-void Dungeon::startMining(DungeonLevel& level, const Player& player,
-                          const position_t& mineral_pos) {
-    if (!level.mine.contains(mineral_pos)) {
-        throw std::invalid_argument("no mineral at that tile");
+void Dungeon::hitMineral(DungeonLevel& level, const Player& player, const position_t& mineral_pos,
+                         IdGenerator& global_ids) {
+    const MiningResult result = level.mine.hit(player.position, mineral_pos);
+    if (result.reward) {
+        level.map.dropItem(mineral_pos, dropped_item_t{global_ids.next(), *result.reward});
     }
-    level.mine.startMining(player.getUsername(), player.position, mineral_pos);
-}
-
-void Dungeon::updateMining(DungeonLevel& level, const std::vector<Player*>& players,
-                           IdGenerator& global_ids) {
-    std::unordered_map<std::string, position_t> positions;
-    for (const auto* player: players) {
-        if (player->getState() == PlayerState::ALIVE) {
-            positions.emplace(player->getUsername(), player->position);
-        }
-    }
-
-    for (const auto& [position, username]: level.mine.update(positions)) {
-        const item_t reward = level.mine.rewardAt(position, username);
-        level.map.dropItem(position, dropped_item_t{global_ids.next(), reward});
-
-        const bool summon_orcs = level.mine.collect(position, username);
-        if (summon_orcs) {
-            // TODO spawnear orcos
-        }
+    if (result.summon_orcs) {
+        // TODO spawnear orcos
     }
 }
 

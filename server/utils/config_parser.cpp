@@ -74,14 +74,16 @@ ItemType ConfigParser::parseType(const std::string& s) const {
             {"egg", ItemType::EGG},
             {"chest", ItemType::CHEST},
             {"bed", ItemType::BED},
-            {"table", ItemType::TABLE},
             {"chair", ItemType::CHAIR},
-            {"lamp", ItemType::LAMP},
+            {"table", ItemType::TABLE},
             {"rug", ItemType::RUG},
+            {"plant", ItemType::PLANT},
+            {"tv", ItemType::TV},
             {"bookshelf", ItemType::BOOKSHELF},
-            {"painting", ItemType::PAINTING},
-            {"vase", ItemType::VASE},
-            {"stool", ItemType::STOOL},
+            {"pool table", ItemType::POOL_TABLE},
+            {"statue", ItemType::STATUE},
+            {"teddy bear", ItemType::TEDDY_BEAR},
+            {"telescope", ItemType::TELESCOPE},
     };
     return parseEnum(s, names, "ItemType");
 }
@@ -338,7 +340,7 @@ MineralConfig ConfigParser::parseMineral(const std::string& id) const {
     mineral.price = require<uint16_t>(base + ".price");
 
     mineral.spawn_weight = require<uint16_t>(base + ".spawn_weight");
-    mineral.mining_seconds = require<float>(base + ".mining_seconds");
+    mineral.hits_to_break = requireInRange<uint8_t>(base + ".hits_to_break", 1, 255);
 
     mineral.break_chance = optionalInt(base + ".break_chance").value_or(0);
     mineral.orc_horde_chance = optionalInt(base + ".orc_horde_chance").value_or(0);
