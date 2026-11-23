@@ -81,18 +81,26 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         config(config) {
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
-    const Map& first_floor = getMapByName("dungeon1");
+    Map& first_floor = getMapByName("dungeon1");
     linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
     linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
     linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
                catalog);
     linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
                catalog);
+    linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map, ObjectRole::DUNGEON_ENTRANCE,
+               catalog);
 
-    for (size_t floor = 1; floor < Dungeon::LEVEL_COUNT; ++floor) {
+    for (size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
         Map& current = getMapByName("dungeon" + std::to_string(floor));
-        const Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
-        linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE, catalog);
+        linkPortal(current, ObjectRole::TO_FARM, farm_map, ObjectRole::DUNGEON_ENTRANCE, catalog);
+        if (floor < Dungeon::LEVEL_COUNT) {
+            Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
+            linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE,
+                       catalog);
+            linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current, ObjectRole::LEVEL_DESCENT,
+                       catalog);
+        }
     }
     initializeHouses(catalog);
     dungeon.generateMinerals(this->config);
