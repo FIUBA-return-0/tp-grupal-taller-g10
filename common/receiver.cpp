@@ -23,8 +23,11 @@ void Receiver::run() {
                 receiver_queue->try_push(std::move(msg));
             }
         } catch (const std::exception& e) {
-            if (should_keep_running())
+            if (should_keep_running()) {
                 std::cerr << "Receiver terminó: " << e.what() << std::endl;
+                if (is_alive())
+                    disconnected = true;
+            }
             break;
         }
     }
@@ -36,3 +39,5 @@ void Receiver::run() {
         }
     }
 }
+
+bool Receiver::wasDisconnected() const { return disconnected; }

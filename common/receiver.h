@@ -16,12 +16,15 @@ private:
     Protocol& protocol;
     std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue;
     std::function<void(std::shared_ptr<IParseable>)> handler;
+    std::atomic<bool> disconnected{false};
 
 public:
     Receiver(Protocol& protocol, std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue,
              std::function<void(std::shared_ptr<IParseable>)> handler = {});
 
     void run() override;
+
+    bool wasDisconnected() const;
     // Receiver(const Receiver&) = delete;
     // Receiver& operator=(const Receiver&) = delete;
 
