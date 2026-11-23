@@ -99,7 +99,9 @@ if (WITH_SDL)
     add_executable(client ${CLIENT_FILES}
             client/render/objects_map.h
             client/ui/world/minerals_layer.cpp
-            client/ui/world/minerals_layer.h)
+            client/ui/world/minerals_layer.h
+            client/ui/world/ready_icon.cpp
+            client/ui/world/ready_icon.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 
