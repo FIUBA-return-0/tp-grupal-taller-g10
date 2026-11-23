@@ -1,0 +1,67 @@
+#include "world_validator.h"
+
+#include <map>
+
+using namespace editor;  // NOLINT(build/namespaces)
+
+void WorldValidator::validate(const std::vector<Scenario>& scenarios, const Catalog& catalog) {
+    int dungeon_counter = 0;
+    for (const auto& scenario: scenarios) {
+        if (scenario.getName() == "farm")
+            validateFarm(catalog, scenario);
+        if (scenario.getName().starts_with("dungeon")) {
+            validateDungeon(catalog, scenario);
+            dungeon_counter++;
+        }
+        if (scenario.getName() == "town")
+            validateTown(catalog, scenario);
+    }
+    if (dungeon_counter != 10)
+        throw std::runtime_error("Dungeon: dungeon must have exactly 10 levels");
+}
+
+void WorldValidator::validateTown(const Catalog& catalog, const Scenario& town) {
+    if (!lookForObjectInMap(catalog, town, ObjectRole::MARNIE))
+        throw std::runtime_error("Town: missing marnie's shop");
+    if (!lookForObjectInMap(catalog, town, ObjectRole::CLINT))
+        throw std::runtime_error("Town: missing clint's shop");
+    if (!lookForObjectInMap(catalog, town, ObjectRole::PIERRE))
+        throw std::runtime_error("Town: missing pierre's shop");
+    if (!lookForObjectInMap(catalog, town, ObjectRole::ROBIN))
+        throw std::runtime_error("Town: missing robin's shop");
+    if (!lookForObjectInMap(catalog, town, ObjectRole::COMMUNITY_CENTER))
+        throw std::runtime_error("Town: missing community center");
+    if (!lookForObjectInMap(catalog, town, ObjectRole::TO_FARM))
+        throw std::runtime_error("Town: missing to_farm teleport");
+}
+
+void WorldValidator::validateFarm(const Catalog& catalog, const Scenario& farm) {
+    if (!lookForObjectInMap(catalog, farm, ObjectRole::TO_TOWN))
+        throw std::runtime_error("Farm: missing to_town teleport");
+
+    if (!lookForObjectInMap(catalog, farm, ObjectRole::DUNGEON_ENTRANCE))
+        throw std::runtime_error("Farm: Missing dungeon_entrance teleport");
+
+    if (!lookForObjectInMap(catalog, farm, ObjectRole::CABIN))
+        throw std::runtime_error("Farm: missing at least one cabin");
+}
+
+void WorldValidator::validateDungeon(const Catalog& catalog, const Scenario& dungeon) {
+    const auto level = dungeon.getName().substr(7);
+    if (!lookForObjectInMap(catalog, dungeon, ObjectRole::LEVEL_ENTRANCE))
+        throw std::runtime_error("Dungeon at level " + level + ": missing level_entrance teleport");
+
+    if (!lookForObjectInMap(catalog, dungeon, ObjectRole::LEVEL_DESCENT))
+        throw std::runtime_error("Dungeon at level " + level + ": missing level_descent teleport");
+
+    if (!lookForObjectInMap(catalog, dungeon, ObjectRole::TO_FARM))
+        throw std::runtime_error("Dungeon at level " + level + ": missin to_farm teleport");
+}
+
+bool WorldValidator::lookForObjectInMap(const Catalog& catalog, const Scenario& scenario,
+                                        ObjectRole role) {
+    const auto& objects = scenario.getObjects();
+    return std::ranges::any_of(objects.begin(), objects.end(), [role, catalog](const auto& o) {
+        return catalog.getObject(o.definition_id).role == role;
+    });
+}
