@@ -6,6 +6,7 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         time(full_state.time_of_day),
         enemies(full_state.enemies),
         animals(full_state.animals),
+        farm_animals(full_state.farm_animals),
         drops(full_state.drops),
         projectiles(full_state.projectiles),
         decorations(full_state.decorations),
@@ -131,6 +132,8 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
     full_state.dayphase = static_cast<DayPhase>(protocol.readByte());
 
     full_state.map_name = protocol.readString();
+    full_state.farm_animals.cows = protocol.readByte();
+    full_state.farm_animals.chickens = protocol.readByte();
     return std::make_shared<GameStateResponse>(full_state);
 }
 
@@ -232,6 +235,8 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeByte(static_cast<uint8_t>(dayphase));
     buff.writeInt16(static_cast<uint16_t>(map_name.size()));
     buff.writeString(map_name);
+    buff.writeByte(farm_animals.cows);
+    buff.writeByte(farm_animals.chickens);
 
     return buff.getBuffer();
 }

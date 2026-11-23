@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "../../../common/parseable.h"
@@ -39,6 +40,11 @@ private:
     std::vector<ShopItemData> prepareCatalog(
             const std::unordered_map<ItemType, item_t>& catalog) const;
 
+    std::vector<ShopItemData> prepareSellCatalog(
+            const std::unordered_map<ItemType, item_t>& catalog) const;
+
+    std::optional<uint8_t> findSlotWith(ItemType item) const;
+
     bool sendRequest(std::shared_ptr<IParseable> request);
 
     void open(NPCType npc);
@@ -59,7 +65,9 @@ public:
 
     void buy(ItemType item);
 
-    void sellSlot(uint8_t slot);
+    void sell(ItemType item);
+
+    void update();
 
     void close();
 };

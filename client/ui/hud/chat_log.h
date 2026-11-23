@@ -31,6 +31,8 @@ private:
     std::vector<ChatLine> messages;
     std::vector<RenderedMessage> rendered;
 
+    int scroll_offset = 0;
+
     void renderMessages(SDL2pp::Renderer& renderer);
 
 public:
@@ -40,6 +42,8 @@ public:
             TextManager& texts);
 
     void setLines(const std::vector<ChatLine>& messages);
+
+    void scroll(int delta);
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

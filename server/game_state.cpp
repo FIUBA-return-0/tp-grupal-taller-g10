@@ -345,6 +345,7 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     const Player& recipient = getPlayer(username);
 
     FullState full_state;
+    full_state.farm_animals = farm.getAnimalCounts();
 
     const Map* current_map = recipient.getMap();
 

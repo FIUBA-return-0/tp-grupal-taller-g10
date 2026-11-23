@@ -52,6 +52,12 @@ bool ChatView::handleEvent(const SDL_Event& event) {
         return true;
     }
 
+    if (event.type == SDL_MOUSEWHEEL) {
+        if (event.wheel.y != 0)
+            this->chat_log.scroll(event.wheel.y > 0 ? 1 : -1);
+        return true;
+    }
+
     return this->input.handleEvent(event);
 }
 

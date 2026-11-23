@@ -34,6 +34,8 @@ Map* Farm::getMap() { return &map; }
 
 const map_t& Farm::getMapInfo() const { return map.getMapInfo(); }
 
+FarmAnimalCounts Farm::getAnimalCounts() const { return {cows_amount, chickens_amount}; }
+
 void Farm::fertilize(const position_t& pos) {
     if (animals.contains(pos)) {
         throw std::invalid_argument("Animal occupies this position");
