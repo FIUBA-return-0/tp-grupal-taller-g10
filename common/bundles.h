@@ -4,6 +4,9 @@
 #include <cstdint>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
+
+#include "item_type.h"
 
 enum class BundleType { CROPS, METALS, ANIMAL_PRODUCTS, MONEY };
 
@@ -42,6 +45,20 @@ struct EnemyBundle {
     bool killed_four_orcs_from_same_group = false;
     bool killed_vampire_pair = false;
     bool survived_skull_room = false;
+};
+
+// progreso de un item del bundle tal como lo ve el cliente: cuantos se necesitan y cuantos ya se
+// donaron. En el bundle de dinero item es ItemType::NONE y los montos son oro
+struct BundleItemProgress {
+    ItemType item;
+    uint16_t required;
+    uint16_t current;
+};
+
+struct BundleInfo {
+    BundleType type;
+    std::vector<BundleItemProgress> items;
+    bool completed;
 };
 
 struct BundlesData {
