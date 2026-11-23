@@ -18,22 +18,24 @@
 
 #include "camera.h"
 
-class MapView: public IRenderable {
+class MapView {
 private:
     GameState& game_state;
     Camera& camera;
-    std::unordered_map<std::string, SDL2pp::Texture> maps;
+    std::unordered_map<std::string, RenderedMap> maps;
     std::optional<std::string> current_map_name;
 
     const editor::Catalog catalog;
     MapRenderer map_renderer;
 
     void updateMapIfNeeded(SDL2pp::Renderer& renderer);
+    void drawLayer(SDL2pp::Renderer& renderer, const SDL2pp::Texture& layer_tex);
 
 public:
     MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager);
 
-    void draw(SDL2pp::Renderer& renderer) override;
+    void drawGround(SDL2pp::Renderer& renderer);
+    void drawPermanentObjects(SDL2pp::Renderer& renderer);
 };
 
 #endif

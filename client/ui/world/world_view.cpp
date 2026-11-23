@@ -26,7 +26,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
 }
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
-    this->map_view.draw(renderer);
+    this->map_view.drawGround(renderer);
     this->patch_layer.draw(renderer);
     this->crops_layer.draw(renderer);
     this->minerals_layer.draw(renderer);
@@ -42,6 +42,9 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
     }
+
+    this->map_view.drawPermanentObjects(renderer);
+
     this->day_cycle_layer.draw(renderer);
     combat_layer.drawProjectiles(renderer);
 }

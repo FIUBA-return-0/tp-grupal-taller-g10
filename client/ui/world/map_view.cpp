@@ -3,13 +3,8 @@
 MapView::MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager):
         game_state(game_state), camera(camera), map_renderer(texture_manager, catalog) {}
 
-void MapView::draw(SDL2pp::Renderer& renderer) {
-    this->updateMapIfNeeded(renderer);
-
-    if (!current_map_name.has_value())
-        return;
-
-    const auto& tex = maps.at(current_map_name.value());
+void MapView::drawLayer(SDL2pp::Renderer& renderer, const SDL2pp::Texture& layer_tex) {
+    const auto& tex = layer_tex;
 
     auto origin = this->camera.getTopLeftVisible();
     WorldAssetPosition src_origin = {std::max(0.0f, origin.x), std::max(0.0f, origin.y)};
@@ -57,4 +52,22 @@ void MapView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
 
     this->current_map_name.emplace(map->name);
     this->camera.setNewMapSize(map->width, map->height);
+}
+
+void MapView::drawGround(SDL2pp::Renderer& renderer) {
+    this->updateMapIfNeeded(renderer);
+
+    if (!current_map_name.has_value())
+        return;
+
+    this->drawLayer(renderer, this->maps.at(current_map_name.value()).ground);
+}
+
+void MapView::drawPermanentObjects(SDL2pp::Renderer& renderer) {
+    this->updateMapIfNeeded(renderer);
+
+    if (!current_map_name.has_value())
+        return;
+
+    this->drawLayer(renderer, this->maps.at(current_map_name.value()).permanent_objects_top);
 }
