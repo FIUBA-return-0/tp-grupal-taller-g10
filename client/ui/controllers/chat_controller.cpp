@@ -8,7 +8,7 @@
 namespace {
 constexpr std::size_t MAX_HISTORY = 100;
 constexpr char PRIVATE_PREFIX = '@';
-[[maybe_unused]] constexpr char CHEATS_PREFIX = '/';
+constexpr char CHEATS_PREFIX = '/';
 
 constexpr const char* SERVER_NAME = "Server";
 constexpr const char* INVALID_COMMAND = "Invalid command";
@@ -17,18 +17,21 @@ constexpr const char* INVALID_COMMAND = "Invalid command";
 ChatController::ChatController(ChatView& view, const std::string& username,
                                std::function<bool(std::shared_ptr<IParseable>)> send_request,
                                std::function<void()> on_open, std::function<void()> on_close,
-                               std::function<bool(const std::string&)> on_command):
+                               std::function<bool(const std::string&)> on_command,
+                               std::function<void(bool)> on_unread_changed):
         view(view),
         username(username),
         send_request(std::move(send_request)),
         on_open(std::move(on_open)),
         on_close(std::move(on_close)),
-        on_command(std::move(on_command)) {}
+        on_command(std::move(on_command)),
+        on_unread_changed(std::move(on_unread_changed)) {}
 
 void ChatController::open() {
     send_request(std::make_shared<OpenChatRequest>(username));
 
     view.setVisible(true);
+    on_unread_changed(false);
     on_open();
 }
 
@@ -116,6 +119,9 @@ void ChatController::handleHistory(const OpenChatResponse& response) {
 
 void ChatController::handleMessage(const ReceiveMessageResponse& response) {
     addChatEntry(toChatEntry(response.sender, response.receiver, response.content));
+
+    if (!view.isVisible() && response.sender != username)
+        on_unread_changed(true);
 }
 
 bool ChatController::sendCommand(const std::string& text) {

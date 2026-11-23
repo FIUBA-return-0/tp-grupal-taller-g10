@@ -10,6 +10,12 @@ ChatLog::ChatLog(int x, int y, int width, int height, FontID font, const SDL2pp:
 void ChatLog::setLines(const std::vector<ChatLine>& new_messages) {
     this->messages = new_messages;
     this->rendered.clear();
+    this->scroll_offset = 0;
+}
+
+void ChatLog::scroll(int delta) {
+    const int max_offset = std::max(0, static_cast<int>(messages.size()) - 1);
+    scroll_offset = std::clamp(scroll_offset + delta, 0, max_offset);
 }
 
 void ChatLog::renderMessages(SDL2pp::Renderer& renderer) {
@@ -38,7 +44,7 @@ void ChatLog::draw(SDL2pp::Renderer& renderer) {
     int bottom = y + height - PADDING;
     const int top = y + PADDING;
 
-    for (int i = static_cast<int>(rendered.size()) - 1; i >= 0; i--) {
+    for (int i = static_cast<int>(rendered.size()) - 1 - scroll_offset; i >= 0; i--) {
         RenderedMessage& message = rendered[i];
         const int message_height = message.text.GetHeight();
 

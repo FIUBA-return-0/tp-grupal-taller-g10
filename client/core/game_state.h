@@ -32,6 +32,7 @@
 class GameState {
 private:
     OwnPlayerModel own_player_model;
+    FarmAnimalCounts farm_animals;
     std::unordered_map<std::string, PlayerModel> players_models;
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint32_t, EnemyModel> enemies;
@@ -62,6 +63,8 @@ public:
     void reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies);
 
     void reconcileAnimalModels(const std::vector<animal_t>& net_animals);
+
+    void updateFarmAnimals(const FarmAnimalCounts& counts);
 
     void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops);
 
@@ -109,6 +112,8 @@ public:
     const std::unordered_map<uint32_t, EnemyModel>& getEnemyModels() const;
 
     const std::unordered_map<uint32_t, AnimalModel>& getAnimalModels() const;
+
+    uint8_t getFarmAnimalCount(ItemType type) const;
 
     const std::unordered_map<uint32_t, DropItemModel>& getDrops() const;
 

@@ -25,6 +25,7 @@ public:
     const daytime_t time;
     const std::vector<std::shared_ptr<enemy_t>> enemies;
     const std::vector<animal_t> animals;
+    const FarmAnimalCounts farm_animals;
     const std::vector<std::pair<position_t, dropped_item_t>> drops;
     const std::vector<projectile_t> projectiles;
     const std::vector<decoration_t> decorations;

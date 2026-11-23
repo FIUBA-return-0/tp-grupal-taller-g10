@@ -62,6 +62,8 @@ void GameState::updateNPC(NPCType type, position_t position) {
     this->npcs.at(type).position = tile;
 }
 
+void GameState::updateFarmAnimals(const FarmAnimalCounts& counts) { farm_animals = counts; }
+
 void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies) {
     std::unordered_set<uint32_t> incoming_ids;
     incoming_ids.reserve(net_enemies.size());
@@ -108,6 +110,7 @@ void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) 
                               AnimalModel(net_animal.id, net_animal.type, tile, net_animal.ready));
     }
 }
+
 
 void GameState::reconcileDrops(
         const std::vector<std::pair<position_t, dropped_item_t>>& net_drops) {
@@ -294,3 +297,14 @@ const MapModel* GameState::getCurrentMap() const {
 }
 
 DayPhase GameState::getDayPhase() const { return this->day_phase; }
+
+uint8_t GameState::getFarmAnimalCount(ItemType type) const {
+    switch (type) {
+        case ItemType::COW:
+            return farm_animals.cows;
+        case ItemType::CHICKEN:
+            return farm_animals.chickens;
+        default:
+            return 0;
+    }
+}
