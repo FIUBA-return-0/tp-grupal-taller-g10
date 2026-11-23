@@ -756,6 +756,7 @@ void GameState::initializeHouses(const editor::Catalog& catalog) {
     const auto cabin_template = parser.parseMapFile("./house_interior.json", "interior_map");
 
     Map& farm_map = *farm.getMap();
+    // casas
     int house_counter = 0;
     for (const auto& object: farm_map.getMapInfo().objects) {
         const auto& definition = catalog.getObject(object.definition_id);
@@ -767,7 +768,7 @@ void GameState::initializeHouses(const editor::Catalog& catalog) {
                       ObjectRole::TO_FARM, catalog);
         }
     }
-
+    // npcs
     Map& town_map = *town.getMap();
     for (const auto& object: town_map.getMapInfo().objects) {
         const auto& definition = catalog.getObject(object.definition_id);
@@ -781,6 +782,10 @@ void GameState::initializeHouses(const editor::Catalog& catalog) {
 
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
                       ObjectRole::TO_TOWN, catalog);
+        } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
+            const auto& offset = *definition.door_offset;
+            linkBuildingPortals(town_map, {object.x + offset.x, object.y + offset.y},
+                                *community_center.getMap(), ObjectRole::TO_TOWN, catalog);
         }
     }
 }
@@ -793,15 +798,19 @@ void GameState::linkHouse(Map& exterior, position_t door, const map_t& interior_
         throw std::invalid_argument("Duplicate house in " + exterior.getName() + ": " + name);
     }
 
-    Map& interior = *house->second.getMap();
+    linkBuildingPortals(exterior, door, *house->second.getMap(), exit_role, catalog);
+}
+
+void GameState::linkBuildingPortals(Map& exterior, position_t door, Map& interior,
+                                    ObjectRole exit_role, const editor::Catalog& catalog) {
     const auto exit = findPortalMarker(interior, catalog, exit_role);
     if (!exit) {
-        throw std::invalid_argument("Missing exit in " + name);
+        throw std::invalid_argument("Missing exit in " + interior.getName());
     }
 
     const auto inside_arrival = findPortalArrival(interior, *exit);
     const auto outside_arrival = findPortalArrival(exterior, door);
-    exterior.addTeleport(door, {name, inside_arrival});
+    exterior.addTeleport(door, {interior.getName(), inside_arrival});
     interior.addTeleport(*exit, {exterior.getName(), outside_arrival});
 }
 

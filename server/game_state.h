@@ -69,6 +69,8 @@ private:
     void initializeHouses(const editor::Catalog& catalog);
     void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
                    const editor::Catalog& catalog);
+    static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
+                                    ObjectRole exit_role, const editor::Catalog& catalog);
 
     void assignHouse(const std::string& username);
     std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
