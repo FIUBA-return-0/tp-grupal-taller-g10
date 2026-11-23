@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <initializer_list>
 #include <map>
+#include <optional>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -48,6 +50,12 @@ public:
     Reward collect(BundleType bundle) const;
     bool donate(Player& player, BundleType bundle);
     BundlesData data() const;
+    // habitacion del community center en la que se dona cada bundle
+    static const std::string& roomFor(BundleType bundle);
+    // bundle de la habitacion con ese nombre de mapa; nullopt si no es una habitacion
+    static std::optional<BundleType> bundleForRoom(const std::string& map_name);
+    // lo que se necesita y lo que ya se dono de cada item del bundle, para mandarle al cliente
+    BundleInfo info(BundleType bundle) const;
     void restore(const BundlesData& saved_data);
     std::vector<Reward> fillAllBundles();
     Map* getMap();

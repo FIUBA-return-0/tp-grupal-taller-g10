@@ -110,6 +110,8 @@ public:
     std::vector<position_t> getFertilizedTiles() const;
     std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
+    // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion
+    std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;
     void fillBundles();

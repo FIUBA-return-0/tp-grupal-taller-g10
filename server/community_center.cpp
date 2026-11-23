@@ -1,13 +1,25 @@
 #include "community_center.h"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
+#include <stdexcept>
+#include <utility>
 
 namespace {
 constexpr uint8_t CROPS_REQUIRED = 3;
 constexpr uint16_t MONEY_REQUIRED = 10000;
 constexpr uint8_t SEEDS_PER_CROP = 5;
 constexpr uint16_t METALS_GOLD_REWARD = 500;
+
+// TODO(habitaciones): reemplazar por los nombres reales de los mapas de cada habitacion cuando
+// existan. Mientras tanto ningun mapa se llama asi y nunca se manda el BundleInfoResponse
+const std::array<std::pair<BundleType, std::string>, 4> BUNDLE_ROOMS{{
+        {BundleType::CROPS, "community_center_crops"},
+        {BundleType::METALS, "community_center_metals"},
+        {BundleType::ANIMAL_PRODUCTS, "community_center_animal_products"},
+        {BundleType::MONEY, "community_center_money"},
+}};
 }  // namespace
 
 CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops, const map_t& map,
@@ -275,6 +287,56 @@ Reward CommunityCenter::collect(const BundleType bundle) const {
             return collect_money_bundle();
     }
     return {};
+}
+
+const std::string& CommunityCenter::roomFor(const BundleType bundle) {
+    const auto it =
+            std::ranges::find(BUNDLE_ROOMS, bundle, &std::pair<BundleType, std::string>::first);
+    if (it == BUNDLE_ROOMS.end()) {
+        throw std::invalid_argument("Bundle without room");
+    }
+    return it->second;
+}
+
+std::optional<BundleType> CommunityCenter::bundleForRoom(const std::string& map_name) {
+    const auto it =
+            std::ranges::find(BUNDLE_ROOMS, map_name, &std::pair<BundleType, std::string>::second);
+    if (it == BUNDLE_ROOMS.end()) {
+        return std::nullopt;
+    }
+    return it->first;
+}
+
+BundleInfo CommunityCenter::info(const BundleType bundle) const {
+    BundleInfo result{bundle, {}, isCompleted(bundle)};
+    auto& items = result.items;
+    switch (bundle) {
+        case BundleType::CROPS:
+            items = {{ItemType::STRAWBERRY, CROPS_REQUIRED, crops_bundle.strawberries_amount},
+                     {ItemType::SPRING_ONION, CROPS_REQUIRED, crops_bundle.green_onions_amount},
+                     {ItemType::POTATO, CROPS_REQUIRED, crops_bundle.potatoes_amount},
+                     {ItemType::PUMPKIN, CROPS_REQUIRED, crops_bundle.pumpkins_amount}};
+            break;
+        case BundleType::METALS:
+            items = {{ItemType::COAL, metalsRequired(ItemType::COAL), metals_bundle.coal_amount},
+                     {ItemType::LAPIS_LAZULI, metalsRequired(ItemType::LAPIS_LAZULI),
+                      metals_bundle.lapis_lazuli_amount},
+                     {ItemType::SILVER, metalsRequired(ItemType::SILVER),
+                      metals_bundle.silver_amount},
+                     {ItemType::GOLD, metalsRequired(ItemType::GOLD), metals_bundle.gold_amount}};
+            break;
+        case BundleType::ANIMAL_PRODUCTS:
+            items = {{ItemType::MILK, animalProductsRequired(ItemType::MILK),
+                      animal_products_bundle.milk_amount},
+                     {ItemType::EGG, animalProductsRequired(ItemType::EGG),
+                      animal_products_bundle.eggs_amount}};
+            break;
+        case BundleType::MONEY:
+            // el de dinero no pide items: va con NONE y los montos son oro
+            items = {{ItemType::NONE, MONEY_REQUIRED, money_bundle.gold_amount}};
+            break;
+    }
+    return result;
 }
 
 BundlesData CommunityCenter::data() const {

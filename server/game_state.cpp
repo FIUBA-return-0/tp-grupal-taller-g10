@@ -691,6 +691,14 @@ void GameState::donateBundle(const std::string& username, const BundleType bundl
 uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
 
 uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }
+std::optional<BundleInfo> GameState::bundleInfoFor(const std::string& map_name) const {
+    const auto bundle = CommunityCenter::bundleForRoom(map_name);
+    if (!bundle) {
+        return std::nullopt;
+    }
+    return community_center.info(*bundle);
+}
+
 bool GameState::isGameFinished() const { return community_center.allCompleted(); }
 
 void GameState::fillBundles() {
