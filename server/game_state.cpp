@@ -740,8 +740,8 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     if (!current_map_name.starts_with("dungeon")) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
-    Dungeon::startMining(dungeon.getLevelFromName(current_map_name), player, pos);
-    // se cobra al arrancar a picar: si despues se cancela o la piedra se rompe, ya se canso
+    Dungeon::hitMineral(dungeon.getLevelFromName(current_map_name), player, pos, global_ids);
+    // cada golpe de pico cansa, se termine de picar o no
     spendEnergy(player, config.player_config.mine_energy_cost);
 }
 

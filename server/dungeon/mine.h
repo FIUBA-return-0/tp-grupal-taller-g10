@@ -4,16 +4,17 @@
 #include <cstdint>
 #include <optional>
 #include <random>
-#include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "mineral.h"
 
-struct MiningReady {
-    position_t position;
-    std::string username;
+// resultado de un golpe: si el mineral se termino de picar sin romperse, reward trae lo que
+// hay que dropear y summon_orcs dice si corresponde disparar el evento de orcos
+struct MiningResult {
+    std::optional<item_t> reward;
+    bool summon_orcs = false;
 };
 
 class Mine {
@@ -24,16 +25,9 @@ public:
     // La sala debe ser >= 5 para poder colocar oro.
     void placeMineral(ItemType type, const position_t& position, unsigned room,
                       const MineralConfig& config);
-    void startMining(const std::string& username, const position_t& player_position,
-                     const position_t& mineral_position);
-    std::vector<MiningReady> update(
-            const std::unordered_map<std::string, position_t>& player_positions);
-    item_t rewardAt(const position_t& position, const std::string& username) const;
+    // un golpe de pico al mineral; si se termina de picar (roto o recolectado) desaparece
+    MiningResult hit(const position_t& player_position, const position_t& mineral_position);
     std::vector<std::pair<position_t, ItemType>> info() const;
-
-    // Se llama SOLO después de que Player::receive() tuvo éxito.
-    // Devuelve true si corresponde disparar el evento de orcos.
-    bool collect(const position_t& position, const std::string& username);
     bool contains(const position_t& position) const;
 
 private:

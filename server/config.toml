@@ -107,27 +107,27 @@ minerals = ["coal", "lapis_lazuli", "silver", "gold"]
 type = "coal"
 price = 10
 spawn_weight = 50        # alta, muy común
-mining_seconds = 1.0        # poco tiempo
+hits_to_break = 2         # pocos golpes
 
 [global_config.minerals.lapis_lazuli]
 type = "lapis lazuli"
 price = 40
 spawn_weight = 30        # media
-mining_seconds = 2.0       # medio
+hits_to_break = 4         # medio
 break_chance = 15        # 15% de que se rompa
 
 [global_config.minerals.silver]
 type = "silver"
 price = 50
 spawn_weight = 15        # baja
-mining_seconds = 4.0       # alto
+hits_to_break = 6         # muchos
 orc_horde_chance = 10    # 10% de manada de orcos
 
 [global_config.minerals.gold]
 type = "gold"
 price = 80
 spawn_weight = 5         # muy baja, extremadamente raro
-mining_seconds = 6.0       # muy alto
+hits_to_break = 8         # muchisimos
 min_room = 5             # solo desde la 5ta sala
 
 [global_config.npcs]

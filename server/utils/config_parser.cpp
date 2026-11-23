@@ -340,7 +340,7 @@ MineralConfig ConfigParser::parseMineral(const std::string& id) const {
     mineral.price = require<uint16_t>(base + ".price");
 
     mineral.spawn_weight = require<uint16_t>(base + ".spawn_weight");
-    mineral.mining_seconds = require<float>(base + ".mining_seconds");
+    mineral.hits_to_break = requireInRange<uint8_t>(base + ".hits_to_break", 1, 255);
 
     mineral.break_chance = optionalInt(base + ".break_chance").value_or(0);
     mineral.orc_horde_chance = optionalInt(base + ".orc_horde_chance").value_or(0);

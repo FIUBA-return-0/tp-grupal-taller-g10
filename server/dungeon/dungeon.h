@@ -63,8 +63,9 @@ public:
 
     void generateMinerals(const GameConfig& config);
     static bool hasMineralAt(const DungeonLevel& level, const position_t& pos);
-    static void startMining(DungeonLevel& level, const Player& player,
-                            const position_t& mineral_pos);
+    // un golpe de pico; si el mineral se termina de picar deja el drop en su celda
+    static void hitMineral(DungeonLevel& level, const Player& player, const position_t& mineral_pos,
+                           IdGenerator& global_ids);
 
 private:
     static constexpr size_t MINERALS_PER_ROOM = 12;
@@ -76,8 +77,6 @@ private:
     size_t max_enemies_per_level;
 
     static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);
-    static void updateMining(DungeonLevel& level, const std::vector<Player*>& players,
-                             IdGenerator& global_ids);
     static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                               IdGenerator& global_ids);
     static void updateProjectiles(DungeonLevel& level, const std::vector<Player*>& players);
