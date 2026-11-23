@@ -1,9 +1,22 @@
 #include "scenario.h"
 
 #include <algorithm>
+#include <iostream>
 #include <stdexcept>
 
 using namespace editor;  // NOLINT(build/namespaces)
+
+bool Scenario::coversCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
+                          int y) {
+    return x >= object.x && x < object.x + definition.width && y >= object.y &&
+           y < object.y + definition.height;
+}
+
+bool Scenario::isDoorCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
+                          int y) {
+    return definition.door_offset && x == object.x + definition.door_offset->x &&
+           y == object.y + definition.door_offset->y;
+}
 
 Scenario::Scenario(const std::string& name, int width, int height, const Catalog& catalog,
                    const TileId& initial_terrain):
@@ -42,15 +55,12 @@ bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     if (terrain[idx] == new_terrain) {
         return false;
     }
-    // no poner una tile intransitable debajo de un objeto
+    // Mantener transitables el terreno bajo los objetos y sus accesos.
     if (!catalog.getTile(new_terrain).walkable) {
         // cppcheck-suppress useStlAlgorithm
         for (const auto& object: objects) {
             const auto& definition = catalog.getObject(object.definition_id);
-            const bool inside_x = x >= object.x && x < object.x + definition.width;
-            const bool inside_y = y >= object.y && y < object.y + definition.height;
-
-            if (inside_x && inside_y) {
+            if (coversCell(object, definition, x, y) || isDoorCell(object, definition, x, y)) {
                 return false;
             }
         }
@@ -66,6 +76,14 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
     if (!is_cell_valid(x, y) || definition.width > width - x || definition.height > height - y) {
         return false;
     }
+    const PlacedObject candidate{"", new_object, x, y};
+
+    const auto& door = definition.door_offset;
+    // si el obj nuevo tinee una puerta y esta es intransitable
+    if (door && (!is_cell_valid(x + door->x, y + door->y) ||
+                 !catalog.getTile(getTerrain(x + door->x, y + door->y)).walkable)) {
+        return false;
+    }
     // cppcheck-suppress useStlAlgorithm
     for (const auto& object: objects) {
         const auto& placed_definition = catalog.getObject(object.definition_id);
@@ -74,6 +92,17 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
                 y < object.y + placed_definition.height && object.y < y + definition.height;
 
         if (overlaps_x && overlaps_y) {
+            return false;
+        }
+        // el obj tiene una puerta y esa puerta me choca con mi objeto nuevo
+        if (const auto& placed_door = placed_definition.door_offset;
+            placed_door && coversCell(candidate, definition, object.x + placed_door->x,
+                                      object.y + placed_door->y)) {
+            return false;
+        }
+        // si la puerta del objeto nuevo cae sobre algun obj
+        if (door && (coversCell(object, placed_definition, x + door->x, y + door->y) ||
+                     isDoorCell(object, placed_definition, x + door->x, y + door->y))) {
             return false;
         }
     }
@@ -96,7 +125,11 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
             return false;
     }
 
-    objects.push_back(PlacedObject{"", new_object, x, y});
+    objects.push_back(candidate);
+    if (door) {
+        std::clog << "[Editor] " << name << '/' << new_object << " puerta en (" << x + door->x
+                  << ", " << y + door->y << ')' << std::endl;
+    }
     return true;
 }
 
