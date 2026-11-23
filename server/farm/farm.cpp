@@ -1,6 +1,7 @@
 #include "farm.h"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
@@ -10,25 +11,16 @@
 #include "../entities/animals/cow.h"
 #include "../utils/state_utils.h"
 
+namespace {
+// el loop corre a 60 ticks por segundo: cada animal espera entre 1 y 3 segundos entre pasos
+constexpr uint16_t ANIMAL_MIN_MOVE_TICKS = 60;
+constexpr uint16_t ANIMAL_MAX_MOVE_TICKS = 180;
+constexpr std::array<position_t, 4> ANIMAL_STEPS{{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}};
+}  // namespace
+
 Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
            const editor::Catalog& catalog):
-        animal_configs(configs),
-        free_animal_positions({{2, 2},
-                               {3, 2},
-                               {4, 2},
-                               {5, 2},
-                               {6, 2},
-                               {2, 3},
-                               {3, 3},
-                               {4, 3},
-                               {5, 3},
-                               {6, 3},
-                               {2, 4},
-                               {3, 4},
-                               {4, 4},
-                               {5, 4},
-                               {6, 4}}),
-        map(map_ref, catalog) {}
+        animal_configs(configs), rng(std::random_device{}()), map(map_ref, catalog) {}
 
 Map* Farm::getMap() { return &map; }
 
@@ -107,6 +99,48 @@ DayChanges Farm::updateDay() {
     return changes;
 }
 
+bool Farm::isFreeForAnimal(const position_t& pos) const {
+    return map.can_move(pos) && !map.hasTeleportAt(pos) && !crops.contains(pos) &&
+           !animals.contains(pos);
+}
+
+uint16_t Farm::randomMoveCooldown() {
+    std::uniform_int_distribution<uint16_t> dist(ANIMAL_MIN_MOVE_TICKS, ANIMAL_MAX_MOVE_TICKS);
+    return dist(rng);
+}
+
+void Farm::moveAnimal(const position_t& from, const position_t& to) {
+    auto animal_node = animals.extract(from);
+    animal_node.key() = to;
+    animals.insert(std::move(animal_node));
+
+    auto id_node = animal_ids.extract(from);
+    id_node.key() = to;
+    animal_ids.insert(std::move(id_node));
+}
+
+void Farm::updateAnimals() {
+    std::vector<position_t> to_move;
+    for (auto& [pos, animal]: animals) {
+        if (animal->tickMovement()) {
+            animal->setMoveCooldown(randomMoveCooldown());
+            to_move.push_back(pos);
+        }
+    }
+    for (const auto& from: to_move) {
+        std::vector<position_t> options;
+        for (const auto& step: ANIMAL_STEPS) {
+            const position_t to = from + step;
+            if (isFreeForAnimal(to))
+                options.push_back(to);
+        }
+        if (options.empty())
+            continue;
+        std::uniform_int_distribution<size_t> pick(0, options.size() - 1);
+        moveAnimal(from, options[pick(rng)]);
+    }
+}
+
 uint8_t& Farm::animalCount(ItemType type) {
     if (type == ItemType::COW)
         return cows_amount;
@@ -131,35 +165,21 @@ void Farm::addAnimals(ItemType type, uint8_t amount) {
         throw std::invalid_argument("Animal capacity exceeded");
     }
 
-    std::vector<position_t> chosen;
-    for (auto it = free_animal_positions.rbegin(); it != free_animal_positions.rend(); ++it) {
-        if (map.can_move(*it) && !crops.contains(*it)) {
-            chosen.push_back(*it);
-            if (chosen.size() == amount)
-                break;
-        }
-    }
-    if (chosen.size() != amount) {
+    std::vector<position_t> candidates;
+    std::ranges::copy_if(map.getFreePositions(), std::back_inserter(candidates),
+                         [this](const position_t& pos) { return isFreeForAnimal(pos); });
+    if (candidates.size() < amount) {
         throw std::invalid_argument("Not enough valid animal positions");
     }
-
-    auto updated = animals;
-    const bool all_free = std::ranges::all_of(chosen, [&](const position_t& pos) {
-        return updated.emplace(pos, createAnimal(type)).second;
-    });
-    if (!all_free) {
-        throw std::runtime_error("Animal position already occupied");
-    }
-
-    animals.swap(updated);
+    std::vector<position_t> chosen;
+    std::ranges::sample(candidates, std::back_inserter(chosen), amount, rng);
 
     for (const auto& pos: chosen) {
+        auto animal = createAnimal(type);
+        animal->setMoveCooldown(randomMoveCooldown());
+        animals.emplace(pos, std::move(animal));
         animal_ids.emplace(pos, next_animal_id++);
     }
-
-    std::erase_if(free_animal_positions, [&](const position_t& p) {
-        return std::ranges::find(chosen, p) != chosen.end();
-    });
     count = static_cast<uint8_t>(count + amount);
 }
 
@@ -179,9 +199,7 @@ void Farm::removeAnimals(ItemType type, uint8_t amount) {
     if (chosen.size() != amount) {
         throw std::runtime_error("Inconsistent animal count");
     }
-    free_animal_positions.reserve(free_animal_positions.size() + chosen.size());
     for (const auto& pos: chosen) {
-        free_animal_positions.push_back(pos);
         animals.erase(pos);
         animal_ids.erase(pos);
     }
@@ -283,8 +301,8 @@ void Farm::restoreAnimal(const AnimalData& data) {
         throw std::runtime_error("Animal position already occupied");
     }
 
+    it->second->setMoveCooldown(randomMoveCooldown());
     animal_ids.emplace(data.pos, data.id);
-    std::erase(free_animal_positions, data.pos);
     ++animalCount(data.type);
 
     next_animal_id = std::max(next_animal_id, static_cast<animal_id>(data.id + 1));

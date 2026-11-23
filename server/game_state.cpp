@@ -252,6 +252,7 @@ std::vector<map_t> GameState::getAllMaps() const {
 
 DayChanges GameState::update() {
     updateDungeon();
+    farm.updateAnimals();
     if (time.updateTick()) {
         return processNewDay();
     }
