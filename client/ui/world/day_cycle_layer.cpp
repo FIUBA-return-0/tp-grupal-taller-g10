@@ -1,7 +1,7 @@
 #include "day_cycle_layer.h"
 
 namespace {
-constexpr float FADE_SPEED = 0.5f;
+constexpr float FADE_SPEED = 0.1f;
 }
 
 DayCycleLayer::DayCycleLayer():

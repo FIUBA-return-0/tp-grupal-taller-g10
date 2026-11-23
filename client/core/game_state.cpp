@@ -232,6 +232,36 @@ void GameState::reconcileCurrentMap(const std::string& map_name) {
     this->current_map = map_name;
 }
 
+void GameState::reconcilePlacedObjects(const std::vector<decoration_t>& net_objects) {
+    std::set<std::pair<uint16_t, uint16_t>> incoming_pos;
+
+    for (const auto& net_object: net_objects) {
+        const WorldPosition tile{static_cast<uint16_t>(net_object.pos.x),
+                                 static_cast<uint16_t>(net_object.pos.y)};
+
+        std::pair<uint16_t, uint16_t> key = {net_object.pos.x, net_object.pos.y};
+        this->objects.insert_or_assign(key, ObjectModel(net_object.id, net_object.type, tile,
+                                                        net_object.width, net_object.height));
+
+        incoming_pos.insert(key);
+    }
+
+    std::vector<std::pair<uint16_t, uint16_t>> to_remove;
+
+    for (const auto& [pos, model]: this->objects) {
+        if (!incoming_pos.contains(pos))
+            to_remove.push_back(pos);
+    }
+
+    for (const auto& pos: to_remove) {
+        this->objects.erase(pos);
+    }
+}
+
+const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& GameState::getObjects() const {
+    return this->objects;
+}
+
 void GameState::setDayPhase(DayPhase phase) { this->day_phase = phase; }
 
 CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
