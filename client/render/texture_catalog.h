@@ -27,7 +27,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::MINERALS, "assets/items/minerals.png", 16, 16, 4},
         {TextureID::TOOLS, "assets/items/tools.png", 16, 16, 4},
         {TextureID::ANIMALS, "assets/items/animals.png", 52, 52, 2},
-        {TextureID::FURNITURE, "assets/items/furniture.png", 52, 52, 4},
+        {TextureID::FURNITURE, "assets/items/furniture.png", 96, 96, 12},
         {TextureID::EGG, "assets/items/egg.png", 10, 11, 1},
         {TextureID::MILK, "assets/items/milk.png", 10, 12, 1},
 

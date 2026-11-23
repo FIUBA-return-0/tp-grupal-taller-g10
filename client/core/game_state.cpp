@@ -101,13 +101,33 @@ void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>
 }
 
 void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) {
-    this->animals.clear();
+    std::unordered_set<uint32_t> incoming_ids;
+    incoming_ids.reserve(net_animals.size());
 
     for (const auto& net_animal: net_animals) {
         const WorldPosition tile{static_cast<uint16_t>(net_animal.pos.x),
                                  static_cast<uint16_t>(net_animal.pos.y)};
-        this->animals.emplace(net_animal.id,
-                              AnimalModel(net_animal.id, net_animal.type, tile, net_animal.ready));
+        auto& animal = this->animals
+                               .try_emplace(net_animal.id, net_animal.id, net_animal.type, tile,
+                                            net_animal.ready)
+                               .first->second;
+
+        animal.type = net_animal.type;
+        animal.position = tile;
+        animal.ready = net_animal.ready;
+
+        incoming_ids.insert(net_animal.id);
+    }
+
+    std::vector<uint32_t> to_remove;
+
+    for (const auto& [id, model]: this->animals) {
+        if (!incoming_ids.contains(id))
+            to_remove.push_back(id);
+    }
+
+    for (const auto& id: to_remove) {
+        this->animals.erase(id);
     }
 }
 

@@ -31,7 +31,15 @@ ItemMap::ItemMap():
                      {ItemType::CHEST, {TextureID::FURNITURE, 0, 0}},
                      {ItemType::BED, {TextureID::FURNITURE, 1, 0}},
                      {ItemType::CHAIR, {TextureID::FURNITURE, 2, 0}},
-                     {ItemType::TABLE, {TextureID::FURNITURE, 3, 0}}}),
+                     {ItemType::TABLE, {TextureID::FURNITURE, 3, 0}},
+                     {ItemType::RUG, {TextureID::FURNITURE, 4, 0}},
+                     {ItemType::PLANT, {TextureID::FURNITURE, 5, 0}},
+                     {ItemType::TV, {TextureID::FURNITURE, 6, 0}},
+                     {ItemType::BOOKSHELF, {TextureID::FURNITURE, 7, 0}},
+                     {ItemType::POOL_TABLE, {TextureID::FURNITURE, 8, 0}},
+                     {ItemType::STATUE, {TextureID::FURNITURE, 9, 0}},
+                     {ItemType::TEDDY_BEAR, {TextureID::FURNITURE, 10, 0}},
+                     {ItemType::TELESCOPE, {TextureID::FURNITURE, 11, 0}}}),
 
         // Todo despues pasan todos a uno solo
         solid_items({{ItemType::MILK, TextureID::MILK}, {ItemType::EGG, TextureID::EGG}}),
@@ -67,7 +75,15 @@ ItemMap::ItemMap():
                {ItemType::CHEST, "Chest"},
                {ItemType::BED, "Bed"},
                {ItemType::TABLE, "Table"},
-               {ItemType::CHAIR, "Chair"}}) {}
+               {ItemType::CHAIR, "Chair"},
+               {ItemType::RUG, "Rug"},
+               {ItemType::PLANT, "Plant"},
+               {ItemType::TV, "TV"},
+               {ItemType::BOOKSHELF, "Bookshelf"},
+               {ItemType::POOL_TABLE, "Pool Table"},
+               {ItemType::STATUE, "Statue"},
+               {ItemType::TEDDY_BEAR, "Teddy Bear"},
+               {ItemType::TELESCOPE, "Telescope"}}) {}
 
 std::optional<SpriteRef> ItemMap::getSprite(ItemType type, ItemQuality quality) const {
     const auto sheet_it = sheet_items.find(type);
