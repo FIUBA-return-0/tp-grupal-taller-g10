@@ -68,6 +68,8 @@ enum class TextureID {
 
     LOGO_BIG,
     COIN,
+    ICON_ALERT,
+    ICON_CHAT,
 
     MAIN_MENU_BACKGROUND,
     CONNECTION_SCREEN_BACKGROUND,
@@ -85,7 +87,9 @@ enum class TextureID {
     CLOCK_HAND,
 
     SLOT_DIGITS,
-    GOLD_DIGITS
+    GOLD_DIGITS,
+
+    READY_ICON
 };
 
 #endif

@@ -21094,24 +21094,24 @@
         "y": 10
       },
       {
-        "definition_id": "marnie",
-        "x": 9,
-        "y": 11
+        "definition_id": "house_marnie",
+        "x": 3,
+        "y": 12
       },
       {
-        "definition_id": "clint",
-        "x": 14,
-        "y": 11
+        "definition_id": "house_clint",
+        "x": 12,
+        "y": 13
       },
       {
-        "definition_id": "pierre",
-        "x": 19,
-        "y": 11
+        "definition_id": "house_pierre",
+        "x": 22,
+        "y": 13
       },
       {
-        "definition_id": "robin",
-        "x": 24,
-        "y": 11
+        "definition_id": "house_robin",
+        "x": 39,
+        "y": 9
       },
       {
         "definition_id": "tree_cherry",

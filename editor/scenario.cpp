@@ -1,5 +1,6 @@
 #include "scenario.h"
 
+#include <algorithm>
 #include <stdexcept>
 
 using namespace editor;  // NOLINT(build/namespaces)
@@ -41,6 +42,19 @@ bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     if (terrain[idx] == new_terrain) {
         return false;
     }
+    // no poner una tile intransitable debajo de un objeto
+    if (!catalog.getTile(new_terrain).walkable) {
+        // cppcheck-suppress useStlAlgorithm
+        for (const auto& object: objects) {
+            const auto& definition = catalog.getObject(object.definition_id);
+            const bool inside_x = x >= object.x && x < object.x + definition.width;
+            const bool inside_y = y >= object.y && y < object.y + definition.height;
+
+            if (inside_x && inside_y) {
+                return false;
+            }
+        }
+    }
     terrain[idx] = new_terrain;
     return true;
 }
@@ -62,6 +76,24 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
         if (overlaps_x && overlaps_y) {
             return false;
         }
+    }
+
+    // no poner un objeto sobre tile intransitable
+    for (int row = y; row < y + definition.height; ++row) {
+        for (int col = x; col < x + definition.width; ++col) {
+            if (!catalog.getTile(getTerrain(col, row)).walkable) {
+                return false;
+            }
+        }
+    }
+
+    if (unique_roles.contains(definition.role)) {
+        const auto already_in = std::ranges::any_of(
+                objects.begin(), objects.end(), [&definition, this](const auto& o) {
+                    return catalog.getObject(o.definition_id).role == definition.role;
+                });
+        if (already_in)
+            return false;
     }
 
     objects.push_back(PlacedObject{"", new_object, x, y});

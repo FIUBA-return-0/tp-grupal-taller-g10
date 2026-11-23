@@ -27,8 +27,12 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
 
 void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->map_view.drawGround(renderer);
-    this->patch_layer.draw(renderer);
-    this->crops_layer.draw(renderer);
+
+    if (this->game_state.getCurrentMapName() == "farm") {
+        this->patch_layer.draw(renderer);
+        this->crops_layer.draw(renderer);
+    }
+
     this->minerals_layer.draw(renderer);
     this->drops_layer.draw(renderer);
 
@@ -67,6 +71,7 @@ void WorldView::update(float delta_time) {
     for (auto& [id, view]: player_views) view->update(delta_time);
     for (auto& [id, view]: animal_views) view->update(delta_time);
     this->combat_layer.advanceAnimations(delta_time);
+    this->crops_layer.update(delta_time);
     this->drops_layer.update(delta_time);
     this->day_cycle_layer.update(delta_time);
 
@@ -229,6 +234,7 @@ void WorldView::reconcileAnimalViews() {
         }
 
         this->animal_views.at(id)->setTarget(world_asset_pos);
+        this->animal_views.at(id)->setReady(model.type == AnimalType::cow && model.ready);
     }
 
     std::vector<uint32_t> to_remove;

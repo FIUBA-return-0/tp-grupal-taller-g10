@@ -11,6 +11,7 @@
 #include "../i_updatable.h"
 
 #include "camera.h"
+#include "ready_icon.h"
 
 class AnimalView: public UIComponent, public IUpdatable {
 private:
@@ -25,6 +26,9 @@ private:
     uint8_t current_frame = 0;
     float animation_timer = 0.0f;
 
+    ReadyIcon ready_icon;
+    bool ready = false;
+
     void updateFacing(float dx, float dy);
     void updateAnimation(float delta_time);
 
@@ -33,7 +37,9 @@ public:
                int height);
 
     void setTarget(WorldAssetPosition pos);
+    void setReady(bool is_ready);
     void setScreenPosition(const Camera& camera);
+
     WorldAssetPosition getCurrentPos() const;
 
     void update(float delta_time) override;

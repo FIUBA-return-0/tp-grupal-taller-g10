@@ -9,18 +9,7 @@
 
 namespace ObjectsMap {
 
-inline bool isHidden(ObjectRole role) {
-    switch (role) {
-        case ObjectRole::PLAYER_SPAWN:
-        case ObjectRole::MARNIE:
-        case ObjectRole::CLINT:
-        case ObjectRole::PIERRE:
-        case ObjectRole::ROBIN:
-            return true;
-        default:
-            return false;
-    }
-}
+inline bool isHidden(ObjectRole role) { return role == ObjectRole::PLAYER_SPAWN; }
 
 inline std::optional<SpriteRef> toSprite(const editor::Catalog& catalog,
                                          const ObjectDefinitionId& id) {

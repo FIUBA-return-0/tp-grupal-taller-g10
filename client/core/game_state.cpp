@@ -99,18 +99,13 @@ void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>
 }
 
 void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) {
-    // TODO server no manda ids.
     this->animals.clear();
-    uint32_t counter = 0;
 
     for (const auto& net_animal: net_animals) {
         const WorldPosition tile{static_cast<uint16_t>(net_animal.pos.x),
                                  static_cast<uint16_t>(net_animal.pos.y)};
-        this->animals.emplace(counter, AnimalModel(counter, net_animal.type, tile));
-
-        // auto& animal = this->enemies.at(net_animal.id);
-        // animal.position = tile;
-        counter++;
+        this->animals.emplace(net_animal.id,
+                              AnimalModel(net_animal.id, net_animal.type, tile, net_animal.ready));
     }
 }
 
