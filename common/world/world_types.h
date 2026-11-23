@@ -34,7 +34,13 @@ enum class ObjectRole {
     TO_FARM,
     DUNGEON_ENTRANCE,
     LEVEL_ENTRANCE,
-    LEVEL_DESCENT
+    LEVEL_DESCENT,
+    FARM_BUNDLE,
+    ANIMALS_BUNDLE,
+    GOLD_BUNDLE,
+    ENEMY_BUNDLE,
+    MINE_BUNDLE
+
 };
 
 struct ObjectDefinition {
