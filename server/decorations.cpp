@@ -5,6 +5,8 @@
 #include <iterator>
 #include <stdexcept>
 
+#include "constants.h"
+
 bool PlacedDecoration::covers(const position_t& pos) const {
     return pos.x >= origin.x && pos.x < origin.x + config.width && pos.y >= origin.y &&
            pos.y < origin.y + config.height;
@@ -74,7 +76,7 @@ bool Decorations::isNextToBedOf(const std::string& username, const position_t& p
         const int last_y = deco.origin.y + deco.config.height - 1;
         const int dx = std::max({deco.origin.x - pos.x, 0, pos.x - last_x});
         const int dy = std::max({deco.origin.y - pos.y, 0, pos.y - last_y});
-        return dx <= 1 && dy <= 1;
+        return dx <= PLAYER_REACH && dy <= PLAYER_REACH;
     });
 }
 

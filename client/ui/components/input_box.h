@@ -30,9 +30,13 @@ private:
 
     std::function<void(const std::string&)> on_submit;
 
+    void insertText(const std::string&);
+
     void handleTextInput(const SDL_Event& event);
 
-    void handleKeyDown(SDL_Keycode key);
+    bool handleKeyDown(const SDL_Event& event);
+
+    bool handlePaste(const SDL_Event& event);
 
     void eraseLastChar();  // backspace
 

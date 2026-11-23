@@ -105,8 +105,8 @@ if (WITH_SDL)
             client/render/objects_map.h
             client/ui/world/minerals_layer.cpp
             client/ui/world/minerals_layer.h
-            client/ui/world/ready_icon.cpp
-            client/ui/world/ready_icon.h)
+            client/ui/hud/shop_sell_row.cpp
+            client/ui/hud/shop_sell_row.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

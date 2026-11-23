@@ -47,6 +47,7 @@ GameScreen::GameScreen(Context& ctx):
         Screen(ctx),
         game_state(),
         chat_p(nullptr),
+        chat_notice_p(nullptr),
         shop_p(nullptr),
         response_visitor(game_state),
         response_ui_visitor(waiting_quit_response, [this] { returnToMainMenu(); }),
@@ -137,9 +138,7 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
 }
 
 void GameScreen::addHotbarPanel() {
-    auto hotbar = std::make_unique<InventoryHotbar>(
-            0, 0, ctx.textures, ctx.item_map,
-            [this](uint8_t slot) { shop_controller->sellSlot(slot); });
+    auto hotbar = std::make_unique<InventoryHotbar>(0, 0, ctx.textures, ctx.item_map);
 
     auto panel = std::make_unique<LinearLayout>(
             0, UIConstants::SCREEN_HEIGHT - hotbar->getHeight() - BOTTOM_MARGIN,
@@ -154,6 +153,7 @@ void GameScreen::addHotbarPanel() {
 void GameScreen::addChatPanel() {
     constexpr int CHAT_X = LEFT_MARGIN;
     constexpr int CHAT_Y = UIConstants::SCREEN_HEIGHT - ChatView::HEIGHT - BOTTOM_MARGIN;
+    constexpr int NOTICE_SIZE = 36;  // icono de 9px escalado x4
 
     auto panel = std::make_unique<Panel>(CHAT_X, CHAT_Y, ChatView::WIDTH, ChatView::HEIGHT);
 
@@ -165,21 +165,30 @@ void GameScreen::addChatPanel() {
     chat->setVisible(false);
     this->chat_p = chat.get();
 
+    auto notice =
+            std::make_unique<Image>(CHAT_X, CHAT_Y + ChatView::HISTORY_HEIGHT - NOTICE_SIZE,
+                                    NOTICE_SIZE, NOTICE_SIZE, TextureID::ICON_CHAT, ctx.textures);
+    notice->setVisible(false);
+    this->chat_notice_p = notice.get();
+
     chat_controller = std::make_unique<ChatController>(
             *chat_p, ctx.my_username, ctx.send, [this] { onChatOpened(); },
             [this] { onChatClosed(); },
-            [this](const std::string& text) { return cheat_binder.execute(text); });
+            [this](const std::string& text) { return cheat_binder.execute(text); },
+            [this](bool unread) { chat_notice_p->setVisible(unread); });
 
     response_ui_visitor.setChatController(*chat_controller);
 
     panel->addComponent(std::move(chat));
+    panel->addComponent(std::move(notice));
     this->addPanel(std::move(panel));
 }
 
 void GameScreen::addShopPanel() {
     auto shop = std::make_unique<ShopView>(
             0, 0, ctx.textures, ctx.texts, ctx.sounds,
-            [this](ItemType item) { shop_controller->buy(item); }, [this] { closeShop(); });
+            [this](ItemType item) { shop_controller->buy(item); },
+            [this](ItemType item) { shop_controller->sell(item); }, [this] { closeShop(); });
     shop->setPosition((UIConstants::SCREEN_WIDTH - shop->getWidth()) / 2, SHOP_Y);
     shop_p = shop.get();
 
@@ -227,6 +236,7 @@ IUpdatable* GameScreen::asUpdatable() { return this; }
 void GameScreen::update(float delta_time) {
     this->world_view.update(delta_time);
     this->updateHotbar();
+    this->shop_controller->update();
 
     this->status_bar_controller.updateStatusBar();
     this->clock_controller.updateClock();
@@ -242,9 +252,6 @@ void GameScreen::handleResponse(const IResponse& response) {
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
     if (waiting_quit_response)
-        return true;
-
-    if (shop_p->isVisible() && hotbar_p->handleEvent(event))
         return true;
 
     if (focus_manager.handleEvent(event))

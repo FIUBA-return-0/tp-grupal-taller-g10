@@ -17,11 +17,13 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.reconcilePlayersModels(response.visible_players);
     game_state.reconcileEnemyModels(response.enemies);
     game_state.reconcileAnimalModels(response.animals);
+    game_state.updateFarmAnimals(response.farm_animals);
     game_state.reconcileDrops(response.drops);
     game_state.reconcileProjectiles(response.projectiles);
     game_state.updateMinerals(response.minerals);
     game_state.setDayPhase(response.dayphase);
     game_state.reconcileCurrentMap(response.map_name);
+    game_state.reconcilePlacedObjects(response.decorations);
 }
 
 void GameStateVisitor::visit(const StatusResponse&) {

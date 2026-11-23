@@ -20,10 +20,9 @@
 #include "utils/configuration.h"
 
 #include "json_parser.h"
+#include "constants.h"
 
 namespace {
-constexpr int REACH = 1;
-constexpr int ATTACK_REACH = 2;
 // donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
 constexpr position_t FARM_SPAWN{0, 0};
 }  // namespace
@@ -260,6 +259,7 @@ std::vector<map_t> GameState::getAllMaps() const {
 
 DayChanges GameState::update() {
     updateDungeon();
+    farm.updateAnimals();
     if (time.updateTick()) {
         return processNewDay();
     }
@@ -353,6 +353,7 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     const Player& recipient = getPlayer(username);
 
     FullState full_state;
+    full_state.farm_animals = farm.getAnimalCounts();
 
     const Map* current_map = recipient.getMap();
 
@@ -473,7 +474,7 @@ ActionType GameState::resolveAction(const std::string& username, const position_
 
     const int distance =
             std::max(std::abs(pos.x - player.position.x), std::abs(pos.y - player.position.y));
-    if (distance > ATTACK_REACH) {
+    if (distance > PLAYER_REACH) {
         return ActionType::NONE;
     }
 
@@ -485,15 +486,6 @@ ActionType GameState::resolveAction(const std::string& username, const position_
 
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
-
-    if (button == ClickButton::LEFT && held_type == ItemType::SWORD && in_dungeon &&
-        Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map_name), pos)) {
-        return ActionType::ATTACK;
-    }
-
-    if (distance > REACH) {
-        return ActionType::NONE;
-    }
 
     if (button == ClickButton::LEFT) {
         if (can_decorate && hasDecorationAt(current_map_name, pos)) {
@@ -746,8 +738,8 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     if (!current_map_name.starts_with("dungeon")) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
-    Dungeon::startMining(dungeon.getLevelFromName(current_map_name), player, pos);
-    // se cobra al arrancar a picar: si despues se cancela o la piedra se rompe, ya se canso
+    Dungeon::hitMineral(dungeon.getLevelFromName(current_map_name), player, pos, global_ids);
+    // cada golpe de pico cansa, se termine de picar o no
     spendEnergy(player, config.player_config.mine_energy_cost);
 }
 
@@ -920,8 +912,10 @@ bool GameState::hasBedAt(const std::string& map_name, const position_t& pos) con
 
 Chest& GameState::getChest(const std::string& username, const position_t& pos) {
     const Player& player = getPlayer(username);
-    if (std::abs(pos.x - player.position.x) > REACH || std::abs(pos.y - player.position.y) > REACH)
+    if (std::abs(pos.x - player.position.x) > PLAYER_REACH ||
+        std::abs(pos.y - player.position.y) > PLAYER_REACH) {
         throw std::invalid_argument("chest out of reach");
+    }
     const auto& map_name = player.getMap()->getName();
     if (map_name == "farm")
         return farm.chestAt(pos);

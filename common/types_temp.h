@@ -95,6 +95,11 @@ struct animal_t {
     bool ready = false;
 };
 
+struct FarmAnimalCounts {
+    uint8_t cows = 0;
+    uint8_t chickens = 0;
+};
+
 enum class PlayerState : uint8_t { ALIVE = 0, FAINTED, ASLEEP, OFFLINE, IN_BED };
 
 struct TileCell {
@@ -140,6 +145,7 @@ struct FullState {
     daytime_t time_of_day{};
     std::vector<std::shared_ptr<enemy_t>> enemies;
     std::vector<animal_t> animals;
+    FarmAnimalCounts farm_animals;
     std::vector<std::pair<position_t, dropped_item_t>> drops;
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;

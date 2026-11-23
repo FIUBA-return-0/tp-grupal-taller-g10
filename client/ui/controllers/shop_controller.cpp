@@ -40,6 +40,35 @@ std::vector<ShopItemData> ShopController::prepareCatalog(
     return items;
 }
 
+std::vector<ShopItemData> ShopController::prepareSellCatalog(
+        const std::unordered_map<ItemType, item_t>& catalog) const {
+    std::vector<ShopItemData> items;
+
+    for (const auto& [type, product]: catalog) {
+        if (type == ItemType::NONE || !product.buy_price || *product.buy_price == 0)
+            continue;
+
+        const auto sprite = item_map.getSprite(type, product.quality);
+        if (!sprite)
+            continue;
+
+        items.push_back(
+                {type, item_map.getName(type), std::to_string(*product.buy_price), *sprite});
+    }
+
+    return items;
+}
+
+std::optional<uint8_t> ShopController::findSlotWith(ItemType item) const {
+    const auto& hotbar = game_state.getHotbar();
+
+    for (std::size_t i = 0; i < hotbar.size(); ++i) {
+        if (hotbar[i].type == item && hotbar[i].quantity.value_or(1) > 0)
+            return static_cast<uint8_t>(i);
+    }
+    return std::nullopt;
+}
+
 bool ShopController::sendRequest(std::shared_ptr<IParseable> request) {
     try {
         //! call_back que coloca la request en la cola Sender
@@ -88,8 +117,18 @@ void ShopController::handleCatalog(const GetCatalogResponse& response) {
     npc_catalog = response.catalog;
 
     const auto products = prepareCatalog(npc_catalog);
+    const auto buys = prepareSellCatalog(npc_catalog);
+
     view.setCatalog(products);
-    view.showMessage("Click to buy or right-click in hotbar to sell.");
+    view.setSellCatalog(buys);
+    update();
+
+    if (products.empty())
+        view.showMessage("Click an item at the bottom left to sell it.");
+    else if (buys.empty())
+        view.showMessage("Click an item to buy it.");
+    else
+        view.showMessage("Click to buy. Click an item at the bottom left to sell.");
 }
 
 void ShopController::handleStatus(const StatusResponse& response) {
@@ -108,25 +147,50 @@ void ShopController::buy(ItemType item) {
         view.showMessage("Unable to buy item");
 }
 
-void ShopController::sellSlot(uint8_t slot) {
-    const auto& hotbar = game_state.getHotbar();
-
-    if (!active_npc || npc_catalog.empty() || slot >= hotbar.size())
+void ShopController::sell(ItemType item) {
+    if (!active_npc || npc_catalog.empty())
         return;
 
-    const auto& item = hotbar[slot];
-    if (item.type == ItemType::NONE || item.quantity.value_or(0) == 0)
-        return;
-
-    const auto product = npc_catalog.find(item.type);
-
+    const auto product = npc_catalog.find(item);
     if (product == npc_catalog.end() || product->second.buy_price.value_or(0) == 0) {
         view.showMessage("This NPC does not buy this item");
         return;
     }
 
-    if (!sendRequest(std::make_shared<SellItemRequest>(username, *active_npc, slot, item.type, 1)))
+    // Animal sales use the shared farm; the server ignores the inventory slot.
+    uint8_t slot = 0;
+    if (product->second.category == ItemCategory::Animal) {
+        if (game_state.getFarmAnimalCount(item) == 0) {
+            view.showMessage("There are no animals of this type in the farm");
+            return;
+        }
+    } else {
+        const auto inventory_slot = findSlotWith(item);
+        if (!inventory_slot) {
+            view.showMessage("You don't have this item");
+            return;
+        }
+        slot = *inventory_slot;
+    }
+
+    if (!sendRequest(std::make_shared<SellItemRequest>(username, *active_npc, slot, item, 1)))
         view.showMessage("Unable to sell item");
+}
+
+void ShopController::update() {
+    if (!active_npc)
+        return;
+
+    std::unordered_set<ItemType> available_items;
+    for (const auto& [type, product]: npc_catalog) {
+        const bool available = product.category == ItemCategory::Animal ?
+                                       game_state.getFarmAnimalCount(type) > 0 :
+                                       findSlotWith(type).has_value();
+        if (available)
+            available_items.insert(type);
+    }
+
+    view.updateAvailable(available_items);
 }
 
 void ShopController::close() {

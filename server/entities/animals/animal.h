@@ -19,11 +19,15 @@ public:
     virtual bool productReady() const;
     virtual void restoreState(uint8_t days, bool ready);
 
+    bool tickMovement();
+    void setMoveCooldown(uint16_t ticks);
+
     virtual ~Animal() = default;
 
 protected:
     AnimalConfig attributes;
     uint8_t days_since_produced;
+    uint16_t move_cooldown = 0;
 };
 
 #endif

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -23,6 +24,7 @@
 #include "models/enemy_model.h"
 #include "models/map_model.h"
 #include "models/npc_model.h"
+#include "models/object_model.h"
 #include "models/patch_model.h"
 #include "models/player_model.h"
 
@@ -32,6 +34,7 @@
 class GameState {
 private:
     OwnPlayerModel own_player_model;
+    FarmAnimalCounts farm_animals;
     std::unordered_map<std::string, PlayerModel> players_models;
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint32_t, EnemyModel> enemies;
@@ -45,6 +48,7 @@ private:
 
     std::unordered_map<std::string, MapModel> maps;
     std::optional<std::string> current_map;
+    std::map<std::pair<uint16_t, uint16_t>, ObjectModel> objects;
 
     std::vector<PlayerActionEvent> pending_actions;
 
@@ -63,9 +67,13 @@ public:
 
     void reconcileAnimalModels(const std::vector<animal_t>& net_animals);
 
+    void updateFarmAnimals(const FarmAnimalCounts& counts);
+
     void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops);
 
     void reconcileProjectiles(const std::vector<projectile_t>& net_projectiles);
+
+    void reconcilePlacedObjects(const std::vector<decoration_t>& net_objects);
 
     void updateMinerals(const std::vector<mineral_t>& net_minerals);
 
@@ -110,11 +118,15 @@ public:
 
     const std::unordered_map<uint32_t, AnimalModel>& getAnimalModels() const;
 
+    uint8_t getFarmAnimalCount(ItemType type) const;
+
     const std::unordered_map<uint32_t, DropItemModel>& getDrops() const;
 
     const std::unordered_map<uint32_t, projectile_t>& getProjectiles() const;
 
     const std::vector<mineral_t>& getMinerals() const;
+
+    const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& getObjects() const;
 
     const daytime_t& getTime() const;
 

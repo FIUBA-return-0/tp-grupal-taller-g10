@@ -15,6 +15,7 @@
 #include "../../input/key_binder.h"
 #include "../../input/movement_input_handler.h"
 #include "../components/button.h"
+#include "../components/image.h"
 #include "../components/label.h"
 #include "../controllers/chat_controller.h"
 #include "../controllers/clock_controller.h"
@@ -40,6 +41,7 @@ class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
     GameState game_state;
     ChatView* chat_p;
+    Image* chat_notice_p;
     ShopView* shop_p;
     std::unique_ptr<ChatController> chat_controller;
     std::unique_ptr<ShopController> shop_controller;

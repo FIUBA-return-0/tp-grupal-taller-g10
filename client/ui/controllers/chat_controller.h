@@ -21,6 +21,7 @@ private:
     std::function<void()> on_open;
     std::function<void()> on_close;
     std::function<bool(const std::string&)> on_command;
+    std::function<void(bool)> on_unread_changed;
 
     static ChatEntry toChatEntry(const std::string& sender, const std::string& receiver,
                                  const std::string& content);
@@ -35,7 +36,8 @@ public:
     ChatController(ChatView& view, const std::string& username,
                    std::function<bool(std::shared_ptr<IParseable>)> send_request,
                    std::function<void()> on_open, std::function<void()> on_close,
-                   std::function<bool(const std::string&)> on_command);
+                   std::function<bool(const std::string&)> on_command,
+                   std::function<void(bool)> on_unread_changed);
 
     void open();
     void close();

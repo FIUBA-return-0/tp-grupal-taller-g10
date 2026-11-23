@@ -75,7 +75,7 @@ struct MineralConfig {
     ItemType mineral_type;
     uint16_t price;
     uint16_t spawn_weight;
-    float mining_seconds;
+    uint8_t hits_to_break;
     uint8_t break_chance;
     uint8_t orc_horde_chance;
     uint8_t min_room;

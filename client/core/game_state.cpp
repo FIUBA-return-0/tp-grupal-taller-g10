@@ -62,6 +62,8 @@ void GameState::updateNPC(NPCType type, position_t position) {
     this->npcs.at(type).position = tile;
 }
 
+void GameState::updateFarmAnimals(const FarmAnimalCounts& counts) { farm_animals = counts; }
+
 void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies) {
     std::unordered_set<uint32_t> incoming_ids;
     incoming_ids.reserve(net_enemies.size());
@@ -108,6 +110,7 @@ void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) 
                               AnimalModel(net_animal.id, net_animal.type, tile, net_animal.ready));
     }
 }
+
 
 void GameState::reconcileDrops(
         const std::vector<std::pair<position_t, dropped_item_t>>& net_drops) {
@@ -229,6 +232,36 @@ void GameState::reconcileCurrentMap(const std::string& map_name) {
     this->current_map = map_name;
 }
 
+void GameState::reconcilePlacedObjects(const std::vector<decoration_t>& net_objects) {
+    std::set<std::pair<uint16_t, uint16_t>> incoming_pos;
+
+    for (const auto& net_object: net_objects) {
+        const WorldPosition tile{static_cast<uint16_t>(net_object.pos.x),
+                                 static_cast<uint16_t>(net_object.pos.y)};
+
+        std::pair<uint16_t, uint16_t> key = {net_object.pos.x, net_object.pos.y};
+        this->objects.insert_or_assign(key, ObjectModel(net_object.id, net_object.type, tile,
+                                                        net_object.width, net_object.height));
+
+        incoming_pos.insert(key);
+    }
+
+    std::vector<std::pair<uint16_t, uint16_t>> to_remove;
+
+    for (const auto& [pos, model]: this->objects) {
+        if (!incoming_pos.contains(pos))
+            to_remove.push_back(pos);
+    }
+
+    for (const auto& pos: to_remove) {
+        this->objects.erase(pos);
+    }
+}
+
+const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& GameState::getObjects() const {
+    return this->objects;
+}
+
 void GameState::setDayPhase(DayPhase phase) { this->day_phase = phase; }
 
 CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
@@ -302,3 +335,14 @@ const MapModel* GameState::getCurrentMap() const {
 }
 
 DayPhase GameState::getDayPhase() const { return this->day_phase; }
+
+uint8_t GameState::getFarmAnimalCount(ItemType type) const {
+    switch (type) {
+        case ItemType::COW:
+            return farm_animals.cows;
+        case ItemType::CHICKEN:
+            return farm_animals.chickens;
+        default:
+            return 0;
+    }
+}
