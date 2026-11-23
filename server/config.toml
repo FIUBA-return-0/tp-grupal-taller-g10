@@ -177,22 +177,29 @@ lapis_lazuli = { category = "Mineral", mineral = "lapis_lazuli" }
 silver = { category = "Mineral", mineral = "silver" }
 gold = { category = "Mineral", mineral = "gold" }
 
-# ---------------- Robin: vende decoraciones (sin cuadros) ----------------
+# ---------------- Robin: vende muebles ----------------
 [global_config.npcs.robin]
 name = "Robin"
 commands = ["consultar-catalogo", "comprar <producto> <cantidad>"]
 daily_items = 7
-products = ["chest", "chair", "table", "lamp", "rug", "bookshelf", "vase", "stool"]
+products = [
+    "chest", "bed", "chair", "table", "rug", "plant",
+    "tv", "bookshelf", "pool_table", "statue", "teddy_bear", "telescope"
+]
 
 [global_config.npcs.robin.catalog]
 chest = { category = "Decoration", type = "chest", buy_price = 0, sell_price = 80 }
+bed = { category = "Decoration", type = "bed", buy_price = 0, sell_price = 600 }
 chair = { category = "Decoration", type = "chair", buy_price = 0, sell_price = 170 }
 table = { category = "Decoration", type = "table", buy_price = 0, sell_price = 500 }
-lamp = { category = "Decoration", type = "lamp", buy_price = 0, sell_price = 60 }
 rug = { category = "Decoration", type = "rug", buy_price = 0, sell_price = 120 }
+plant = { category = "Decoration", type = "plant", buy_price = 0, sell_price = 60 }
+tv = { category = "Decoration", type = "tv", buy_price = 0, sell_price = 450 }
 bookshelf = { category = "Decoration", type = "bookshelf", buy_price = 0, sell_price = 300 }
-vase = { category = "Decoration", type = "vase", buy_price = 0, sell_price = 45 }
-stool = { category = "Decoration", type = "stool", buy_price = 0, sell_price = 90 }
+pool_table = { category = "Decoration", type = "pool table", buy_price = 0, sell_price = 1500 }
+statue = { category = "Decoration", type = "statue", buy_price = 0, sell_price = 800 }
+teddy_bear = { category = "Decoration", type = "teddy bear", buy_price = 0, sell_price = 250 }
+telescope = { category = "Decoration", type = "telescope", buy_price = 0, sell_price = 700 }
 
 [party_config]
 max_players = 4

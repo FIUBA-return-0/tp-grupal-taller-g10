@@ -74,14 +74,16 @@ ItemType ConfigParser::parseType(const std::string& s) const {
             {"egg", ItemType::EGG},
             {"chest", ItemType::CHEST},
             {"bed", ItemType::BED},
-            {"table", ItemType::TABLE},
             {"chair", ItemType::CHAIR},
-            {"lamp", ItemType::LAMP},
+            {"table", ItemType::TABLE},
             {"rug", ItemType::RUG},
+            {"plant", ItemType::PLANT},
+            {"tv", ItemType::TV},
             {"bookshelf", ItemType::BOOKSHELF},
-            {"painting", ItemType::PAINTING},
-            {"vase", ItemType::VASE},
-            {"stool", ItemType::STOOL},
+            {"pool table", ItemType::POOL_TABLE},
+            {"statue", ItemType::STATUE},
+            {"teddy bear", ItemType::TEDDY_BEAR},
+            {"telescope", ItemType::TELESCOPE},
     };
     return parseEnum(s, names, "ItemType");
 }
