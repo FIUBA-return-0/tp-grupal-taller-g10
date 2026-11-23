@@ -211,6 +211,14 @@ void GameState::addMap(const map_t& map) {
         std::transform(row.begin(), row.end(), out.begin(), [](const TileCell& c) { return c.id; });
     }
 
+    model.objects = std::vector<PermanentObjectModel>(0);
+    for (const auto& net_object: map.objects) {
+        auto tile = WorldPosition{static_cast<uint16_t>(net_object.x),
+                                  static_cast<uint16_t>(net_object.y)};
+
+        model.objects.push_back(PermanentObjectModel{net_object.definition_id, tile});
+    }
+
     this->maps.emplace(model.name, model);
 }
 
