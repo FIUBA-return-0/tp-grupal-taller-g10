@@ -13,6 +13,7 @@
 #include "main_menu.h"
 #include "screen.h"
 #include "screen_id.h"
+#include "server_closed_screen.h"
 
 class ScreenManager {
 private:

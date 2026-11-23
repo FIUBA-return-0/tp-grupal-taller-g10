@@ -6,6 +6,8 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
     switch (id) {
         case ScreenId::CONNECTION_SCREEN:
             return std::make_unique<ConnectionScreen>(ctx);
+        case ScreenId::SERVER_CLOSED:
+            return std::make_unique<ServerClosedScreen>(ctx);
         case ScreenId::LOADING_SCREEN:
             return std::make_unique<LoadingScreen>(ctx);
         case ScreenId::MAIN_MENU:

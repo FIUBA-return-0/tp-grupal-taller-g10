@@ -12,8 +12,8 @@ Application::Application():
                 [this](ScreenId id) { screen_manager.requestTransition(id); }),
         screen_manager(ctx),
         global_keybindings(ctx),
-        responses(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
-        requests(std::make_shared<Queue<std::shared_ptr<IParseable>>>()),
+        responses(nullptr),
+        requests(nullptr),
         protocol(std::nullopt),
         server_connector(nullptr) {
     ctx.should_keep_running = true;
@@ -34,6 +34,10 @@ void Application::run() {
 
     while (ctx.should_keep_running) {
         const uint32_t frame_start = SDL_GetTicks();
+
+        if (receiver && receiver->wasDisconnected()) {
+            this->handleDisconnection();
+        }
 
         screen_manager.update();
 
@@ -70,7 +74,7 @@ void Application::run() {
         }
     }
 
-    this->shutdown();
+    this->shutdownNetworkThreads();
 }
 
 void Application::loadPreloadedResources() {
@@ -100,6 +104,9 @@ void Application::connect(const std::string& username, const std::string& hostna
     if (ctx.connection_status == ConnectionStatus::CONNECTED ||
         ctx.connection_status == ConnectionStatus::CONNECTING)
         return;
+
+    this->responses = std::make_shared<Queue<std::shared_ptr<IParseable>>>();
+    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>();
 
     server_connector = make_unique<ServerConnector>(hostname, servname);
     server_connector->start();
@@ -143,11 +150,21 @@ void Application::startNetworkThreads() {
     sender->start();
 }
 
-void Application::shutdown() {
-    if (requests)
-        requests->close();
-    if (responses)
-        responses->close();
+void Application::shutdownNetworkThreads() {
+    if (requests) {
+        try {
+            requests->close();
+        } catch (const std::exception&) {
+            // ya estaba cerrada
+        }
+    }
+    if (responses) {
+        try {
+            responses->close();
+        } catch (const std::exception&) {
+            // ya estaba cerrada
+        }
+    }
 
     if (receiver)
         receiver->stop();
@@ -166,4 +183,17 @@ void Application::shutdown() {
         server_connector->stop();
         server_connector->join();
     }
+
+    server_connector.reset();
+    receiver.reset();
+    sender.reset();
+    protocol.reset();
+    requests.reset();
+    responses.reset();
+}
+
+void Application::handleDisconnection() {
+    this->shutdownNetworkThreads();
+    ctx.connection_status = ConnectionStatus::IDLE;
+    ctx.navigate(ScreenId::SERVER_CLOSED);
 }
