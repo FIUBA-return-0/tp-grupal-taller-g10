@@ -31,6 +31,7 @@
 #include "map_view.h"
 #include "minerals_layer.h"
 #include "npc_view.h"
+#include "objects_layer.h"
 #include "patch_layer.h"
 #include "player_view.h"
 
@@ -63,6 +64,7 @@ private:
 
     PatchLayer patch_layer;
     CropsLayer crops_layer;
+    ObjectsLayer objects_layer;
     MineralsLayer minerals_layer;
     DropsLayer drops_layer;
     DayCycleLayer day_cycle_layer;

@@ -20,6 +20,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         map_view(game_state, camera, texture_manager),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
+        objects_layer(texture_manager, camera, game_state.getObjects(), catalog),
         minerals_layer(texture_manager, camera, game_state.getMinerals()),
         drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
@@ -37,6 +38,7 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     this->drops_layer.draw(renderer);
 
     combat_layer.drawEnemies(renderer);
+
     for (auto& [type, view]: animal_views) {
         view->draw(renderer);
     }
@@ -48,8 +50,10 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     }
 
     this->map_view.drawPermanentObjects(renderer);
+    this->objects_layer.draw(renderer);
 
     this->day_cycle_layer.draw(renderer);
+
     combat_layer.drawProjectiles(renderer);
 }
 
