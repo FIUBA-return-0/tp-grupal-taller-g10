@@ -66,7 +66,7 @@ private:
                            ObjectRole destination_role, const editor::Catalog& catalog);
     std::unordered_map<std::string, House> houses;
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
-    void initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog);
+    void initializeHouses(const editor::Catalog& catalog);
 
     void assignHouse(const std::string& username);
     std::vector<position_t> playerPositionsIn(const std::string& map_name) const;

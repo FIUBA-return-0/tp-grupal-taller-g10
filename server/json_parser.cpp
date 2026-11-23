@@ -39,6 +39,10 @@ json JsonParser::parseFile(const std::string& path) {
     return json::parse(f);
 }
 
+map_t JsonParser::parseMapFile(const std::string& path, const std::string& name) const {
+    return parseScenario(name, parseFile(path));
+}
+
 map_t JsonParser::parseScenario(const std::string& name, const json& dict) const {
     const auto& width = dict.at("width");
     const auto& height = dict.at("height");

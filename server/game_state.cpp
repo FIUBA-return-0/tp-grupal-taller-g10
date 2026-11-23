@@ -19,6 +19,8 @@
 #include "entities/animals/cow.h"
 #include "utils/configuration.h"
 
+#include "json_parser.h"
+
 namespace {
 constexpr int REACH = 1;
 constexpr int ATTACK_REACH = 2;
@@ -77,9 +79,6 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         community_center(config.crops, findMap("community_center", maps), catalog),
         town(findMap("town", maps), catalog),
         config(config) {
-    // TODO(HOUSE): activar cuando el editor exporte los mapas de casas.
-    // initializeHouses(maps, catalog);
-
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
     const Map& first_floor = getMapByName("dungeon1");
@@ -95,6 +94,7 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         const Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
         linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE, catalog);
     }
+    initializeHouses(catalog);
     dungeon.generateMinerals(this->config);
 }
 
@@ -240,10 +240,9 @@ std::vector<map_t> GameState::getAllMaps() const {
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
 
-    // TODO(HOUSE): incluir mapas de casas cuando estén disponibles en el editor.
-    // for (const auto& [name, house]: houses) {
-    //     res.push_back(house.getMap());
-    // }
+    for (const auto& [name, house]: houses) {
+        res.push_back(house.getMapInfo());
+    }
 
     res.push_back(community_center.getMapInfo());
     res.push_back(town.getMapInfo());
@@ -423,6 +422,9 @@ Map& GameState::getMapByName(const std::string& name) {
     if (name.starts_with("dungeon")) {
         return dungeon.getLevelFromName(name).map;
     }
+    if (const auto it = houses.find(name); it != houses.end()) {
+        return *it->second.getMap();
+    }
     throw std::invalid_argument("Unknown map: " + name);
 }
 
@@ -434,10 +436,6 @@ position_t GameState::move(const MoveRequest& movereq) {
     const auto previous = p.position;
     auto* current_map = p.getMap();
     position_t new_pos = current_map->move_player(p, movereq.offsetX(), movereq.offsetY());
-
-    // TODO(HOUSE): habilitar movimiento dentro de las casas.
-    // } else if (auto it = houses.find(current_map); it != houses.end()) {
-    //     new_pos = it->second.move(p, movereq.offsetX(), movereq.offsetY());
 
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
         if (current_map->hasTeleportAt(new_pos)) {
@@ -744,12 +742,40 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     spendEnergy(player, config.player_config.mine_energy_cost);
 }
 
-void GameState::initializeHouses(const std::vector<map_t>& maps, const editor::Catalog& catalog) {
-
-    for (const auto& map_data: maps) {
-        if (map_data.name.starts_with("house")) {
-            houses.try_emplace(map_data.name, map_data, catalog);
+void GameState::initializeHouses(const editor::Catalog& catalog) {
+    Map& exterior = *farm.getMap();
+    const map_t interior_map =
+            JsonParser(catalog).parseMapFile("./house_interior.json", "interior_map");
+    int house_counter = 0;
+    for (const auto& object: exterior.getMapInfo().objects) {
+        const auto& definition = catalog.getObject(object.definition_id);
+        if (definition.role != ObjectRole::CABIN || !definition.door_offset) {
+            continue;
         }
+
+        const auto& offset = *definition.door_offset;
+        const position_t door{object.x + offset.x, object.y + offset.y};
+        const std::string name = "house" + std::to_string(++house_counter);
+
+        // mec opio asi que puedo pasar y van a ser independientes
+        auto cabin_map = interior_map;
+        cabin_map.name = name;
+
+        auto [house, inserted] = houses.try_emplace(name, cabin_map, catalog);
+        if (!inserted) {
+            throw std::invalid_argument("Duplicate cabin in farm: " + name);
+        }
+
+        Map& interior = *house->second.getMap();
+        const auto exit = findPortalMarker(interior, catalog, ObjectRole::TO_FARM);
+        if (!exit) {
+            throw std::invalid_argument("Missing exit in " + name);
+        }
+
+        const auto inside_arrival = findPortalArrival(interior, *exit);
+        const auto outside_arrival = findPortalArrival(exterior, door);
+        exterior.addTeleport(door, {name, inside_arrival});
+        interior.addTeleport(*exit, {exterior.getName(), outside_arrival});
     }
 }
 
