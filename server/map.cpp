@@ -91,6 +91,10 @@ void Map::pickDrop(Player& player) {
 
 position_t Map::move_player(Player& player, const int offset_x, const int offset_y) {
     const position_t new_pos = player.position + position_t{offset_x, offset_y};
+    if (teleports.contains(new_pos)) {
+        player.position = new_pos;
+        return new_pos;
+    }
 
     if (!can_move(new_pos)) {
         return player.position;
@@ -182,9 +186,9 @@ void Map::getState(FullState& full_state) const {
 const std::string& Map::getName() const { return m_reference.name; }
 
 void Map::addTeleport(position_t pos, const Teleport& teleport) {
-    if (!can_move(pos)) {
-        throw std::invalid_argument("Portal must be on a walkable cell in " + getName());
-    }
+    // if (!can_move(pos)) {
+    //     throw std::invalid_argument("Portal must be on a walkable cell in " + getName());
+    // }
     if (!teleports.try_emplace(pos, teleport).second) {
         throw std::invalid_argument("Duplicate portal cell in " + getName());
     }

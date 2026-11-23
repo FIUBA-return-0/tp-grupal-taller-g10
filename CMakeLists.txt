@@ -90,6 +90,11 @@ add_custom_command(TARGET server POST_BUILD
         ${CMAKE_SOURCE_DIR}/server/persistence.toml
         ${CMAKE_SOURCE_DIR}/server/config.toml
         ${CMAKE_SOURCE_DIR}/server/mock.json
+        ${CMAKE_SOURCE_DIR}/server/house_interior.json
+        ${CMAKE_SOURCE_DIR}/server/house_pierre.json
+        ${CMAKE_SOURCE_DIR}/server/house_marnie.json
+        ${CMAKE_SOURCE_DIR}/server/house_clint.json
+        ${CMAKE_SOURCE_DIR}/server/house_robin.json
         $<TARGET_FILE_DIR:server>
 
 )

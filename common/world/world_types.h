@@ -1,5 +1,6 @@
 #ifndef COMMON_WORLD_TYPES_H
 #define COMMON_WORLD_TYPES_H
+#include <optional>
 #include <string>
 
 using TileId = std::string;
@@ -37,6 +38,11 @@ enum class ObjectRole {
     LEVEL_DESCENT
 };
 
+struct DoorOffset {
+    int x;
+    int y;
+};
+
 struct ObjectDefinition {
     ObjectDefinitionId id;
     std::string name;
@@ -45,6 +51,8 @@ struct ObjectDefinition {
     int height;
     bool solid;
     ObjectRole role;
+    // Desplazamiento en celdas desde el origen del objeto hasta el acceso.
+    std::optional<DoorOffset> door_offset = std::nullopt;
 };
 struct PlacedObject {
     std::string instance_id;
