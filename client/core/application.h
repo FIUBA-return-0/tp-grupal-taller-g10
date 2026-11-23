@@ -53,6 +53,7 @@ private:
     void loadPreloadedResources();
     void setGlobalKeyBindings();
     void startNetworkThreads();
+    void shutdown();
 
 public:
     Application();
