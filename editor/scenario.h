@@ -33,6 +33,11 @@ class Scenario {
                                                          ObjectRole::MINE_BUNDLE,
                                                          ObjectRole::TO_COMMUNITY_CENTER};
 
+    static bool coversCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
+                           int y);
+    static bool isDoorCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
+                           int y);
+
 public:
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
              const TileId& initial_terrain = "grass_1");
