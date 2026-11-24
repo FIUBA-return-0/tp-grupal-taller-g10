@@ -26,6 +26,7 @@ private:
 
     void connectSignals();
     void populatePalettes();
+    static bool fromGameOnly(const std::string& id);
     void selectCurrentBrush();
     void changeScenario(int index);
     void changeZoom(int index);

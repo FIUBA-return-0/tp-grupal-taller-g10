@@ -130,6 +130,7 @@ public:
             {"lava_3", "Lava stones", {"tiles.png", 0, 64, 16, 16}, true, false},
             {"lava_4", "Lava bricks", {"tiles.png", 16, 64, 16, 16}, true, false},
             {"lava_wall_1", "Lava wall", {"tiles.png", 32, 64, 16, 16}, false, false},
+            {"lava_pool", "Lava", {"tiles.png", 16, 240, 16, 16}, false, false},
 
             {"desert_1", "Desert floor", {"tiles.png", 48, 64, 16, 16}, true, false},
             {"desert_2", "Desert floor 2", {"tiles.png", 64, 64, 16, 16}, true, false},
