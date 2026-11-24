@@ -77,6 +77,26 @@ void Player::recoverForNewDay() {
     status = PlayerState::ALIVE;
 }
 
+void Player::boostMaxStats(const uint8_t percent, const bool raise_current) {
+    if (stats_boosted || percent == 0) {
+        return;
+    }
+    stats_boosted = true;
+    const auto boosted = [percent](const uint16_t value) {
+        return static_cast<uint16_t>(
+                std::min<uint32_t>(UINT16_MAX, value * (100u + percent) / 100u));
+    };
+    const uint16_t hp_bonus = boosted(config.default_hp) - config.default_hp;
+    const uint16_t energy_bonus = boosted(config.default_energy) - config.default_energy;
+    config.default_hp = static_cast<uint16_t>(config.default_hp + hp_bonus);
+    config.default_energy = static_cast<uint16_t>(config.default_energy + energy_bonus);
+    if (raise_current && status != PlayerState::FAINTED) {
+        current_hp = static_cast<uint16_t>(std::min<uint32_t>(UINT16_MAX, current_hp + hp_bonus));
+        current_energy = static_cast<uint16_t>(
+                std::min<uint32_t>(UINT16_MAX, current_energy + energy_bonus));
+    }
+}
+
 PlayerState Player::getState() const { return status; }
 
 Map* Player::getMap() const { return current_map; }
