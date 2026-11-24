@@ -21,6 +21,7 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.reconcileDrops(response.drops);
     game_state.reconcileProjectiles(response.projectiles);
     game_state.updateMinerals(response.minerals);
+    game_state.reconcileNPCModels(response.npcs);
     game_state.setDayPhase(response.dayphase);
     game_state.reconcileCurrentMap(response.map_name);
     game_state.reconcilePlacedObjects(response.decorations);
@@ -28,13 +29,6 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
 
 void GameStateVisitor::visit(const StatusResponse&) {
     // TODO como manejar el estado de la op
-}
-
-void GameStateVisitor::visit(const NPCResponse& res) {
-    // TODO server no tiene positions
-    // game_state.updateNPC(res.getType(), res.getPosition());
-
-    game_state.updateNPC(res.getType(), {(rand() % 10), (rand() % 10)});
 }
 
 void GameStateVisitor::visit(const NewTileResponse& response) {

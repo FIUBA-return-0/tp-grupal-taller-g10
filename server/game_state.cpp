@@ -10,7 +10,9 @@
 #include <ranges>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include "common/furniture.h"
 #include "common/requests/move_request.h"
@@ -25,6 +27,13 @@
 namespace {
 // donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
 constexpr position_t FARM_SPAWN{0, 0};
+
+const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
+        {ObjectRole::MARNIE, NPCType::Marnie},
+        {ObjectRole::PIERRE, NPCType::Pierre},
+        {ObjectRole::CLINT, NPCType::Clint},
+        {ObjectRole::ROBIN, NPCType::Robin},
+};
 }  // namespace
 
 // busca un objeto cualquiera en realidad, pero siempre uso para un portal
@@ -401,6 +410,9 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         farm.getState(full_state);
     } else {
         current_map->getState(full_state);
+    }
+    if (const auto npc = npcs_by_map.find(map_name); npc != npcs_by_map.end()) {
+        full_state.npcs.push_back(npc->second);
     }
 
     // TODO(HOUSE): enviar el estado de la casa al cliente.
@@ -821,12 +833,45 @@ void GameState::initializeHouses(const editor::Catalog& catalog) {
 
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
                       ObjectRole::TO_TOWN, catalog);
+            placeNPC(NPC_FOR_HOUSE.at(role), *houses.at(interior.name).getMap());
         } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
             const auto& offset = *definition.door_offset;
             linkBuildingPortals(town_map, {object.x + offset.x, object.y + offset.y},
                                 *community_center.getMap(), ObjectRole::TO_TOWN, catalog);
         }
     }
+}
+
+void GameState::placeNPC(const NPCType type, Map& interior) {
+    constexpr position_t neighbours[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+    // no lo pongo sobre la puerta ni al lado, asi no tapa la llegada del jugador
+    const auto near_teleport = [&](const position_t& pos) {
+        return interior.hasTeleportAt(pos) ||
+               std::ranges::any_of(neighbours, [&](const position_t& offset) {
+                   return interior.hasTeleportAt(pos + offset);
+               });
+    };
+
+    const auto& info = interior.getMapInfo();
+    std::vector<position_t> candidates;
+    for (int y = 0; y < info.height; ++y) {
+        for (int x = 0; x < info.width; ++x) {
+            const position_t pos{x, y};
+            if (interior.can_move(pos) && !near_teleport(pos)) {
+                candidates.push_back(pos);
+            }
+        }
+    }
+    if (candidates.empty()) {
+        throw std::invalid_argument("No free cell for the NPC in " + interior.getName());
+    }
+
+    std::mt19937 rng(std::random_device{}());
+    std::uniform_int_distribution<size_t> pick(0, candidates.size() - 1);
+    const position_t spot = candidates[pick(rng)];
+    // se bloquea la celda para que los jugadores no lo atraviesen
+    interior.block(spot, 1, 1);
+    npcs_by_map.insert_or_assign(interior.getName(), npc_t{type, spot});
 }
 
 void GameState::linkHouse(Map& exterior, position_t door, const map_t& interior_map,

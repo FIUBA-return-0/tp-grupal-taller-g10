@@ -6,7 +6,6 @@ enum Opcode {
     CREATE,
     JOIN,
     PLAYER_STATUS,
-    NPC,
     GAME_STATE,
     SELECT_SLOT,
     SEND_MESSAGE,

@@ -39,6 +39,8 @@ private:
     Town town;
     std::unordered_map<std::string, Map> bundle_rooms;
     std::unordered_map<std::string, House> houses;
+    // interior de la casa de cada NPC -> el NPC que vive ahi y donde esta parado
+    std::unordered_map<std::string, npc_t> npcs_by_map;
 
 
     const GameConfig& config;
@@ -74,6 +76,8 @@ private:
     void initializeHouses(const editor::Catalog& catalog);
     void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
                    const editor::Catalog& catalog);
+    // deja al NPC en una celda caminable al azar del interior de su casa
+    void placeNPC(NPCType type, Map& interior);
     static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
                                     ObjectRole exit_role, const editor::Catalog& catalog);
 

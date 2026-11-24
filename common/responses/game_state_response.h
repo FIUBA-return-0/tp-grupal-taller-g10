@@ -30,6 +30,7 @@ public:
     const std::vector<projectile_t> projectiles;
     const std::vector<decoration_t> decorations;
     const std::vector<mineral_t> minerals;
+    const std::vector<npc_t> npcs;
     const DayPhase dayphase;
     const std::string map_name;
 

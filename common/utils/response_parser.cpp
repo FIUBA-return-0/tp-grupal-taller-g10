@@ -15,7 +15,6 @@
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
-#include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
@@ -47,8 +46,6 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return PartyResponse::fromProtocol(protocol);
         case Opcode::PLAYER_STATUS:
             return PlayerStatusResponse::fromProtocol(protocol);
-        case Opcode::NPC:
-            return NPCResponse::fromProtocol(protocol);
         case Opcode::GAME_STATE:
             return GameStateResponse::fromProtocol(protocol);
         case Opcode::OPEN_CHAT:

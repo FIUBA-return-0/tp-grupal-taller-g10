@@ -30,7 +30,6 @@
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
-#include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
@@ -187,7 +186,6 @@ std::shared_ptr<RecvQueue> Party::connect(
             game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
         }
     }
-    send_npcs(user_queue);
     sendMaps(username);
     sendFarmSnapshot(username);
     sendBundleInfo(username);
@@ -287,15 +285,6 @@ void Party::quitParty(const QuitPartyRequest& request) {
         user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
                                                           "Successfully left the party!"));
     } catch (const ClosedQueue&) {}
-}
-
-void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    for (const auto& [npc_type, npc_config]: configuration.npcs) {
-        const auto npc_res = std::make_shared<NPCResponse>(npc_type, position_t{0, 0});
-        try {
-            user_queue->try_push(npc_res);
-        } catch (const ClosedQueue&) {}
-    }
 }
 
 void Party::sendFarmSnapshot(const std::string& username) {
