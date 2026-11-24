@@ -20,13 +20,21 @@
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
 #include "common/requests/sell_item_request.h"
+#include "common/responses/available_maps_response.h"
 #include "common/responses/status_response.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}
 
-void LobbyVisitor::visit(const AvailableMapRequest&) {
-    // auto available_maps = GameMonitor::getAvailableMaps();
+void LobbyVisitor::visit(const AvailableMapRequest& request) {
+    auto available_maps = GameMonitor::getAvailableMaps();
+    try {
+
+        sender_queue->push(std::make_shared<AvailableMapResponse>(request.username,
+                                                                  std::move(available_maps)));
+    } catch (const std::exception&) {
+        // no se si es necesario pq en todo caso le devuelvo un coso vacio.
+    }
 }
 
 void LobbyVisitor::visit(const CreateRequest& request) {

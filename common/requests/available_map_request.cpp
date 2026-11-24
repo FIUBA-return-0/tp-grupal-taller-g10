@@ -5,6 +5,7 @@
 #include "common/opcodes.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
+#include "server/visitors/request_visitor.h"
 
 AvailableMapRequest::AvailableMapRequest(const std::string& username): username(username) {}
 

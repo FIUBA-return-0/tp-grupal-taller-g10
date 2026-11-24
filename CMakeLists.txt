@@ -86,6 +86,9 @@ target_link_libraries(server PRIVATE nlohmann_json::nlohmann_json)
 target_compile_options(server PRIVATE ${WARNINGS})
 
 add_custom_command(TARGET server POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/server/maps/available"
+        "$<TARGET_FILE_DIR:server>/maps/available"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${CMAKE_SOURCE_DIR}/server/persistence.toml
         ${CMAKE_SOURCE_DIR}/server/config.toml
