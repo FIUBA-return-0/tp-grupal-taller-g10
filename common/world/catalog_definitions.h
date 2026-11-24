@@ -9,10 +9,10 @@ namespace editor {
 class CatalogDefinitions {
 public:
     inline static const std::vector<std::string> available_scenarios = {
-            "farm",          "dungeon1",    "dungeon2",         "dungeon3",     "dungeon4",
-            "dungeon5",      "dungeon6",    "dungeon7",         "dungeon8",     "dungeon9",
-            "dungeon10",     "town",        "community_center", "enemy_bundle", "farm_bundle",
-            "animal_bundle", "gold_bundle", "mine_bundle"};
+            "farm",           "dungeon1",    "dungeon2",         "dungeon3",     "dungeon4",
+            "dungeon5",       "dungeon6",    "dungeon7",         "dungeon8",     "dungeon9",
+            "dungeon10",      "town",        "community_center", "enemy_bundle", "farm_bundle",
+            "animals_bundle", "gold_bundle", "mine_bundle"};
 
     // TileType -> id, nombre, sprite, transitable, cultivable
     inline static const TileType tiles[] = {
