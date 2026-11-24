@@ -46,7 +46,7 @@ void editor::WorldExporter::exportTo(const std::string& path,
     try {
         WorldValidator::validate(scenarios, Catalog());
     } catch (const std::exception& e) {
-        throw std::runtime_error("Errror validating scene format. " + std::string(e.what()));
+        throw std::runtime_error("World validation failed. " + std::string(e.what()));
     }
     save(path, scenarios);
 }

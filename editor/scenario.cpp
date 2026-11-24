@@ -25,7 +25,7 @@ Scenario::Scenario(const std::string& name, int width, int height, const Catalog
         throw std::invalid_argument("Scenario name must not be empty");
     }
     if (width < 16 || width > 255 || height < 16 || height > 255) {
-        throw std::invalid_argument("Invalid dimmensions");
+        throw std::invalid_argument("Invalid dimensions");
     }
     terrain.assign(width * height, initial_terrain);
 }
@@ -127,8 +127,8 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
 
     objects.push_back(candidate);
     if (door) {
-        std::clog << "[Editor] " << name << '/' << new_object << " puerta en (" << x + door->x
-                  << ", " << y + door->y << ')' << std::endl;
+        std::clog << "[Editor] " << name << '/' << new_object << " door at (" << x + door->x << ", "
+                  << y + door->y << ')' << std::endl;
     }
     return true;
 }

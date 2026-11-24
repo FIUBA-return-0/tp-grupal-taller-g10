@@ -74,7 +74,7 @@ void EditorWindow::changeZoom(int index) {
 void EditorWindow::changeEraser(bool enabled) {
     if (enabled) {
         canvas->selectEraser();
-        ui->statusbar->showMessage("Borrar objetos");
+        ui->statusbar->showMessage("Erase Objects");
     } else {
         selectCurrentBrush();
     }
@@ -132,7 +132,7 @@ void EditorWindow::populatePalettes() {
         QListWidgetItem* item = new QListWidgetItem(QIcon(image), name);
 
         QString dimensions = QString::number(definition.width) + " x ";
-        dimensions += QString::number(definition.height) + " celdas";
+        dimensions += QString::number(definition.height) + " cells";
         item->setData(Qt::UserRole, id);
         item->setToolTip(id + " | " + dimensions);
         ui->objectList->addItem(item);
@@ -170,7 +170,7 @@ void EditorWindow::updateScenarioLabel() {
     const auto& scenario = controller.getCurrentScenario();
     QString width = QString::number(scenario.getWidth());
     QString height = QString::number(scenario.getHeight());
-    ui->mapSizeLabel->setText(width + " x " + height + " celdas");
+    ui->mapSizeLabel->setText(width + " x " + height + " cells");
 }
 
 void EditorWindow::showCell(QPoint cell) {
@@ -184,7 +184,7 @@ void EditorWindow::showCell(QPoint cell) {
     QString row = QString::number(cell.y());
     QString terrain_id = QString::fromStdString(scenario.getTerrain(cell.x(), cell.y()));
     QString text = ui->scenarioComboBox->currentText();
-    text += " | Celda (" + column + ", " + row + ")";
+    text += " | Cell (" + column + ", " + row + ")";
     text += " | " + terrain_id;
     for (const auto& object: scenario.getObjects()) {
         const auto& definition = catalog.getObject(object.definition_id);

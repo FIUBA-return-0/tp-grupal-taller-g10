@@ -123,7 +123,7 @@ void TerrainCanvas::paintTo(QPoint cell) {
     if (changed) {
         emit scenarioEdited();
     } else if (tool == editor::EditorTool::OBJECT_BRUSH) {
-        emit editRejected("No hay espacio para colocar el objeto en esa posicion.");
+        emit editRejected("Cannot place the object at this position.");
     }
 }
 
