@@ -2,6 +2,7 @@
 #define COMMON_WORLD_TYPES_H
 #include <optional>
 #include <string>
+#include <unordered_map>
 
 using TileId = std::string;
 
@@ -21,6 +22,7 @@ struct TileType {
     bool walkable;
     bool farmeable;
 };
+
 enum class ObjectRole {
     DECORATION,
     CABIN,
@@ -35,8 +37,22 @@ enum class ObjectRole {
     TO_FARM,
     DUNGEON_ENTRANCE,
     LEVEL_ENTRANCE,
-    LEVEL_DESCENT
+    LEVEL_DESCENT,
+    FARM_BUNDLE,
+    ANIMALS_BUNDLE,
+    GOLD_BUNDLE,
+    ENEMY_BUNDLE,
+    MINE_BUNDLE,
+    TO_COMMUNITY_CENTER
+
 };
+
+const std::unordered_map<std::string, ObjectRole> role_names = {
+        {"enemy_bundle", ObjectRole::ENEMY_BUNDLE},
+        {"farm_bundle", ObjectRole::FARM_BUNDLE},
+        {"gold_bundle", ObjectRole::GOLD_BUNDLE},
+        {"mine_bundle", ObjectRole::MINE_BUNDLE},
+        {"animals_bundle", ObjectRole::ANIMALS_BUNDLE}};
 
 struct DoorOffset {
     int x;

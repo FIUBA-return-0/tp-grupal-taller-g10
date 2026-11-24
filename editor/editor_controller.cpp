@@ -1,15 +1,14 @@
 #include "editor_controller.h"
 
+#include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 #include "world_exporter.h"
 EditorController::EditorController() {
-    scenarios.emplace_back("farm", 32, 32, catalog);
-    for (int level = 1; level <= 10; ++level) {
-        scenarios.emplace_back("dungeon" + std::to_string(level), 32, 32, catalog);
-    }
-    scenarios.emplace_back("town", 32, 32, catalog);
-    scenarios.emplace_back("community_center", 32, 32, catalog);
+    const auto& names = catalog.getAvailableScenarios();
+    std::transform(names.begin(), names.end(), std::back_inserter(scenarios),
+                   [this](const std::string& name) { return Scenario(name, 32, 32, catalog); });
 }
 
 void EditorController::selectTile(const TileId& id) {
