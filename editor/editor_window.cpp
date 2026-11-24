@@ -6,6 +6,7 @@
 #include <QListWidget>
 #include <QListWidgetItem>
 #include <QMessageBox>
+#include <QSignalBlocker>
 #include <exception>
 #include <string>
 
@@ -51,6 +52,8 @@ void EditorWindow::connectSignals() {
     connect(canvas, &TerrainCanvas::scenarioEdited, this, &EditorWindow::markModified);
     connect(canvas, &TerrainCanvas::cellHovered, this, &EditorWindow::showCell);
     connect(canvas, &TerrainCanvas::editRejected, this, &EditorWindow::showEditError);
+    connect(ui->actionImport, &QAction::triggered, this, &EditorWindow::importWorld);
+    connect(ui->actionSave, &QAction::triggered, this, &EditorWindow::saveWorld);
     connect(ui->actionExport, &QAction::triggered, this, &EditorWindow::exportWorld);
     connect(ui->actionQuit, &QAction::triggered, this, &QWidget::close);
 }
@@ -197,6 +200,55 @@ void EditorWindow::showCell(QPoint cell) {
     ui->statusbar->showMessage(text);
 }
 
+void EditorWindow::importWorld() {
+    QString path =
+            QFileDialog::getOpenFileName(this, "Import World", QString(), "JSON Worlds (*.json)");
+    if (path.isEmpty())
+        return;
+    if (isWindowModified()) {
+        QMessageBox::StandardButton answer = QMessageBox::warning(
+                this, "Unsaved changes", "There are unsaved changes. Discard them and import?",
+                QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel);
+        if (answer != QMessageBox::Discard)
+            return;
+    }
+    try {
+        controller.importFrom(path.toStdString());
+        {
+            const QSignalBlocker blocker(ui->scenarioComboBox);
+            ui->scenarioComboBox->clear();
+            for (const auto& scenario: controller.getScenarios()) {
+                ui->scenarioComboBox->addItem(scenarioName(scenario.getName()));
+            }
+        }
+        changeScenario(0);
+        setWindowModified(false);
+        ui->statusbar->showMessage("World imported: " + path, 5000);
+    } catch (const std::exception& error) {
+        QString message = QString::fromStdString(error.what());
+        QMessageBox::critical(this, "Could not import world", message);
+    }
+}
+
+void EditorWindow::saveWorld() {
+    QFileDialog dialog(this, "Save World");
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setNameFilter("JSON Worlds (*.json)");
+    dialog.setDefaultSuffix("json");
+    dialog.selectFile("world.json");
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    QString path = dialog.selectedFiles().first();
+    try {
+        controller.save(path.toStdString());
+        setWindowModified(false);
+        ui->statusbar->showMessage("World saved: " + path, 5000);
+    } catch (const std::exception& error) {
+        QString message = QString::fromStdString(error.what());
+        QMessageBox::critical(this, "Could not save world", message);
+    }
+}
+
 void EditorWindow::exportWorld() {
     QFileDialog dialog(this, "Export World");
     dialog.setAcceptMode(QFileDialog::AcceptSave);
@@ -223,7 +275,7 @@ void EditorWindow::closeEvent(QCloseEvent* event) {
         return;
     }
     QMessageBox::StandardButton answer = QMessageBox::warning(
-            this, "Unexported changes", "There are unexported changes. Discard them and close?",
+            this, "Unsaved changes", "There are unsaved changes. Discard them and close?",
             QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel);
     if (answer == QMessageBox::Discard) {
         event->accept();

@@ -1,6 +1,8 @@
 #include "world_validator.h"
 
+#include <algorithm>
 #include <map>
+#include <stdexcept>
 
 using namespace editor;  // NOLINT(build/namespaces)
 
