@@ -19,8 +19,8 @@
 #include "entities/animals/cow.h"
 #include "utils/configuration.h"
 
-#include "json_parser.h"
 #include "constants.h"
+#include "json_parser.h"
 
 namespace {
 // donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
@@ -103,9 +103,20 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
         }
     }
     initializeHouses(catalog);
+    initializeBundleRooms(catalog, maps);
     dungeon.generateMinerals(this->config);
 }
 
+void GameState::initializeBundleRooms(const editor::Catalog& catalog,
+                                      const std::vector<map_t>& maps) {
+    Map& com_center = *community_center.getMap();
+    for (const auto& [name, rol]: role_names) {
+        auto current_room = Map(findMap(name, maps), catalog);
+        linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER, catalog);
+        linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol, catalog);
+        bundle_rooms.insert({name, std::move(current_room)});
+    }
+}
 void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
 void GameState::updateDungeon() {
@@ -262,6 +273,10 @@ std::vector<map_t> GameState::getAllMaps() const {
         res.push_back(house.getMapInfo());
     }
 
+    for (const auto& [name, bundle]: bundle_rooms) {
+        res.push_back(bundle.getMapInfo());
+    }
+
     res.push_back(community_center.getMapInfo());
     res.push_back(town.getMapInfo());
     return res;
@@ -285,8 +300,8 @@ DayChanges GameState::updateDay() {
 }
 
 // si tiene cama aparece al lado; si no, y estaba fuera de la granja (desmayado en la mazmorra,
-// por ejemplo), vuelve al spawn de la granja; si ya estaba en la granja sin cama, se queda donde
-// esta
+// por ejemplo), vuelve al spawn de la granja; si ya estaba en la granja sin cama, se queda
+// donde esta
 std::optional<position_t> GameState::wakeUpSpot(const std::string& username,
                                                 const std::string& map_name) const {
     if (const auto bed = farm.spotNextToBedOf(username))
@@ -417,8 +432,9 @@ bool GameState::addPlayer(const std::string& username) {
     auto [it, inserted] = players.try_emplace(username, username, config.player_config, spawn_map);
 
     (void)inserted;
-    // el premio del set de pelea es para todos: tambien para quien entra despues de completarlo.
-    // Si viene de una partida guardada su vida y energia actuales ya estaban guardadas
+    // el premio del set de pelea es para todos: tambien para quien entra despues de
+    // completarlo. Si viene de una partida guardada su vida y energia actuales ya estaban
+    // guardadas
     if (community_center.isCompleted(BundleType::ENEMY)) {
         it->second.boostMaxStats(community_center.collect(BundleType::ENEMY).stats_bonus_percent,
                                  !restoring);
@@ -450,6 +466,10 @@ Map& GameState::getMapByName(const std::string& name) {
     }
     if (const auto it = houses.find(name); it != houses.end()) {
         return *it->second.getMap();
+    }
+    if (name.ends_with("bundle")) {
+        const auto it = bundle_rooms.find(name);
+        return it->second;
     }
     throw std::invalid_argument("Unknown map: " + name);
 }

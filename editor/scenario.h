@@ -16,11 +16,22 @@ class Scenario {
     std::vector<TileId> terrain;        // las tiles del terreno
     std::vector<PlacedObject> objects;  // cualquier cosa que se ponga por encima (estructuras)
     const Catalog& catalog;
-    const std::unordered_set<ObjectRole> unique_roles = {
-            ObjectRole::TO_TOWN,       ObjectRole::TO_FARM,        ObjectRole::DUNGEON_ENTRANCE,
-            ObjectRole::LEVEL_DESCENT, ObjectRole::LEVEL_ENTRANCE, ObjectRole::COMMUNITY_CENTER,
-            ObjectRole::PIERRE,        ObjectRole::MARNIE,         ObjectRole::ROBIN,
-            ObjectRole::CLINT};
+    const std::unordered_set<ObjectRole> unique_roles = {ObjectRole::TO_TOWN,
+                                                         ObjectRole::TO_FARM,
+                                                         ObjectRole::DUNGEON_ENTRANCE,
+                                                         ObjectRole::LEVEL_DESCENT,
+                                                         ObjectRole::LEVEL_ENTRANCE,
+                                                         ObjectRole::COMMUNITY_CENTER,
+                                                         ObjectRole::PIERRE,
+                                                         ObjectRole::MARNIE,
+                                                         ObjectRole::ROBIN,
+                                                         ObjectRole::CLINT,
+                                                         ObjectRole::ANIMALS_BUNDLE,
+                                                         ObjectRole::ENEMY_BUNDLE,
+                                                         ObjectRole::FARM_BUNDLE,
+                                                         ObjectRole::GOLD_BUNDLE,
+                                                         ObjectRole::MINE_BUNDLE,
+                                                         ObjectRole::TO_COMMUNITY_CENTER};
 
     static bool coversCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
                            int y);
@@ -28,9 +39,13 @@ class Scenario {
                            int y);
 
 public:
+    static constexpr int MinSize = 16;
+    static constexpr int MaxSize = 255;
+
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-             const TileId& initial_terrain = "void_1");
+             const TileId& initial_terrain = "grass_1");
     bool is_cell_valid(int x, int y) const;
+    bool resize(int new_width, int new_height);
 
     const std::string& getName() const;
     int getWidth() const;

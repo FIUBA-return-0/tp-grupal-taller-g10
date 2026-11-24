@@ -37,6 +37,9 @@ private:
     Farm farm;
     CommunityCenter community_center;
     Town town;
+    std::unordered_map<std::string, Map> bundle_rooms;
+    std::unordered_map<std::string, House> houses;
+
 
     const GameConfig& config;
     static void spendEnergy(Player& player, uint8_t cost);
@@ -67,7 +70,6 @@ private:
     static position_t findPortalArrival(const Map& map, position_t marker);
     static void linkPortal(Map& source, ObjectRole source_role, const Map& destination,
                            ObjectRole destination_role, const editor::Catalog& catalog);
-    std::unordered_map<std::string, House> houses;
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const editor::Catalog& catalog);
     void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
@@ -88,6 +90,7 @@ public:
     std::vector<CropGrowth> getCropsInfo() const;
     GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
               const std::vector<map_t>& maps);
+    void initializeBundleRooms(const editor::Catalog& catalog, const std::vector<map_t>& maps);
     Player& getPlayer(const std::string& username);
     std::vector<map_t> getAllMaps() const;
     DayChanges update();
