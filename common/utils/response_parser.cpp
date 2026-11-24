@@ -12,6 +12,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
+#include "common/responses/gift_offer_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -42,6 +43,7 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::SET_HP:
         case Opcode::SET_ENERGY:
         case Opcode::DONATE:
+        case Opcode::GIFT:
             return StatusResponse::fromProtocol(protocol, op);
         case Opcode::NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);
@@ -75,6 +77,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return FinishGameResponse::fromProtocol(protocol);
         case Opcode::BUNDLE_INFO:
             return BundleInfoResponse::fromProtocol(protocol);
+        case Opcode::GIFT_OFFER:
+            return GiftOfferResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

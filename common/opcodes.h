@@ -44,7 +44,10 @@ enum Opcode {
     GO_TO_BED,
     FINISH_GAME,
     LEAVE_BED,
-    BUNDLE_INFO
+    BUNDLE_INFO,
+    // StatusResponse con el resultado de ofrecer, aceptar o rechazar un regalo
+    GIFT,
+    GIFT_OFFER
 };
 
 #endif

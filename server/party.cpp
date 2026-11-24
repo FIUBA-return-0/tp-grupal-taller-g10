@@ -3,7 +3,6 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
-#include <iostream>
 #include <ranges>
 #include <string>
 #include <unordered_map>
@@ -28,6 +27,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
+#include "common/responses/gift_offer_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -795,10 +795,14 @@ void Party::offerGift(const std::string& username, const position_t& pos) {
         throw std::invalid_argument("nothing to gift");
     }
     if (pending_gifts.contains(*receiver)) {
-        throw std::invalid_argument("receiver already has a pending gift");
+        const std::string error = *receiver + " already has a pending gift";
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, 1, error), username);
+        throw std::invalid_argument(error);
     }
     pending_gifts.insert_or_assign(*receiver, GiftOffer{username, giver.selected_slot, *held});
-    std::cout << "[Gift] " << username << " -> " << *receiver << std::endl;
+    sendToPlayer(std::make_shared<GiftOfferResponse>(username, *held), *receiver);
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, 0, "Gift offered to " + *receiver),
+                 username);
 }
 
 // boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir
