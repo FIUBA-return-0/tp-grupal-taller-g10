@@ -48,6 +48,9 @@ private:
     bool market_bonus_active = false;
     void applyReward(const Reward& reward);
     void giveReward(Player& player, const Reward& reward);
+    // el set de pelea no se dona: se completa solo al cumplir el ultimo objetivo. Se llama despues
+    // de registrar un objetivo y, si recien se completo, reparte el premio
+    void rewardEnemyBundleIfCompleted(bool was_completed);
     // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
     void wakeUp(Player& player);
     void wakeUp(const std::string& username, PlayerData& saved) const;
@@ -110,10 +113,14 @@ public:
     std::vector<position_t> getFertilizedTiles() const;
     std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
+    // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion
+    std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
     uint8_t buyPercent() const;
     uint8_t sellPercent() const;
     void fillBundles();
     bool isGameFinished() const;
+    // true si cambio el progreso de algun bundle desde la ultima llamada
+    bool consumeBundleChanges();
     void fillBundle(BundleType bundle);
     void attack(const std::string& username, const position_t& pos);
     void mine(const std::string& username, const position_t& pos);

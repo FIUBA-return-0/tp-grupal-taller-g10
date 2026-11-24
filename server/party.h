@@ -88,6 +88,10 @@ public:
             const std::string& party_name,
             const std::unordered_map<std::string, CharacterAppearance>& appearances);
     void sendMaps(const std::string& player);
+    // si el jugador esta en una habitacion del community center le manda el progreso de su bundle
+    void sendBundleInfo(const std::string& username);
+    // reenvia el progreso a todos los que esten en una habitacion (despues de donar o de un cheat)
+    void refreshBundleInfo();
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
     void quitParty(const QuitPartyRequest& request);

@@ -1,13 +1,31 @@
 #include "community_center.h"
 
 #include <algorithm>
+#include <array>
 #include <iterator>
+#include <numeric>
+#include <stdexcept>
+#include <utility>
 
 namespace {
 constexpr uint8_t CROPS_REQUIRED = 3;
 constexpr uint16_t MONEY_REQUIRED = 10000;
 constexpr uint8_t SEEDS_PER_CROP = 5;
 constexpr uint16_t METALS_GOLD_REWARD = 500;
+constexpr uint8_t ENEMY_STATS_BONUS_PERCENT = 25;
+constexpr std::array<BundleType, 5> ALL_BUNDLES{BundleType::CROPS, BundleType::METALS,
+                                                BundleType::ANIMAL_PRODUCTS, BundleType::MONEY,
+                                                BundleType::ENEMY};
+
+// TODO(habitaciones): reemplazar por los nombres reales de los mapas de cada habitacion cuando
+// existan. Mientras tanto ningun mapa se llama asi y nunca se manda el BundleInfoResponse
+const std::array<std::pair<BundleType, std::string>, 5> BUNDLE_ROOMS{{
+        {BundleType::CROPS, "farm_bundle"},
+        {BundleType::METALS, "mine_bundle"},
+        {BundleType::ANIMAL_PRODUCTS, "animals_bundle"},
+        {BundleType::MONEY, "gold_bundle"},
+        {BundleType::ENEMY, "enemy_bundle"},
+}};
 }  // namespace
 
 CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops, const map_t& map,
@@ -193,14 +211,20 @@ bool CommunityCenter::isCompleted(const BundleType bundle) const {
             return animal_products_bundle.completed;
         case BundleType::MONEY:
             return money_bundle.completed;
+        case BundleType::ENEMY:
+            return enemy_bundle.killed_consecutive_skeletons && enemy_bundle.killed_vampire_pair &&
+                   enemy_bundle.killed_four_orcs_from_same_group &&
+                   enemy_bundle.survived_skull_room;
     }
     return false;
 }
 
 bool CommunityCenter::allCompleted() const {
-    return isCompleted(BundleType::CROPS) && isCompleted(BundleType::METALS) &&
-           isCompleted(BundleType::ANIMAL_PRODUCTS) && isCompleted(BundleType::MONEY);
+    return std::ranges::all_of(ALL_BUNDLES,
+                               [this](const BundleType bundle) { return isCompleted(bundle); });
 }
+
+bool CommunityCenter::consumeChanges() { return std::exchange(changed, false); }
 
 Reward CommunityCenter::collect_crops_bundle() const {
     Reward reward;
@@ -214,9 +238,13 @@ void CommunityCenter::logOrcKill(const uint32_t& group) {
     enemy_bundle.orc_kills_by_group[group] += 1;
     if (enemy_bundle.orc_kills_by_group[group] == 4) {
         enemy_bundle.killed_four_orcs_from_same_group = true;
+        changed = true;
     }
 }
-void CommunityCenter::killedVampirePair() { enemy_bundle.killed_vampire_pair = true; }
+void CommunityCenter::killedVampirePair() {
+    changed = changed || !enemy_bundle.killed_vampire_pair;
+    enemy_bundle.killed_vampire_pair = true;
+}
 void CommunityCenter::logSkeletonKill(int level) {
     if (enemy_bundle.killed_consecutive_skeletons) {
         return;
@@ -228,8 +256,12 @@ void CommunityCenter::logSkeletonKill(int level) {
             std::ranges::any_of(set.begin(), set.end(), [set](const auto& floor) {
                 return set.contains(floor - 1) && set.contains(floor + 1);
             });
+    changed = changed || enemy_bundle.killed_consecutive_skeletons;
 }
-void CommunityCenter::completeSkull() { enemy_bundle.survived_skull_room = true; }
+void CommunityCenter::completeSkull() {
+    changed = changed || !enemy_bundle.survived_skull_room;
+    enemy_bundle.survived_skull_room = true;
+}
 
 Reward CommunityCenter::collect_metals_bundle() {
     Reward reward;
@@ -249,18 +281,50 @@ Reward CommunityCenter::collect_money_bundle() {
     return reward;
 }
 
+Reward CommunityCenter::collect_enemy_bundle() {
+    Reward reward;
+    reward.stats_bonus_percent = ENEMY_STATS_BONUS_PERCENT;
+    return reward;
+}
+
+uint32_t CommunityCenter::donatedAmount(const BundleType bundle) const {
+    const auto items = info(bundle).items;
+    return std::accumulate(items.begin(), items.end(), uint32_t{0},
+                           [](uint32_t total, const BundleItemProgress& progress) {
+                               return total + progress.current;
+                           });
+}
+
 bool CommunityCenter::donate(Player& player, const BundleType bundle) {
+    if (isCompleted(bundle)) {
+        throw std::invalid_argument("This bundle is already completed");
+    }
+    if (bundle == BundleType::ENEMY) {
+        throw std::invalid_argument("The combat bundle is completed by fighting, not donating");
+    }
+    const uint32_t before = donatedAmount(bundle);
+    bool completed = false;
     switch (bundle) {
         case BundleType::CROPS:
-            return donate_crops_bundle(player);
+            completed = donate_crops_bundle(player);
+            break;
         case BundleType::METALS:
-            return donate_metals_bundle(player);
+            completed = donate_metals_bundle(player);
+            break;
         case BundleType::ANIMAL_PRODUCTS:
-            return donate_animal_products_bundle(player);
+            completed = donate_animal_products_bundle(player);
+            break;
         case BundleType::MONEY:
-            return donate_money_bundle(player);
+            completed = donate_money_bundle(player);
+            break;
+        case BundleType::ENEMY:
+            break;
     }
-    return false;
+    if (donatedAmount(bundle) == before) {
+        throw std::invalid_argument("You have nothing to donate to this bundle");
+    }
+    changed = true;
+    return completed;
 }
 
 Reward CommunityCenter::collect(const BundleType bundle) const {
@@ -273,8 +337,68 @@ Reward CommunityCenter::collect(const BundleType bundle) const {
             return collect_animal_products_bundle();
         case BundleType::MONEY:
             return collect_money_bundle();
+        case BundleType::ENEMY:
+            return collect_enemy_bundle();
     }
     return {};
+}
+
+const std::string& CommunityCenter::roomFor(const BundleType bundle) {
+    const auto it =
+            std::ranges::find(BUNDLE_ROOMS, bundle, &std::pair<BundleType, std::string>::first);
+    if (it == BUNDLE_ROOMS.end()) {
+        throw std::invalid_argument("Bundle without room");
+    }
+    return it->second;
+}
+
+std::optional<BundleType> CommunityCenter::bundleForRoom(const std::string& map_name) {
+    const auto it =
+            std::ranges::find(BUNDLE_ROOMS, map_name, &std::pair<BundleType, std::string>::second);
+    if (it == BUNDLE_ROOMS.end()) {
+        return std::nullopt;
+    }
+    return it->first;
+}
+
+BundleInfo CommunityCenter::info(const BundleType bundle) const {
+    BundleInfo result{bundle, {}, {}, isCompleted(bundle)};
+    auto& items = result.items;
+    switch (bundle) {
+        case BundleType::CROPS:
+            items = {{ItemType::STRAWBERRY, CROPS_REQUIRED, crops_bundle.strawberries_amount},
+                     {ItemType::SPRING_ONION, CROPS_REQUIRED, crops_bundle.green_onions_amount},
+                     {ItemType::POTATO, CROPS_REQUIRED, crops_bundle.potatoes_amount},
+                     {ItemType::PUMPKIN, CROPS_REQUIRED, crops_bundle.pumpkins_amount}};
+            break;
+        case BundleType::METALS:
+            items = {{ItemType::COAL, metalsRequired(ItemType::COAL), metals_bundle.coal_amount},
+                     {ItemType::LAPIS_LAZULI, metalsRequired(ItemType::LAPIS_LAZULI),
+                      metals_bundle.lapis_lazuli_amount},
+                     {ItemType::SILVER, metalsRequired(ItemType::SILVER),
+                      metals_bundle.silver_amount},
+                     {ItemType::GOLD, metalsRequired(ItemType::GOLD), metals_bundle.gold_amount}};
+            break;
+        case BundleType::ANIMAL_PRODUCTS:
+            items = {{ItemType::MILK, animalProductsRequired(ItemType::MILK),
+                      animal_products_bundle.milk_amount},
+                     {ItemType::EGG, animalProductsRequired(ItemType::EGG),
+                      animal_products_bundle.eggs_amount}};
+            break;
+        case BundleType::MONEY:
+            // el de dinero no pide items: va con NONE y los montos son oro
+            items = {{ItemType::NONE, MONEY_REQUIRED, money_bundle.gold_amount}};
+            break;
+        case BundleType::ENEMY:
+            result.goals = {
+                    {BundleGoalType::CONSECUTIVE_SKELETONS,
+                     enemy_bundle.killed_consecutive_skeletons},
+                    {BundleGoalType::VAMPIRE_PAIR, enemy_bundle.killed_vampire_pair},
+                    {BundleGoalType::ORC_GROUP, enemy_bundle.killed_four_orcs_from_same_group},
+                    {BundleGoalType::SKULL_NO_DAMAGE, enemy_bundle.survived_skull_room}};
+            break;
+    }
+    return result;
 }
 
 BundlesData CommunityCenter::data() const {
@@ -309,7 +433,14 @@ bool CommunityCenter::fill(const BundleType bundle) {
         case BundleType::MONEY:
             money_bundle = {MONEY_REQUIRED, true};
             break;
+        case BundleType::ENEMY:
+            enemy_bundle.killed_consecutive_skeletons = true;
+            enemy_bundle.killed_vampire_pair = true;
+            enemy_bundle.killed_four_orcs_from_same_group = true;
+            enemy_bundle.survived_skull_room = true;
+            break;
     }
+    changed = true;
     return true;
 }
 void CommunityCenter::dropItem(const position_t pos, const dropped_item_t& item) {
@@ -326,8 +457,7 @@ position_t CommunityCenter::move(Player& player, int16_t offset_x, int16_t offse
 
 std::vector<Reward> CommunityCenter::fillAllBundles() {
     std::vector<Reward> rewards;
-    for (const auto bundle:
-         {BundleType::CROPS, BundleType::METALS, BundleType::ANIMAL_PRODUCTS, BundleType::MONEY}) {
+    for (const auto bundle: ALL_BUNDLES) {
         if (fill(bundle)) {
             rewards.push_back(collect(bundle));
         }

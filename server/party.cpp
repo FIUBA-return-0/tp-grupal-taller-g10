@@ -18,6 +18,7 @@
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
 #include "common/requests/use_request.h"
+#include "common/responses/bundle_info_response.h"
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
@@ -188,10 +189,24 @@ std::shared_ptr<RecvQueue> Party::connect(
     send_npcs(user_queue);
     sendMaps(username);
     sendFarmSnapshot(username);
+    sendBundleInfo(username);
     if (game_state.isGameFinished()) {
         sendToPlayer(std::make_shared<FinishGameResponse>(), username);
     }
     return recv_queue;
+}
+
+void Party::sendBundleInfo(const std::string& username) {
+    const auto& map_name = game_state.getPlayer(username).getMap()->getName();
+    if (const auto bundle = game_state.bundleInfoFor(map_name)) {
+        sendToPlayer(std::make_shared<BundleInfoResponse>(map_name, *bundle), username);
+    }
+}
+
+void Party::refreshBundleInfo() {
+    for (const auto& username: senders | std::views::keys) {
+        sendBundleInfo(username);
+    }
 }
 
 void Party::sendMaps(const std::string& player) {
@@ -230,10 +245,15 @@ void Party::stepMovement(const std::string& username, Movement& movement, int64_
     }
 
     movement.next_step_at = current_time + MOVE_INTERVAL_US;
+    const Map* previous_map = player.getMap();
     try {
         game_state.move(MoveRequest(username, movement.direction.x, movement.direction.y));
     } catch (const std::exception& e) {
         movement.direction = {0, 0};
+    }
+    // cppcheck-suppress knownConditionTrueFalse
+    if (player.getMap() != previous_map) {
+        sendBundleInfo(username);
     }
     if (player.getState() != PlayerState::ALIVE) {
         movement.direction = {0, 0};
@@ -673,6 +693,11 @@ void Party::run() {
 
             const DayChanges changes = game_state.update();
             broadcastDayChanges(changes);
+
+            if (game_state.consumeBundleChanges()) {
+                refreshBundleInfo();
+                announceIfFinished();
+            }
 
             if (changes.new_day) {
                 for (auto& npc: npcs | std::views::values) {

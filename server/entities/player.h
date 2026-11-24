@@ -33,6 +33,9 @@ public:
     void updateEnergy(int diff);
     void takeDamage(uint16_t amount);
     void recoverForNewDay();
+    // sube la vida y energia maximas un percent% (premio del set de pelea); se aplica una sola vez.
+    // raise_current tambien suma la diferencia a la vida y energia actuales
+    void boostMaxStats(uint8_t percent, bool raise_current);
     PlayerState getState() const;
     Map* getMap() const;
     bool isInBed() const;
@@ -94,6 +97,7 @@ private:
     uint16_t gold;
     PlayerConfig config;
     bool took_tired_step = false;
+    bool stats_boosted = false;
 };
 
 #endif
