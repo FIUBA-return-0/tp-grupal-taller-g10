@@ -25,7 +25,6 @@ public:
 
 private:
     static EnemyStats getStats(const GameConfig& config, EnemyType type);
-    static EnemyBehavior getBaseBehavior(EnemyType type);
 };
 
 #endif

@@ -1,6 +1,7 @@
 #include "config_parser.h"
 
 #include <algorithm>
+#include <limits>
 #include <set>
 #include <utility>
 
@@ -124,6 +125,12 @@ PlayerConfig ConfigParser::parsePlayerConfig() const {
 
 EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     const std::string base = "global_config.enemies.";
+    static const std::unordered_map<std::string, CombatType> combat_types = {
+            {"melee", CombatType::MELEE},
+            {"ranged", CombatType::RANGED},
+    };
+    constexpr int range_limit = std::numeric_limits<int>::max();
+    constexpr int tick_limit = std::numeric_limits<uint16_t>::max() + 1;
     EnemiesConfig cfg;
     cfg.spawn_interval_ticks = require<uint32_t>(base + "spawn_interval_ticks");
     cfg.max_enemies_per_level = require<uint32_t>(base + "max_enemies_per_level");
@@ -141,6 +148,23 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
         cfg.enemies.push_back(enemy);
         cfg.enemies_hp[enemy] = requireInRange<uint16_t>(base + "enemies_hp." + name, 0, 700);
         cfg.enemies_dmg[enemy] = requireInRange<uint16_t>(base + "enemies_damage." + name, 0, 150);
+
+        const std::string behavior_path = base + "behavior." + name + ".";
+        const auto combat = parseEnum(require<std::string>(behavior_path + "combat"), combat_types,
+                                      behavior_path + "combat");
+        const int detection =
+                requireInRange<int>(behavior_path + "detection_range", -1, range_limit);
+        const int attack = requireInRange<int>(behavior_path + "attack_range", -1, range_limit);
+        if (attack > detection) {
+            throw std::runtime_error("'" + behavior_path +
+                                     "attack_range' supera el alcance de detección");
+        }
+        const auto move_ticks = static_cast<uint16_t>(
+                requireInRange<int>(behavior_path + "ticks_per_move", 0, tick_limit));
+        const auto attack_ticks = static_cast<uint16_t>(
+                requireInRange<int>(behavior_path + "ticks_per_attack", 0, tick_limit));
+        cfg.behavior.emplace(enemy,
+                             EnemyBehavior{combat, detection, attack, move_ticks, attack_ticks});
     }
     return cfg;
 }

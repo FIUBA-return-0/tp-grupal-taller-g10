@@ -13,19 +13,9 @@
 
 int dist(const position_t& a, const position_t& b);
 
-enum class CombatType : uint8_t { MELEE = 0, RANGED };
-
 struct EnemyAction {  // que hago y contraquien
     EnemyActionType kind = EnemyActionType::NONE;
     size_t target_idx = 0;
-};
-
-struct EnemyBehavior {
-    CombatType combat;
-    int detection_range;
-    int attack_range;
-    uint16_t ticks_per_move;
-    uint16_t ticks_per_attack;
 };
 
 struct EnemyStats {

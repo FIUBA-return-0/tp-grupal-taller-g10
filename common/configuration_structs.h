@@ -32,6 +32,16 @@ struct PlayerConfig {
     uint8_t mine_energy_cost;
 };
 
+enum class CombatType : uint8_t { MELEE = 0, RANGED };
+
+struct EnemyBehavior {
+    CombatType combat;
+    int detection_range;
+    int attack_range;
+    uint16_t ticks_per_move;
+    uint16_t ticks_per_attack;
+};
+
 struct EnemiesConfig {
     std::vector<EnemyType> enemies;
     std::map<EnemyType, uint16_t> enemies_hp;
@@ -41,6 +51,7 @@ struct EnemiesConfig {
     uint8_t gold_drop_max = 0;
     uint16_t skull_flame_ticks_per_step = 0;
     uint8_t skull_flame_range = 0;
+    std::map<EnemyType, EnemyBehavior> behavior;
 };
 
 struct AnimalConfig {
