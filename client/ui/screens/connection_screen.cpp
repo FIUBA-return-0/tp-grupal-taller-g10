@@ -49,7 +49,7 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx), key_binder(ctx) {
 
     const TextStyle style = {FontID::BODY, SDL2pp::Color(200, 25, 25, 255)};
     auto error_label =
-            std::make_unique<Label>(0, 0, "Debes completar todos los campos", style, ctx.texts);
+            std::make_unique<Label>(0, 0, "You must complete all fields", style, ctx.texts);
     error_label->setVisible(false);
     error_label->setPosition(UIConstants::SCREEN_WIDTH / 2 - error_label->getWidth() / 2,
                              UIConstants::SCREEN_HEIGHT - error_label->getHeight() - 30);
