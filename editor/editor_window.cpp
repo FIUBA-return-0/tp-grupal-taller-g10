@@ -52,6 +52,7 @@ void EditorWindow::connectSignals() {
     connect(canvas, &TerrainCanvas::cellHovered, this, &EditorWindow::showCell);
     connect(canvas, &TerrainCanvas::editRejected, this, &EditorWindow::showEditError);
     connect(ui->actionExport, &QAction::triggered, this, &EditorWindow::exportWorld);
+    connect(ui->resizeButton, &QPushButton::clicked, this, &EditorWindow::resizeScenario);
     connect(ui->actionQuit, &QAction::triggered, this, &QWidget::close);
 }
 
@@ -171,6 +172,23 @@ void EditorWindow::updateScenarioLabel() {
     QString width = QString::number(scenario.getWidth());
     QString height = QString::number(scenario.getHeight());
     ui->mapSizeLabel->setText(width + " x " + height + " celdas");
+    ui->widthSpinBox->setValue(scenario.getWidth());
+    ui->heightSpinBox->setValue(scenario.getHeight());
+}
+
+void EditorWindow::resizeScenario() {
+    try {
+        if (controller.resizeCurrentScenario(ui->widthSpinBox->value(),
+                                             ui->heightSpinBox->value())) {
+            canvas->refreshScenario();
+            updateScenarioLabel();
+            markModified();
+        }
+    } catch (const std::exception& error) {
+        updateScenarioLabel();
+        QMessageBox::warning(this, "No se pudo redimensionar",
+                             QString::fromStdString(error.what()));
+    }
 }
 
 void EditorWindow::showCell(QPoint cell) {

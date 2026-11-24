@@ -32,6 +32,11 @@ void EditorController::selectScenario(size_t index) {
     }
     current_scenario = index;
 }
+
+bool EditorController::resizeCurrentScenario(int width, int height) {
+    return scenarios[current_scenario].resize(width, height);
+}
+
 bool EditorController::applyTo(const int x, const int y) {
     auto& curr = scenarios[current_scenario];
     switch (tool) {

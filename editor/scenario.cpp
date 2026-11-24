@@ -24,8 +24,8 @@ Scenario::Scenario(const std::string& name, int width, int height, const Catalog
     if (name.empty()) {
         throw std::invalid_argument("Scenario name must not be empty");
     }
-    if (width < 16 || width > 255 || height < 16 || height > 255) {
-        throw std::invalid_argument("Invalid dimmensions");
+    if (width < MinSize || width > MaxSize || height < MinSize || height > MaxSize) {
+        throw std::invalid_argument("Invalid dimensions");
     }
     terrain.assign(width * height, initial_terrain);
 }
@@ -35,6 +35,37 @@ const std::string& Scenario::getName() const { return name; }
 int Scenario::getHeight() const { return height; }
 
 int Scenario::getWidth() const { return width; }
+
+bool Scenario::resize(int new_width, int new_height) {
+    if (new_width < MinSize || new_width > MaxSize || new_height < MinSize ||
+        new_height > MaxSize) {
+        throw std::invalid_argument("Invalid dimensions");
+    }
+    if (new_width == width && new_height == height) {
+        return false;
+    }
+
+    for (const auto& object: objects) {
+        const auto& definition = catalog.getObject(object.definition_id);
+        if (object.x + definition.width > new_width || object.y + definition.height > new_height) {
+            throw std::invalid_argument(
+                    "There are objects outside the new size. Move or delete them before resizing");
+        }
+    }
+
+    std::vector<TileId> resized_terrain(new_width * new_height, "grass_1");
+    const int preserved_width = std::min(width, new_width);
+    const int preserved_height = std::min(height, new_height);
+    for (int y = 0; y < preserved_height; ++y) {
+        std::copy_n(terrain.begin() + y * width, preserved_width,
+                    resized_terrain.begin() + y * new_width);
+    }
+
+    terrain.swap(resized_terrain);
+    width = new_width;
+    height = new_height;
+    return true;
+}
 
 
 const TileId& Scenario::getTerrain(int x, int y) const {
