@@ -524,6 +524,11 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
 
+    // click derecho sobre otro jugador con algo regalable en la mano: se le ofrece de regalo
+    if (button == ClickButton::RIGHT && held && isGiftable(*held) && otherPlayerAt(username, pos)) {
+        return ActionType::GIFT;
+    }
+
     if (button == ClickButton::LEFT) {
         if (can_decorate && hasDecorationAt(current_map_name, pos)) {
             return ActionType::REMOVE_DECORATION;
@@ -1000,4 +1005,21 @@ bool GameState::isNextToOwnBed(const std::string& username) const {
         return farm.isNextToBedOf(username, player.position);
     const auto it = houses.find(map_name);
     return it != houses.end() && it->second.isNextToBedOf(username, player.position);
+}
+
+std::optional<std::string> GameState::otherPlayerAt(const std::string& username,
+                                                    const position_t& pos) const {
+    const Map* current_map = players.at(username).getMap();
+    const auto other = std::ranges::find_if(players, [&](const auto& entry) {
+        const auto& [name, player] = entry;
+        return name != username && player.getMap() == current_map && player.position == pos;
+    });
+    if (other == players.end()) {
+        return std::nullopt;
+    }
+    return other->first;
+}
+
+bool GameState::isGiftable(const item_t& item) {
+    return item.category != ItemCategory::Tool && item.type != ItemType::BED;
 }

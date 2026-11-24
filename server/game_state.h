@@ -138,6 +138,11 @@ public:
     Chest& openChest(const std::string& username, const position_t& pos);
     Chest& getOpenChest(const std::string& username);
     void closeChest(const std::string& username);
+    // otro jugador parado en pos, en el mismo mapa que username (para regalarle algo)
+    std::optional<std::string> otherPlayerAt(const std::string& username,
+                                             const position_t& pos) const;
+    // se puede regalar cualquier cosa del inventario menos las herramientas y la cama
+    static bool isGiftable(const item_t& item);
 };
 
 #endif

@@ -39,6 +39,9 @@ void ActionParser::dispatch(const ActionType action, const UseRequest& request) 
         case ActionType::GO_TO_BED:
             party.goToBed(request.username);
             break;
+        case ActionType::GIFT:
+            party.offerGift(request.username, request.pos);
+            break;
         case ActionType::NONE:
             break;
     }

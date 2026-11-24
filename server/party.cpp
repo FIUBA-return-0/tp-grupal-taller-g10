@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <iostream>
 #include <ranges>
 #include <string>
 #include <unordered_map>
@@ -781,6 +782,23 @@ void Party::goToBed(const std::string& username) {
 
     player.setState(PlayerState::IN_BED);
     sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), username);
+}
+
+// click derecho sobre otro jugador con un objeto regalable seleccionado: queda la oferta pendiente
+// hasta que el receptor la acepte o la rechace. Se guarda el slot y una copia del item para
+// revalidar al aceptar, porque mientras tanto el que regala puede haberlo usado o movido
+void Party::offerGift(const std::string& username, const position_t& pos) {
+    const auto receiver = game_state.otherPlayerAt(username, pos);
+    auto& giver = game_state.getPlayer(username);
+    const item_t* held = giver.getSelected();
+    if (!receiver || !held || !GameState::isGiftable(*held)) {
+        throw std::invalid_argument("nothing to gift");
+    }
+    if (pending_gifts.contains(*receiver)) {
+        throw std::invalid_argument("receiver already has a pending gift");
+    }
+    pending_gifts.insert_or_assign(*receiver, GiftOffer{username, giver.selected_slot, *held});
+    std::cout << "[Gift] " << username << " -> " << *receiver << std::endl;
 }
 
 // boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir
