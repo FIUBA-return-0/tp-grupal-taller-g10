@@ -21,5 +21,4 @@ std::vector<char> LeaveBundleRoomResponse::parse() {
     return buff.getBuffer();
 }
 
-// TODO(cliente): agregar visit(const LeaveBundleRoomResponse&) a ResponseVisitor y despachar aca
-void LeaveBundleRoomResponse::accept(ResponseVisitor&) const {}
+void LeaveBundleRoomResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }
