@@ -33,6 +33,8 @@ public:
     const Scenario& getCurrentScenario() const;
     const editor::Catalog& getCatalog() const;
     void exportTo(const std::string& path) const;
+    void importFrom(const std::string& path);
+    void save(const std::string& path) const;
 };
 
 #endif
