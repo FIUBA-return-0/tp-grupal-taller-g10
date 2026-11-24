@@ -18,6 +18,10 @@ void GameUIVisitor::setChestController(ChestController& controller) {
     chest_controller = &controller;
 }
 
+void GameUIVisitor::setBundleViewController(BundleViewController& controller) {
+    this->bundle_view_controller = &controller;
+}
+
 void GameUIVisitor::visit(const ChestContentResponse& r) {
     if (!waiting_quit_response)
         chest_controller->handleContent(r);
@@ -61,4 +65,9 @@ void GameUIVisitor::visit(const StatusResponse& response) {
         response.getOpcode() == Opcode::MODIFY_GOLD) {
         chat_controller->showSystemMessage(response.getMessage());
     }
+}
+
+void GameUIVisitor::visit(const BundleInfoResponse& r) {
+    if (this->bundle_view_controller)
+        this->bundle_view_controller->updateViewAndShowButton(r.bundle);
 }

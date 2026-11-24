@@ -3,6 +3,7 @@
 
 #include <functional>
 
+#include "../../common/responses/bundle_info_response.h"
 #include "../../common/responses/chest_content_response.h"
 #include "../../common/responses/get_catalog_response.h"
 #include "../../common/responses/npc_interact_response.h"
@@ -11,6 +12,7 @@
 #include "../../common/responses/status_response.h"
 #include "../network/response_visitor.h"
 #include "components/label.h"
+#include "controllers/bundle_view_controller.h"
 
 class ChatController;
 class ShopController;
@@ -21,6 +23,7 @@ private:
     ChatController* chat_controller = nullptr;
     ShopController* shop_controller = nullptr;
     ChestController* chest_controller = nullptr;
+    BundleViewController* bundle_view_controller = nullptr;
     bool& waiting_quit_response;
     std::function<void()> return_to_menu;
 
@@ -28,10 +31,9 @@ public:
     GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu);
 
     void setChatController(ChatController& controller);
-
     void setShopController(ShopController& controller);
-
     void setChestController(ChestController& controller);
+    void setBundleViewController(BundleViewController& controller);
 
     using ResponseVisitor::visit;
     void visit(const OpenChatResponse& r) override;
@@ -40,6 +42,7 @@ public:
     void visit(const GetCatalogResponse& r) override;
     void visit(const StatusResponse& r) override;
     void visit(const ChestContentResponse& r) override;
+    void visit(const BundleInfoResponse& r) override;
 };
 
 #endif

@@ -11,12 +11,14 @@
 #include "../../core/context.h"
 #include "../../core/game_state.h"
 #include "../../core/game_state_visitor.h"
+#include "../../core/models/items_bundle_model.h"
 #include "../../input/cheats/cheat_binder.h"
 #include "../../input/key_binder.h"
 #include "../../input/movement_input_handler.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/label.h"
+#include "../controllers/bundle_view_controller.h"
 #include "../controllers/chat_controller.h"
 #include "../controllers/chest_controller.h"
 #include "../controllers/clock_controller.h"
@@ -25,10 +27,12 @@
 #include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
 #include "../game_ui_visitor.h"
+#include "../hud/bundle_view.h"
 #include "../hud/chat_view.h"
 #include "../hud/chest_view.h"
 #include "../hud/clock_view.h"
 #include "../hud/inventory_hotbar.h"
+#include "../hud/item_bundle_view.h"
 #include "../hud/shop_view.h"
 #include "../hud/status_bar_view.h"
 #include "../i_response_handler.h"
@@ -68,6 +72,10 @@ private:
 
     PassDayOverlay pass_day_overlay;
     PassDayController pass_day_controller;
+
+    std::unique_ptr<BundleView> bundle_view;
+    Button view_bundle_button;
+    BundleViewController bundle_view_controller;
 
     InventoryHotbar* hotbar_p;
 

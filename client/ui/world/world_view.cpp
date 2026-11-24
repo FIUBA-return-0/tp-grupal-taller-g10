@@ -7,7 +7,8 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
                      GameState& game_state, TextureManager& texture_manager,
                      SoundManager& sound_manager, const ItemMap& item_map,
                      std::function<void(NPCType)> on_npc_interact,
-                     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact):
+                     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
+                     std::function<void()> on_map_change):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         game_state(game_state),
@@ -17,7 +18,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
         combat_layer(game_state, texture_manager, camera),
-        map_view(game_state, camera, texture_manager),
+        map_view(game_state, camera, texture_manager, on_map_change),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
         objects_layer(texture_manager, camera, game_state.getObjects(), catalog),

@@ -65,7 +65,7 @@ GameScreen::GameScreen(Context& ctx):
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
-                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
+                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [this] {}),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
                 [this] { this->quitParty(); }),
@@ -79,13 +79,21 @@ GameScreen::GameScreen(Context& ctx):
         pass_day_overlay(
                 0, 0, ctx.textures, ctx.sounds, ctx.texts,
                 [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); }),
-        pass_day_controller(game_state, pass_day_overlay, focus_manager) {
+        pass_day_controller(game_state, pass_day_overlay, focus_manager),
+        view_bundle_button(
+                0, 0, 100, 100, ctx.textures, TextureID::BUTTON_CONFIRM,
+                [this] { this->bundle_view_controller.hideButtonAndShowBundle(); }, ctx.sounds),
+        bundle_view_controller(focus_manager, ctx.textures, ctx.texts, ctx.sounds,
+                               this->bundle_view, this->view_bundle_button) {
 
     configureControls();
     configureCheats();
     createPanels();
 
     focus_manager.transitionToDefault();
+
+    this->view_bundle_button.setVisible(false);
+    response_ui_visitor.setBundleViewController(this->bundle_view_controller);
 }
 
 void GameScreen::configureControls() {
@@ -241,6 +249,11 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->clock_view.draw(renderer);
     this->health_bar.draw(renderer);
     this->energy_bar.draw(renderer);
+
+    view_bundle_button.draw(renderer);
+    if (bundle_view)
+        this->bundle_view->draw(renderer);
+
     this->pause_menu.draw(renderer);
     this->pass_day_overlay.draw(renderer);
 }
@@ -286,6 +299,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (focus_manager.handleEvent(event))
+        return true;
+
+    if (this->view_bundle_button.handleEvent(event))
         return true;
 
     if (this->world_view.handleEvent(event))

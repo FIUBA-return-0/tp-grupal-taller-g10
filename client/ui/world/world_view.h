@@ -84,7 +84,8 @@ public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
               TextureManager& texture_manager, SoundManager& sound_manager, const ItemMap& item_map,
               std::function<void(NPCType)> on_npc_interact,
-              std::function<bool(std::shared_ptr<IParseable>)> send_map_interact);
+              std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
+              std::function<void()> on_map_change);
 
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;
