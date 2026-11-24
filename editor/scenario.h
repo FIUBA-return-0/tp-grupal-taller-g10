@@ -34,9 +34,13 @@ class Scenario {
                                                          ObjectRole::TO_COMMUNITY_CENTER};
 
 public:
+    static constexpr int MinSize = 16;
+    static constexpr int MaxSize = 255;
+
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
              const TileId& initial_terrain = "grass_1");
     bool is_cell_valid(int x, int y) const;
+    bool resize(int new_width, int new_height);
 
     const std::string& getName() const;
     int getWidth() const;

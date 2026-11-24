@@ -26,6 +26,7 @@ public:
     void selectObject(const ObjectDefinitionId& id);
     void selectEraser();
     void selectScenario(std::size_t index);
+    bool resizeCurrentScenario(int width, int height);
 
     bool applyTo(int x, int y);
 
