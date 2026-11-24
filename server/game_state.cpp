@@ -24,7 +24,7 @@
 
 namespace {
 // donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
-constexpr position_t FARM_SPAWN{0, 0};
+constexpr position_t FARM_SPAWN{10, 10};
 }  // namespace
 
 // busca un objeto cualquiera en realidad, pero siempre uso para un portal

@@ -6,6 +6,7 @@
 
 #include "../opcodes.h"
 #include "common/parseable.h"
+#include "common/requests/available_map_request.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/chest_close_request.h"
 #include "common/requests/chest_put_request.h"
@@ -72,16 +73,18 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return SetHPRequest::fromProtocol(protocol);
         case SET_ENERGY:
             return SetEnergyRequest::fromProtocol(protocol);
-        case Opcode::CHEST_PUT:
+        case CHEST_PUT:
             return ChestPutRequest::fromProtocol(protocol);
-        case Opcode::CHEST_TAKE:
+        case CHEST_TAKE:
             return ChestTakeRequest::fromProtocol(protocol);
-        case Opcode::CHEST_CLOSE:
+        case CHEST_CLOSE:
             return ChestCloseRequest::fromProtocol(protocol);
         case LEAVE_BED:
             return LeaveBedRequest::fromProtocol(protocol);
         case SLEEP:
             return SleepRequest::fromProtocol(protocol);
+        case AVAILABLE_MAPS:
+            return AvailableMapRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

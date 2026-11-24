@@ -12,7 +12,7 @@
 #include "server/map.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
-        position(position_t{0, 0}),
+        position(position_t{10, 10}),
         current_map(&spawn_map),  // todo: ver como me lo traigo del toml cuando joineo
         username(username),
         current_energy(player_config.default_energy),
