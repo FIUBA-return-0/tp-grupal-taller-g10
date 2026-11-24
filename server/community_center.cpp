@@ -20,11 +20,11 @@ constexpr std::array<BundleType, 5> ALL_BUNDLES{BundleType::CROPS, BundleType::M
 // TODO(habitaciones): reemplazar por los nombres reales de los mapas de cada habitacion cuando
 // existan. Mientras tanto ningun mapa se llama asi y nunca se manda el BundleInfoResponse
 const std::array<std::pair<BundleType, std::string>, 5> BUNDLE_ROOMS{{
-        {BundleType::CROPS, "community_center_crops"},
-        {BundleType::METALS, "community_center_metals"},
-        {BundleType::ANIMAL_PRODUCTS, "community_center_animal_products"},
-        {BundleType::MONEY, "community_center_money"},
-        {BundleType::ENEMY, "community_center_enemies"},
+        {BundleType::CROPS, "farm_bundle"},
+        {BundleType::METALS, "mine_bundle"},
+        {BundleType::ANIMAL_PRODUCTS, "animals_bundle"},
+        {BundleType::MONEY, "gold_bundle"},
+        {BundleType::ENEMY, "enemy_bundle"},
 }};
 }  // namespace
 
