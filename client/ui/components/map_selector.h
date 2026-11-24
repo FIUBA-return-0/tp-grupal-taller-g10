@@ -23,6 +23,10 @@ private:
     static constexpr int ROW_HEIGHT = 80;
     static constexpr int ROW_GAP = 10;
 
+    TextureManager& textures;
+    TextManager& texts;
+    SoundManager& sounds;
+
     Image background;
 
     std::vector<MapOption> maps;
@@ -41,6 +45,8 @@ public:
 
     MapSelector(const MapSelector&) = delete;
     MapSelector& operator=(const MapSelector&) = delete;
+
+    void setMaps(std::vector<MapOption> options);
 
     void setPosition(int x, int y) override;
     void draw(SDL2pp::Renderer& renderer) override;

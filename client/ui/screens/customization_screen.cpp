@@ -1,14 +1,17 @@
 #include "customization_screen.h"
 
 #include <utility>
+#include <vector>
 
-#include "../../../common/requests/create_request.h"
-#include "../../../common/requests/join_request.h"
 #include "../../render/text_style.h"
 #include "../../ui/constants.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/panel.h"
+#include "common/requests/available_map_request.h"
+#include "common/requests/create_request.h"
+#include "common/requests/customize_character_request.h"
+#include "common/responses/available_maps_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
 
@@ -16,17 +19,17 @@ namespace {
 constexpr int BACK_BUTTON_WIDTH = 198;
 constexpr int BACK_BUTTON_HEIGHT = 81;
 constexpr int BACK_BUTTON_MARGIN = 20;
+
 constexpr int BACK_BUTTON_X = UIConstants::SCREEN_WIDTH - BACK_BUTTON_WIDTH - BACK_BUTTON_MARGIN;
 constexpr int BACK_BUTTON_Y = UIConstants::SCREEN_HEIGHT - BACK_BUTTON_HEIGHT - BACK_BUTTON_MARGIN;
 }  // namespace
 
 CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
         Screen(ctx), is_creating_game(is_creating_game) {
-
-    //! fondo
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
+    // Fondos.
     panel->addComponent(std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH,
                                                 UIConstants::SCREEN_HEIGHT,
                                                 TextureID::CLOUD_SCREEN_BACKGROUND, ctx.textures));
@@ -37,7 +40,7 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
     panel->addComponent(std::make_unique<Image>(
             499, 131, 252, 378, TextureID::PLAYER_CUSTOMIZATION_BACKGROUND, ctx.textures));
 
-    //! boton izq/der para cambiar la dir de la preview del personaje
+    // Direccion de la vista previa
     panel->addComponent(std::make_unique<Button>(
             428, 288, 64, 64, ctx.textures, TextureID::BUTTON_LEFT,
             [this]() { changeDirection(-1); }, ctx.sounds));
@@ -46,7 +49,7 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
             758, 288, 64, 64, ctx.textures, TextureID::BUTTON_RIGHT,
             [this]() { changeDirection(1); }, ctx.sounds));
 
-    //! selectores para cambiar la skin
+    // Personalizacion del personaje
     panel->addComponent(makeSelector(
             560, "Hair", HAIR_COUNT, hair_counter,
             [this]() { changeOption(selected_hair, HAIR_COUNT, hair_counter, -1, true); },
@@ -67,29 +70,49 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
             [this]() { changeOption(selected_extra, EXTRA_COUNT, extra_counter, -1, true); },
             [this]() { changeOption(selected_extra, EXTRA_COUNT, extra_counter, 1, true); }, true));
 
+    // Nombre de la granja y mapas -> solamente al crear partida
     if (is_creating_game) {
         auto farm_name = std::make_unique<FormField>(1000, 140, 590, 160, "Farm name", ctx.textures,
                                                      ctx.texts, GapMode::FIXED, 15);
 
         farm_name_field = farm_name.get();
         panel->addComponent(std::move(farm_name));
+
+        const TextStyle title_style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+
+        panel->addComponent(
+                std::make_unique<Label>(1000, 350, "Select map", title_style, ctx.texts));
+
+        auto selector = std::make_unique<MapSelector>(1000, 440, 590, 330, std::vector<MapOption>{},
+                                                      ctx.textures, ctx.texts, ctx.sounds);
+
+        map_selector = selector.get();
+        panel->addComponent(std::move(selector));
     }
 
+    // Mensajes de error
     const TextStyle error_style{FontID::BODY, SDL2pp::Color(180, 40, 30, 255)};
-    auto error = std::make_unique<Label>(1000, 520, "", error_style, ctx.texts);
+
+    auto error = std::make_unique<Label>(1000, 790, "", error_style, ctx.texts);
+
     error_label = error.get();
     panel->addComponent(std::move(error));
-
+    // cancel button
     panel->addComponent(std::make_unique<Button>(
             BACK_BUTTON_X, BACK_BUTTON_Y, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT, ctx.textures,
-            TextureID::BUTTON_BACK, [this] { returnToMainMenu(); }, ctx.sounds));
+            TextureID::BUTTON_BACK, [this]() { returnToMainMenu(); }, ctx.sounds));
 
-    //! boton para aceptar la customization
+    // confirm button
     panel->addComponent(std::make_unique<Button>(
             1314, 860, 96, 96, ctx.textures, TextureID::BUTTON_OK,
             [this]() { acceptCustomization(); }, ctx.sounds));
 
     addPanel(std::move(panel));
+
+    // Pedimos los mapas cuando todos los componentes ya existen.
+    if (is_creating_game) {
+        requestAvailableMaps();
+    }
 }
 
 std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std::string& title,
@@ -97,14 +120,11 @@ std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std
                                                                 std::function<void()> on_previous,
                                                                 std::function<void()> on_next,
                                                                 bool can_be_none) {
-
     auto row = std::make_unique<LinearLayout>(340, y, 570, 90, Axis::ROW, GapMode::FIXED, 25);
 
-    //! boton izq
     row->addComponent(std::make_unique<Button>(0, 0, 64, 64, ctx.textures, TextureID::BUTTON_LEFT,
                                                std::move(on_previous), ctx.sounds));
 
-    //! descripcion de que opcion esta seleccionada
     auto description =
             std::make_unique<LinearLayout>(0, 0, 352, 90, Axis::COLUMN, GapMode::FIXED, 5);
 
@@ -115,12 +135,10 @@ std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std
     auto label = std::make_unique<Label>(
             0, 0, can_be_none ? "None" : "1 / " + std::to_string(total), style, ctx.texts);
 
-    counter = label.get();  // obtengo el puntero para luego poder modificar el label
-
+    counter = label.get();
     description->addComponent(std::move(label));
     row->addComponent(std::move(description));
 
-    //! boton der
     row->addComponent(std::make_unique<Button>(0, 0, 64, 64, ctx.textures, TextureID::BUTTON_RIGHT,
                                                std::move(on_next), ctx.sounds));
 
@@ -133,12 +151,14 @@ void CustomizationScreen::changeOption(int& selected, int total, Label* counter,
 
     selected += step;
 
-    if (selected >= total)
+    if (selected >= total) {
         selected = first;
-    else if (selected < first)
+    } else if (selected < first) {
         selected = total - 1;
+    }
 
     const int center_x = counter->getX() + counter->getWidth() / 2;
+
     counter->setText(selected == NONE ?
                              "None" :
                              std::to_string(selected + 1) + " / " + std::to_string(total));
@@ -153,9 +173,10 @@ void CustomizationScreen::changeDirection(int step) {
 void CustomizationScreen::drawBody(SDL2pp::Renderer& renderer) {
     auto& sprite = ctx.textures.get(TextureID::PLAYER_ACTIONS);
     const int column = selected_direction * FRAMES_PER_DIRECTION;
-    SDL2pp::Rect source(column * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
-    SDL2pp::Rect destination(552, 180, 144, 288);
 
+    SDL2pp::Rect source(column * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
+
+    SDL2pp::Rect destination(552, 180, 144, 288);
     renderer.Copy(sprite.getTexture(), source, destination);
 }
 
@@ -164,15 +185,12 @@ void CustomizationScreen::drawLayer(SDL2pp::Renderer& renderer, TextureID textur
         return;
 
     auto& sprite = ctx.textures.get(texture_id);
-
-    // uso el primer frame del bloque de la direccion elegida.
     const int column = selected_direction * sprite.getFrameCount();
 
     SDL2pp::Rect source(column * sprite.getFrameW(), variant * sprite.getFrameH(),
                         sprite.getFrameW(), sprite.getFrameH());
 
     SDL2pp::Rect destination(552, 180, 144, 288);
-
     renderer.Copy(sprite.getTexture(), source, destination);
 }
 
@@ -188,7 +206,40 @@ void CustomizationScreen::draw(SDL2pp::Renderer& renderer) {
 
 IResponseHandler* CustomizationScreen::asResponseHandler() { return this; }
 
+void CustomizationScreen::requestAvailableMaps() {
+    try {
+        waiting_maps_response = ctx.send(std::make_shared<AvailableMapRequest>(ctx.my_username));
+
+        if (!waiting_maps_response) {
+            error_label->setText("Could not request maps.");
+        }
+    } catch (const ClosedQueue&) {
+        waiting_maps_response = false;
+        error_label->setText("Connection closed.");
+    }
+}
+
 void CustomizationScreen::handleResponse(const IResponse& response) {
+    if (const auto* maps_response = dynamic_cast<const AvailableMapResponse*>(&response)) {
+        if (!is_creating_game || !waiting_maps_response)
+            return;
+
+        waiting_maps_response = false;
+
+        std::vector<MapOption> options;
+        options.reserve(maps_response->available_maps.size());
+
+        for (const auto& name: maps_response->available_maps) {
+            options.push_back(MapOption{name, name});
+        }
+
+        map_selector->setMaps(std::move(options));
+
+        error_label->setText(maps_response->available_maps.empty() ? "No maps available." : "");
+
+        return;
+    }
+
     if (!waiting_response)
         return;
 
@@ -221,16 +272,18 @@ void CustomizationScreen::handleResponse(const IResponse& response) {
 
         waiting_response = false;
         entry_accepted = false;
+
         ctx.navigate(ScreenId::GAME_SCREEN);
     }
 }
-
 
 void CustomizationScreen::acceptCustomization() {
     if (waiting_response)
         return;
 
     std::string farm_name;
+    std::string map_id;
+
     if (is_creating_game) {
         farm_name = farm_name_field->getText();
 
@@ -238,21 +291,40 @@ void CustomizationScreen::acceptCustomization() {
             error_label->setText("Enter a farm name.");
             return;
         }
+
+        if (waiting_maps_response) {
+            error_label->setText("Loading maps...");
+            return;
+        }
+
+        const MapOption* selected_map = map_selector->getSelectedMap();
+
+        if (!selected_map) {
+            error_label->setText("Select a map.");
+            return;
+        }
+
+        map_id = selected_map->id;
     }
 
     error_label->setText("");
-    CharacterAppearance appearance;
+
+    CharacterAppearance appearance{};
     appearance.shirt = static_cast<uint8_t>(selected_shirt);
     appearance.pants = static_cast<uint8_t>(selected_pants);
 
-    if (selected_hair != NONE)
+    if (selected_hair != NONE) {
         appearance.hair = static_cast<uint8_t>(selected_hair);
-    if (selected_extra != NONE)
+    }
+
+    if (selected_extra != NONE) {
         appearance.extra = static_cast<uint8_t>(selected_extra);
+    }
 
     std::shared_ptr<IParseable> request;
+
     if (is_creating_game) {
-        request = std::make_shared<CreateRequest>(farm_name, ctx.my_username, appearance);
+        request = std::make_shared<CreateRequest>(farm_name, ctx.my_username, appearance, map_id);
     } else {
         request = std::make_shared<CustomizeCharacterRequest>(appearance);
     }
@@ -266,6 +338,7 @@ void CustomizationScreen::acceptCustomization() {
         error_label->setText("Connection closed.");
         return;
     }
+
     entry_accepted = false;
     waiting_response = true;
 }

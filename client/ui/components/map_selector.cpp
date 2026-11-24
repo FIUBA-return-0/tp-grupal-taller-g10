@@ -6,8 +6,21 @@
 MapSelector::MapSelector(int x, int y, int width, int height, std::vector<MapOption> options,
                          TextureManager& textures, TextManager& texts, SoundManager& sounds):
         UIComponent(x, y, width, height),
-        background(x, y, width, height, TextureID::MAP_SELECTOR_BACKGROUND, textures),
-        maps(std::move(options)) {
+        textures(textures),
+        texts(texts),
+        sounds(sounds),
+        background(x, y, width, height, TextureID::MAP_SELECTOR_BACKGROUND, textures) {
+    setMaps(std::move(options));
+}
+
+void MapSelector::setMaps(std::vector<MapOption> options) {
+    selected_index.reset();
+    scroll_offset = 0;
+
+    map_buttons.clear();
+    map_labels.clear();
+
+    maps = std::move(options);
 
     const TextStyle style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
 
@@ -25,6 +38,7 @@ MapSelector::MapSelector(int x, int y, int width, int height, std::vector<MapOpt
 
         map_labels.push_back(std::make_unique<Label>(0, 0, maps[row].name, style, texts));
     }
+
     updateLayout();
 }
 
@@ -63,13 +77,11 @@ void MapSelector::draw(SDL2pp::Renderer& renderer) {
     if (!isVisible())
         return;
 
-    // se dibuja el fondo del map selector
     background.draw(renderer);
 
     for (std::size_t i = 0; i < map_buttons.size(); ++i) {
         const auto& button = map_buttons[i];
 
-        // se dibuja el boton + en caso de estar seleccionado un borde
         button->draw(renderer);
 
         if (selected_index && *selected_index == scroll_offset + i) {
@@ -81,7 +93,7 @@ void MapSelector::draw(SDL2pp::Renderer& renderer) {
                                                ROW_HEIGHT - 2 * inset));
             }
         }
-        // se dibuja el label
+
         map_labels[i]->draw(renderer);
     }
 }
@@ -91,15 +103,15 @@ bool MapSelector::handleEvent(const SDL_Event& event) {
         return false;
 
     if (event.type == SDL_MOUSEWHEEL) {
-        if (!isMouseOver(event.wheel.mouseX, event.wheel.mouseY) || event.wheel.y == 0)
+        if (!isMouseOver(event.wheel.mouseX, event.wheel.mouseY) || event.wheel.y == 0) {
             return false;
+        }
 
-        // -1 ruedita para arriba | 1 ruedita hacia abajo
         int delta = event.wheel.y > 0 ? -1 : 1;
 
-        // por si la config de la compu esta al reves el scroll
-        if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
+        if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
             delta = -delta;
+        }
 
         scroll(delta);
         return true;
@@ -118,7 +130,6 @@ const MapOption* MapSelector::getSelectedMap() const {
         return nullptr;
     }
 
-    std::size_t index = selected_index.value();
-
+    const std::size_t index = selected_index.value();
     return &maps[index];
 }
