@@ -15,6 +15,8 @@ public:
               TextManager& texts, GapMode gap_mode = GapMode::EVENLY, int gap = 0);
 
     const std::string& getText() const;
+
+    void setFocus(bool new_focus);
 };
 
 #endif

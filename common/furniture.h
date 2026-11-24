@@ -14,7 +14,7 @@ namespace Furniture {
 inline const std::map<ItemType, DecorationConfig>& all() {
     static const std::map<ItemType, DecorationConfig> furniture{
             {ItemType::CHEST, {ItemType::CHEST, 1, 1, true}},
-            {ItemType::BED, {ItemType::BED, 3, 3, true}},
+            {ItemType::BED, {ItemType::BED, 2, 2, true}},
             {ItemType::CHAIR, {ItemType::CHAIR, 1, 1, true}},
             {ItemType::TABLE, {ItemType::TABLE, 2, 2, true}},
             {ItemType::RUG, {ItemType::RUG, 4, 3, false}},  // se camina encima

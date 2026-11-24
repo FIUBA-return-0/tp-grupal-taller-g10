@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common/bundles.h"
+#include "common/inventory_rules.h"
 #include "common/npc_type.h"
 #include "common/types_temp.h"
 
@@ -16,7 +17,7 @@ struct PlayerData {
     std::string name;
     position_t position;
     uint16_t gold;
-    std::array<item_t, 9> hotbar;
+    std::array<item_t, INVENTORY_SLOTS> hotbar;
     uint16_t hp;
     uint16_t energy;
     std::string map_name = "farm";

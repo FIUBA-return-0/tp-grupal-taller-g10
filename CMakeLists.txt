@@ -106,7 +106,11 @@ if (WITH_SDL)
             client/ui/world/minerals_layer.cpp
             client/ui/world/minerals_layer.h
             client/ui/hud/shop_sell_row.cpp
-            client/ui/hud/shop_sell_row.h)
+            client/ui/hud/shop_sell_row.h
+            client/ui/controllers/chest_controller.cpp
+            client/ui/controllers/chest_controller.h
+            client/ui/hud/chest_view.cpp
+            client/ui/hud/chest_view.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

@@ -2,8 +2,9 @@
 
 PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint16_t hp,
                                            const uint16_t energy,
-                                           const std::array<item_t, 9>& hotbar, const uint8_t slot,
-                                           uint16_t current_gold, PlayerState state):
+                                           const std::array<item_t, INVENTORY_SLOTS>& hotbar,
+                                           const uint8_t slot, uint16_t current_gold,
+                                           PlayerState state):
         username(username),
         energy(energy),
         hp(hp),
@@ -16,7 +17,7 @@ std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protoco
     auto username = protocol.readString();
     const uint16_t hp = protocol.readInt16();
     const uint16_t energy = protocol.readInt16();
-    std::array<item_t, 9> hotbar{};
+    std::array<item_t, INVENTORY_SLOTS> hotbar{};
 
     // hotbar type-category-quality-quantity
     for (auto& i: hotbar) {

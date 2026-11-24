@@ -30,5 +30,4 @@ std::vector<char> ChestContentResponse::parse() {
     return buff.getBuffer();
 }
 
-// TODO(cliente): agregar visit(const ChestContentResponse&) a ResponseVisitor y despachar aca
-void ChestContentResponse::accept(ResponseVisitor&) const {}
+void ChestContentResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

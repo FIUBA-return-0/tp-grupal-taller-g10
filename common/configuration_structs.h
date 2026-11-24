@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common/enemy_type.h"
+#include "common/inventory_rules.h"
 #include "common/npc_type.h"
 
 #include "item_type.h"
@@ -94,7 +95,7 @@ struct GameConfig {
     PlayerConfig player_config;
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
-    std::array<item_t, 9> initial_kit;
+    std::array<item_t, INVENTORY_SLOTS> initial_kit;
     std::array<float, 5> quality_multipliers;
     std::map<ItemType, CropConfig> crops;
     std::map<ItemType, AnimalConfig> animals;

@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "controllers/chat_controller.h"
+#include "controllers/chest_controller.h"
 #include "controllers/shop_controller.h"
 
 GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu):
@@ -12,6 +13,15 @@ GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, std::function<void()> 
 void GameUIVisitor::setChatController(ChatController& controller) { chat_controller = &controller; }
 
 void GameUIVisitor::setShopController(ShopController& controller) { shop_controller = &controller; }
+
+void GameUIVisitor::setChestController(ChestController& controller) {
+    chest_controller = &controller;
+}
+
+void GameUIVisitor::visit(const ChestContentResponse& r) {
+    if (!waiting_quit_response)
+        chest_controller->handleContent(r);
+}
 
 void GameUIVisitor::visit(const OpenChatResponse& r) { chat_controller->handleHistory(r); }
 

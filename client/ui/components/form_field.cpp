@@ -27,3 +27,5 @@ FormField::FormField(int x, int y, int width, int height, std::string label,
 }
 
 const std::string& FormField::getText() const { return input->getText(); }
+
+void FormField::setFocus(bool new_focus) { this->input->setFocus(new_focus); }

@@ -3,10 +3,8 @@
 
 #include <array>
 
+#include "../../common/inventory_rules.h"
 #include "../../common/item_type.h"
-
-inline constexpr std::size_t INVENTORY_SLOTS = 9;
-inline constexpr uint8_t MAX_STACK = 50;
 
 struct SlotDTO {
     ItemType type = ItemType::NONE;

@@ -9,6 +9,7 @@
 #include "../../server/entities/player.h"
 #include "../opcodes.h"
 #include "client/network/response_visitor.h"
+#include "common/inventory_rules.h"
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
 
@@ -19,14 +20,14 @@ public:
     std::string username;
     uint16_t energy;
     uint16_t hp;
-    std::array<item_t, 9> hotbar;
+    std::array<item_t, INVENTORY_SLOTS> hotbar;
     uint8_t selected_slot;
     uint16_t current_gold;
     PlayerState state;
 
     PlayerStatusResponse(const std::string& username, uint16_t hp, uint16_t energy,
-                         const std::array<item_t, 9>& hotbar, uint8_t slot, uint16_t current_gold,
-                         PlayerState state);
+                         const std::array<item_t, INVENTORY_SLOTS>& hotbar, uint8_t slot,
+                         uint16_t current_gold, PlayerState state);
 
     static std::shared_ptr<PlayerStatusResponse> fromProtocol(Protocol& protocol);
 

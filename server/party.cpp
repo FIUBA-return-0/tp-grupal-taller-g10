@@ -11,6 +11,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include "common/inventory_rules.h"
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/leave_bed_request.h"
@@ -264,7 +265,7 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     if (!canAct(request.getUsername())) {
         return;
     }
-    if (request.getSlotIndex() >= 9) {
+    if (request.getSlotIndex() >= INVENTORY_SLOTS) {
         throw std::invalid_argument("slot out of range");
     }
     auto& player = game_state.getPlayer(request.getUsername());
