@@ -86,6 +86,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::CHAT_BACKGROUND, "assets/ui/backgrounds/chat_background.png"},
         {TextureID::CHAT_IB_BACKGROUND, "assets/ui/backgrounds/chat_input_background.png"},
         {TextureID::SHOP_BACKGROUND, "assets/ui/backgrounds/shop_menu_background.png"},
+        {TextureID::MAP_SELECTOR_BACKGROUND, "assets/ui/backgrounds/map_selector_background"},
         {TextureID::INPUT_BOX, "assets/ui/backgrounds/input_box.png"},
 
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},

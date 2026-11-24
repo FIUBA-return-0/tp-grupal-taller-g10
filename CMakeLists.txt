@@ -114,7 +114,9 @@ if (WITH_SDL)
             client/ui/controllers/chest_controller.cpp
             client/ui/controllers/chest_controller.h
             client/ui/hud/chest_view.cpp
-            client/ui/hud/chest_view.h)
+            client/ui/hud/chest_view.h
+            client/ui/components/map_selector.cpp
+            client/ui/components/map_selector.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

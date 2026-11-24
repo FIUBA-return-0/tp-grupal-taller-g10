@@ -1,0 +1,124 @@
+#include "map_selector.h"
+
+#include <algorithm>
+#include <utility>
+
+MapSelector::MapSelector(int x, int y, int width, int height, std::vector<MapOption> options,
+                         TextureManager& textures, TextManager& texts, SoundManager& sounds):
+        UIComponent(x, y, width, height),
+        background(x, y, width, height, TextureID::MAP_SELECTOR_BACKGROUND, textures),
+        maps(std::move(options)) {
+
+    const TextStyle style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+
+    const int inner_height = height - 2 * PADDING;
+    const int button_width = width - 2 * PADDING;
+
+    const int visible_rows = (inner_height + ROW_GAP) / (ROW_HEIGHT + ROW_GAP);
+
+    const int button_count = std::min(static_cast<int>(maps.size()), visible_rows);
+
+    for (int row = 0; row < button_count; ++row) {
+        map_buttons.push_back(std::make_unique<Button>(
+                0, 0, button_width, ROW_HEIGHT, textures, TextureID::INPUT_BOX,
+                [this, row]() { selected_index = scroll_offset + row; }, sounds));
+
+        map_labels.push_back(std::make_unique<Label>(0, 0, maps[row].name, style, texts));
+    }
+    updateLayout();
+}
+
+void MapSelector::updateLayout() {
+    background.setPosition(x, y);
+
+    for (std::size_t i = 0; i < map_buttons.size(); ++i) {
+        const int row_y = y + PADDING + static_cast<int>(i) * (ROW_HEIGHT + ROW_GAP);
+
+        map_buttons[i]->setPosition(x + PADDING, row_y);
+
+        map_labels[i]->setText(maps[scroll_offset + i].name);
+
+        map_labels[i]->setPosition(x + PADDING + 16,
+                                   row_y + (ROW_HEIGHT - map_labels[i]->getHeight()) / 2);
+    }
+}
+
+void MapSelector::setPosition(int new_x, int new_y) {
+    UIComponent::setPosition(new_x, new_y);
+    updateLayout();
+}
+
+void MapSelector::scroll(int delta) {
+    if (map_buttons.empty())
+        return;
+
+    const int max_offset = static_cast<int>(maps.size()) - static_cast<int>(map_buttons.size());
+
+    scroll_offset = std::clamp(scroll_offset + delta, 0, max_offset);
+
+    updateLayout();
+}
+
+void MapSelector::draw(SDL2pp::Renderer& renderer) {
+    if (!isVisible())
+        return;
+
+    // se dibuja el fondo del map selector
+    background.draw(renderer);
+
+    for (std::size_t i = 0; i < map_buttons.size(); ++i) {
+        const auto& button = map_buttons[i];
+
+        // se dibuja el boton + en caso de estar seleccionado un borde
+        button->draw(renderer);
+
+        if (selected_index && *selected_index == scroll_offset + i) {
+            renderer.SetDrawColor(255, 145, 30, 255);
+
+            for (int inset = 0; inset < 4; ++inset) {
+                renderer.DrawRect(SDL2pp::Rect(button->getX() + inset, button->getY() + inset,
+                                               button->getWidth() - 2 * inset,
+                                               ROW_HEIGHT - 2 * inset));
+            }
+        }
+        // se dibuja el label
+        map_labels[i]->draw(renderer);
+    }
+}
+
+bool MapSelector::handleEvent(const SDL_Event& event) {
+    if (!isVisible() || map_buttons.empty())
+        return false;
+
+    if (event.type == SDL_MOUSEWHEEL) {
+        if (!isMouseOver(event.wheel.mouseX, event.wheel.mouseY) || event.wheel.y == 0)
+            return false;
+
+        // -1 ruedita para arriba | 1 ruedita hacia abajo
+        int delta = event.wheel.y > 0 ? -1 : 1;
+
+        // por si la config de la compu esta al reves el scroll
+        if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
+            delta = -delta;
+
+        scroll(delta);
+        return true;
+    }
+
+    for (const auto& button: map_buttons) {
+        if (button->handleEvent(event))
+            return true;
+    }
+
+    return false;
+}
+
+const MapOption* MapSelector::getSelectedMap() const {
+    if (!selected_index.has_value()) {
+        return nullptr;
+    }
+
+    std::size_t index = selected_index.value();
+
+    return &maps[index];
+}
