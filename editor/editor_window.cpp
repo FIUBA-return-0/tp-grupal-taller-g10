@@ -130,6 +130,10 @@ void EditorWindow::populatePalettes() {
 
     for (const auto& object_id: catalog.getObjectOrder()) {
         const ObjectDefinition& definition = catalog.getObject(object_id);
+
+        if (fromGameOnly((definition.id)))
+            continue;
+
         QPixmap image = SpriteCache::icon(sprites.object(definition), IconSize);
         QString name = QString::fromStdString(definition.name);
         QString id = QString::fromStdString(definition.id);
@@ -148,6 +152,10 @@ void EditorWindow::populatePalettes() {
         ui->paletteList->setCurrentRow(0);
     }
     ui->objectList->setCurrentRow(0);
+}
+
+bool EditorWindow::fromGameOnly(const std::string& id) {
+    return id == "fertilized_earth" || id == "watered_earth";
 }
 
 void EditorWindow::selectCurrentBrush() {
