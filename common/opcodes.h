@@ -44,7 +44,8 @@ enum Opcode {
     GO_TO_BED,
     FINISH_GAME,
     LEAVE_BED,
-    BUNDLE_INFO
+    BUNDLE_INFO,
+    LEAVE_BUNDLE_ROOM
 };
 
 #endif
