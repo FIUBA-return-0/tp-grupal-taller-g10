@@ -18,7 +18,7 @@ Player::Player(const std::string& username, const PlayerConfig& player_config, M
         current_energy(player_config.default_energy),
         current_hp(player_config.default_hp),
         status(PlayerState::ALIVE),
-        hotbar(std::array<item_t, 9>()),
+        hotbar(std::array<item_t, INVENTORY_SLOTS>()),
         gold(std::rand() % 101),
         config(player_config) {}
 
@@ -121,7 +121,7 @@ void Player::changeMap(Map* destination_map, const position_t destination_pos) {
     this->position = destination_pos;
 }
 
-void Player::fillHotbar(const std::array<item_t, 9>& hbar) { hotbar = hbar; }
+void Player::fillHotbar(const std::array<item_t, INVENTORY_SLOTS>& hbar) { hotbar = hbar; }
 
 item_t* Player::getSelected() { return getSlot(selected_slot); }
 

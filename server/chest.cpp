@@ -25,7 +25,7 @@ bool Chest::isFull() { return first_available_cell >= items.size(); }
 
 item_t* Chest::findStackable(const item_t& item) {
     for (uint8_t i = 0; i < items.size(); ++i) {
-        if (isCellOccupied(i) && items[i] == item && *items[i].quantity < Player::MAX_STACK) {
+        if (isCellOccupied(i) && items[i] == item && *items[i].quantity < MAX_STACK) {
             return &items[i];
         }
     }
@@ -82,7 +82,7 @@ bool Chest::isEmpty() const {
     });
 }
 
-const std::array<item_t, 30>& Chest::getItems() const { return items; }
+const std::array<item_t, CHEST_SLOTS>& Chest::getItems() const { return items; }
 
 void Chest::restoreItem(const uint8_t index, const item_t& item) {
     if (index >= items.size()) {

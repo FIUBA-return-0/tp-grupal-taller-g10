@@ -13,6 +13,7 @@
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
+#include "common/inventory_rules.h"
 #include "common/npc_type.h"
 
 #include "toml_parser.h"
@@ -25,7 +26,7 @@ public:
 
 private:
     DayVelocity parseDayVelocity(const std::string& s) const;
-    std::array<item_t, 9> parseInitialKit() const;
+    std::array<item_t, INVENTORY_SLOTS> parseInitialKit() const;
     item_t parseKitItem(const std::string& name) const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;

@@ -4,12 +4,13 @@
 #include <array>
 #include <cstdint>
 
+#include "../common/inventory_rules.h"
 #include "../common/types_temp.h"
 #include "entities/player.h"
 
 class Chest {
 private:
-    std::array<item_t, 30> items;
+    std::array<item_t, CHEST_SLOTS> items;
     uint8_t first_available_cell = 0;
 
     bool isFull();
@@ -22,7 +23,7 @@ public:
     item_t getItem(Player& player, uint8_t index);
     void putItem(Player& player, uint8_t slot);
     bool isEmpty() const;
-    const std::array<item_t, 30>& getItems() const;
+    const std::array<item_t, CHEST_SLOTS>& getItems() const;
     void restoreItem(uint8_t index, const item_t& item);
 };
 
