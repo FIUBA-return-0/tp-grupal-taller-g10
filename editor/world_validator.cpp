@@ -27,13 +27,13 @@ void WorldValidator::validate(const std::vector<Scenario>& scenarios, const Cata
 
 void WorldValidator::validateTown(const Catalog& catalog, const Scenario& town) {
     if (!lookForObjectInMap(catalog, town, ObjectRole::MARNIE))
-        throw std::runtime_error("Town: missing marnie's shop");
+        throw std::runtime_error("Town: missing Marnie's shop");
     if (!lookForObjectInMap(catalog, town, ObjectRole::CLINT))
-        throw std::runtime_error("Town: missing clint's shop");
+        throw std::runtime_error("Town: missing Clint's shop");
     if (!lookForObjectInMap(catalog, town, ObjectRole::PIERRE))
-        throw std::runtime_error("Town: missing pierre's shop");
+        throw std::runtime_error("Town: missing Pierre's shop");
     if (!lookForObjectInMap(catalog, town, ObjectRole::ROBIN))
-        throw std::runtime_error("Town: missing robin's shop");
+        throw std::runtime_error("Town: missing Robin's shop");
     if (!lookForObjectInMap(catalog, town, ObjectRole::COMMUNITY_CENTER))
         throw std::runtime_error("Town: missing community center");
     if (!lookForObjectInMap(catalog, town, ObjectRole::TO_FARM))
@@ -45,7 +45,7 @@ void WorldValidator::validateFarm(const Catalog& catalog, const Scenario& farm) 
         throw std::runtime_error("Farm: missing to_town teleport");
 
     if (!lookForObjectInMap(catalog, farm, ObjectRole::DUNGEON_ENTRANCE))
-        throw std::runtime_error("Farm: Missing dungeon_entrance teleport");
+        throw std::runtime_error("Farm: missing dungeon_entrance teleport");
 
     if (!lookForObjectInMap(catalog, farm, ObjectRole::CABIN))
         throw std::runtime_error("Farm: missing at least one cabin");
@@ -60,7 +60,7 @@ void WorldValidator::validateDungeon(const Catalog& catalog, const Scenario& dun
         throw std::runtime_error("Dungeon at level " + level + ": missing level_descent teleport");
 
     if (!lookForObjectInMap(catalog, dungeon, ObjectRole::TO_FARM))
-        throw std::runtime_error("Dungeon at level " + level + ": missin to_farm teleport");
+        throw std::runtime_error("Dungeon at level " + level + ": missing to_farm teleport");
 }
 
 // TOdo: meter en un diccionario para que no quede tan horrible

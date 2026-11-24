@@ -158,8 +158,8 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
 
     objects.push_back(candidate);
     if (door) {
-        std::clog << "[Editor] " << name << '/' << new_object << " puerta en (" << x + door->x
-                  << ", " << y + door->y << ')' << std::endl;
+        std::clog << "[Editor] " << name << '/' << new_object << " door at (" << x + door->x << ", "
+                  << y + door->y << ')' << std::endl;
     }
     return true;
 }

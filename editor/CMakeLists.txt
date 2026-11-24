@@ -13,6 +13,7 @@ set(EDITOR_BACKEND_SOURCES
         editor_controller.cpp
         world_exporter.cpp
         world_validator.cpp
+        world_importer.cpp
 )
 
 add_executable(taller_editor main.cpp ${EDITOR_BACKEND_SOURCES})

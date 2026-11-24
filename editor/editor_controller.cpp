@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "world_exporter.h"
+#include "world_importer.h"
 EditorController::EditorController() {
     const auto& names = catalog.getAvailableScenarios();
     std::transform(names.begin(), names.end(), std::back_inserter(scenarios),
@@ -60,5 +61,11 @@ const editor::Catalog& EditorController::getCatalog() const { return catalog; }
 void EditorController::exportTo(const std::string& path) const {
     editor::WorldExporter::exportTo(path, scenarios);
 }
+void EditorController::importFrom(const std::string& path) {
+    scenarios = WorldImporter::importFrom(path, catalog);
+    current_scenario = 0;
+}
+
+void EditorController::save(const std::string& path) const { WorldExporter::save(path, scenarios); }
 
 const std::vector<Scenario>& EditorController::getScenarios() const { return scenarios; }

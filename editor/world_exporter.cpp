@@ -34,23 +34,34 @@ nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario
             {"objects", std::move(objects)}};
 }
 
+void editor::WorldExporter::save(const std::string& path, const std::vector<Scenario>& scenarios) {
+    auto document = nlohmann::json::object();
+    fillDocument(document, scenarios);
+    const auto contents = document.dump(2);
+    writeToJson(contents, path);
+}
+
 void editor::WorldExporter::exportTo(const std::string& path,
                                      const std::vector<Scenario>& scenarios) {
-    auto document = nlohmann::json::object();
     try {
         WorldValidator::validate(scenarios, Catalog());
     } catch (const std::exception& e) {
-        throw std::runtime_error("Errror validating scene format. " + std::string(e.what()));
+        throw std::runtime_error("World validation failed. " + std::string(e.what()));
     }
+    save(path, scenarios);
+}
 
+void editor::WorldExporter::fillDocument(nlohmann::json& document,
+                                         const std::vector<Scenario>& scenarios) {
     for (const auto& scenario: scenarios) {
         if (scenario.getName().empty() || document.contains(scenario.getName())) {
             throw std::invalid_argument("Empty or duplicate scenario name: " + scenario.getName());
         }
         document[scenario.getName()] = serializeScenario(scenario);
     }
+}
 
-    const auto contents = document.dump(2);
+void editor::WorldExporter::writeToJson(const std::string& contents, const std::string& path) {
     std::ofstream file(path);
     if (!file)
         throw std::runtime_error("Could not open file: " + path);
