@@ -3,6 +3,7 @@
 
 #include <functional>
 
+#include "../../common/responses/bundle_info_response.h"
 #include "../../common/responses/chest_content_response.h"
 #include "../../common/responses/get_catalog_response.h"
 #include "../../common/responses/npc_interact_response.h"
@@ -40,6 +41,7 @@ public:
     void visit(const GetCatalogResponse& r) override;
     void visit(const StatusResponse& r) override;
     void visit(const ChestContentResponse& r) override;
+    void visit(const BundleInfoResponse& r) override;
 };
 
 #endif
