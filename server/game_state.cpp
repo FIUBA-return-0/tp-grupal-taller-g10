@@ -26,7 +26,7 @@
 
 namespace {
 // donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
-constexpr position_t FARM_SPAWN{0, 0};
+[[maybe_unused]] constexpr position_t FARM_SPAWN{0, 0};
 
 const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::MARNIE, NPCType::Marnie},
@@ -844,7 +844,7 @@ void GameState::initializeHouses(const editor::Catalog& catalog) {
                     parser.parseMapFile("./" + definition.id + ".json", definition.id);
 
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
-                      ObjectRole::TO_TOWN, catalog);
+                      ObjectRole::TO_TOWN, catalog, false);
             placeNPC(NPC_FOR_HOUSE.at(role), *houses.at(interior.name).getMap());
         } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
             const auto& offset = *definition.door_offset;
