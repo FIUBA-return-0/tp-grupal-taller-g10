@@ -27,6 +27,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
+#include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -252,6 +253,10 @@ void Party::stepMovement(const std::string& username, Movement& movement, int64_
     }
     // cppcheck-suppress knownConditionTrueFalse
     if (player.getMap() != previous_map) {
+        const auto& previous_name = previous_map->getName();
+        if (CommunityCenter::bundleForRoom(previous_name)) {
+            sendToPlayer(std::make_shared<LeaveBundleRoomResponse>(previous_name), username);
+        }
         sendBundleInfo(username);
     }
     if (player.getState() != PlayerState::ALIVE) {

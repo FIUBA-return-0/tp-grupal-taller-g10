@@ -1,7 +1,11 @@
 #include "map_view.h"
 
-MapView::MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager):
-        game_state(game_state), camera(camera), map_renderer(texture_manager, catalog) {}
+MapView::MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager,
+                 std::function<void()> on_map_change):
+        game_state(game_state),
+        camera(camera),
+        map_renderer(texture_manager, catalog),
+        on_map_change(on_map_change) {}
 
 void MapView::drawLayer(SDL2pp::Renderer& renderer, const SDL2pp::Texture& layer_tex) {
     const auto& tex = layer_tex;
@@ -42,6 +46,8 @@ void MapView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
 
     if (this->current_map_name.has_value() && this->current_map_name.value() == server_map.value())
         return;
+
+    this->on_map_change();
 
     const auto map = this->game_state.getCurrentMap();
     auto it = maps.find(map->name);

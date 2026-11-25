@@ -17,6 +17,9 @@ Button::Button(int x, int y, int width, int height, TextureManager& sprites, Spr
         on_click(std::move(on_click)) {}
 
 void Button::draw(SDL2pp::Renderer& renderer) {
+    if (!this->isVisible())
+        return;
+
     Sprite& source = sprites_texture.get(sprite.getTextureID());
     SDL2pp::Texture& texture = source.getTexture();
 
@@ -36,7 +39,7 @@ void Button::draw(SDL2pp::Renderer& renderer) {
 }
 
 bool Button::handleEvent(const SDL_Event& event) {
-    if (!enabled)
+    if (!enabled || !this->isVisible())
         return false;
 
     if (event.type == SDL_MOUSEMOTION) {

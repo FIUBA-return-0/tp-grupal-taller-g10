@@ -2,6 +2,7 @@
 #define MAP_VIEW_H
 
 #include <algorithm>
+#include <functional>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -28,11 +29,14 @@ private:
     const editor::Catalog catalog;
     MapRenderer map_renderer;
 
+    std::function<void()> on_map_change;
+
     void updateMapIfNeeded(SDL2pp::Renderer& renderer);
     void drawLayer(SDL2pp::Renderer& renderer, const SDL2pp::Texture& layer_tex);
 
 public:
-    MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager);
+    MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager,
+            std::function<void()> on_map_change);
 
     void drawGround(SDL2pp::Renderer& renderer);
     void drawPermanentObjects(SDL2pp::Renderer& renderer);
