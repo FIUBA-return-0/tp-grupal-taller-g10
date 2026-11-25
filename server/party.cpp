@@ -222,7 +222,7 @@ void Party::move(const MoveRequest& move_req) {
     const auto& username = move_req.getUsername();
     const position_t direction{move_req.offsetX(), move_req.offsetY()};
 
-    if (!senders.contains(username) || std::abs(direction.x) + std::abs(direction.y) > 1) {
+    if (!senders.contains(username) || std::abs(direction.x) > 1 || std::abs(direction.y) > 1) {
         return;
     }
 
