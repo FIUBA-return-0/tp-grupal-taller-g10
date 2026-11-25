@@ -64,7 +64,8 @@ GameScreen::GameScreen(Context& ctx):
         focus_manager(&keybinder, &keybinder),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
-                this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
+                this->ctx.sounds, this->catalog, ctx.item_map,
+                [this](NPCType npc) { this->interactWithNPC(npc); },
                 [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [this] {}),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
@@ -81,10 +82,14 @@ GameScreen::GameScreen(Context& ctx):
                 [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); }),
         pass_day_controller(game_state, pass_day_overlay, focus_manager),
         view_bundle_button(
-                0, 0, 100, 100, ctx.textures, TextureID::BUTTON_CONFIRM,
+                UIConstants::SCREEN_WIDTH / 2 - 250 / 2, UIConstants::SCREEN_HEIGHT - 88 - 20 - 100,
+                250, 100, ctx.textures, TextureID::BUTTON_REPAIR,
                 [this] { this->bundle_view_controller.hideButtonAndShowBundle(); }, ctx.sounds),
-        bundle_view_controller(focus_manager, ctx.textures, ctx.texts, ctx.sounds,
-                               this->bundle_view, this->view_bundle_button) {
+        bundle_view_controller(
+                focus_manager, ctx.textures, ctx.texts, ctx.sounds, ctx.item_map, this->bundle_view,
+                this->view_bundle_button, [this](BundleType type) {
+                    this->ctx.send(std::make_shared<DonateRequest>(this->ctx.my_username, type));
+                }) {
 
     configureControls();
     configureCheats();

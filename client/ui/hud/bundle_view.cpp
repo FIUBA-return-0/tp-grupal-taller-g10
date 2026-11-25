@@ -1,10 +1,4 @@
-#include "bundle_view.h"
-
-namespace BundleViewConstants {
-constexpr uint16_t WIDTH = 1000;
-constexpr uint16_t HEIGHT = 800;
-constexpr uint16_t PADDING = 100;
-}  // namespace BundleViewConstants
+#include "bundle_view.h"  // namespace BundleViewConstants
 
 BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_manager,
                        std::function<void()> on_close):
@@ -21,7 +15,7 @@ BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_mana
 
     center_image_panel->addComponent(
             std::make_unique<Image>(0, 0, BundleViewConstants::WIDTH, BundleViewConstants::HEIGHT,
-                                    TextureID::CUSTOMIZATION_SCREEN_BACKGROUND, texture_manager));
+                                    TextureID::PAPER_BACKGROUND, texture_manager));
 
     main_panel->addComponent(std::move(center_image_panel));
 
@@ -30,8 +24,7 @@ BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_mana
             GapMode::EVENLY);
 
     auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
-            0, 0, BundleViewConstants::WIDTH - BundleViewConstants::PADDING,
-            BundleViewConstants::HEIGHT - BundleViewConstants::PADDING, Axis::COLUMN,
+            0, 0, BundleViewConstants::WIDTH + 100, BundleViewConstants::HEIGHT + 100, Axis::COLUMN,
             GapMode::FIXED, 0, Alignment::START, Alignment::END);
 
     auto_center_close_button_panel->addComponent(std::make_unique<Button>(
@@ -45,9 +38,9 @@ BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_mana
                                                                   Axis::COLUMN, GapMode::EVENLY);
 
     auto auto_center_content_panel = std::make_unique<LinearLayout>(
-            0, 0, BundleViewConstants::WIDTH - BundleViewConstants::PADDING,
-            BundleViewConstants::HEIGHT - BundleViewConstants::PADDING, Axis::COLUMN,
-            GapMode::FIXED, 0, Alignment::START, Alignment::START);
+            0, 0, BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X,
+            BundleViewConstants::HEIGHT - BundleViewConstants::PADDING_Y, Axis::COLUMN,
+            GapMode::FIXED, 0, Alignment::START, Alignment::CENTER);
 
     this->auto_center_content_panel_p = auto_center_content_panel.get();
 

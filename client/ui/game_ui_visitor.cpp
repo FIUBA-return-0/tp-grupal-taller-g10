@@ -71,3 +71,8 @@ void GameUIVisitor::visit(const BundleInfoResponse& r) {
     if (this->bundle_view_controller)
         this->bundle_view_controller->updateViewAndShowButton(r.bundle);
 }
+
+void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
+    if (this->bundle_view_controller)
+        this->bundle_view_controller->hideAllAndReset();
+}

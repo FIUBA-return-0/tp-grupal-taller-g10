@@ -59,6 +59,8 @@ enum class TextureID {
     BUTTON_BACK,
     BUTTON_CONFIRM,
     BUTTON_CANCEL,
+    BUTTON_REPAIR,
+    BUTTON_DONATE,
     INPUT_BOX,
 
     // pause menu
@@ -70,6 +72,8 @@ enum class TextureID {
     COIN,
     ICON_ALERT,
     ICON_CHAT,
+    TICK_BOX_FALSE,
+    TICK_BOX_TRUE,
 
     MAIN_MENU_BACKGROUND,
     CONNECTION_SCREEN_BACKGROUND,
@@ -81,6 +85,7 @@ enum class TextureID {
     CHAT_BACKGROUND,
     CHAT_IB_BACKGROUND,
     SHOP_BACKGROUND,
+    PAPER_BACKGROUND,
 
     HEALTH_BAR,
     ENERGY_BAR,

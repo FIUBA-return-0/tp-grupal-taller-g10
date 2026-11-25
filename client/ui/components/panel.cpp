@@ -9,6 +9,8 @@ void Panel::addComponent(std::unique_ptr<UIComponent> component) {
     updateLayout();
 }
 
+void Panel::clearComponents() { this->children.clear(); }
+
 void Panel::setPosition(int new_x, int new_y) {
     const int dx = new_x - x;
     const int dy = new_y - y;

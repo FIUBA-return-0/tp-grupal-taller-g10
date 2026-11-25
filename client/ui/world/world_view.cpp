@@ -5,8 +5,8 @@
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
-                     SoundManager& sound_manager, const ItemMap& item_map,
-                     std::function<void(NPCType)> on_npc_interact,
+                     SoundManager& sound_manager, const editor::Catalog& catalog,
+                     const ItemMap& item_map, std::function<void(NPCType)> on_npc_interact,
                      std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
                      std::function<void()> on_map_change):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
@@ -14,6 +14,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         game_state(game_state),
         textures(texture_manager),
         sounds(sound_manager),
+        catalog(catalog),
         item_map(item_map),
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),

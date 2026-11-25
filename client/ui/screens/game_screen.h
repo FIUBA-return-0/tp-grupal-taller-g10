@@ -4,9 +4,11 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/requests/donate_request.h"
 #include "../../../common/requests/move_request.h"
 #include "../../../common/requests/select_slot_request.h"
 #include "../../../common/requests/sleep_request.h"
+#include "../../../common/world/catalog.h"
 #include "../../../server/entities/npc/npc_attributes.h"
 #include "../../core/context.h"
 #include "../../core/game_state.h"
@@ -76,6 +78,8 @@ private:
     std::unique_ptr<BundleView> bundle_view;
     Button view_bundle_button;
     BundleViewController bundle_view_controller;
+
+    const editor::Catalog catalog;
 
     InventoryHotbar* hotbar_p;
 
