@@ -59,11 +59,17 @@ std::unordered_map<std::string, CharacterAppearance> PersistenceParser::parsePla
     return result;
 }
 
-void PersistenceParser::registerParty(const std::string& code, const std::string& party_name) {
+std::optional<std::string> PersistenceParser::parseMapId(const std::string& code) const {
+    return tbl["parties"][code]["map"].value<std::string>();
+}
+
+void PersistenceParser::registerParty(const std::string& code, const std::string& party_name,
+                                      const std::string& map_id) {
     if (!tbl["parties"].is_table()) {
         tbl.insert_or_assign("parties", toml::table{});
     }
-    tbl["parties"].as_table()->insert_or_assign(code, toml::table{{"name", party_name}});
+    tbl["parties"].as_table()->insert_or_assign(code,
+                                                toml::table{{"name", party_name}, {"map", map_id}});
     save();
 }
 

@@ -80,7 +80,8 @@ public:
 
     void updateOnePlayer(const std::string& username, position_t position);
 
-    void updateOwnPlayerStatus(uint8_t health, uint8_t energy, uint16_t gold, PlayerState state);
+    void updateOwnPlayerStatus(uint16_t health, uint16_t max_health, uint16_t energy,
+                               uint16_t max_energy, uint16_t gold, PlayerState state);
 
     void reconcileNPCModels(const std::vector<npc_t>& net_npcs);
 

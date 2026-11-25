@@ -29,7 +29,7 @@ void CombatLayer::syncProjectileViews() {
     for (const auto& [id, projectile]: projectiles) {
         std::unique_ptr<ProjectileView>& view = projectile_views[id];
         if (!view)
-            view = std::make_unique<ProjectileView>(projectile, camera);
+            view = std::make_unique<ProjectileView>(textures, projectile, camera);
 
         view->syncWith(projectile, camera);
     }

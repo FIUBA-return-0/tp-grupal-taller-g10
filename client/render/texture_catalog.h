@@ -48,7 +48,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::SKELETON_VIEW, "assets/characters/enemies/skeleton.png", 48, 48, 17},
         {TextureID::ORC_VIEW, "assets/characters/enemies/orc.png", 48, 48, 8},
         {TextureID::VAMPIRE_VIEW, "assets/characters/enemies/vampire.png", 48, 48, 16},
-        {TextureID::SKULL_VIEW, "assets/characters/enemies/skeleton.png", 48, 48, 4},
+        {TextureID::SKULL_VIEW, "assets/characters/enemies/skull.png", 48, 48, 4},
         {TextureID::FLAMES, "assets/characters/enemies/flames.png", 16, 16, 1},
 
         // characters
@@ -86,6 +86,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::CHAT_BACKGROUND, "assets/ui/backgrounds/chat_background.png"},
         {TextureID::CHAT_IB_BACKGROUND, "assets/ui/backgrounds/chat_input_background.png"},
         {TextureID::SHOP_BACKGROUND, "assets/ui/backgrounds/shop_menu_background.png"},
+        {TextureID::MAP_SELECTOR_BACKGROUND, "assets/ui/backgrounds/map_selector_background.png"},
         {TextureID::INPUT_BOX, "assets/ui/backgrounds/input_box.png"},
 
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
@@ -103,6 +104,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::BUTTON_BACK, "assets/ui/buttons/button_back.png"},
         {TextureID::BUTTON_CONFIRM, "assets/ui/buttons/confirm.png"},
         {TextureID::BUTTON_CANCEL, "assets/ui/buttons/cancel.png"},
+        {TextureID::BUTTON_SELECT_MAP, "assets/ui/buttons/select_map.png"},
 
         // pause menu
         {TextureID::PAUSE_MENU_EXIT, "assets/ui/buttons/pause_menu_exit.png"},
