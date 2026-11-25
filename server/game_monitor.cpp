@@ -49,8 +49,8 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     }
 
     player_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 0, "Succesfully created!"));
-    player_queue->push(
-            std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER, appearance));
+    player_queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
+                                                       appearance, new_code));
 
     persistence.registerParty(new_code, party_name, map_id);
     persistence.registerPlayer(username, new_code, appearance);
@@ -125,7 +125,7 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
         const std::string& username, const std::string& code,
         const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
     player_queue->push(std::make_shared<PartyResponse>(username, existing_codes.at(code),
-                                                       Opcode::NEW_PLAYER, appearance));
+                                                       Opcode::NEW_PLAYER, appearance, code));
 
     auto& party = parties.at(code);
     std::shared_ptr<RecvQueue> recv_queue;
