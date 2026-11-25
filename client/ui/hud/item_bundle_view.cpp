@@ -18,7 +18,7 @@ void ItemBundleView::updateFromModel(const ItemsBundleModel& model) {
     this->auto_center_content_panel_p->clearComponents();
 
     for (const auto& item: model.items) {
-        this->auto_center_content_panel_p->addComponent(std::move(this->create_list_item(item)));
+        this->auto_center_content_panel_p->addComponent(this->create_list_item(item));
     }
 
     this->auto_center_content_panel_p->addComponent(std::make_unique<Button>(

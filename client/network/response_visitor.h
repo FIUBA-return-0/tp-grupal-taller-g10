@@ -8,7 +8,6 @@ class MoveResponse;
 class StatusResponse;
 class PlayerStatusResponse;
 class GameStateResponse;
-class NPCResponse;
 class OpenChatResponse;
 class ReceiveMessageResponse;
 class GetCatalogResponse;
@@ -28,7 +27,6 @@ public:
     virtual void visit(const StatusResponse&) {}
     virtual void visit(const PlayerStatusResponse&) {}
     virtual void visit(const GameStateResponse&) {}
-    virtual void visit(const NPCResponse&) {}
     virtual void visit(const OpenChatResponse&) {}
     virtual void visit(const ReceiveMessageResponse&) {}
     virtual void visit(const GetCatalogResponse&) {}
@@ -43,7 +41,6 @@ public:
     virtual void visit(const BundleInfoResponse&) {}
     virtual void visit(const LeaveBundleRoomResponse&) {}
     virtual void visit(const AvailableMapResponse&) {}
-    virtual void visit(const BundleInfoResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
 

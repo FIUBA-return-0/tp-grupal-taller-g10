@@ -46,7 +46,7 @@ private:
     GameState& game_state;
     TextureManager& textures;
     SoundManager& sounds;
-    const editor::Catalog& catalog;
+    [[maybe_unused]] const editor::Catalog& catalog;
     const ItemMap& item_map;
     std::function<void(NPCType)> on_npc_interact;
     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;

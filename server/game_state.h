@@ -39,6 +39,8 @@ private:
     Town town;
     std::unordered_map<std::string, Map> bundle_rooms;
     std::unordered_map<std::string, House> houses;
+    // interior de la casa de cada NPC -> el NPC que vive ahi y donde esta parado
+    std::unordered_map<std::string, npc_t> npcs_by_map;
     // donde aparecen los jugadores nuevos y despiertan los que no tienen cama: el player_spawn que
     // se pone en la granja desde el editor
     position_t farm_spawn{};
@@ -79,6 +81,8 @@ private:
     void initializeHouses(const editor::Catalog& catalog);
     void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
                    const editor::Catalog& catalog, bool decoratable);
+    // deja al NPC en una celda caminable al azar del interior de su casa
+    void placeNPC(NPCType type, Map& interior);
     static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
                                     ObjectRole exit_role, const editor::Catalog& catalog);
 

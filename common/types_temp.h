@@ -9,6 +9,7 @@
 #include "common/animal_type.h"
 #include "common/enemy_type.h"
 #include "common/item_type.h"
+#include "common/npc_type.h"
 
 // esto sta creciendo cada vez mas asi que habria que moverlo a una clase quizas
 #include <cstddef>
@@ -131,6 +132,11 @@ struct decoration_t {
     uint8_t height;
 };
 
+struct npc_t {
+    NPCType type;
+    position_t pos;
+};
+
 struct mineral_t {
     position_t pos;
     ItemType type;
@@ -150,6 +156,7 @@ struct FullState {
     std::vector<projectile_t> projectiles;
     std::vector<decoration_t> decorations;
     std::vector<mineral_t> minerals;
+    std::vector<npc_t> npcs;  // solo los del mapa del jugador
     DayPhase dayphase;
     std::string map_name;
 };

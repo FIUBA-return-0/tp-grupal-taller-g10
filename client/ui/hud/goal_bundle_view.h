@@ -18,7 +18,7 @@ class GoalBundleView: public BundleView {
 private:
     TextureManager& texture_manager;
     TextManager& text_manager;
-    SoundManager& sound_manager;
+    [[maybe_unused]] SoundManager& sound_manager;
 
     std::unique_ptr<Panel> create_list_item(const BundleGoalModel& goal);
     std::string get_explanation(BundleGoalType type);

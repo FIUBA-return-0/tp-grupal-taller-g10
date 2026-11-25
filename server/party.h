@@ -96,7 +96,6 @@ public:
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
     void quitParty(const QuitPartyRequest& request);
-    void send_npcs(const std::shared_ptr<SenderQueue>& user_queue);
     void sendFarmSnapshot(const std::string& username);
     void sendMessage(const SendMessageRequest& message);
     void getChatHistory(const std::string& username) const;

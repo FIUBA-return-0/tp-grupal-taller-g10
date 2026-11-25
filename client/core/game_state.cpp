@@ -58,11 +58,16 @@ void GameState::reconcilePlayersModels(
     }
 }
 
-void GameState::updateNPC(NPCType type, position_t position) {
-    const WorldPosition tile{static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)};
-
-    this->npcs.try_emplace(type, NPCModel(type, tile));
-    this->npcs.at(type).position = tile;
+void GameState::reconcileNPCModels(const std::vector<npc_t>& net_npcs) {
+    std::unordered_set<NPCType> incoming;
+    for (const auto& net_npc: net_npcs) {
+        const WorldPosition tile{static_cast<uint16_t>(net_npc.pos.x),
+                                 static_cast<uint16_t>(net_npc.pos.y)};
+        this->npcs.try_emplace(net_npc.type, NPCModel(net_npc.type, tile));
+        this->npcs.at(net_npc.type).position = tile;
+        incoming.insert(net_npc.type);
+    }
+    std::erase_if(this->npcs, [&](const auto& entry) { return !incoming.contains(entry.first); });
 }
 
 void GameState::updateFarmAnimals(const FarmAnimalCounts& counts) { farm_animals = counts; }
