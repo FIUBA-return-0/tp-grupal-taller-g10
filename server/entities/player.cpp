@@ -11,9 +11,10 @@
 #include "common/responses/player_status_response.h"
 #include "server/map.h"
 
-Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
-        position(position_t{10, 10}),
-        current_map(&spawn_map),  // todo: ver como me lo traigo del toml cuando joineo
+Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map,
+               const position_t spawn_pos):
+        position(spawn_pos),
+        current_map(&spawn_map),
         username(username),
         current_energy(player_config.default_energy),
         current_hp(player_config.default_hp),
@@ -235,6 +236,8 @@ PlayerData Player::data() const {
     data.hp = current_hp;
     data.energy = current_energy;
     data.position = position;
+    // el mapa en el que estaba, para que al volver aparezca ahi y no en la granja
+    data.map_name = current_map->getName();
     data.hotbar = hotbar;
 
     return data;

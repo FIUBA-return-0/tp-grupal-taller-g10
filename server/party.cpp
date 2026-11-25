@@ -52,14 +52,15 @@ using std::chrono::steady_clock;
 Party::Party(std::shared_ptr<RecvQueue> recv_queue,
              std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
              const std::string& party_code, const std::string& party_name,
-             const std::unordered_map<std::string, CharacterAppearance>& appearances):
+             const std::unordered_map<std::string, CharacterAppearance>& appearances,
+             const std::string& map_id):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         action_parser(std::make_unique<ActionParser>(*this)),
         recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
         catalog(editor::Catalog()),
         game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
-                   loadMaps(catalog, "")),
+                   loadMaps(catalog, map_id)),
         party_store(party_code, "./parties") {
 
     for (auto& [type, config]: configuration.npcs) {
@@ -148,9 +149,8 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
     } catch (const ClosedQueue&) {}
 }
 
-std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string&) {
-    // todo: ver bien de donde me viene el path del mapa
-    return JsonParser(catalog).parseWorld("./demo.json").scenarios;
+std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string& map_id) {
+    return JsonParser(catalog).parseWorld("./maps/available/" + map_id + ".json").scenarios;
 }
 
 

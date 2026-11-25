@@ -75,13 +75,14 @@ private:
     bool finish_announced = false;
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
-    static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& path);
+    static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& map_id);
 
 public:
     Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
           const std::string& player_name, const std::string& party_code,
           const std::string& party_name,
-          const std::unordered_map<std::string, CharacterAppearance>& appearances);
+          const std::unordered_map<std::string, CharacterAppearance>& appearances,
+          const std::string& map_id);
 
     std::shared_ptr<RecvQueue> connect(
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,

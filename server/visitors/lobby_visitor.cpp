@@ -40,7 +40,8 @@ void LobbyVisitor::visit(const AvailableMapRequest& request) {
 void LobbyVisitor::visit(const CreateRequest& request) {
     try {
         party_queue = game_monitor.create_party(request.getUsername(), request.getPartyName(),
-                                                sender_queue, request.getAppearance());
+                                                sender_queue, request.getAppearance(),
+                                                request.getMapId());
         username = request.getUsername();
     } catch (const std::exception& e) {
         sender_queue->push(std::make_shared<StatusResponse>(CREATE, 1, e.what()));

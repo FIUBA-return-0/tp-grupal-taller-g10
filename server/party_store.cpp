@@ -255,16 +255,12 @@ void PartyStore::save(const PartyData& data) {
     root.insert("npcs", std::move(npcs));
 
     root.insert("farm_decorations", decorationsToArray(data.farm_decorations));
-    // TODO(HOUSE): guardar las casas cuando existan mapas de casas.
-    // toml::array houses;
-    // std::ranges::for_each(data.houses, [&](const HouseData& h) {
-    //     toml::table ht{{"map", h.map}, {"decorations", decorationsToArray(h.decorations)}};
-    //     if (h.owner) {
-    //         ht.insert("owner", *h.owner);
-    //     }
-    //     houses.push_back(std::move(ht));
-    // });
-    // root.insert("houses", std::move(houses));
+    toml::array houses;
+    std::ranges::for_each(data.houses, [&](const HouseData& h) {
+        houses.push_back(
+                toml::table{{"map", h.map}, {"decorations", decorationsToArray(h.decorations)}});
+    });
+    root.insert("houses", std::move(houses));
 
     std::ofstream out(path, std::ios::trunc);
     if (!out) {
@@ -362,18 +358,16 @@ std::optional<PartyData> PartyStore::load() const {
     }
 
     data.farm_decorations = decorationsFromArray(tbl["farm_decorations"].as_array());
-    // TODO(HOUSE): cargar las casas cuando existan mapas de casas.
-    // if (const auto* houses = tbl["houses"].as_array()) {
-    //     for (const auto& node: *houses) {
-    //         if (const auto* ht = node.as_table()) {
-    //             HouseData h{};
-    //             h.map = (*ht)["map"].value_or(std::string());
-    //             h.owner = (*ht)["owner"].value<std::string>();
-    //             h.decorations = decorationsFromArray((*ht)["decorations"].as_array());
-    //             data.houses.push_back(std::move(h));
-    //         }
-    //     }
-    // }
+    if (const auto* houses = tbl["houses"].as_array()) {
+        for (const auto& node: *houses) {
+            if (const auto* ht = node.as_table()) {
+                HouseData h{};
+                h.map = (*ht)["map"].value_or(std::string());
+                h.decorations = decorationsFromArray((*ht)["decorations"].as_array());
+                data.houses.push_back(std::move(h));
+            }
+        }
+    }
 
     return data;
 }

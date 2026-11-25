@@ -2,22 +2,14 @@
 
 #include <stdexcept>
 
-House::House(const map_t& map_data, const editor::Catalog& catalog): map(map_data, catalog) {}
+House::House(const map_t& map_data, const editor::Catalog& catalog, const bool decoratable):
+        map(map_data, catalog), decoratable(decoratable) {}
 
-bool House::hasOwner() const { return owner.has_value(); }
-
-bool House::isOwner(const std::string& username) const { return owner && *owner == username; }
-
-void House::assignOwner(const std::string& username) {
-    if (hasOwner() && *owner != username) {
-        throw std::invalid_argument("House already has an owner");
-    }
-    owner = username;
-}
-
-const std::optional<std::string>& House::getOwner() const { return owner; }
+bool House::isDecoratable() const { return decoratable; }
 
 Map* House::getMap() { return &map; }
+
+const Map* House::getMap() const { return &map; }
 
 const map_t& House::getMapInfo() const { return map.getMapInfo(); }
 
@@ -46,6 +38,10 @@ bool House::isNextToBedOf(const std::string& username, const position_t& pos) co
     return decorations.isNextToBedOf(username, pos);
 }
 
+std::optional<position_t> House::spotNextToBedOf(const std::string& username) const {
+    return decorations.spotNextToBedOf(username, map);
+}
+
 ItemType House::removeDecoration(const position_t& pos) { return decorations.remove(map, pos); }
 
 bool House::hasDecoration(const position_t& pos) const { return decorations.hasAt(pos); }
@@ -56,10 +52,9 @@ bool House::hasChest(const position_t& pos) const { return decorations.hasChestA
 
 Chest& House::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
 
-HouseData House::data() const { return {map.getMapInfo().name, owner, decorations.data()}; }
+HouseData House::data() const { return {map.getMapInfo().name, decorations.data()}; }
 
 void House::restore(const std::map<ItemType, DecorationConfig>& configs, const HouseData& saved,
                     IdGenerator& ids) {
-    owner = saved.owner;
     decorations.restore(map, configs, saved.decorations, ids);
 }
