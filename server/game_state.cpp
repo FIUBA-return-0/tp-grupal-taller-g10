@@ -23,8 +23,8 @@
 #include "json_parser.h"
 
 namespace {
-// donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
-constexpr position_t FARM_SPAWN{10, 10};
+// si la granja no tiene un player_spawn puesto desde el editor
+constexpr position_t DEFAULT_FARM_SPAWN{10, 10};
 }  // namespace
 
 // busca un objeto cualquiera en realidad, pero siempre uso para un portal
@@ -102,9 +102,23 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
                        catalog);
         }
     }
+    farm_spawn = findFarmSpawn(catalog);
     initializeHouses(catalog);
     initializeBundleRooms(catalog, maps);
     dungeon.generateMinerals(this->config);
+}
+
+position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
+    const Map& farm_map = *farm.getMap();
+    const auto marker = findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
+    if (!marker) {
+        return DEFAULT_FARM_SPAWN;
+    }
+    if (farm_map.can_move(*marker)) {
+        return *marker;
+    }
+    // si el marcador quedo sobre algo solido, la primera celda caminable al lado
+    return findPortalArrival(farm_map, *marker);
 }
 
 void GameState::initializeBundleRooms(const editor::Catalog& catalog,
@@ -309,7 +323,7 @@ std::optional<std::pair<std::string, position_t>> GameState::wakeUpSpot(
             return std::pair{name, *spot};
     }
     if (map_name != "farm")
-        return std::pair{std::string("farm"), FARM_SPAWN};
+        return std::pair{std::string("farm"), farm_spawn};
     return std::nullopt;
 }
 
@@ -422,7 +436,9 @@ bool GameState::addPlayer(const std::string& username) {
 
     Map& spawn_map = getMapByName(restoring ? saved->second.map_name : "farm");
 
-    auto [it, inserted] = players.try_emplace(username, username, config.player_config, spawn_map);
+    // si se restaura, la posicion guardada la pone restoreState
+    auto [it, inserted] =
+            players.try_emplace(username, username, config.player_config, spawn_map, farm_spawn);
 
     (void)inserted;
     // el premio del set de pelea es para todos: tambien para quien entra despues de

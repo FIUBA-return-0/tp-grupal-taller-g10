@@ -39,6 +39,10 @@ private:
     Town town;
     std::unordered_map<std::string, Map> bundle_rooms;
     std::unordered_map<std::string, House> houses;
+    // donde aparecen los jugadores nuevos y despiertan los que no tienen cama: el player_spawn que
+    // se pone en la granja desde el editor
+    position_t farm_spawn{};
+    position_t findFarmSpawn(const editor::Catalog& catalog);
 
 
     const GameConfig& config;
