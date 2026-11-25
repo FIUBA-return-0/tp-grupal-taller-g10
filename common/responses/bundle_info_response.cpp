@@ -58,5 +58,4 @@ std::vector<char> BundleInfoResponse::parse() {
     return buff.getBuffer();
 }
 
-// TODO(cliente): agregar visit(const BundleInfoResponse&) a ResponseVisitor y despachar aca
-void BundleInfoResponse::accept(ResponseVisitor&) const {}
+void BundleInfoResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }
