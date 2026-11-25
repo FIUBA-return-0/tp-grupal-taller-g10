@@ -1,13 +1,12 @@
 #include "game_monitor.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <ranges>
 #include <stdexcept>
 #include <string>
-
-#include <__filesystem/filesystem_error.h>
 
 #include "common/opcodes.h"
 #include "common/queues_types.h"
@@ -18,6 +17,11 @@
 
 #include "party_store.h"
 
+namespace {
+// mundo que se usa al retomar una partida, hasta que se guarde cual eligio al crearla
+const char DEFAULT_MAP_ID[] = "demo";
+}  // namespace
+
 GameMonitor::GameMonitor(): persistence(), existing_codes(persistence.parseExistingParties()) {
     for (const auto& code: existing_codes | std::views::keys) {
         parties.try_emplace(code, nullptr);
@@ -26,7 +30,12 @@ GameMonitor::GameMonitor(): persistence(), existing_codes(persistence.parseExist
 
 std::shared_ptr<RecvQueue> GameMonitor::create_party(
         const std::string& username, const std::string& party_name,
-        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
+        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance,
+        const std::string& map_id) {
+    const auto available_maps = getAvailableMaps();
+    if (std::ranges::find(available_maps, map_id) == available_maps.end()) {
+        throw std::invalid_argument("Unknown map: " + map_id);
+    }
     auto recv_queue = std::make_shared<RecvQueue>();
     std::lock_guard<std::mutex> guard(lock);
 
@@ -48,7 +57,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     const auto appearances = persistence.parsePlayers(new_code);
 
     auto new_party = std::make_shared<Party>(recv_queue, player_queue, username, new_code,
-                                             party_name, appearances);
+                                             party_name, appearances, map_id);
     parties.try_emplace(new_code, new_party);
     existing_codes.try_emplace(new_code, party_name);
     new_party->start();
@@ -126,8 +135,9 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
     }
     if (!party) {
         recv_queue = std::make_shared<RecvQueue>();
+        // TODO(persistencia): usar el id del mapa guardado de la partida en vez del default
         party = std::make_shared<Party>(recv_queue, player_queue, username, code,
-                                        existing_codes.at(code), appearances);
+                                        existing_codes.at(code), appearances, DEFAULT_MAP_ID);
         party->start();
     }
     return recv_queue;
