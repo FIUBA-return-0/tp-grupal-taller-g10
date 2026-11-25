@@ -57,8 +57,9 @@ private:
     // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
     void wakeUp(Player& player);
     void wakeUp(const std::string& username, PlayerData& saved) const;
-    std::optional<position_t> wakeUpSpot(const std::string& username,
-                                         const std::string& map_name) const;
+    // mapa y celda donde amanece; nullopt si se queda donde esta
+    std::optional<std::pair<std::string, position_t>> wakeUpSpot(const std::string& username,
+                                                                 const std::string& map_name) const;
     bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
     std::vector<DropData> dropsData() const;
 
@@ -73,13 +74,14 @@ private:
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
     void initializeHouses(const editor::Catalog& catalog);
     void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
-                   const editor::Catalog& catalog);
+                   const editor::Catalog& catalog, bool decoratable);
     static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
                                     ObjectRole exit_role, const editor::Catalog& catalog);
 
-    void assignHouse(const std::string& username);
     std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
-    House& getOwnedHouse(const std::string& username, const std::string& map_name);
+    // casa de jugadores (decorable) en la que se esta; tira si map_name no es una
+    House& getDecoratableHouse(const std::string& map_name);
+    bool isDecoratableHouse(const std::string& map_name) const;
     bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
     bool hasChestAt(const std::string& map_name, const position_t& pos) const;
     bool hasBedAt(const std::string& map_name, const position_t& pos) const;
