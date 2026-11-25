@@ -63,7 +63,7 @@ GameScreen::GameScreen(Context& ctx):
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, this->catalog, ctx.item_map,
                 [this](NPCType npc) { this->interactWithNPC(npc); },
-                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [this] {}),
+                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {}),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
                 [this] { this->quitParty(); }),

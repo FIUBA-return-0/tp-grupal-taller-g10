@@ -9,7 +9,7 @@ GoalBundleView::GoalBundleView(TextureManager& texture_manager, TextManager& tex
         sound_manager(sound_manager) {
 
     for (const auto& goal: model.goals) {
-        this->auto_center_content_panel_p->addComponent(std::move(this->create_list_item(goal)));
+        this->auto_center_content_panel_p->addComponent(this->create_list_item(goal));
     }
 }
 
