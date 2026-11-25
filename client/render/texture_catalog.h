@@ -48,7 +48,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::SKELETON_VIEW, "assets/characters/enemies/skeleton.png", 48, 48, 17},
         {TextureID::ORC_VIEW, "assets/characters/enemies/orc.png", 48, 48, 8},
         {TextureID::VAMPIRE_VIEW, "assets/characters/enemies/vampire.png", 48, 48, 16},
-        {TextureID::SKULL_VIEW, "assets/characters/enemies/skeleton.png", 48, 48, 4},
+        {TextureID::SKULL_VIEW, "assets/characters/enemies/skull.png", 48, 48, 4},
         {TextureID::FLAMES, "assets/characters/enemies/flames.png", 16, 16, 1},
 
         // characters
