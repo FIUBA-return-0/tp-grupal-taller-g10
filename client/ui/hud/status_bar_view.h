@@ -15,14 +15,12 @@ private:
     SDL2pp::Color fill_color;
     SDL2pp::Rect fill_area;
 
-    std::uint8_t max_value;
-    std::uint8_t current_value;
+    float fill_ratio = 0.0f;
 
 public:
-    StatusBar(int x, int y, int width, int height, StatusBarType type, std::uint8_t max_value,
-              TextureManager& textures);
+    StatusBar(int x, int y, int width, int height, StatusBarType type, TextureManager& textures);
 
-    void setValue(std::uint8_t new_value);
+    void setValue(std::uint16_t current, std::uint16_t maximum);
 
     void setPosition(int x, int y) override;
 

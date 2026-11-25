@@ -3,8 +3,8 @@
 GameStateVisitor::GameStateVisitor(GameState& game_state): game_state(game_state) {}
 
 void GameStateVisitor::visit(const PlayerStatusResponse& response) {
-    game_state.updateOwnPlayerStatus(response.hp, response.energy, response.current_gold,
-                                     response.state);
+    game_state.updateOwnPlayerStatus(response.hp, response.max_hp, response.energy,
+                                     response.max_energy, response.current_gold, response.state);
     game_state.updateHotbar(response.hotbar, response.selected_slot);
 }
 

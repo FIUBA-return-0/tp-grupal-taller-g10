@@ -22,10 +22,13 @@ void GameState::updateOnePlayer(const std::string& username, position_t position
     it->second.position = tile;
 }
 
-void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy,
+void GameState::updateOwnPlayerStatus(const uint16_t health, const uint16_t max_health,
+                                      const uint16_t energy, const uint16_t max_energy,
                                       const uint16_t gold, const PlayerState state) {
     this->own_player_model.health = health;
+    this->own_player_model.max_health = max_health;
     this->own_player_model.energy = energy;
+    this->own_player_model.max_energy = max_energy;
     this->own_player_model.gold = gold;
     this->own_player_model.state = state;
 }
