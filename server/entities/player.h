@@ -22,7 +22,8 @@ public:
     static constexpr int BADLY_HURT_PERCENT = 20;
     static constexpr int EXHAUSTED_PERCENT = 10;
 
-    Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map);
+    Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map,
+           position_t spawn_pos);
     const std::string& getUsername() const;
     position_t position;
     uint8_t selected_slot = 0;

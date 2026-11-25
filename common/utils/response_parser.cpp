@@ -4,6 +4,7 @@
 
 #include "common/opcodes.h"
 #include "common/responses/action_response.h"
+#include "common/responses/available_maps_response.h"
 #include "common/responses/bundle_info_response.h"
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
@@ -26,58 +27,60 @@
 std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
     const auto op = static_cast<Opcode>(opcode);
     switch (op) {
-        case Opcode::MOVE:
+        case MOVE:
             return MoveResponse::fromProtocol(protocol);
-        case Opcode::CREATE:
-        case Opcode::JOIN:
-        case Opcode::CUSTOMIZE_CHARACTER:
-        case Opcode::BUY_ITEM:
-        case Opcode::SELL_ITEM:
-        case Opcode::QUIT_PARTY:
-        case Opcode::CHEST_PUT:
-        case Opcode::CHEST_TAKE:
-        case Opcode::SLEEP:
-        case Opcode::GO_TO_BED:
-        case Opcode::LEAVE_BED:
-        case Opcode::MODIFY_GOLD:
-        case Opcode::SET_HP:
-        case Opcode::SET_ENERGY:
-        case Opcode::DONATE:
+        case CREATE:
+        case JOIN:
+        case CUSTOMIZE_CHARACTER:
+        case BUY_ITEM:
+        case SELL_ITEM:
+        case QUIT_PARTY:
+        case CHEST_PUT:
+        case CHEST_TAKE:
+        case SLEEP:
+        case GO_TO_BED:
+        case LEAVE_BED:
+        case MODIFY_GOLD:
+        case SET_HP:
+        case SET_ENERGY:
+        case DONATE:
             return StatusResponse::fromProtocol(protocol, op);
-        case Opcode::NEW_PLAYER:
+        case NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);
-        case Opcode::PLAYER_STATUS:
+        case PLAYER_STATUS:
             return PlayerStatusResponse::fromProtocol(protocol);
-        case Opcode::NPC:
+        case NPC:
             return NPCResponse::fromProtocol(protocol);
-        case Opcode::GAME_STATE:
+        case GAME_STATE:
             return GameStateResponse::fromProtocol(protocol);
-        case Opcode::OPEN_CHAT:
+        case OPEN_CHAT:
             return OpenChatResponse::fromProtocol(protocol);
-        case Opcode::RECEIVE_MESSAGE:
+        case RECEIVE_MESSAGE:
             return ReceiveMessageResponse::fromProtocol(protocol);
-        case Opcode::GET_CATALOG:
+        case GET_CATALOG:
             return GetCatalogResponse::fromProtocol(protocol);
-        case Opcode::GET_MAP:
+        case GET_MAP:
             return GetMapResponse::fromProtocol(protocol);
-        case Opcode::NEW_TILE:
+        case NEW_TILE:
             return NewTileResponse::fromProtocol(protocol);
-        case Opcode::NPC_INTERACT:
+        case NPC_INTERACT:
             return NPCInteractResponse::fromProtocol(protocol);
-        case Opcode::CROP_CHANGE:
+        case CROP_CHANGE:
             return CropChangeResponse::fromProtocol(protocol);
-        case Opcode::ACTION_RESULT:
+        case ACTION_RESULT:
             return ActionResponse::fromProtocol(protocol);
-        case Opcode::EMPTY_CROP:
+        case EMPTY_CROP:
             return EmptyCropResponse::fromProtocol(protocol);
-        case Opcode::OPEN_CHEST:
+        case OPEN_CHEST:
             return ChestContentResponse::fromProtocol(protocol);
-        case Opcode::FINISH_GAME:
+        case FINISH_GAME:
             return FinishGameResponse::fromProtocol(protocol);
-        case Opcode::BUNDLE_INFO:
+        case BUNDLE_INFO:
             return BundleInfoResponse::fromProtocol(protocol);
         case Opcode::LEAVE_BUNDLE_ROOM:
             return LeaveBundleRoomResponse::fromProtocol(protocol);
+        case AVAILABLE_MAPS:
+            return AvailableMapResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

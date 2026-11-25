@@ -5,6 +5,8 @@
 
 #include "../../../common/types_temp.h"
 #include "../../core/positions.h"
+#include "../../render/texture_id.h"
+#include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
 #include "../i_updatable.h"
 
@@ -13,19 +15,21 @@
 
 class ProjectileView: public UIComponent, public IUpdatable {
 private:
-    static constexpr int SIZE = 24;
     static constexpr float HALF_TILE_ASSET_PX = 8.0f;
+    static constexpr float FLAME_SCALE = 0.6f;
 
+    TextureManager& texture_manager;
     FlameType flame;
     InterpolatedPosition position;
+    bool facing_left = false;
 
     static WorldAssetPosition centerOfTile(const projectile_t& projectile, const Camera& camera);
-    static SDL2pp::Color colorOf(FlameType flame);
+
+    void faceHorizontalMovement(float dx);
 
 public:
-    ProjectileView(const projectile_t& projectile, const Camera& camera);
+    ProjectileView(TextureManager& textures, const projectile_t& projectile, Camera& camera);
 
-    // Toma la ultima posicion que mando el servidor
     void syncWith(const projectile_t& projectile, const Camera& camera);
     void projectOntoScreen(const Camera& camera);
 

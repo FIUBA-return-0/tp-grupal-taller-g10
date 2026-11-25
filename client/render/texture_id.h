@@ -61,6 +61,7 @@ enum class TextureID {
     BUTTON_CANCEL,
     BUTTON_REPAIR,
     BUTTON_DONATE,
+    BUTTON_SELECT_MAP,
     INPUT_BOX,
 
     // pause menu
@@ -86,6 +87,7 @@ enum class TextureID {
     CHAT_IB_BACKGROUND,
     SHOP_BACKGROUND,
     PAPER_BACKGROUND,
+    MAP_SELECTOR_BACKGROUND,
 
     HEALTH_BAR,
     ENERGY_BAR,

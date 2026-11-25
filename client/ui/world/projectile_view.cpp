@@ -1,7 +1,15 @@
 #include "projectile_view.h"
 
-ProjectileView::ProjectileView(const projectile_t& projectile, const Camera& camera):
-        UIComponent(0, 0, SIZE, SIZE),
+#include <cmath>
+
+ProjectileView::ProjectileView(TextureManager& textures, const projectile_t& projectile,
+                               Camera& camera):
+        UIComponent(0, 0,
+                    static_cast<int>(textures.get(TextureID::FLAMES).getFrameW() *
+                                     camera.getZoom() * FLAME_SCALE),
+                    static_cast<int>(textures.get(TextureID::FLAMES).getFrameH() *
+                                     camera.getZoom() * FLAME_SCALE)),
+        texture_manager(textures),
         flame(projectile.flame),
         position(centerOfTile(projectile, camera), false) {}
 
@@ -25,22 +33,27 @@ void ProjectileView::projectOntoScreen(const Camera& camera) {
     setPosition(screen_pos.x, screen_pos.y);
 }
 
-void ProjectileView::update(float delta_time) { position.approach(delta_time); }
 
-SDL2pp::Color ProjectileView::colorOf(FlameType flame) {
-    switch (flame) {
-        case FlameType::GREEN:
-            return {80, 220, 80, 255};
-        case FlameType::BLUE:
-        default:
-            return {80, 140, 255, 255};
-    }
+// En el png la llama esta a la derecha, si se mueve hacia la izquierda la espejamos.
+void ProjectileView::faceHorizontalMovement(float dx) {
+    if (std::abs(dx) >= InterpolatedPosition::MOVEMENT_THRESHOLD)
+        facing_left = dx < 0;
+}
+
+void ProjectileView::update(float delta_time) {
+    faceHorizontalMovement(position.offsetToTarget().x);
+    position.approach(delta_time);
 }
 
 void ProjectileView::draw(SDL2pp::Renderer& renderer) {
-    // TODO reemplazar por el sprite de la llama (TextureID::FLAMES) cuando este disponible.
-    const SDL2pp::Color color = colorOf(flame);
-    renderer.SetDrawColor(color.r, color.g, color.b, color.a);
+    Sprite& sprite = texture_manager.get(TextureID::FLAMES);
 
-    renderer.FillRect(SDL2pp::Rect(x - width / 2, y - height / 2, width, height));
+    SDL2pp::Rect src(0, static_cast<int>(flame) * sprite.getFrameH(), sprite.getFrameW(),
+                     sprite.getFrameH());
+
+    // x,y es el centro de la casilla centramos la llama ahi
+    SDL2pp::Rect dst(x - width / 2, y - height / 2, width, height);
+
+    renderer.Copy(sprite.getTexture(), src, dst, 0.0, SDL2pp::NullOpt,
+                  facing_left ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }

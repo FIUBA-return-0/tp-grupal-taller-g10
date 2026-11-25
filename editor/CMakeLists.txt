@@ -19,7 +19,13 @@ set(EDITOR_BACKEND_SOURCES
 add_executable(taller_editor main.cpp ${EDITOR_BACKEND_SOURCES})
 
 target_include_directories(taller_editor PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
-find_package(nlohmann_json 3.2.0 CONFIG REQUIRED)
+find_package(nlohmann_json 3.2.0 CONFIG QUIET)
+if (NOT nlohmann_json_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(json
+            URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
+    FetchContent_MakeAvailable(json)
+endif ()
 target_link_libraries(taller_editor PRIVATE nlohmann_json::nlohmann_json)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)

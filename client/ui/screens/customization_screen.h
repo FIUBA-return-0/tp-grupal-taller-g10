@@ -6,11 +6,11 @@
 #include <string>
 
 #include "../../../common/character_appearance.h"
-#include "../../../common/requests/customize_character_request.h"
 #include "../../render/texture_id.h"
 #include "../components/form_field.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
+#include "../components/map_selector.h"
 
 #include "screen.h"
 
@@ -22,11 +22,12 @@ private:
     static constexpr int EXTRA_COUNT = CharacterAppearance::EXTRA_COUNT;
     static constexpr int DIRECTION_COUNT = 4;
     static constexpr int NONE = -1;
-
     static constexpr int FRAMES_PER_DIRECTION = 4;
 
     const bool is_creating_game;
+
     bool waiting_response = false;
+    bool waiting_maps_response = false;
     bool entry_accepted = false;
 
     int selected_hair = NONE;
@@ -40,8 +41,8 @@ private:
     Label* pants_counter = nullptr;
     Label* extra_counter = nullptr;
 
-    // FormField* character_name_field = nullptr;
     FormField* farm_name_field = nullptr;
+    MapSelector* map_selector = nullptr;
     Label* error_label = nullptr;
 
     std::unique_ptr<LinearLayout> makeSelector(int y, const std::string& title, int total,
@@ -54,20 +55,17 @@ private:
     void changeDirection(int step);
 
     void drawBody(SDL2pp::Renderer& renderer);
-
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, int variant);
 
+    void requestAvailableMaps();
     void acceptCustomization();
-
     void returnToMainMenu();
 
 public:
     explicit CustomizationScreen(Context& ctx, bool is_creating_game);
 
     void draw(SDL2pp::Renderer& renderer) override;
-
     void handleResponse(const IResponse& response) override;
-
     IResponseHandler* asResponseHandler() override;
 };
 

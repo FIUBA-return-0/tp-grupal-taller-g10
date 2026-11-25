@@ -1,5 +1,6 @@
 #include "game_ui_visitor.h"
 
+#include <iostream>
 #include <string>
 #include <utility>
 
