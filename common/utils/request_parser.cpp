@@ -16,6 +16,7 @@
 #include "common/requests/customize_character_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/gift_answer_request.h"
 #include "common/requests/join_request.h"
 #include "common/requests/leave_bed_request.h"
 #include "common/requests/modify_gold_request.h"
@@ -82,6 +83,8 @@ std::shared_ptr<IParseable> RequestParser::fromProtocol(const uint8_t opcode, Pr
             return LeaveBedRequest::fromProtocol(protocol);
         case SLEEP:
             return SleepRequest::fromProtocol(protocol);
+        case GIFT_ANSWER:
+            return GiftAnswerRequest::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Cant create a request with opcode: " +
                                         std::to_string(opcode));

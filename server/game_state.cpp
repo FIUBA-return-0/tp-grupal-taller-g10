@@ -1023,3 +1023,19 @@ std::optional<std::string> GameState::otherPlayerAt(const std::string& username,
 bool GameState::isGiftable(const item_t& item) {
     return item.category != ItemCategory::Tool && item.type != ItemType::BED;
 }
+
+void GameState::transferGift(const std::string& from, const std::string& to, const uint8_t slot,
+                             const item_t& item) {
+    Player& giver = getPlayer(from);
+    Player& receiver = getPlayer(to);
+    if (!giver.hasInSlot(slot, item)) {
+        throw std::invalid_argument("The gift is no longer available");
+    }
+    try {
+        // give no toca nada si no encuentra lugar
+        receiver.give(item);
+    } catch (const std::invalid_argument&) {
+        throw std::invalid_argument(to + " has no room for the gift");
+    }
+    giver.removeFrom(slot, *item.quantity);
+}

@@ -47,7 +47,8 @@ enum Opcode {
     BUNDLE_INFO,
     // StatusResponse con el resultado de ofrecer, aceptar o rechazar un regalo
     GIFT,
-    GIFT_OFFER
+    GIFT_OFFER,
+    GIFT_ANSWER
 };
 
 #endif

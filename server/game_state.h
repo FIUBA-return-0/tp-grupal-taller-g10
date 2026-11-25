@@ -143,6 +143,10 @@ public:
                                              const position_t& pos) const;
     // se puede regalar cualquier cosa del inventario menos las herramientas y la cama
     static bool isGiftable(const item_t& item);
+    // pasa el item del slot de from al inventario de to. Es todo o nada: si from ya no lo tiene o
+    // to no tiene lugar, tira invalid_argument sin tocar ningun inventario
+    void transferGift(const std::string& from, const std::string& to, uint8_t slot,
+                      const item_t& item);
 };
 
 #endif

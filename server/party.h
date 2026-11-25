@@ -20,6 +20,7 @@
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/gift_answer_request.h"
 #include "common/requests/leave_bed_request.h"
 #include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
@@ -142,6 +143,7 @@ public:
     void run() override;
     void goToBed(const std::string& username);
     void offerGift(const std::string& username, const position_t& pos);
+    void answerGift(const GiftAnswerRequest& request);
     void sleepPlayer(const SleepRequest& req);
     void leaveBed(const LeaveBedRequest& req);
 

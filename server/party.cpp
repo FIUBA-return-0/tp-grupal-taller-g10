@@ -805,6 +805,44 @@ void Party::offerGift(const std::string& username, const position_t& pos) {
                  username);
 }
 
+
+void Party::answerGift(const GiftAnswerRequest& request) {
+    // el que regala puede haberse ido de la partida mientras tanto
+    const auto notify = [this](const std::string& username, const uint8_t status,
+                               const std::string& message) {
+        if (senders.contains(username)) {
+            sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, status, message), username);
+        }
+    };
+    const auto& receiver = request.username;
+    const auto offer_it = pending_gifts.find(receiver);
+    if (offer_it == pending_gifts.end()) {
+        notify(receiver, 1, "You have no pending gift");
+        return;
+    }
+    const GiftOffer offer = offer_it->second;
+    pending_gifts.erase(offer_it);
+
+    if (!request.accepted) {
+        notify(receiver, 0, "Gift rejected");
+        notify(offer.from, 0, receiver + " rejected your gift");
+        return;
+    }
+
+    try {
+        if (!senders.contains(offer.from)) {
+            throw std::invalid_argument(offer.from + " is no longer in the game");
+        }
+        game_state.transferGift(offer.from, receiver, offer.slot, offer.item);
+    } catch (const std::invalid_argument& e) {
+        notify(receiver, 1, e.what());
+        notify(offer.from, 1, e.what());
+        return;
+    }
+    notify(receiver, 0, "Gift accepted");
+    notify(offer.from, 0, receiver + " accepted your gift");
+}
+
 // boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir
 void Party::leaveBed(const LeaveBedRequest& req) {
     auto& player = game_state.getPlayer(req.username);

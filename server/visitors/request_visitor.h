@@ -8,6 +8,7 @@
 
 class SleepRequest;
 class LeaveBedRequest;
+class GiftAnswerRequest;
 class OpenChatRequest;
 class MoveRequest;
 class JoinRequest;
@@ -57,6 +58,7 @@ public:
     virtual void visit(const ChestCloseRequest& request) = 0;
     virtual void visit(const SleepRequest& request) = 0;
     virtual void visit(const LeaveBedRequest& request) = 0;
+    virtual void visit(const GiftAnswerRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

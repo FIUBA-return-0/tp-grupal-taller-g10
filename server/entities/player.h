@@ -65,6 +65,9 @@ public:
     void sellFrom(uint8_t slot, ItemType type, uint8_t amount);
     uint8_t take(const item_t& wanted, uint8_t max);
     uint16_t takeGold(uint16_t max);
+    // true si en el slot sigue el item esperado (mismo tipo y calidad) con al menos esa cantidad
+    bool hasInSlot(uint8_t slot, const item_t& expected) const;
+    void removeFrom(uint8_t slot, uint8_t amount);
     PlayerData data() const;
     void restoreState(const PlayerData& data);
     void setState(PlayerState new_state);
@@ -79,7 +82,6 @@ private:
     item_t* findItem(const item_t& item);
 
     item_t* findSlotFor(const item_t& item);
-    void removeFrom(uint8_t slot, uint8_t amount);
     static void decrease(item_t& slot, uint8_t amount);
 
     // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
