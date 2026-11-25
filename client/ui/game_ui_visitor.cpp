@@ -19,6 +19,10 @@ void GameUIVisitor::setChestController(ChestController& controller) {
     chest_controller = &controller;
 }
 
+void GameUIVisitor::setBundleViewController(BundleViewController& controller) {
+    this->bundle_view_controller = &controller;
+}
+
 void GameUIVisitor::visit(const ChestContentResponse& r) {
     if (!waiting_quit_response)
         chest_controller->handleContent(r);
@@ -64,16 +68,12 @@ void GameUIVisitor::visit(const StatusResponse& response) {
     }
 }
 
-// TODO(debug): por ahora solo imprime lo que llega para verificar el protocolo
 void GameUIVisitor::visit(const BundleInfoResponse& r) {
-    std::cout << "[BundleInfo] map=" << r.map_name << " type=" << static_cast<int>(r.bundle.type)
-              << " completed=" << r.bundle.completed << '\n';
-    for (const auto& item: r.bundle.items) {
-        std::cout << "  item=" << static_cast<int>(item.item) << " " << item.current << "/"
-                  << item.required << '\n';
-    }
-    for (const auto& goal: r.bundle.goals) {
-        std::cout << "  goal=" << static_cast<int>(goal.goal) << " done=" << goal.done << '\n';
-    }
-    std::cout << std::flush;
+    if (this->bundle_view_controller)
+        this->bundle_view_controller->updateViewAndShowButton(r.bundle);
+}
+
+void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
+    if (this->bundle_view_controller)
+        this->bundle_view_controller->hideAllAndReset();
 }

@@ -13,6 +13,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
+#include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -76,6 +77,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return FinishGameResponse::fromProtocol(protocol);
         case BUNDLE_INFO:
             return BundleInfoResponse::fromProtocol(protocol);
+        case Opcode::LEAVE_BUNDLE_ROOM:
+            return LeaveBundleRoomResponse::fromProtocol(protocol);
         case AVAILABLE_MAPS:
             return AvailableMapResponse::fromProtocol(protocol);
         default:
