@@ -467,8 +467,7 @@ Map& GameState::getMapByName(const std::string& name) {
     if (const auto it = houses.find(name); it != houses.end()) {
         return *it->second.getMap();
     }
-    if (name.ends_with("bundle")) {
-        const auto it = bundle_rooms.find(name);
+    if (const auto it = bundle_rooms.find(name); it != bundle_rooms.end()) {
         return it->second;
     }
     throw std::invalid_argument("Unknown map: " + name);

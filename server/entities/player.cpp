@@ -234,6 +234,8 @@ PlayerData Player::data() const {
     data.hp = current_hp;
     data.energy = current_energy;
     data.position = position;
+    // el mapa en el que estaba, para que al volver aparezca ahi y no en la granja
+    data.map_name = current_map->getName();
     data.hotbar = hotbar;
 
     return data;
