@@ -25,7 +25,7 @@ void MapSelector::setMaps(std::vector<MapOption> options) {
     const TextStyle style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
 
     const int inner_height = height - 2 * PADDING;
-    const int button_width = width - 2 * PADDING;
+    const int button_width = std::min(ROW_WIDTH, width - 2 * PADDING);
 
     const int visible_rows = (inner_height + ROW_GAP) / (ROW_HEIGHT + ROW_GAP);
 
@@ -33,7 +33,7 @@ void MapSelector::setMaps(std::vector<MapOption> options) {
 
     for (int row = 0; row < button_count; ++row) {
         map_buttons.push_back(std::make_unique<Button>(
-                0, 0, button_width, ROW_HEIGHT, textures, TextureID::INPUT_BOX,
+                0, 0, button_width, ROW_HEIGHT, textures, TextureID::BUTTON_SELECT_MAP,
                 [this, row]() { selected_index = scroll_offset + row; }, sounds));
 
         map_labels.push_back(std::make_unique<Label>(0, 0, maps[row].name, style, texts));
@@ -45,14 +45,19 @@ void MapSelector::setMaps(std::vector<MapOption> options) {
 void MapSelector::updateLayout() {
     background.setPosition(x, y);
 
-    for (std::size_t i = 0; i < map_buttons.size(); ++i) {
-        const int row_y = y + PADDING + static_cast<int>(i) * (ROW_HEIGHT + ROW_GAP);
+    const int row_count = static_cast<int>(map_buttons.size());
+    const int content_height = row_count * ROW_HEIGHT + std::max(0, row_count - 1) * ROW_GAP;
+    const int first_row_y = y + (height - content_height) / 2;
 
-        map_buttons[i]->setPosition(x + PADDING, row_y);
+    for (std::size_t i = 0; i < map_buttons.size(); ++i) {
+        const int row_x = x + (width - map_buttons[i]->getWidth()) / 2;
+        const int row_y = first_row_y + static_cast<int>(i) * (ROW_HEIGHT + ROW_GAP);
+
+        map_buttons[i]->setPosition(row_x, row_y);
 
         map_labels[i]->setText(maps[scroll_offset + i].name);
 
-        map_labels[i]->setPosition(x + PADDING + 16,
+        map_labels[i]->setPosition(row_x + LABEL_LEFT_PADDING,
                                    row_y + (ROW_HEIGHT - map_labels[i]->getHeight()) / 2);
     }
 }
@@ -85,12 +90,12 @@ void MapSelector::draw(SDL2pp::Renderer& renderer) {
         button->draw(renderer);
 
         if (selected_index && *selected_index == scroll_offset + i) {
-            renderer.SetDrawColor(255, 145, 30, 255);
+            renderer.SetDrawColor(55, 140, 45, 255);
 
-            for (int inset = 0; inset < 4; ++inset) {
+            for (int inset = 0; inset < 3; ++inset) {
                 renderer.DrawRect(SDL2pp::Rect(button->getX() + inset, button->getY() + inset,
                                                button->getWidth() - 2 * inset,
-                                               ROW_HEIGHT - 2 * inset));
+                                               button->getHeight() - 2 * inset));
             }
         }
 

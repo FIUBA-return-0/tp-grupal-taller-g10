@@ -104,6 +104,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::BUTTON_BACK, "assets/ui/buttons/button_back.png"},
         {TextureID::BUTTON_CONFIRM, "assets/ui/buttons/confirm.png"},
         {TextureID::BUTTON_CANCEL, "assets/ui/buttons/cancel.png"},
+        {TextureID::BUTTON_SELECT_MAP, "assets/ui/buttons/select_map.png"},
 
         // pause menu
         {TextureID::PAUSE_MENU_EXIT, "assets/ui/buttons/pause_menu_exit.png"},

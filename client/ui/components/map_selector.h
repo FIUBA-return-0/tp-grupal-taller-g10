@@ -19,9 +19,11 @@ struct MapOption {
 
 class MapSelector: public UIComponent {
 private:
-    static constexpr int PADDING = 16;
-    static constexpr int ROW_HEIGHT = 80;
-    static constexpr int ROW_GAP = 10;
+    static constexpr int PADDING = 20;
+    static constexpr int ROW_WIDTH = 500;
+    static constexpr int ROW_HEIGHT = 64;
+    static constexpr int ROW_GAP = 12;
+    static constexpr int LABEL_LEFT_PADDING = 92;
 
     TextureManager& textures;
     TextManager& texts;

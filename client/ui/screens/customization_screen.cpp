@@ -22,6 +22,12 @@ constexpr int BACK_BUTTON_MARGIN = 20;
 
 constexpr int BACK_BUTTON_X = UIConstants::SCREEN_WIDTH - BACK_BUTTON_WIDTH - BACK_BUTTON_MARGIN;
 constexpr int BACK_BUTTON_Y = UIConstants::SCREEN_HEIGHT - BACK_BUTTON_HEIGHT - BACK_BUTTON_MARGIN;
+
+constexpr int MAP_SELECTOR_X = 1000;
+constexpr int MAP_SELECTOR_Y = 440;
+constexpr int MAP_SELECTOR_WIDTH = 590;
+constexpr int MAP_SELECTOR_HEIGHT = 300;
+constexpr int MAP_TITLE_GAP = 12;
 }  // namespace
 
 CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
@@ -72,19 +78,22 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
 
     // Nombre de la granja y mapas -> solamente al crear partida
     if (is_creating_game) {
+        const TextStyle title_style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+
         auto farm_name = std::make_unique<FormField>(1000, 140, 590, 160, "Farm name", ctx.textures,
-                                                     ctx.texts, GapMode::FIXED, 15);
+                                                     ctx.texts, GapMode::FIXED, 15, title_style);
 
         farm_name_field = farm_name.get();
         panel->addComponent(std::move(farm_name));
 
-        const TextStyle title_style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+        auto map_title = std::make_unique<Label>(0, 0, "Select map", title_style, ctx.texts);
+        map_title->setPosition(MAP_SELECTOR_X + (MAP_SELECTOR_WIDTH - map_title->getWidth()) / 2,
+                               MAP_SELECTOR_Y - MAP_TITLE_GAP - map_title->getHeight());
+        panel->addComponent(std::move(map_title));
 
-        panel->addComponent(
-                std::make_unique<Label>(1000, 350, "Select map", title_style, ctx.texts));
-
-        auto selector = std::make_unique<MapSelector>(1000, 440, 590, 330, std::vector<MapOption>{},
-                                                      ctx.textures, ctx.texts, ctx.sounds);
+        auto selector = std::make_unique<MapSelector>(
+                MAP_SELECTOR_X, MAP_SELECTOR_Y, MAP_SELECTOR_WIDTH, MAP_SELECTOR_HEIGHT,
+                std::vector<MapOption>{}, ctx.textures, ctx.texts, ctx.sounds);
 
         map_selector = selector.get();
         panel->addComponent(std::move(selector));
