@@ -283,6 +283,7 @@ void Party::quitParty(const QuitPartyRequest& request) {
     senders.erase(it);
     movements.erase(request.username);
     game_state.removePlayer(request.username);
+    cancelGiftsOf(request.username);
 
     try {
         user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
@@ -687,9 +688,11 @@ void Party::run() {
                     it->second->push(player_status);
                     ++it;
                 } catch (const ClosedQueue&) {
-                    movements.erase(it->first);
-                    game_state.removePlayer(it->first);
+                    const std::string gone = it->first;
+                    movements.erase(gone);
+                    game_state.removePlayer(gone);
                     it = senders.erase(it);
+                    cancelGiftsOf(gone);
                 }
             }
 
@@ -841,6 +844,30 @@ void Party::answerGift(const GiftAnswerRequest& request) {
     }
     notify(receiver, 0, "Gift accepted");
     notify(offer.from, 0, receiver + " accepted your gift");
+}
+
+// se llama cuando username ya salio de la partida: se borran las ofertas en las que participaba y
+// se avisa al otro jugador con status 1 para que el cliente cierre lo que estuviera mostrando
+void Party::cancelGiftsOf(const std::string& username) {
+    const auto notify = [this](const std::string& player, const std::string& message) {
+        if (senders.contains(player)) {
+            sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, 1, message), player);
+        }
+    };
+    // la oferta que tenia como receptor
+    if (const auto received = pending_gifts.find(username); received != pending_gifts.end()) {
+        notify(received->second.from, username + " left, the gift was cancelled");
+        pending_gifts.erase(received);
+    }
+    // las que habia hecho como emisor (pudo haberle ofrecido algo a varios)
+    std::erase_if(pending_gifts, [&](const auto& entry) {
+        const auto& [receiver, offer] = entry;
+        if (offer.from != username) {
+            return false;
+        }
+        notify(receiver, username + "'s gift was cancelled");
+        return true;
+    });
 }
 
 // boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir

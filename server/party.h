@@ -144,6 +144,7 @@ public:
     void goToBed(const std::string& username);
     void offerGift(const std::string& username, const position_t& pos);
     void answerGift(const GiftAnswerRequest& request);
+    void cancelGiftsOf(const std::string& username);
     void sleepPlayer(const SleepRequest& req);
     void leaveBed(const LeaveBedRequest& req);
 
