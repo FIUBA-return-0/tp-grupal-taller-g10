@@ -52,6 +52,7 @@ struct EnemiesConfig {
     uint16_t skull_flame_ticks_per_step = 0;
     uint8_t skull_flame_range = 0;
     std::map<EnemyType, EnemyBehavior> behavior;
+    uint16_t skeleton_revive_ticks = 100;
 };
 
 struct AnimalConfig {

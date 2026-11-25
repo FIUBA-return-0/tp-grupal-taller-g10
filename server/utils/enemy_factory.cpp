@@ -11,8 +11,8 @@ std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
                                                     const position_t& spawn, uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::skeleton);
     const auto& behavior = config.enemies_config.behavior.at(EnemyType::skeleton);
-    uint16_t revive_ticks = 100;  // harcodeado ahora pero podria venir del toml
-    return std::make_shared<Skeleton>(stats, behavior, spawn, revive_ticks, id);
+    return std::make_shared<Skeleton>(stats, behavior, spawn,
+                                      config.enemies_config.skeleton_revive_ticks, id);
 }
 
 std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const position_t& spawn,

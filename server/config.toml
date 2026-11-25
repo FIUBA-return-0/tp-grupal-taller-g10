@@ -17,6 +17,7 @@ mine_energy_cost = 4
 
 [global_config.enemies]
 spawn_interval_ticks = 120
+skeleton_revive_ticks = 100
 max_enemies_per_level = 6
 enemies = ["skeleton", "orc", "vampire", "skull"]
 enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
