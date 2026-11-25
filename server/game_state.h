@@ -82,7 +82,7 @@ private:
     void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
                    const editor::Catalog& catalog);
     // deja al NPC en una celda caminable al azar del interior de su casa
-    void placeNPC(NPCType type, Map& interior);
+    void placeNPC(NPCType type, Map& interior,
                    const editor::Catalog& catalog, bool decoratable);
     static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
                                     ObjectRole exit_role, const editor::Catalog& catalog);
