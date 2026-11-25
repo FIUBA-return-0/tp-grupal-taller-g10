@@ -3,6 +3,8 @@
 
 #include <string>
 
+#include "../../render/text_style.h"
+
 #include "input_box.h"
 #include "linear_layout.h"
 
@@ -12,7 +14,8 @@ private:
 
 public:
     FormField(int x, int y, int width, int height, std::string label, TextureManager& textures,
-              TextManager& texts, GapMode gap_mode = GapMode::EVENLY, int gap = 0);
+              TextManager& texts, GapMode gap_mode = GapMode::EVENLY, int gap = 0,
+              const TextStyle& label_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)});
 
     const std::string& getText() const;
 

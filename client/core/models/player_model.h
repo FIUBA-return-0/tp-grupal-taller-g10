@@ -18,12 +18,14 @@ public:
 
 class OwnPlayerModel {
 public:
-    uint8_t health;
-    uint8_t energy;
+    uint16_t health;
+    uint16_t max_health = 0;
+    uint16_t energy;
+    uint16_t max_energy = 0;
     uint16_t gold = 0;
     PlayerState state = PlayerState::ALIVE;
 
-    OwnPlayerModel(uint8_t health, uint8_t energy): health(health), energy(energy) {}
+    OwnPlayerModel(uint16_t health, uint16_t energy): health(health), energy(energy) {}
 };
 
 #endif

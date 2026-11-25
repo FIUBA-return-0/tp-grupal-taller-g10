@@ -150,7 +150,7 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
 
 std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string&) {
     // todo: ver bien de donde me viene el path del mapa
-    return JsonParser(catalog).parseWorld("./mock.json").scenarios;
+    return JsonParser(catalog).parseWorld("./demo.json").scenarios;
 }
 
 

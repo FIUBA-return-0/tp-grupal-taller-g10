@@ -12,7 +12,7 @@
 #include "server/map.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map):
-        position(position_t{0, 0}),
+        position(position_t{10, 10}),
         current_map(&spawn_map),  // todo: ver como me lo traigo del toml cuando joineo
         username(username),
         current_energy(player_config.default_energy),
@@ -123,7 +123,8 @@ bool Player::canStep() {
     return took_tired_step;
 }
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
-    return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
+    return std::make_shared<PlayerStatusResponse>(username, current_hp, config.default_hp,
+                                                  current_energy, config.default_energy, hotbar,
                                                   selected_slot, gold, status);
 }
 

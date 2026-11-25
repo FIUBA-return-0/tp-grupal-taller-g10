@@ -1,10 +1,13 @@
 #include "game_monitor.h"
 
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <ranges>
 #include <stdexcept>
 #include <string>
+
+// #include <__filesystem/filesystem_error.h>
 
 #include "common/opcodes.h"
 #include "common/queues_types.h"
@@ -92,6 +95,16 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
     player_queue->push(std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, 0,
                                                         "Succesfully joined!"));
     return enter_party(username, code, player_queue, appearance);
+}
+
+std::vector<std::string> GameMonitor::getAvailableMaps() {
+    const std::filesystem::path base = "./maps/available";
+    std::vector<std::string> res;
+    for (const auto& entry: std::filesystem::directory_iterator(base)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".json")
+            res.push_back(entry.path().stem().string());
+    }
+    return res;
 }
 
 std::shared_ptr<RecvQueue> GameMonitor::enter_party(

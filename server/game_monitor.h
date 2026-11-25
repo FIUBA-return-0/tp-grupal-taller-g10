@@ -35,6 +35,8 @@ public:
                                                 const std::shared_ptr<SenderQueue>& player_queue,
                                                 const CharacterAppearance& appearance);
 
+    static std::vector<std::string> getAvailableMaps();
+
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;
     ~GameMonitor();

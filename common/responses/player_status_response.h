@@ -18,16 +18,18 @@
 class PlayerStatusResponse: public IResponse, public IParseable {
 public:
     std::string username;
-    uint16_t energy;
     uint16_t hp;
+    uint16_t max_hp;
+    uint16_t energy;
+    uint16_t max_energy;
     std::array<item_t, INVENTORY_SLOTS> hotbar;
     uint8_t selected_slot;
     uint16_t current_gold;
     PlayerState state;
 
-    PlayerStatusResponse(const std::string& username, uint16_t hp, uint16_t energy,
-                         const std::array<item_t, INVENTORY_SLOTS>& hotbar, uint8_t slot,
-                         uint16_t current_gold, PlayerState state);
+    PlayerStatusResponse(const std::string& username, uint16_t hp, uint16_t max_hp, uint16_t energy,
+                         uint16_t max_energy, const std::array<item_t, INVENTORY_SLOTS>& hotbar,
+                         uint8_t slot, uint16_t current_gold, PlayerState state);
 
     static std::shared_ptr<PlayerStatusResponse> fromProtocol(Protocol& protocol);
 

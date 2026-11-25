@@ -13,13 +13,15 @@ const EnemyView::SpriteProfile& EnemyView::spriteProfileFor(EnemyType type) {
     static constexpr SpriteProfile SKELETON = {TextureID::SKELETON_VIEW, {6, 10, 9, 5, 17}};
     static constexpr SpriteProfile ORC = {TextureID::ORC_VIEW, {6, 8, 6, 4, 4}};
     static constexpr SpriteProfile VAMPIRE = {TextureID::VAMPIRE_VIEW, {6, 8, 16, 5, 14}};
+    static constexpr SpriteProfile SKULL = {TextureID::SKULL_VIEW, {1, 4, 4, 1, 4}};
 
     switch (type) {
         case EnemyType::orc:
             return ORC;
         case EnemyType::vampire:
             return VAMPIRE;
-        case EnemyType::skull:  // TODO buscar sprite
+        case EnemyType::skull:
+            return SKULL;
         case EnemyType::skeleton:
         default:
             return SKELETON;

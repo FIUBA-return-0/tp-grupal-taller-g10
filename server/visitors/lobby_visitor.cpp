@@ -7,6 +7,7 @@
 #include "../../common/join_status.h"
 #include "../game_monitor.h"
 #include "common/queues_types.h"
+#include "common/requests/available_map_request.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/complete_all_bundles_request.h"
 #include "common/requests/complete_bundle_request.h"
@@ -19,10 +20,22 @@
 #include "common/requests/npc_interact_request.h"
 #include "common/requests/open_chat_request.h"
 #include "common/requests/sell_item_request.h"
+#include "common/responses/available_maps_response.h"
 #include "common/responses/status_response.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}
+
+void LobbyVisitor::visit(const AvailableMapRequest& request) {
+    auto available_maps = GameMonitor::getAvailableMaps();
+    try {
+
+        sender_queue->push(std::make_shared<AvailableMapResponse>(request.username,
+                                                                  std::move(available_maps)));
+    } catch (const std::exception&) {
+        // no se si es necesario pq en todo caso le devuelvo un coso vacio.
+    }
+}
 
 void LobbyVisitor::visit(const CreateRequest& request) {
     try {
@@ -30,7 +43,7 @@ void LobbyVisitor::visit(const CreateRequest& request) {
                                                 sender_queue, request.getAppearance());
         username = request.getUsername();
     } catch (const std::exception& e) {
-        sender_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 1, e.what()));
+        sender_queue->push(std::make_shared<StatusResponse>(CREATE, 1, e.what()));
     }
 }
 
@@ -69,7 +82,6 @@ void LobbyVisitor::visit(const CustomizeCharacterRequest& request) {
 }
 
 void LobbyVisitor::visit(const MoveRequest& request) {
-    // puse el username solo porque sino no uso el request
     throw std::runtime_error("cannot fullfill request for " + request.getUsername());
 }
 

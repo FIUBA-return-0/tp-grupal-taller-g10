@@ -2,6 +2,7 @@
 #define RESPONSE_VISITOR_H
 
 
+class AvailableMapResponse;
 class GetMapResponse;
 class MoveResponse;
 class StatusResponse;
@@ -38,6 +39,7 @@ public:
     virtual void visit(const ActionResponse&) {}
     virtual void visit(const EmptyCropResponse&) {}
     virtual void visit(const ChestContentResponse&) {}
+    virtual void visit(const AvailableMapResponse&) {}
     virtual void visit(const BundleInfoResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
