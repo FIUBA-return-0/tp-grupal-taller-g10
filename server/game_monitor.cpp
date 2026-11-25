@@ -76,6 +76,11 @@ JoinStatus GameMonitor::join(const std::string& username, const std::string& cod
     const auto players = persistence.parsePlayers(code);
     const auto player = players.find(username);
     if (player == players.end()) {
+        if (players.size() >= Configuration::getInstance()->getGameConfig().max_players) {
+            player_queue->push(std::make_shared<StatusResponse>(
+                    Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), "the party is full"));
+            return JoinStatus::FULL;
+        }
         player_queue->push(
                 std::make_shared<StatusResponse>(Opcode::JOIN, 2, "customize character"));
         return JoinStatus::NOT_JOINED;
