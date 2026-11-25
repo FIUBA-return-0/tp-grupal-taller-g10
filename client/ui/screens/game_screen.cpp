@@ -38,9 +38,6 @@ constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
 constexpr int BAR_GAP = 10;
 
-constexpr uint8_t MAX_HP = 100;
-constexpr uint8_t MAX_ENERGY = 100;
-
 constexpr int ENERGY_BAR_X = UIConstants::SCREEN_WIDTH - BAR_WIDTH - RIGHT_MARGIN;
 constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
 constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
@@ -69,9 +66,9 @@ GameScreen::GameScreen(Context& ctx):
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
                 [this] { this->quitParty(); }),
-        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
+        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH,
                    ctx.textures),
-        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
+        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY,
                    ctx.textures),
         status_bar_controller(game_state, health_bar, energy_bar),
         clock_view(CLOCK_X, CLOCK_Y, ctx.textures, ctx.texts),

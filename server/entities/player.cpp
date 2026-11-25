@@ -123,7 +123,8 @@ bool Player::canStep() {
     return took_tired_step;
 }
 std::shared_ptr<PlayerStatusResponse> Player::getCurrentStatus() const {
-    return std::make_shared<PlayerStatusResponse>(username, current_hp, current_energy, hotbar,
+    return std::make_shared<PlayerStatusResponse>(username, current_hp, config.default_hp,
+                                                  current_energy, config.default_energy, hotbar,
                                                   selected_slot, gold, status);
 }
 
