@@ -1,6 +1,7 @@
 #ifndef PERSISTENCE_PARSER_H
 #define PERSISTENCE_PARSER_H
 
+#include <optional>
 #include <string>
 #include <unordered_map>
 
@@ -17,7 +18,12 @@ public:
     std::unordered_map<std::string, CharacterAppearance> parsePlayers(
             const std::string& code) const;
 
-    void registerParty(const std::string& code, const std::string& party_name);
+    // id del mundo (maps/available/<id>.json) con el que se creo la partida; nullopt para
+    // partidas guardadas antes de que se registrara
+    std::optional<std::string> parseMapId(const std::string& code) const;
+
+    void registerParty(const std::string& code, const std::string& party_name,
+                       const std::string& map_id);
 
     void registerPlayer(const std::string& username, const std::string& code,
                         const CharacterAppearance& appearance);

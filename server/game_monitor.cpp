@@ -18,7 +18,7 @@
 #include "party_store.h"
 
 namespace {
-// mundo que se usa al retomar una partida, hasta que se guarde cual eligio al crearla
+// mundo para retomar partidas guardadas antes de que se registrara cual se eligio al crearlas
 const char DEFAULT_MAP_ID[] = "demo";
 }  // namespace
 
@@ -52,7 +52,7 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     player_queue->push(
             std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER, appearance));
 
-    persistence.registerParty(new_code, party_name);
+    persistence.registerParty(new_code, party_name, map_id);
     persistence.registerPlayer(username, new_code, appearance);
     const auto appearances = persistence.parsePlayers(new_code);
 
@@ -135,9 +135,9 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
     }
     if (!party) {
         recv_queue = std::make_shared<RecvQueue>();
-        // TODO(persistencia): usar el id del mapa guardado de la partida en vez del default
+        const auto map_id = persistence.parseMapId(code).value_or(DEFAULT_MAP_ID);
         party = std::make_shared<Party>(recv_queue, player_queue, username, code,
-                                        existing_codes.at(code), appearances, DEFAULT_MAP_ID);
+                                        existing_codes.at(code), appearances, map_id);
         party->start();
     }
     return recv_queue;
