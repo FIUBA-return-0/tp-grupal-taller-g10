@@ -53,6 +53,7 @@ struct EnemiesConfig {
     uint8_t skull_flame_range = 0;
     std::map<EnemyType, EnemyBehavior> behavior;
     uint16_t skeleton_revive_ticks = 100;
+    uint16_t vampire_revive_radius = 3;
 };
 
 struct AnimalConfig {
