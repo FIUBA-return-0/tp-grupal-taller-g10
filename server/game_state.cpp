@@ -846,7 +846,6 @@ void GameState::initializeHouses(const editor::Catalog& catalog) {
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
                       ObjectRole::TO_TOWN, catalog);
             placeNPC(NPC_FOR_HOUSE.at(role), *houses.at(interior.name).getMap());
-                      ObjectRole::TO_TOWN, catalog, false);
         } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
             const auto& offset = *definition.door_offset;
             linkBuildingPortals(town_map, {object.x + offset.x, object.y + offset.y},
