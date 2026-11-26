@@ -26,8 +26,6 @@
 #include "json_parser.h"
 
 namespace {
-// donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
-[[maybe_unused]] constexpr position_t FARM_SPAWN{0, 0};
 
 const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::MARNIE, NPCType::Marnie},
@@ -35,8 +33,6 @@ const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::CLINT, NPCType::Clint},
         {ObjectRole::ROBIN, NPCType::Robin},
 };
-// si la granja no tiene un player_spawn puesto desde el editor
-constexpr position_t DEFAULT_FARM_SPAWN{10, 10};
 }  // namespace
 
 // busca un objeto cualquiera en realidad, pero siempre uso para un portal
@@ -166,7 +162,7 @@ position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
     const Map& farm_map = *farm.getMap();
     const auto marker = findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
     if (!marker) {
-        return DEFAULT_FARM_SPAWN;
+        throw std::runtime_error("No player spawn was found");
     }
     if (farm_map.can_move(*marker)) {
         return *marker;
