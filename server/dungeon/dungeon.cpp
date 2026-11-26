@@ -173,12 +173,17 @@ bool Dungeon::hasSkullAt(const std::string& level_name) {
                                [](const auto& e) { return e->getType() == EnemyType::skull; });
 }
 
+
 void Dungeon::damagePlayer(const DungeonLevel& level, Player& player, uint16_t amount) {
     if (amount == 0)
         return;
 
     const auto hit_pos = player.position;
     player.takeDamage(amount);
+
+    const bool fainted = player.getState() == PlayerState::FAINTED;
+    if (!fainted && !player.isBadlyHurt())
+        return;
 
     for (const auto& enemy: level.enemies) {
         if (const auto vampire = std::dynamic_pointer_cast<Vampire>(enemy)) {
@@ -341,13 +346,21 @@ bool Dungeon::hasMineralAt(const DungeonLevel& level, const position_t& pos) {
 }
 
 void Dungeon::hitMineral(DungeonLevel& level, const Player& player, const position_t& mineral_pos,
+                         const std::vector<Player*>& level_players, const GameConfig& config,
                          IdGenerator& global_ids) {
     const MiningResult result = level.mine.hit(player.position, mineral_pos);
     if (result.reward) {
         level.map.dropItem(mineral_pos, dropped_item_t{global_ids.next(), *result.reward});
     }
-    if (result.summon_orcs) {
-        // TODO spawnear orcos
+    if (result.summon_orcs && level.enemies.size() < max_enemies_per_level) {
+        auto free_positions =
+                getFreePositions(level, level_players, level.map, level.map.getFreePositions());
+        std::shuffle(free_positions.begin(), free_positions.end(), rng);
+        const auto available_slots = max_enemies_per_level - level.enemies.size();
+        free_positions.resize(std::min(free_positions.size(), available_slots));
+
+        auto spawned = spawner.spawnOrc(config, free_positions, global_ids);
+        level.enemies.insert(level.enemies.end(), spawned.begin(), spawned.end());
     }
 }
 

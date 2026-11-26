@@ -854,7 +854,13 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     if (!current_map_name.starts_with("dungeon")) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
-    Dungeon::hitMineral(dungeon.getLevelFromName(current_map_name), player, pos, global_ids);
+    auto& level = dungeon.getLevelFromName(current_map_name);
+    std::vector<Player*> level_players;
+    for (auto& other_player: players | std::views::values) {
+        if (other_player.getMap() == &level.map)
+            level_players.push_back(&other_player);
+    }
+    dungeon.hitMineral(level, player, pos, level_players, config, global_ids);
     // cada golpe de pico cansa, se termine de picar o no
     spendEnergy(player, config.player_config.mine_energy_cost);
 }
