@@ -63,7 +63,8 @@ GameScreen::GameScreen(Context& ctx):
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, this->catalog, ctx.item_map,
                 [this](NPCType npc) { this->interactWithNPC(npc); },
-                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {}),
+                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {},
+                [this] { this->minimap_overlay.tryCreateMinimap(); }),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
                 [this] { this->quitParty(); }),
@@ -92,7 +93,9 @@ GameScreen::GameScreen(Context& ctx):
                 0, 0, ctx.textures, ctx.sounds,
                 [this] { this->game_over_controller.closeOverlay(); },
                 [this] { this->quitParty(); }),
-        game_over_controller(game_state, game_over_overlay, focus_manager) {
+        game_over_controller(game_state, game_over_overlay, focus_manager),
+        minimap_overlay(0, 0, ctx.textures, ctx.sounds, world_view.getMaps()),
+        minimap_controller(game_state, minimap_overlay, focus_manager) {
 
     configureControls();
     configureCheats();
@@ -110,6 +113,9 @@ void GameScreen::configureControls() {
                                     std::make_unique<CallbackCommand>([this] { toggleChat(); }));
     this->keybinder.registerCommand(SDL_SCANCODE_ESCAPE, KeyAction::DOWN,
                                     std::make_unique<CallbackCommand>([this] { openPauseMenu(); }));
+    this->keybinder.registerCommand(SDL_SCANCODE_M, KeyAction::DOWN,
+                                    std::make_unique<CallbackCommand>(
+                                            [this] { this->minimap_controller.toogleOverlay(); }));
 
     this->keybinder.registerCommand(
             SDL_SCANCODE_1, KeyAction::DOWN,
@@ -262,6 +268,8 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     view_bundle_button.draw(renderer);
     if (bundle_view)
         this->bundle_view->draw(renderer);
+
+    this->minimap_overlay.draw(renderer);
 
     this->pause_menu.draw(renderer);
     this->pass_day_overlay.draw(renderer);

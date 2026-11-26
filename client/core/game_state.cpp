@@ -254,6 +254,8 @@ void GameState::addMap(const map_t& map) {
     this->maps.emplace(model.name, model);
 }
 
+std::unordered_map<std::string, MapModel> GameState::getMaps() const { return this->maps; }
+
 void GameState::reconcileCurrentMap(const std::string& map_name) {
     if (current_map == map_name)
         return;

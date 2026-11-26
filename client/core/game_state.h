@@ -147,6 +147,7 @@ public:
 
     const std::optional<std::string>& getCurrentMapName() const;
     const MapModel* getCurrentMap() const;
+    std::unordered_map<std::string, MapModel> getMaps() const;
 
     DayPhase getDayPhase() const;
 };

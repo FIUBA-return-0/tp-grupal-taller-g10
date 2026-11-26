@@ -86,11 +86,13 @@ public:
               const editor::Catalog& catalog, const ItemMap& item_map,
               std::function<void(NPCType)> on_npc_interact,
               std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
-              std::function<void()> on_map_change);
+              std::function<void()> on_map_change, std::function<void()> on_town_and_farm_rendered);
 
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;
     bool handleEvent(const SDL_Event& event) override;
+
+    std::unordered_map<std::string, RenderedMap>& getMaps();
 };
 
 #endif
