@@ -22,21 +22,21 @@ int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance,
                                       uint8_t price_percent) const {
 
     if (!hasCommand("comprar")) {
-        throw std::runtime_error(attributes.name + " no permite comprar productos");
+        throw std::runtime_error(attributes.name + " does not sell items");
     }
 
     if (amount == 0) {
-        throw std::invalid_argument("La cantidad debe ser mayor a cero");
+        throw std::invalid_argument("Quantity must be greater than zero");
     }
 
     if (!active_catalog.sells(product)) {
-        throw std::runtime_error(attributes.name + " no vende ese producto");
+        throw std::runtime_error(attributes.name + " does not sell this item");
     }
 
     int price = attributes.catalog.sellPriceOf(product) * amount * price_percent / 100;
 
     if (balance < price) {
-        throw std::runtime_error("Saldo insuficiente para comprar el producto");
+        throw std::runtime_error("Not enough money to buy this item");
     }
 
     return balance - price;
@@ -54,11 +54,11 @@ bool NonPlayableCharacter::buyProduct(const ItemType& product) const {
 item_t NonPlayableCharacter::itemFor(const ItemType type, const uint16_t amount) const {
 
     if (amount == 0) {
-        throw std::invalid_argument("La cantidad debe ser mayor a cero");
+        throw std::invalid_argument("Quantity must be greater than zero");
     }
 
     if (!active_catalog.sells(type)) {
-        throw std::invalid_argument(attributes.name + " no vende ese producto");
+        throw std::invalid_argument(attributes.name + " does not sell this item");
     }
 
     const auto& items = getCatalog();

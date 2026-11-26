@@ -19,9 +19,6 @@ class EnemySpawner {
     std::vector<std::shared_ptr<Enemy>> spawnSkeleton(const GameConfig& config,
                                                       const std::vector<position_t>& positions,
                                                       uint32_t id);
-    std::vector<std::shared_ptr<Enemy>> spawnOrc(const GameConfig& config,
-                                                 const std::vector<position_t>& positions,
-                                                 IdGenerator& global_ids);
     std::vector<std::shared_ptr<Enemy>> spawnVampires(const GameConfig& config,
                                                       const std::vector<position_t>& positions,
                                                       IdGenerator& global_ids);
@@ -31,6 +28,10 @@ class EnemySpawner {
 
 public:
     explicit EnemySpawner(std::uint32_t seed);
+
+    std::vector<std::shared_ptr<Enemy>> spawnOrc(const GameConfig& config,
+                                                 const std::vector<position_t>& positions,
+                                                 IdGenerator& global_ids);
 
     std::vector<std::shared_ptr<Enemy>> spawn(const GameConfig& config,
                                               std::vector<position_t> free_positions,

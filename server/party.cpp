@@ -361,7 +361,7 @@ void Party::interactWithNPC(const NPCInteractRequest& request) {
     }
     auto npc_it = npcs.find(request.npc);
     if (npc_it == npcs.end()) {
-        throw std::invalid_argument("Ese NPC no existe");
+        throw std::invalid_argument("This NPC does not exist");
     }
     std::set commands = npc_it->second.onClick();
 
@@ -379,7 +379,7 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
     }
     auto npc_it = npcs.find(request.npc);
     if (npc_it == npcs.end()) {
-        throw std::invalid_argument("Ese NPC no existe");
+        throw std::invalid_argument("This NPC does not exist");
     }
     auto npc_catalog = npc_it->second.getCatalog();
     const auto catalog_res =

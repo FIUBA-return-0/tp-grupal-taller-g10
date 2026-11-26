@@ -34,7 +34,7 @@ GiftOfferOverlay::GiftOfferOverlay(TextureManager& textures, TextManager& texts,
         status_message(0, 0, "", TEXT_STYLE, texts),
         accept_button(
                 ACCEPT_X - BUTTON_SIZE / 2, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE, textures,
-                TextureID::BUTTON_OK, [this] { answer(true); }, sounds),
+                TextureID::BUTTON_CONFIRM, [this] { answer(true); }, sounds),
         reject_button(
                 REJECT_X - BUTTON_SIZE / 2, BUTTON_Y, BUTTON_SIZE, BUTTON_SIZE, textures,
                 TextureID::BUTTON_CANCEL, [this] { answer(false); }, sounds) {
@@ -93,7 +93,7 @@ void GiftOfferOverlay::draw(SDL2pp::Renderer& renderer) {
     }
 
     if (status_time > 0.0f) {
-        renderer.SetDrawColor(25, 25, 25, 220);
+        renderer.SetDrawColor(25, 25, 25, 140);
         renderer.FillRect(SDL2pp::Rect(status_message.getX() - STATUS_PADDING,
                                        status_message.getY() - STATUS_PADDING,
                                        status_message.getWidth() + 2 * STATUS_PADDING,
