@@ -20,3 +20,8 @@ void MinimapController::toogleOverlay() {
     else
         this->openOverlay();
 }
+
+void MinimapController::update(float) {
+    if (!this->view.isVisible())
+        return;
+}

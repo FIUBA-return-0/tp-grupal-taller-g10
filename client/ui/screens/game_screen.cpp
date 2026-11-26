@@ -75,7 +75,9 @@ GameScreen::GameScreen(Context& ctx):
                 this->ctx.sounds, this->catalog, ctx.item_map,
                 [this](NPCType npc) { this->interactWithNPC(npc); },
                 [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {},
-                [this] { this->minimap_overlay.tryCreateMinimap(); }),
+                [this] {
+                    this->minimap_overlay.tryCreateMinimap(this->game_state.getMinimapPlayers());
+                }),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
                 [this] { this->quitParty(); }),
@@ -108,7 +110,8 @@ GameScreen::GameScreen(Context& ctx):
                 [this] { this->game_over_controller.closeOverlay(); },
                 [this] { this->quitParty(); }),
         game_over_controller(game_state, game_over_overlay, focus_manager),
-        minimap_overlay(0, 0, ctx.textures, ctx.sounds, world_view.getMaps()),
+        minimap_overlay(0, 0, ctx.textures, ctx.texts, ctx.sounds, world_view.getMaps(),
+                        [this] { this->minimap_controller.closeOverlay(); }),
         minimap_controller(game_state, minimap_overlay, focus_manager) {
 
     configureControls();
@@ -127,9 +130,9 @@ void GameScreen::configureControls() {
                                     std::make_unique<CallbackCommand>([this] { toggleChat(); }));
     this->keybinder.registerCommand(SDL_SCANCODE_ESCAPE, KeyAction::DOWN,
                                     std::make_unique<CallbackCommand>([this] { openPauseMenu(); }));
-    this->keybinder.registerCommand(SDL_SCANCODE_M, KeyAction::DOWN,
-                                    std::make_unique<CallbackCommand>(
-                                            [this] { this->minimap_controller.toogleOverlay(); }));
+    this->keybinder.registerCommand(
+            SDL_SCANCODE_M, KeyAction::DOWN,
+            std::make_unique<CallbackCommand>([this] { this->minimap_controller.openOverlay(); }));
 
     this->keybinder.registerCommand(
             SDL_SCANCODE_1, KeyAction::DOWN,

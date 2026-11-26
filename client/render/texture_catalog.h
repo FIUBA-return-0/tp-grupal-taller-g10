@@ -89,6 +89,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::PAPER_BACKGROUND, "assets/ui/backgrounds/paper_background.png"},
         {TextureID::MAP_SELECTOR_BACKGROUND, "assets/ui/backgrounds/map_selector_background.png"},
         {TextureID::GAME_OVER_BACKGROUND, "assets/ui/backgrounds/game_over_background.png"},
+        {TextureID::MINIMAP_BACKGROUND, "assets/ui/backgrounds/minimap_background.png"},
         {TextureID::INPUT_BOX, "assets/ui/backgrounds/input_box.png"},
 
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
