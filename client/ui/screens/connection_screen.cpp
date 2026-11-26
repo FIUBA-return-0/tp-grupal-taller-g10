@@ -52,7 +52,7 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx), key_binder(ctx) {
             std::make_unique<Label>(0, 0, "You must complete all fields", style, ctx.texts);
     error_label->setVisible(false);
     error_label->setPosition(UIConstants::SCREEN_WIDTH / 2 - error_label->getWidth() / 2,
-                             UIConstants::SCREEN_HEIGHT - error_label->getHeight() - 30);
+                             UIConstants::SCREEN_HEIGHT - error_label->getHeight() - 12);
     this->error_label_p = error_label.get();
     panel->addComponent(std::move(error_label));
 

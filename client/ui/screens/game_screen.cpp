@@ -79,8 +79,8 @@ GameScreen::GameScreen(Context& ctx):
                     this->minimap_overlay.tryCreateMinimap(this->game_state.getMinimapPlayers());
                 }),
         pause_menu(
-                0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
-                [this] { this->quitParty(); }),
+                0, 0, ctx.textures, ctx.sounds, ctx.texts, [this] { this->closePauseMenu(); },
+                [this] { this->openSettings(); }, [this] { this->quitParty(); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY,
@@ -200,7 +200,8 @@ void GameScreen::addHotbarPanel() {
 void GameScreen::addChatPanel() {
     constexpr int CHAT_X = LEFT_MARGIN;
     constexpr int CHAT_Y = UIConstants::SCREEN_HEIGHT - ChatView::HEIGHT - BOTTOM_MARGIN;
-    constexpr int NOTICE_SIZE = 36;  // icono de 9px escalado x4
+    constexpr int NOTICE_WIDTH = 89 * 3;
+    constexpr int NOTICE_HEIGHT = 17 * 3;
 
     auto panel = std::make_unique<Panel>(CHAT_X, CHAT_Y, ChatView::WIDTH, ChatView::HEIGHT);
 
@@ -212,9 +213,9 @@ void GameScreen::addChatPanel() {
     chat->setVisible(false);
     this->chat_p = chat.get();
 
-    auto notice =
-            std::make_unique<Image>(CHAT_X, CHAT_Y + ChatView::HISTORY_HEIGHT - NOTICE_SIZE,
-                                    NOTICE_SIZE, NOTICE_SIZE, TextureID::ICON_CHAT, ctx.textures);
+    auto notice = std::make_unique<Image>(CHAT_X, CHAT_Y + ChatView::HISTORY_HEIGHT - NOTICE_HEIGHT,
+                                          NOTICE_WIDTH, NOTICE_HEIGHT, TextureID::ICON_CHAT,
+                                          ctx.textures);
     notice->setVisible(false);
     this->chat_notice_p = notice.get();
 
@@ -327,6 +328,9 @@ void GameScreen::update(float delta_time) {
 IResponseHandler* GameScreen::asResponseHandler() { return this; }
 
 void GameScreen::handleResponse(const IResponse& response) {
+    if (const auto* party = dynamic_cast<const PartyResponse*>(&response))
+        ctx.party_code = party->getPartyCode();
+
     response.accept(response_visitor);
     const bool had_gift = gift_offer.isVisible();
     response.accept(response_ui_visitor);
@@ -411,6 +415,7 @@ void GameScreen::returnToMainMenu() {
     closeChest();
 
     ctx.party_name.clear();
+    ctx.party_code.clear();
     ctx.my_appearance = {};
     ctx.navigate(ScreenId::MAIN_MENU);
 }
@@ -428,6 +433,7 @@ void GameScreen::closeChat() { chat_controller->close(); }
 void GameScreen::toggleChat() { chat_controller->toggle(); }
 
 void GameScreen::openPauseMenu() {
+    this->pause_menu.setPartyCode(ctx.party_code);
     this->pause_menu.setVisible(true);
     this->focus_manager.transitionFocus(&pause_menu, &pause_menu);
 }
@@ -435,4 +441,8 @@ void GameScreen::openPauseMenu() {
 void GameScreen::closePauseMenu() {
     this->pause_menu.setVisible(false);
     this->focus_manager.transitionFocus(&keybinder, &keybinder);
+}
+
+void GameScreen::openSettings() {
+    // TODO
 }

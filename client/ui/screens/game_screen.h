@@ -127,6 +127,8 @@ private:
     void openPauseMenu();
     void closePauseMenu();
 
+    void openSettings();  // TODO
+
 public:
     explicit GameScreen(Context& ctx);
 
