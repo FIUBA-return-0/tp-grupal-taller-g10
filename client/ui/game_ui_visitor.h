@@ -18,6 +18,7 @@
 class ChatController;
 class ShopController;
 class ChestController;
+class GiftOfferOverlay;
 
 class GameUIVisitor: public ResponseVisitor {
 private:
@@ -26,10 +27,12 @@ private:
     ChestController* chest_controller = nullptr;
     BundleViewController* bundle_view_controller = nullptr;
     bool& waiting_quit_response;
+    GiftOfferOverlay& gift_offer;
     std::function<void()> return_to_menu;
 
 public:
-    GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu);
+    GameUIVisitor(bool& waiting_quit_response, GiftOfferOverlay& gift_offer,
+                  std::function<void()> return_to_menu);
 
     void setChatController(ChatController& controller);
     void setShopController(ShopController& controller);
@@ -43,6 +46,7 @@ public:
     void visit(const GetCatalogResponse& r) override;
     void visit(const StatusResponse& r) override;
     void visit(const ChestContentResponse& r) override;
+    void visit(const GiftOfferResponse& r) override;
     void visit(const BundleInfoResponse& r) override;
     void visit(const LeaveBundleRoomResponse& r) override;
 };

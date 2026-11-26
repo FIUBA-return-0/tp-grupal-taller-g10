@@ -7,9 +7,13 @@
 #include "controllers/chat_controller.h"
 #include "controllers/chest_controller.h"
 #include "controllers/shop_controller.h"
+#include "overlays/gift_offer_overlay.h"
 
-GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu):
-        waiting_quit_response(waiting_quit_response), return_to_menu(std::move(return_to_menu)) {}
+GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, GiftOfferOverlay& gift_offer,
+                             std::function<void()> return_to_menu):
+        waiting_quit_response(waiting_quit_response),
+        gift_offer(gift_offer),
+        return_to_menu(std::move(return_to_menu)) {}
 
 void GameUIVisitor::setChatController(ChatController& controller) { chat_controller = &controller; }
 
@@ -26,6 +30,11 @@ void GameUIVisitor::setBundleViewController(BundleViewController& controller) {
 void GameUIVisitor::visit(const ChestContentResponse& r) {
     if (!waiting_quit_response)
         chest_controller->handleContent(r);
+}
+
+void GameUIVisitor::visit(const GiftOfferResponse& response) {
+    if (!waiting_quit_response)
+        gift_offer.show(response);
 }
 
 void GameUIVisitor::visit(const OpenChatResponse& r) { chat_controller->handleHistory(r); }
@@ -58,6 +67,11 @@ void GameUIVisitor::visit(const StatusResponse& response) {
 
     if (response.getOpcode() == Opcode::BUY_ITEM || response.getOpcode() == Opcode::SELL_ITEM) {
         shop_controller->handleStatus(response);
+        return;
+    }
+
+    if (response.getOpcode() == Opcode::GIFT) {
+        gift_offer.handleStatus(response);
         return;
     }
 

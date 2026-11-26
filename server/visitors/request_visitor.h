@@ -59,6 +59,8 @@ public:
     virtual void visit(const ChestCloseRequest& request) = 0;
     virtual void visit(const SleepRequest& request) = 0;
     virtual void visit(const LeaveBedRequest& request) = 0;
+    virtual void visit(const AvailableMapRequest& request) = 0;
+    virtual void visit(const GiftAnswerRequest& request) = 0;
     virtual ~RequestVisitor() = default;
 };
 

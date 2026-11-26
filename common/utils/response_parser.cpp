@@ -13,6 +13,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
+#include "common/responses/gift_offer_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
@@ -25,6 +26,8 @@
 std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
     const auto op = static_cast<Opcode>(opcode);
     switch (op) {
+        case Opcode::AVAILABLE_MAPS:
+            return AvailableMapResponse::fromProtocol(protocol);
         case MOVE:
             return MoveResponse::fromProtocol(protocol);
         case Opcode::CREATE:
@@ -41,6 +44,7 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::MODIFY_GOLD:
         case Opcode::SET_HP:
         case Opcode::SET_ENERGY:
+        case Opcode::GIFT:
         case Opcode::DONATE:
             return StatusResponse::fromProtocol(protocol, op);
         case NEW_PLAYER:
@@ -69,6 +73,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return EmptyCropResponse::fromProtocol(protocol);
         case OPEN_CHEST:
             return ChestContentResponse::fromProtocol(protocol);
+        case Opcode::GIFT_OFFER:
+            return GiftOfferResponse::fromProtocol(protocol);
         case FINISH_GAME:
             return FinishGameResponse::fromProtocol(protocol);
         case BUNDLE_INFO:
