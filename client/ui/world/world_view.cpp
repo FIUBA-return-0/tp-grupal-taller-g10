@@ -49,12 +49,14 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     for (auto& [type, view]: npc_views) {
         view->draw(renderer);
     }
+
+    this->objects_layer.draw(renderer);
+
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
     }
 
     this->map_view.drawPermanentObjects(renderer);
-    this->objects_layer.draw(renderer);
 
     this->day_cycle_layer.draw(renderer);
 
