@@ -91,6 +91,15 @@ void Map::pickDrop(Player& player) {
 
 position_t Map::move_player(Player& player, const int offset_x, const int offset_y) {
     const position_t new_pos = player.position + position_t{offset_x, offset_y};
+    if (offset_x != 0 && offset_y != 0) {
+        const auto horizontal = player.position + position_t{offset_x, 0};
+        const auto vertical = player.position + position_t{0, offset_y};
+
+        if (!can_move(horizontal) || !can_move(vertical)) {
+            return player.position;
+        }
+    }
+
     if (teleports.contains(new_pos)) {
         player.position = new_pos;
         return new_pos;
