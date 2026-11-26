@@ -9,7 +9,15 @@ void SoundManager::play(SoundID id, int loops) {
     if (it == chunks.end())
         return;
 
-    mixer.PlayChannel(-1, it->second, loops);
+    try {
+        mixer.PlayChannel(-1, it->second, loops);
+    } catch (const SDL2pp::Exception&) {}
+}
+
+void SoundManager::playMusic(const std::string& path, int volume) {
+    music.emplace(SDL2pp::Music(path));
+    mixer.SetMusicVolume(volume);
+    mixer.PlayMusic(*music, -1);
 }
 
 void SoundManager::loadAllPreloaded() {

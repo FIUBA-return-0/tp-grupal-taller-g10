@@ -81,8 +81,9 @@ CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
     if (is_creating_game) {
         const TextStyle title_style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
 
-        auto farm_name = std::make_unique<FormField>(1000, 140, 590, 160, "Farm name", ctx.textures,
-                                                     ctx.texts, GapMode::FIXED, 15, title_style);
+        auto farm_name =
+                std::make_unique<FormField>(1000, 140, 590, 160, "Farm name", ctx.textures,
+                                            ctx.texts, nullptr, GapMode::FIXED, 15, title_style);
 
         farm_name_field = farm_name.get();
         panel->addComponent(std::move(farm_name));
@@ -240,6 +241,7 @@ void CustomizationScreen::handleResponse(const IResponse& response) {
         options.reserve(maps_response->available_maps.size());
 
         for (const auto& name: maps_response->available_maps) {
+            // cppcheck-suppress useStlAlgorithm
             options.push_back(MapOption{name, name});
         }
 
