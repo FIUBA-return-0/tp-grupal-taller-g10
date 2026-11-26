@@ -64,8 +64,9 @@ public:
     void generateMinerals(const GameConfig& config);
     static bool hasMineralAt(const DungeonLevel& level, const position_t& pos);
     // un golpe de pico; si el mineral se termina de picar deja el drop en su celda
-    static void hitMineral(DungeonLevel& level, const Player& player, const position_t& mineral_pos,
-                           IdGenerator& global_ids);
+    void hitMineral(DungeonLevel& level, const Player& player, const position_t& mineral_pos,
+                    const std::vector<Player*>& level_players, const GameConfig& config,
+                    IdGenerator& global_ids);
 
 private:
     static constexpr size_t MINERALS_PER_ROOM = 12;
