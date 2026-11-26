@@ -17,9 +17,14 @@ ItemBundleView::ItemBundleView(TextureManager& texture_manager, TextManager& tex
 void ItemBundleView::updateFromModel(const ItemsBundleModel& model) {
     this->auto_center_content_panel_p->clearComponents();
 
+    this->auto_center_content_panel_p->addComponent(
+            std::make_unique<Panel>(0, 0, 0, BundleViewConstants::PADDING_Y));
+
     for (const auto& item: model.items) {
         this->auto_center_content_panel_p->addComponent(this->create_list_item(item));
     }
+
+    this->auto_center_content_panel_p->addComponent(std::make_unique<Panel>(0, 0, 0, 10));
 
     this->auto_center_content_panel_p->addComponent(std::make_unique<Button>(
             0, 0, 250, 100, texture_manager, TextureID::BUTTON_DONATE,
@@ -61,7 +66,9 @@ std::unique_ptr<Panel> ItemBundleView::create_list_item(const BundleItemModel& i
 
     gapped_panel->addComponent(std::move(label));
 
-    panel->addComponent(std::make_unique<Image>(750, 0, 50, 50, tickbox_tex, texture_manager));
+    panel->addComponent(std::make_unique<Image>(
+            BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X - 50 - 10, 0, 50, 50,
+            tickbox_tex, texture_manager));
 
     panel->addComponent(std::move(gapped_panel));
 
