@@ -26,7 +26,9 @@ std::unique_ptr<Panel> GoalBundleView::create_list_item(const BundleGoalModel& g
     panel->addComponent(std::make_unique<Label>(0, 0, this->get_explanation(goal.goal_type), style,
                                                 text_manager));
 
-    panel->addComponent(std::make_unique<Image>(750, 0, 50, 50, tickbox_tex, texture_manager));
+    panel->addComponent(std::make_unique<Image>(
+            BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X - 50 - 10, 0, 50, 50,
+            tickbox_tex, texture_manager));
     return panel;
 }
 

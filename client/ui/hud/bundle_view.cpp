@@ -24,7 +24,7 @@ BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_mana
             GapMode::EVENLY);
 
     auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
-            0, 0, BundleViewConstants::WIDTH + 100, BundleViewConstants::HEIGHT + 100, Axis::COLUMN,
+            0, 0, BundleViewConstants::WIDTH + 25, BundleViewConstants::HEIGHT + 25, Axis::COLUMN,
             GapMode::FIXED, 0, Alignment::START, Alignment::END);
 
     auto_center_close_button_panel->addComponent(std::make_unique<Button>(
@@ -39,8 +39,11 @@ BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_mana
 
     auto auto_center_content_panel = std::make_unique<LinearLayout>(
             0, 0, BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X,
-            BundleViewConstants::HEIGHT - BundleViewConstants::PADDING_Y, Axis::COLUMN,
-            GapMode::FIXED, 0, Alignment::START, Alignment::CENTER);
+            BundleViewConstants::HEIGHT, Axis::COLUMN, GapMode::FIXED, 0, Alignment::START,
+            Alignment::CENTER);
+
+    auto_center_content_panel->addComponent(
+            std::make_unique<Panel>(0, 0, 0, BundleViewConstants::PADDING_Y));
 
     this->auto_center_content_panel_p = auto_center_content_panel.get();
 
