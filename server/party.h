@@ -58,6 +58,7 @@ private:
     std::unordered_map<std::string, Movement> movements;
     void stepMovement(const std::string& username, Movement& movement, int64_t current_time);
     PartyStore party_store;
+    std::string code;
     void saveState();
     std::unordered_map<NPCType, NonPlayableCharacter> npcs;
 

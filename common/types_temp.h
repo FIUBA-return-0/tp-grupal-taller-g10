@@ -146,7 +146,8 @@ enum class DayPhase : uint8_t { DAY = 0, EVENING = 1, NIGHT = 2 };
 
 struct FullState {
     std::unordered_map<std::string, position_t> visible_players;  // no tiene sentido que sea un map
-    // [username,map_name,position]
+    // [username,map_name,position] para el mapa general: map_name siempre es farm o town, y si el
+    // jugador esta en otro lugar, position es la puerta por la que se entra a ese lugar
     std::vector<std::tuple<std::string, std::string, position_t>> players;
     daytime_t time_of_day{};
     std::vector<std::shared_ptr<enemy_t>> enemies;

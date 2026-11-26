@@ -117,6 +117,48 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
     initializeHouses(catalog);
     initializeBundleRooms(catalog, maps);
     dungeon.generateMinerals(this->config);
+    buildOverworldAnchors();
+}
+
+void GameState::buildOverworldAnchors() {
+    // recorrido en anchura desde farm y town: lo que se alcanza directo desde una puerta de ellos
+    // queda anclado a esa puerta, y lo que esta mas adentro (habitaciones del community center,
+    // pisos de la mina) hereda el ancla del lugar por el que se llega
+    std::vector<std::string> pending;
+    for (const auto* outside: {farm.getMap(), town.getMap()}) {
+        for (const auto& [door, teleport]: outside->getTeleports()) {
+            const auto& inside = teleport.destination_map;
+            if (inside == "farm" || inside == "town") {
+                continue;
+            }
+            if (overworld_anchors.try_emplace(inside, outside->getName(), door).second) {
+                pending.push_back(inside);
+            }
+        }
+    }
+    for (size_t i = 0; i < pending.size(); ++i) {
+        const auto anchor = overworld_anchors.at(pending[i]);
+        for (const auto& teleport: getMapByName(pending[i]).getTeleports() | std::views::values) {
+            const auto& next = teleport.destination_map;
+            if (next == "farm" || next == "town") {
+                continue;
+            }
+            if (overworld_anchors.try_emplace(next, anchor).second) {
+                pending.push_back(next);
+            }
+        }
+    }
+}
+
+std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& player) const {
+    const auto& map_name = player.getMap()->getName();
+    if (map_name == "farm" || map_name == "town") {
+        return {map_name, player.position};
+    }
+    if (const auto anchor = overworld_anchors.find(map_name); anchor != overworld_anchors.end()) {
+        return anchor->second;
+    }
+    return {"farm", farm_spawn};
 }
 
 position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
@@ -406,7 +448,9 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 
     for (const auto& [name, player]: players) {
         const auto* m = player.getMap();
-        full_state.players.emplace_back(name, m->getName(), player.position);
+        // para el mapa general: siempre farm o town, los de adentro en la puerta del lugar
+        auto [overworld_map, overworld_pos] = overworldLocationOf(player);
+        full_state.players.emplace_back(name, std::move(overworld_map), overworld_pos);
 
         if (m == current_map) {
             full_state.visible_players.emplace(name, player.position);

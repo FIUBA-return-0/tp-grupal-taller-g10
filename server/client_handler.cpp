@@ -11,14 +11,15 @@ ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)),
         // game_monitor(monitor),
         sender_queue(std::make_shared<SenderQueue>()),
-        receiver(std::make_unique<Receiver>(protocol,
-                                            std::make_shared<Queue<std::shared_ptr<IParseable>>>(),
-                                            [this](std::shared_ptr<IParseable> msg) {
-                                                auto req = std::dynamic_pointer_cast<IRequest>(msg);
-                                                if (req) {
-                                                    handle(std::move(req));
-                                                }
-                                            })),
+        receiver(std::make_unique<Receiver>(
+                protocol, std::make_shared<Queue<std::shared_ptr<IParseable>>>(),
+                [this](std::shared_ptr<IParseable> msg) {
+                    auto req = std::dynamic_pointer_cast<IRequest>(msg);
+                    if (req) {
+                        handle(std::move(req));
+                    }
+                },
+                [this]() { close_sender_queue(); })),
         sender(std::make_unique<Sender>(protocol, sender_queue)),
         state(std::make_unique<LobbyState>(monitor, sender_queue)) {}
 
