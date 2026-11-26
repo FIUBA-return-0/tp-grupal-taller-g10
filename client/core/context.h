@@ -26,6 +26,7 @@ public:
     bool should_keep_running;
     std::string my_username;
     std::string party_name;
+    std::string party_code;
     CharacterAppearance my_appearance{};
     ConnectionStatus connection_status;
 

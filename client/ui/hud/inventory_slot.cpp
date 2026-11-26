@@ -13,6 +13,7 @@ constexpr int QUANTITY_PADDING = 2;
 
 constexpr int FRAME_THICKNESS = 4;
 const SDL2pp::Color FRAME_COLOR(170, 0, 35, 255);
+const SDL2pp::Color SELECTION_FILL_COLOR(170, 0, 35, 96);
 }  // namespace
 
 InventorySlot::InventorySlot(int x, int y, TextureManager& textures, const ItemMap& item_map):
@@ -41,6 +42,12 @@ void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
 }
 
 void InventorySlot::drawSelectionFrame(SDL2pp::Renderer& renderer) {
+    const SDL_BlendMode previous_blend_mode = renderer.GetDrawBlendMode();
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(SELECTION_FILL_COLOR);
+    renderer.FillRect(SDL2pp::Rect(x, y, width, height));
+    renderer.SetDrawBlendMode(previous_blend_mode);
+
     renderer.SetDrawColor(FRAME_COLOR.r, FRAME_COLOR.g, FRAME_COLOR.b, FRAME_COLOR.a);
 
     for (int i = 0; i < FRAME_THICKNESS; ++i) {
@@ -75,13 +82,13 @@ void InventorySlot::drawQuantity(SDL2pp::Renderer& renderer) {
 }
 
 void InventorySlot::draw(SDL2pp::Renderer& renderer) {
+    if (selected)
+        drawSelectionFrame(renderer);
+
     // dibuja la textura del objeto si el slot tiene item
     if (item_image.has_value()) {
         item_image->draw(renderer);
     }
-
-    if (selected)
-        drawSelectionFrame(renderer);
 
     if (!quantity.empty())
         drawQuantity(renderer);
