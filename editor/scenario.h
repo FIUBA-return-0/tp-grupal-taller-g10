@@ -31,7 +31,8 @@ class Scenario {
                                                          ObjectRole::FARM_BUNDLE,
                                                          ObjectRole::GOLD_BUNDLE,
                                                          ObjectRole::MINE_BUNDLE,
-                                                         ObjectRole::TO_COMMUNITY_CENTER};
+                                                         ObjectRole::TO_COMMUNITY_CENTER,
+                                                         ObjectRole::PLAYER_SPAWN};
 
     static bool coversCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
                            int y);

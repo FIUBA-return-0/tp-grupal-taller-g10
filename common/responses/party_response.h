@@ -14,9 +14,15 @@
 class Protocol;
 
 class PartyResponse: public IResponse, public PartyMessage {
+private:
+    // codigo multijugador de la partida, para que el cliente lo muestre y se lo pase a otros
+    std::string party_code;
+
 public:
     PartyResponse(const std::string& username, const std::string& party_name, Opcode op,
-                  const CharacterAppearance& appearance);
+                  const CharacterAppearance& appearance, const std::string& party_code);
+    const std::string& getPartyCode() const;
+    std::vector<char> parse() override;
     void accept(ResponseVisitor& visitor) const override;
     static std::shared_ptr<PartyResponse> fromProtocol(Protocol& protocol);
 };

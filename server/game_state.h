@@ -45,6 +45,11 @@ private:
     // se pone en la granja desde el editor
     position_t farm_spawn{};
     position_t findFarmSpawn(const editor::Catalog& catalog);
+    // para el mapa general: cada lugar que no es farm ni town se muestra en la puerta por la que se
+    // entra a el desde farm o town (lugar -> {farm|town, celda del teleport})
+    std::unordered_map<std::string, std::pair<std::string, position_t>> overworld_anchors;
+    void buildOverworldAnchors();
+    std::pair<std::string, position_t> overworldLocationOf(const Player& player) const;
 
 
     const GameConfig& config;

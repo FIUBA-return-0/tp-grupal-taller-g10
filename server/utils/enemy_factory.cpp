@@ -11,8 +11,8 @@ std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
                                                     const position_t& spawn, uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::skeleton);
     const auto& behavior = config.enemies_config.behavior.at(EnemyType::skeleton);
-    uint16_t revive_ticks = 100;  // harcodeado ahora pero podria venir del toml
-    return std::make_shared<Skeleton>(stats, behavior, spawn, revive_ticks, id);
+    return std::make_shared<Skeleton>(stats, behavior, spawn,
+                                      config.enemies_config.skeleton_revive_ticks, id);
 }
 
 std::shared_ptr<Enemy> EnemyFactory::createOrc(const GameConfig& config, const position_t& spawn,
@@ -35,11 +35,12 @@ std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameCo
     female_behavior.ticks_per_move =
             std::max<uint16_t>(1, static_cast<uint16_t>(female_behavior.ticks_per_move / 1.25));
 
-    auto v_male =
-            std::make_shared<Vampire>(male_stats, male_behavior, spawn, false, global_ids.next());
-    auto v_female =
-            std::make_shared<Vampire>(female_stats, female_behavior,
-                                      position_t{spawn.x + 1, spawn.y}, true, global_ids.next());
+    const auto revive_radius = config.enemies_config.vampire_revive_radius;
+    auto v_male = std::make_shared<Vampire>(male_stats, male_behavior, spawn, false, revive_radius,
+                                            global_ids.next());
+    auto v_female = std::make_shared<Vampire>(female_stats, female_behavior,
+                                              position_t{spawn.x + 1, spawn.y}, true, revive_radius,
+                                              global_ids.next());
 
     v_male->setPartner(v_female);
     v_female->setPartner(v_male);

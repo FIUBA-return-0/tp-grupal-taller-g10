@@ -173,6 +173,20 @@ bool Dungeon::hasSkullAt(const std::string& level_name) {
                                [](const auto& e) { return e->getType() == EnemyType::skull; });
 }
 
+void Dungeon::damagePlayer(const DungeonLevel& level, Player& player, uint16_t amount) {
+    if (amount == 0)
+        return;
+
+    const auto hit_pos = player.position;
+    player.takeDamage(amount);
+
+    for (const auto& enemy: level.enemies) {
+        if (const auto vampire = std::dynamic_pointer_cast<Vampire>(enemy)) {
+            vampire->tryRespawnOnNearbyDamage(hit_pos);
+        }
+    }
+}
+
 void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                             IdGenerator& global_ids) {
     const auto& map = level.map;
@@ -197,7 +211,7 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
                 level.projectiles.push_back(
                         skull->shoot(targets.at(target_idx)->position, global_ids.next()));
             } else {
-                targets.at(target_idx)->takeDamage(enemy->getDamage());
+                damagePlayer(level, *targets.at(target_idx), enemy->getDamage());
             }
         } else if (kind == EnemyActionType::MOVE) {
             const auto next = enemy->getPosition();
@@ -240,7 +254,7 @@ void Dungeon::updateProjectiles(DungeonLevel& level, const std::vector<Player*>&
             return player->getState() == PlayerState::ALIVE && player->position == pos;
         });
         if (hit != players.end()) {
-            (*hit)->takeDamage(projectile.getDamage());
+            damagePlayer(level, **hit, projectile.getDamage());
             projectile.destroy();
         }
     }

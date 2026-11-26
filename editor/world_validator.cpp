@@ -43,12 +43,12 @@ void WorldValidator::validateTown(const Catalog& catalog, const Scenario& town) 
 void WorldValidator::validateFarm(const Catalog& catalog, const Scenario& farm) {
     if (!lookForObjectInMap(catalog, farm, ObjectRole::TO_TOWN))
         throw std::runtime_error("Farm: missing to_town teleport");
-
     if (!lookForObjectInMap(catalog, farm, ObjectRole::DUNGEON_ENTRANCE))
         throw std::runtime_error("Farm: missing dungeon_entrance teleport");
-
     if (!lookForObjectInMap(catalog, farm, ObjectRole::CABIN))
         throw std::runtime_error("Farm: missing at least one cabin");
+    if (!lookForObjectInMap(catalog, farm, ObjectRole::PLAYER_SPAWN))
+        throw std::runtime_error("Farm: missing player spawn");
 }
 
 void WorldValidator::validateDungeon(const Catalog& catalog, const Scenario& dungeon) {
@@ -56,7 +56,7 @@ void WorldValidator::validateDungeon(const Catalog& catalog, const Scenario& dun
     if (!lookForObjectInMap(catalog, dungeon, ObjectRole::LEVEL_ENTRANCE))
         throw std::runtime_error("Dungeon at level " + level + ": missing level_entrance teleport");
 
-    if (!lookForObjectInMap(catalog, dungeon, ObjectRole::LEVEL_DESCENT))
+    if (level != "10" && !lookForObjectInMap(catalog, dungeon, ObjectRole::LEVEL_DESCENT))
         throw std::runtime_error("Dungeon at level " + level + ": missing level_descent teleport");
 
     if (!lookForObjectInMap(catalog, dungeon, ObjectRole::TO_FARM))

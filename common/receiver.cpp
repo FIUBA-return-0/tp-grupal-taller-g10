@@ -7,10 +7,12 @@
 
 Receiver::Receiver(Protocol& protocol,
                    std::shared_ptr<Queue<std::shared_ptr<IParseable>>> receiver_queue,
-                   std::function<void(std::shared_ptr<IParseable>)> handler):
+                   std::function<void(std::shared_ptr<IParseable>)> handler,
+                   std::function<void()> on_finish):
         protocol(protocol),
         receiver_queue(std::move(receiver_queue)),
-        handler(std::move(handler)) {}
+        handler(std::move(handler)),
+        on_finish(std::move(on_finish)) {}
 
 void Receiver::run() {
     while (should_keep_running()) {
@@ -37,6 +39,9 @@ void Receiver::run() {
         } catch (const std::exception&) {
             // ya estaba cerrada
         }
+    }
+    if (on_finish) {
+        on_finish();
     }
 }
 

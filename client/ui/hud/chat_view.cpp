@@ -62,7 +62,11 @@ bool ChatView::handleEvent(const SDL_Event& event) {
 }
 
 void ChatView::getFocus() { this->input.setFocus(true); }
-void ChatView::looseFocus() { this->input.setFocus(false); }
+
+void ChatView::looseFocus() {
+    this->input.setFocus(false);
+    this->setVisible(false);
+}
 
 SDL2pp::Color ChatView::getColorKind(ChatMessageKind kind) {
     switch (kind) {
@@ -80,6 +84,7 @@ void ChatView::setMessages(const std::vector<ChatEntry>& messages) {
     std::vector<ChatLine> lines;
     lines.reserve(messages.size());
     for (const ChatEntry& message: messages) {
+        // cppcheck-suppress useStlAlgorithm
         lines.push_back(ChatLine{message.sender, message.text, getColorKind(message.kind)});
     }
     this->chat_log.setLines(lines);

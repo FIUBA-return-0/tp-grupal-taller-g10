@@ -62,7 +62,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         catalog(editor::Catalog()),
         game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
                    loadMaps(catalog, map_id)),
-        party_store(party_code, "./parties") {
+        party_store(party_code, "./parties"),
+        code(party_code) {
 
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
@@ -172,11 +173,11 @@ std::shared_ptr<RecvQueue> Party::connect(
         }
         if (const auto other = appearances.find(name); other != appearances.end()) {
             user_queue->push(std::make_shared<PartyResponse>(name, party_name, Opcode::NEW_PLAYER,
-                                                             other->second));
+                                                             other->second, code));
         }
         if (mine != appearances.end()) {
             queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
-                                                        mine->second));
+                                                        mine->second, code));
         }
     }
 

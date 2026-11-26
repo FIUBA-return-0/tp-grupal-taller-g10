@@ -3,11 +3,12 @@
 #include <cmath>
 #include <utility>
 
-PlayerView::PlayerView(TextureManager& textures, SoundManager& sounds, const ItemMap& item_map,
-                       WorldAssetPosition pos, int width, int height, std::string username,
-                       CharacterAppearance appearance):
+PlayerView::PlayerView(TextureManager& textures, TextManager& texts, SoundManager& sounds,
+                       const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
+                       std::string username, CharacterAppearance appearance):
         UIComponent(0, 0, width, height),
         texture_manager(textures),
+        text_manager(texts),
         sound_manager(sounds),
         tool_view(textures, item_map),
         username(std::move(username)),
@@ -231,6 +232,26 @@ void PlayerView::update(float delta_time) {
         updateWalkAnimation(delta_time, offset);
 }
 
+void PlayerView::drawNameTag(SDL2pp::Renderer& renderer) {
+    SDL2pp::Texture& text = text_manager.getText(renderer, FontID::SLOT,
+                                                 SDL2pp::Color(255, 255, 255, 255), username);
+
+    const int text_w = text.GetWidth();
+    const int text_h = text.GetHeight();
+
+    const int box_w = text_w + 2 * NAME_TAG_PADDING;
+    const int box_h = text_h;
+    const int box_x = x - box_w / 2;
+    const int box_y = y - height - box_h - NAME_TAG_GAP;
+
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(0, 0, 0, NAME_TAG_ALPHA);
+    renderer.FillRect(SDL2pp::Rect(box_x, box_y, box_w, box_h));
+
+    renderer.Copy(text, SDL2pp::NullOpt,
+                  SDL2pp::Rect(box_x + NAME_TAG_PADDING, box_y, text_w, text_h));
+}
+
 void PlayerView::draw(SDL2pp::Renderer& renderer) {
     const bool tool_behind = (facing == Facing::UP);
 
@@ -245,6 +266,8 @@ void PlayerView::draw(SDL2pp::Renderer& renderer) {
 
     if (!tool_behind)
         drawTool(renderer);
+
+    drawNameTag(renderer);
 }
 
 const std::string& PlayerView::getUsername() const { return this->username; }
