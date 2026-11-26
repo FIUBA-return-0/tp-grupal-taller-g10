@@ -13,7 +13,7 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
                                                         GapMode::FIXED, 30);
 
     auto code = std::make_unique<FormField>(0, 0, 500, 32 + 80, "Enter party code", ctx.textures,
-                                            ctx.texts);
+                                            ctx.texts, [this](const std::string&) { tryJoin(); });
     this->code_field_p = code.get();
     centered_form->addComponent(std::move(code));
 
