@@ -25,6 +25,7 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.setDayPhase(response.dayphase);
     game_state.reconcileCurrentMap(response.map_name);
     game_state.reconcilePlacedObjects(response.decorations);
+    game_state.reconcileMinimapPlayers(response.players);
 }
 
 void GameStateVisitor::visit(const StatusResponse&) {
