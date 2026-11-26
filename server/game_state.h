@@ -99,9 +99,12 @@ private:
                                     ObjectRole exit_role, const editor::Catalog& catalog);
 
     std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
-    // casa de jugadores (decorable) en la que se esta; tira si map_name no es una
-    House& getDecoratableHouse(const std::string& map_name);
-    bool isDecoratableHouse(const std::string& map_name) const;
+    // donde se pueden poner muebles: la granja o una cabaña; nullptr en cualquier otro mapa
+    Decoratable* decoratableIn(const std::string& map_name);
+    const Decoratable* decoratableIn(const std::string& map_name) const;
+    // como decoratableIn, pero tira si en map_name no se decora
+    Decoratable& requireDecoratable(const std::string& map_name);
+    bool canDecorate(const std::string& map_name) const;
     bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
     bool hasChestAt(const std::string& map_name, const position_t& pos) const;
     bool hasBedAt(const std::string& map_name, const position_t& pos) const;

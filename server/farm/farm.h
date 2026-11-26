@@ -12,7 +12,7 @@
 
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
-#include "../decorations.h"
+#include "../decoratable.h"
 #include "../entities/animals/animal.h"
 #include "../map.h"
 #include "../utils/state_utils.h"
@@ -20,7 +20,7 @@
 #include "crop.h"
 #include "harvest.h"
 using animal_id = uint16_t;
-class Farm {
+class Farm: public Decoratable {
 private:
     std::unordered_map<position_t, Crop> crops;
     std::unordered_map<position_t, std::shared_ptr<Animal>> animals;
@@ -34,9 +34,13 @@ private:
     bool isFreeForAnimal(const position_t& pos) const;
     uint16_t randomMoveCooldown();
     void moveAnimal(const position_t& from, const position_t& to);
-    Decorations decorations;
     void restoreCrop(const position_t& pos, Crop crop);
     void restoreAnimal(const AnimalData& data);
+
+protected:
+    Map& decoratedMap() override;
+    const Map& decoratedMap() const override;
+    std::vector<position_t> occupiedByOthers() const override;
 
 public:
     explicit Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
@@ -75,16 +79,6 @@ public:
     void dropItem(position_t position, dropped_item_t item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
-    void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
-                         std::vector<position_t> occupied, const std::string& owner);
-    void ensureRemovable(const position_t& pos, const std::string& username) const;
-    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
-    std::optional<position_t> spotNextToBedOf(const std::string& username) const;
-    ItemType removeDecoration(const position_t& pos);
-    bool hasDecoration(const position_t& pos) const;
-    ItemType decorationAt(const position_t& pos) const;
-    bool hasChest(const position_t& pos) const;
-    Chest& chestAt(const position_t& pos);
 };
 
 #endif

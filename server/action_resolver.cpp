@@ -31,9 +31,7 @@ ActionType ActionResolver::resolveLeftClick(const std::string& map_name, const p
     const Farm& farm = game_state.farm;
     const bool in_farm = map_name == "farm";
     const bool in_dungeon = map_name.starts_with("dungeon");
-    const bool can_decorate = in_farm || game_state.isDecoratableHouse(map_name);
-
-    if (can_decorate && game_state.hasDecorationAt(map_name, pos)) {
+    if (game_state.hasDecorationAt(map_name, pos)) {
         return ActionType::REMOVE_DECORATION;
     }
     if (held_type == ItemType::SWORD && in_dungeon &&
@@ -60,7 +58,7 @@ ActionType ActionResolver::resolveRightClick(const std::string& map_name, const 
                                              const item_t* held) const {
     const Farm& farm = game_state.farm;
     const bool in_farm = map_name == "farm";
-    if (in_farm || game_state.isDecoratableHouse(map_name)) {
+    if (game_state.canDecorate(map_name)) {
         if (game_state.hasChestAt(map_name, pos)) {
             return ActionType::OPEN_CHEST;
         }

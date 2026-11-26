@@ -851,23 +851,36 @@ std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name
     return positions;
 }
 
-House& GameState::getDecoratableHouse(const std::string& map_name) {
-    const auto it = houses.find(map_name);
-    if (it == houses.end() || !it->second.isDecoratable())
-        throw std::invalid_argument("can't decorate here");
-    return it->second;
+Decoratable* GameState::decoratableIn(const std::string& map_name) {
+    return const_cast<Decoratable*>(std::as_const(*this).decoratableIn(map_name));
 }
 
-bool GameState::isDecoratableHouse(const std::string& map_name) const {
+const Decoratable* GameState::decoratableIn(const std::string& map_name) const {
+    if (map_name == "farm") {
+        return &farm;
+    }
     const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.isDecoratable();
+    if (it != houses.end() && it->second.isDecoratable()) {
+        return &it->second;
+    }
+    return nullptr;
+}
+
+Decoratable& GameState::requireDecoratable(const std::string& map_name) {
+    Decoratable* place = decoratableIn(map_name);
+    if (!place) {
+        throw std::invalid_argument("can't decorate here");
+    }
+    return *place;
+}
+
+bool GameState::canDecorate(const std::string& map_name) const {
+    return decoratableIn(map_name) != nullptr;
 }
 
 bool GameState::hasDecorationAt(const std::string& map_name, const position_t& pos) const {
-    if (map_name == "farm")
-        return farm.hasDecoration(pos);
-    const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.hasDecoration(pos);
+    const Decoratable* place = decoratableIn(map_name);
+    return place && place->hasDecoration(pos);
 }
 
 void GameState::placeDecoration(const std::string& username, const position_t& pos) {
@@ -881,57 +894,36 @@ void GameState::placeDecoration(const std::string& username, const position_t& p
         throw std::invalid_argument("this decoration can't be placed");
 
     const auto& map_name = player.getMap()->getName();
-    const auto occupied = playerPositionsIn(map_name);
-
-    if (map_name == "farm") {
-        farm.placeDecoration(cfg->second, pos, global_ids.next(), occupied, username);
-    } else {
-        getDecoratableHouse(map_name).placeDecoration(cfg->second, pos, global_ids.next(), occupied,
-                                                      username);
-    }
+    requireDecoratable(map_name).placeDecoration(cfg->second, pos, global_ids.next(),
+                                                 playerPositionsIn(map_name), username);
     player.consumeItem(player.selected_slot);
 }
 
 void GameState::removeDecoration(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    const auto& map_name = player.getMap()->getName();
-
-    const bool in_farm = map_name == "farm";
-    House* house = in_farm ? nullptr : &getDecoratableHouse(map_name);
+    Decoratable& place = requireDecoratable(player.getMap()->getName());
 
     // validar antes de dar el item: si no se puede romper, el jugador no recibe nada
-    if (in_farm)
-        farm.ensureRemovable(pos, username);
-    else
-        house->ensureRemovable(pos, username);
+    place.ensureRemovable(pos, username);
 
     item_t item{};
     item.category = ItemCategory::Decoration;
-    item.type = in_farm ? farm.decorationAt(pos) : house->decorationAt(pos);
+    item.type = place.decorationAt(pos);
     item.quality = ItemQuality::BASE;
     item.quantity = 1;
 
     player.give(item);
-
-    if (in_farm)
-        farm.removeDecoration(pos);
-    else
-        house->removeDecoration(pos);
+    place.removeDecoration(pos);
 }
 
 bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) const {
-    if (map_name == "farm")
-        return farm.hasChest(pos);
-    const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.hasChest(pos);
+    const Decoratable* place = decoratableIn(map_name);
+    return place && place->hasChest(pos);
 }
 
 bool GameState::hasBedAt(const std::string& map_name, const position_t& pos) const {
-    if (!hasDecorationAt(map_name, pos))
-        return false;
-    if (map_name == "farm")
-        return farm.decorationAt(pos) == ItemType::BED;
-    return houses.at(map_name).decorationAt(pos) == ItemType::BED;
+    const Decoratable* place = decoratableIn(map_name);
+    return place && place->hasBedAt(pos);
 }
 
 Chest& GameState::getChest(const std::string& username, const position_t& pos) {
@@ -940,10 +932,7 @@ Chest& GameState::getChest(const std::string& username, const position_t& pos) {
         std::abs(pos.y - player.position.y) > PLAYER_REACH) {
         throw std::invalid_argument("chest out of reach");
     }
-    const auto& map_name = player.getMap()->getName();
-    if (map_name == "farm")
-        return farm.chestAt(pos);
-    return getDecoratableHouse(map_name).chestAt(pos);
+    return requireDecoratable(player.getMap()->getName()).chestAt(pos);
 }
 
 Chest& GameState::openChest(const std::string& username, const position_t& pos) {
@@ -972,9 +961,6 @@ void GameState::closeChest(const std::string& username) { open_chests.erase(user
 
 bool GameState::isNextToOwnBed(const std::string& username) const {
     const Player& player = players.at(username);
-    const auto& map_name = player.getMap()->getName();
-    if (map_name == "farm")
-        return farm.isNextToBedOf(username, player.position);
-    const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.isNextToBedOf(username, player.position);
+    const Decoratable* place = decoratableIn(player.getMap()->getName());
+    return place && place->isNextToBedOf(username, player.position);
 }
