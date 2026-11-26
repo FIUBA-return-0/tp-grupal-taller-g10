@@ -5,53 +5,53 @@ initial_kit_states = { "pickaxe" = 4, "watering pot" = 0, "shovel" = 4, "sword" 
 initial_kit_categories = { "pickaxe" = "Tool", "watering pot" = "Tool", "shovel" = "Tool", "sword" = "Tool", "bed" = "Decoration" }
 
 [global_config.player]
-default_energy = 1000
-default_hp = 1000
+default_energy = 300
+default_hp = 300
 weapon_damage = 10
-damage_energy_cost = 5
-fertilize_energy_cost = 3
-plant_energy_cost = 2
-water_energy_cost = 2
-harvest_energy_cost = 3
-mine_energy_cost = 4
+damage_energy_cost = 2
+fertilize_energy_cost = 1
+plant_energy_cost = 1
+water_energy_cost = 1
+harvest_energy_cost = 1
+mine_energy_cost = 1
 
 [global_config.enemies]
-spawn_interval_ticks = 120
-skeleton_revive_ticks = 100
+spawn_interval_ticks = 480          # 8 s entre spawns
+skeleton_revive_ticks = 480         # 8 s para que revivan los esqueletos
 vampire_revive_radius = 3
-max_enemies_per_level = 6
+max_enemies_per_level = 8
 enemies = ["skeleton", "orc", "vampire", "skull"]
-enemies_hp = { skeleton = 50, orc = 80, vampire = 120, skull = 40 }
-enemies_damage = { skeleton = 10, orc = 20, vampire = 30, skull = 15 }
-gold_drop_max = 5
-skull_flame_ticks_per_step = 3
+enemies_hp = { skeleton = 40, orc = 60, vampire = 120, skull = 40 }
+enemies_damage = { skeleton = 6, orc = 6, vampire = 7, skull = 15 }
+gold_drop_max = 2
+skull_flame_ticks_per_step = 9
 skull_flame_range = 8
 
-[global_config.enemies.behavior.skeleton]
+[global_config.enemies.behavior.skeleton]   # dificultad baja
 combat = "melee"
-detection_range = 10
+detection_range = 6
 attack_range = 1
-ticks_per_move = 25
-ticks_per_attack = 90
+ticks_per_move = 30
+ticks_per_attack = 72
 
 [global_config.enemies.behavior.orc]
 combat = "melee"
-detection_range = 8
+detection_range = 7
 attack_range = 1
-ticks_per_move = 40
-ticks_per_attack = 75
+ticks_per_move = 24
+ticks_per_attack = 90
 
-[global_config.enemies.behavior.vampire]
+[global_config.enemies.behavior.vampire]    # dificultad alta
 combat = "melee"
-detection_range = 12
+detection_range = 9
 attack_range = 1
-ticks_per_move = 15
-ticks_per_attack = 60
+ticks_per_move = 20
+ticks_per_attack = 75
 
 [global_config.enemies.behavior.skull]
 combat = "ranged"
-detection_range = 15
-attack_range = 5
+detection_range = 10
+attack_range = 6
 ticks_per_move = 30
 ticks_per_attack = 120
 

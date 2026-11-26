@@ -1,6 +1,7 @@
 #include "customization_screen.h"
 
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "../../render/text_style.h"
@@ -277,6 +278,7 @@ void CustomizationScreen::handleResponse(const IResponse& response) {
 
         ctx.my_username = party->getUsername();
         ctx.party_name = party->getPartyName();
+        ctx.party_code = party->getPartyCode();
         ctx.my_appearance = party->getAppearance();
 
         waiting_response = false;

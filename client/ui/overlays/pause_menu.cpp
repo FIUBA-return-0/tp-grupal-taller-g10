@@ -1,32 +1,64 @@
 #include "pause_menu.h"
 
+#include <string>
+
 namespace {
 constexpr int WIDTH = UIConstants::SCREEN_WIDTH;
 constexpr int HEIGHT = UIConstants::SCREEN_HEIGHT;
+
+constexpr int BUTTON_WIDTH = 1000;
+constexpr int BUTTON_HEIGHT = 100;
+constexpr int BUTTON_COUNT = 3;
+constexpr int BUTTONS_GAP = 30;  // gap entre buttons
+constexpr int LABEL_GAP = 12;    // gap entre el label y el primer button
+
+const SDL2pp::Color CREAM(255, 215, 137, 255);
+constexpr const char* CODE_PREFIX = "Party code: ";
 }  // namespace
 
 PauseMenu::PauseMenu(int x, int y, TextureManager& textures, SoundManager& sounds,
-                     std::function<void()> close_menu, std::function<void()> exit_game):
+                     TextManager& texts, std::function<void()> close_menu,
+                     std::function<void()> open_settings, std::function<void()> exit_game):
         UIComponent(x, y, WIDTH, HEIGHT),
         close_menu(std::move(close_menu)),
+        open_settings(std::move(open_settings)),
         exit_game(std::move(exit_game)) {
     this->setVisible(false);
 
-    auto auto_center_buttons_layout =
-            std::make_unique<LinearLayout>(0, 0, WIDTH, HEIGHT, Axis::COLUMN, GapMode::FIXED, 30);
+    this->components_container = std::make_unique<LinearLayout>(0, 0, WIDTH, HEIGHT, Axis::COLUMN,
+                                                                GapMode::FIXED, LABEL_GAP);
 
-    auto_center_buttons_layout->addComponent(std::make_unique<Button>(
-            0, 0, 1000, 100, textures, TextureID::PAUSE_MENU_RESUME, [this] { this->close_menu(); },
-            sounds));
+    auto code_label = std::make_unique<Label>(0, 0, std::string(CODE_PREFIX) + "-",
+                                              TextStyle{FontID::BODY, CREAM}, texts);
+    this->code_label_p = code_label.get();
 
-    auto_center_buttons_layout->addComponent(std::make_unique<Button>(
-            0, 0, 1000, 100, textures, TextureID::PAUSE_MENU_MULTIPLAYER, [] {}, sounds));
+    this->components_container->addComponent(std::move(code_label));
+    this->components_container->addComponent(createButtons(textures, sounds));
+}
 
-    auto_center_buttons_layout->addComponent(std::make_unique<Button>(
-            0, 0, 1000, 100, textures, TextureID::PAUSE_MENU_EXIT, [this] { this->exit_game(); },
-            sounds));
+std::unique_ptr<LinearLayout> PauseMenu::createButtons(TextureManager& textures,
+                                                       SoundManager& sounds) {
+    constexpr int height = BUTTON_COUNT * BUTTON_HEIGHT + (BUTTON_COUNT - 1) * BUTTONS_GAP;
 
-    this->components_container = std::move(auto_center_buttons_layout);
+    auto buttons = std::make_unique<LinearLayout>(0, 0, BUTTON_WIDTH, height, Axis::COLUMN,
+                                                  GapMode::FIXED, BUTTONS_GAP);
+
+    buttons->addComponent(std::make_unique<Button>(
+            0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, textures, TextureID::PAUSE_MENU_RESUME,
+            [this] { this->close_menu(); }, sounds));
+    buttons->addComponent(std::make_unique<Button>(
+            0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, textures, TextureID::PAUSE_MENU_SETTINGS,
+            [this] { this->open_settings(); }, sounds));
+    buttons->addComponent(std::make_unique<Button>(
+            0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, textures, TextureID::PAUSE_MENU_EXIT,
+            [this] { this->exit_game(); }, sounds));
+
+    return buttons;
+}
+
+void PauseMenu::setPartyCode(const std::string& code) {
+    this->code_label_p->setText(CODE_PREFIX + code);
+    this->components_container->updateLayout();
 }
 
 void PauseMenu::draw(SDL2pp::Renderer& renderer) {
