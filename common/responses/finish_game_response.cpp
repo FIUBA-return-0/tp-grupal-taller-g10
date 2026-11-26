@@ -13,5 +13,4 @@ std::vector<char> FinishGameResponse::parse() {
     return buff.getBuffer();
 }
 
-// TODO(cliente): agregar visit(const FinishGameResponse&) a ResponseVisitor y despachar aca
-void FinishGameResponse::accept(ResponseVisitor&) const {}
+void FinishGameResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }
