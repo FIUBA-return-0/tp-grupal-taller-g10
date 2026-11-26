@@ -116,7 +116,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
 
         // pause menu
         {TextureID::PAUSE_MENU_EXIT, "assets/ui/buttons/pause_menu_exit.png"},
-        {TextureID::PAUSE_MENU_MULTIPLAYER, "assets/ui/buttons/pause_menu_multiplayer.png"},
+        {TextureID::PAUSE_MENU_SETTINGS, "assets/ui/buttons/pause_menu_settings.png"},
         {TextureID::PAUSE_MENU_RESUME, "assets/ui/buttons/pause_menu_resume.png"},
 
         {TextureID::HEALTH_BAR, "assets/ui/bars/health_bar.png"},

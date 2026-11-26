@@ -68,7 +68,7 @@ enum class TextureID {
 
     // pause menu
     PAUSE_MENU_EXIT,
-    PAUSE_MENU_MULTIPLAYER,
+    PAUSE_MENU_SETTINGS,
     PAUSE_MENU_RESUME,
 
     LOGO_BIG,
