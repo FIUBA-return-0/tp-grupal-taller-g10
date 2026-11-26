@@ -79,6 +79,7 @@ private:
     static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);
     static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                               IdGenerator& global_ids);
+    static void damagePlayer(const DungeonLevel& level, Player& player, uint16_t amount);
     static void updateProjectiles(DungeonLevel& level, const std::vector<Player*>& players);
     static std::vector<position_t> getFreePositions(const DungeonLevel& level,
                                                     const std::vector<Player*>& players,
