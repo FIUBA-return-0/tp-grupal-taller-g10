@@ -7,9 +7,13 @@
 #include "controllers/chat_controller.h"
 #include "controllers/chest_controller.h"
 #include "controllers/shop_controller.h"
+#include "overlays/gift_offer_overlay.h"
 
-GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, std::function<void()> return_to_menu):
-        waiting_quit_response(waiting_quit_response), return_to_menu(std::move(return_to_menu)) {}
+GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, GiftOfferOverlay& gift_offer,
+                             std::function<void()> return_to_menu):
+        waiting_quit_response(waiting_quit_response),
+        gift_offer(gift_offer),
+        return_to_menu(std::move(return_to_menu)) {}
 
 void GameUIVisitor::setChatController(ChatController& controller) { chat_controller = &controller; }
 
@@ -23,9 +27,18 @@ void GameUIVisitor::setBundleViewController(BundleViewController& controller) {
     this->bundle_view_controller = &controller;
 }
 
+void GameUIVisitor::setGameOverController(GameOverController& controller) {
+    this->game_over_controller = &controller;
+}
+
 void GameUIVisitor::visit(const ChestContentResponse& r) {
     if (!waiting_quit_response)
         chest_controller->handleContent(r);
+}
+
+void GameUIVisitor::visit(const GiftOfferResponse& response) {
+    if (!waiting_quit_response)
+        gift_offer.show(response);
 }
 
 void GameUIVisitor::visit(const OpenChatResponse& r) { chat_controller->handleHistory(r); }
@@ -61,6 +74,11 @@ void GameUIVisitor::visit(const StatusResponse& response) {
         return;
     }
 
+    if (response.getOpcode() == Opcode::GIFT) {
+        gift_offer.handleStatus(response);
+        return;
+    }
+
     // cheats
     if (response.getOpcode() == Opcode::SET_HP || response.getOpcode() == Opcode::SET_ENERGY ||
         response.getOpcode() == Opcode::MODIFY_GOLD) {
@@ -76,4 +94,9 @@ void GameUIVisitor::visit(const BundleInfoResponse& r) {
 void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
     if (this->bundle_view_controller)
         this->bundle_view_controller->hideAllAndReset();
+}
+
+void GameUIVisitor::visit(const FinishGameResponse&) {
+    if (this->game_over_controller)
+        this->game_over_controller->openOverlay();
 }

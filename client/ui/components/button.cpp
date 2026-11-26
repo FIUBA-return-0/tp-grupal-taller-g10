@@ -55,6 +55,7 @@ bool Button::handleEvent(const SDL_Event& event) {
         if (isMouseOver(event.button.x, event.button.y)) {
             on_click();
             sound_manager.play(sound_click);
+            this->is_hovered = false;
             return true;
         }
     }

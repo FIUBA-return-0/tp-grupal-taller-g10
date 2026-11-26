@@ -44,6 +44,9 @@ enum Opcode {
     FINISH_GAME,
     LEAVE_BED,
     BUNDLE_INFO,
+    GIFT,
+    GIFT_OFFER,
+    GIFT_ANSWER,
     LEAVE_BUNDLE_ROOM,
     AVAILABLE_MAPS
 };

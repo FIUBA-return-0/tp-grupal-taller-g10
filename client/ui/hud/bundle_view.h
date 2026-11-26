@@ -20,8 +20,8 @@
 namespace BundleViewConstants {
 constexpr uint16_t WIDTH = 900;
 constexpr uint16_t HEIGHT = 600;
-constexpr uint16_t PADDING_X = 100;
-constexpr uint16_t PADDING_Y = 250;
+constexpr uint16_t PADDING_X = 175;
+constexpr uint16_t PADDING_Y = 175;
 const TextStyle COMPLETED_STYLE = {FontID::BODY, SDL2pp::Color(50, 200, 50, 255)};
 const TextStyle NOT_READY_STYLE = {FontID::BODY, SDL2pp::Color(50, 0, 0, 255)};
 }  // namespace BundleViewConstants

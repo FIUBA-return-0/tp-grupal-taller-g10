@@ -27,6 +27,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
+#include "common/responses/gift_offer_response.h"
 #include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
@@ -61,7 +62,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         catalog(editor::Catalog()),
         game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
                    loadMaps(catalog, map_id)),
-        party_store(party_code, "./parties") {
+        party_store(party_code, "./parties"),
+        code(party_code) {
 
     for (auto& [type, config]: configuration.npcs) {
         npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
@@ -171,11 +173,11 @@ std::shared_ptr<RecvQueue> Party::connect(
         }
         if (const auto other = appearances.find(name); other != appearances.end()) {
             user_queue->push(std::make_shared<PartyResponse>(name, party_name, Opcode::NEW_PLAYER,
-                                                             other->second));
+                                                             other->second, code));
         }
         if (mine != appearances.end()) {
             queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
-                                                        mine->second));
+                                                        mine->second, code));
         }
     }
 
@@ -285,6 +287,7 @@ void Party::quitParty(const QuitPartyRequest& request) {
     senders.erase(it);
     movements.erase(request.username);
     game_state.removePlayer(request.username);
+    cancelGiftsOf(request.username);
 
     try {
         user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
@@ -680,9 +683,11 @@ void Party::run() {
                     it->second->push(player_status);
                     ++it;
                 } catch (const ClosedQueue&) {
-                    movements.erase(it->first);
-                    game_state.removePlayer(it->first);
+                    const std::string gone = it->first;
+                    movements.erase(gone);
+                    game_state.removePlayer(gone);
                     it = senders.erase(it);
+                    cancelGiftsOf(gone);
                 }
             }
 
@@ -775,6 +780,89 @@ void Party::goToBed(const std::string& username) {
 
     player.setState(PlayerState::IN_BED);
     sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), username);
+}
+
+// click derecho sobre otro jugador con un objeto regalable seleccionado: queda la oferta pendiente
+// hasta que el receptor la acepte o la rechace. Se guarda el slot y una copia del item para
+// revalidar al aceptar, porque mientras tanto el que regala puede haberlo usado o movido
+void Party::offerGift(const std::string& username, const position_t& pos) {
+    const auto receiver = game_state.otherPlayerAt(username, pos);
+    auto& giver = game_state.getPlayer(username);
+    const item_t* held = giver.getSelected();
+    if (!receiver || !held || !GameState::isGiftable(*held)) {
+        throw std::invalid_argument("nothing to gift");
+    }
+    if (pending_gifts.contains(*receiver)) {
+        const std::string error = *receiver + " already has a pending gift";
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, 1, error), username);
+        throw std::invalid_argument(error);
+    }
+    pending_gifts.insert_or_assign(*receiver, GiftOffer{username, giver.selected_slot, *held});
+    sendToPlayer(std::make_shared<GiftOfferResponse>(username, *held), *receiver);
+    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, 0, "Gift offered to " + *receiver),
+                 username);
+}
+
+
+void Party::answerGift(const GiftAnswerRequest& request) {
+    // el que regala puede haberse ido de la partida mientras tanto
+    const auto notify = [this](const std::string& username, const uint8_t status,
+                               const std::string& message) {
+        if (senders.contains(username)) {
+            sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, status, message), username);
+        }
+    };
+    const auto& receiver = request.username;
+    const auto offer_it = pending_gifts.find(receiver);
+    if (offer_it == pending_gifts.end()) {
+        notify(receiver, 1, "You have no pending gift");
+        return;
+    }
+    const GiftOffer offer = offer_it->second;
+    pending_gifts.erase(offer_it);
+
+    if (!request.accepted) {
+        notify(receiver, 0, "Gift rejected");
+        notify(offer.from, 0, receiver + " rejected your gift");
+        return;
+    }
+
+    try {
+        if (!senders.contains(offer.from)) {
+            throw std::invalid_argument(offer.from + " is no longer in the game");
+        }
+        game_state.transferGift(offer.from, receiver, offer.slot, offer.item);
+    } catch (const std::invalid_argument& e) {
+        notify(receiver, 1, e.what());
+        notify(offer.from, 1, e.what());
+        return;
+    }
+    notify(receiver, 0, "Gift accepted");
+    notify(offer.from, 0, receiver + " accepted your gift");
+}
+
+// se llama cuando username ya salio de la partida: se borran las ofertas en las que participaba y
+// se avisa al otro jugador con status 1 para que el cliente cierre lo que estuviera mostrando
+void Party::cancelGiftsOf(const std::string& username) {
+    const auto notify = [this](const std::string& player, const std::string& message) {
+        if (senders.contains(player)) {
+            sendToPlayer(std::make_shared<StatusResponse>(Opcode::GIFT, 1, message), player);
+        }
+    };
+    // la oferta que tenia como receptor
+    if (const auto received = pending_gifts.find(username); received != pending_gifts.end()) {
+        notify(received->second.from, username + " left, the gift was cancelled");
+        pending_gifts.erase(received);
+    }
+    // las que habia hecho como emisor (pudo haberle ofrecido algo a varios)
+    std::erase_if(pending_gifts, [&](const auto& entry) {
+        const auto& [receiver, offer] = entry;
+        if (offer.from != username) {
+            return false;
+        }
+        notify(receiver, username + "'s gift was cancelled");
+        return true;
+    });
 }
 
 // boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir

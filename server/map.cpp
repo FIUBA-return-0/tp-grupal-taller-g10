@@ -194,6 +194,8 @@ void Map::getState(FullState& full_state) const {
 
 const std::string& Map::getName() const { return m_reference.name; }
 
+const std::unordered_map<position_t, Teleport>& Map::getTeleports() const { return teleports; }
+
 void Map::addTeleport(position_t pos, const Teleport& teleport) {
     // if (!can_move(pos)) {
     //     throw std::invalid_argument("Portal must be on a walkable cell in " + getName());

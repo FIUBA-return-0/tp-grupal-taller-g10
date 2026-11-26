@@ -2245,11 +2245,6 @@
         "y": 4
       },
       {
-        "definition_id": "level_descent",
-        "x": 12,
-        "y": 4
-      },
-      {
         "definition_id": "to_farm",
         "x": 7,
         "y": 4
@@ -12272,6 +12267,11 @@
         "definition_id": "dungeon_entrance",
         "x": 18,
         "y": 18
+      },
+      {
+        "definition_id": "player_spawn",
+        "x": 10,
+        "y": 10
       }
     ],
     "terrain": [

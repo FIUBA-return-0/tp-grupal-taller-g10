@@ -45,6 +45,11 @@ private:
     // se pone en la granja desde el editor
     position_t farm_spawn{};
     position_t findFarmSpawn(const editor::Catalog& catalog);
+    // para el mapa general: cada lugar que no es farm ni town se muestra en la puerta por la que se
+    // entra a el desde farm o town (lugar -> {farm|town, celda del teleport})
+    std::unordered_map<std::string, std::pair<std::string, position_t>> overworld_anchors;
+    void buildOverworldAnchors();
+    std::pair<std::string, position_t> overworldLocationOf(const Player& player) const;
 
 
     const GameConfig& config;
@@ -148,6 +153,15 @@ public:
     Chest& openChest(const std::string& username, const position_t& pos);
     Chest& getOpenChest(const std::string& username);
     void closeChest(const std::string& username);
+    // otro jugador parado en pos, en el mismo mapa que username (para regalarle algo)
+    std::optional<std::string> otherPlayerAt(const std::string& username,
+                                             const position_t& pos) const;
+    // se puede regalar cualquier cosa del inventario menos las herramientas y la cama
+    static bool isGiftable(const item_t& item);
+    // pasa el item del slot de from al inventario de to. Es todo o nada: si from ya no lo tiene o
+    // to no tiene lugar, tira invalid_argument sin tocar ningun inventario
+    void transferGift(const std::string& from, const std::string& to, uint8_t slot,
+                      const item_t& item);
 };
 
 #endif

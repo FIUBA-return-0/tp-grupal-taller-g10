@@ -3,6 +3,7 @@
 #include <memory>
 #include <utility>
 
+#include "common/requests/gift_answer_request.h"
 #include "common/requests/leave_bed_request.h"
 #include "common/requests/quit_party_request.h"
 #include "common/requests/sleep_request.h"
@@ -23,6 +24,10 @@ std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) 
         return nullptr;
     if (auto leave = std::dynamic_pointer_cast<LeaveBedRequest>(req);
         leave && leave->username != username)
+        return nullptr;
+    // solo el propio receptor puede aceptar o rechazar su regalo
+    if (auto answer = std::dynamic_pointer_cast<GiftAnswerRequest>(req);
+        answer && answer->username != username)
         return nullptr;
 
     if (auto msg = std::dynamic_pointer_cast<IParseable>(req))

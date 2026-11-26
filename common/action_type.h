@@ -15,7 +15,8 @@ enum class ActionType : uint8_t {
     PLACE_DECORATION,
     REMOVE_DECORATION,
     OPEN_CHEST,
-    GO_TO_BED
+    GO_TO_BED,
+    GIFT
 };
 enum class ClickButton : uint8_t { LEFT = 0, RIGHT = 1 };
 

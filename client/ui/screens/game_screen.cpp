@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "../../../common/libs/queue.h"
+#include "../../../common/requests/gift_answer_request.h"
 #include "../../../common/requests/leave_bed_request.h"
 #include "../../../common/requests/quit_party_request.h"
 #include "../../input/cheats/commands/all_bundles_cheat.h"
@@ -52,14 +53,23 @@ GameScreen::GameScreen(Context& ctx):
         shop_p(nullptr),
         chest_p(nullptr),
         response_visitor(game_state),
-        response_ui_visitor(waiting_quit_response, [this] { returnToMainMenu(); }),
+        gift_offer(ctx.textures, ctx.texts, ctx.sounds, ctx.item_map,
+                   [this](bool accepted) {
+                       try {
+                           return this->ctx.send(std::make_shared<GiftAnswerRequest>(
+                                   this->ctx.my_username, accepted));
+                       } catch (const ClosedQueue&) {
+                           return false;
+                       }
+                   }),
+        response_ui_visitor(waiting_quit_response, gift_offer, [this] { returnToMainMenu(); }),
         keybinder(this->ctx),
         movement_input_handler([this](int8_t diff_x, int8_t diff_y) {
             return this->ctx.send(
                     std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
         }),
         cheat_binder(this->ctx),
-        focus_manager(&keybinder, &keybinder),
+        focus_manager(&keybinder, &keybinder, [this] { this->movement_input_handler.stop(); }),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures, this->ctx.texts,
                 this->ctx.sounds, this->catalog, ctx.item_map,
@@ -88,9 +98,15 @@ GameScreen::GameScreen(Context& ctx):
                 [this] { this->bundle_view_controller.hideButtonAndShowBundle(); }, ctx.sounds),
         bundle_view_controller(
                 focus_manager, ctx.textures, ctx.texts, ctx.sounds, ctx.item_map, this->bundle_view,
-                this->view_bundle_button, [this](BundleType type) {
+                this->view_bundle_button,
+                [this](BundleType type) {
                     this->ctx.send(std::make_shared<DonateRequest>(this->ctx.my_username, type));
-                }) {
+                }),
+        game_over_overlay(
+                0, 0, ctx.textures, ctx.sounds,
+                [this] { this->game_over_controller.closeOverlay(); },
+                [this] { this->quitParty(); }),
+        game_over_controller(game_state, game_over_overlay, focus_manager) {
 
     configureControls();
     configureCheats();
@@ -100,6 +116,7 @@ GameScreen::GameScreen(Context& ctx):
 
     this->view_bundle_button.setVisible(false);
     response_ui_visitor.setBundleViewController(this->bundle_view_controller);
+    response_ui_visitor.setGameOverController(this->game_over_controller);
 }
 
 void GameScreen::configureControls() {
@@ -262,6 +279,8 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
 
     this->pause_menu.draw(renderer);
     this->pass_day_overlay.draw(renderer);
+    gift_offer.draw(renderer);
+    this->game_over_overlay.draw(renderer);
 }
 
 void GameScreen::updateHotbar() {
@@ -285,6 +304,7 @@ IUpdatable* GameScreen::asUpdatable() { return this; }
 
 void GameScreen::update(float delta_time) {
     this->world_view.update(delta_time);
+    gift_offer.update(delta_time);
     this->updateHotbar();
     this->shop_controller->update();
 
@@ -297,11 +317,17 @@ IResponseHandler* GameScreen::asResponseHandler() { return this; }
 
 void GameScreen::handleResponse(const IResponse& response) {
     response.accept(response_visitor);
+    const bool had_gift = gift_offer.isVisible();
     response.accept(response_ui_visitor);
+    if (!had_gift && gift_offer.isVisible())
+        movement_input_handler.stop();
 }
 
 bool GameScreen::handleEvent(const SDL_Event& event) {
     if (waiting_quit_response)
+        return true;
+
+    if (gift_offer.handleEvent(event))
         return true;
 
     if (focus_manager.handleEvent(event))
@@ -313,8 +339,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (this->world_view.handleEvent(event))
         return true;
 
-    if (this->movement_input_handler.handleEvent(event))
-        return true;
+    if (event.type == SDL_KEYUP || focus_manager.isDefaultFocus())
+        if (this->movement_input_handler.handleEvent(event))
+            return true;
 
     return false;
 }

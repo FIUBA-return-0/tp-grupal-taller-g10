@@ -24,6 +24,7 @@
 #include "../controllers/chat_controller.h"
 #include "../controllers/chest_controller.h"
 #include "../controllers/clock_controller.h"
+#include "../controllers/game_over_controller.h"
 #include "../controllers/pass_day_controller.h"
 #include "../controllers/shop_controller.h"
 #include "../controllers/status_bar_controller.h"
@@ -39,6 +40,8 @@
 #include "../hud/status_bar_view.h"
 #include "../i_response_handler.h"
 #include "../i_updatable.h"
+#include "../overlays/gift_offer_overlay.h"
+#include "../overlays/game_over_overlay.h"
 #include "../overlays/pass_day_overlay.h"
 #include "../overlays/pause_menu.h"
 #include "../world/world_view.h"
@@ -57,6 +60,7 @@ private:
     std::unique_ptr<ChestController> chest_controller;
     bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
+    GiftOfferOverlay gift_offer;
     GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
     MovementInputHandler movement_input_handler;
@@ -80,6 +84,9 @@ private:
     BundleViewController bundle_view_controller;
 
     const editor::Catalog catalog;
+
+    GameOverOverlay game_over_overlay;
+    GameOverController game_over_controller;
 
     InventoryHotbar* hotbar_p;
 

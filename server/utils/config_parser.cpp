@@ -133,6 +133,14 @@ EnemiesConfig ConfigParser::parseEnemiesConfig() const {
     constexpr int tick_limit = std::numeric_limits<uint16_t>::max() + 1;
     EnemiesConfig cfg;
     cfg.spawn_interval_ticks = require<uint32_t>(base + "spawn_interval_ticks");
+    const auto revive_path = base + "skeleton_revive_ticks";
+    cfg.skeleton_revive_ticks =
+            optionalValue<uint16_t>(revive_path).value_or(cfg.skeleton_revive_ticks);
+    if (cfg.skeleton_revive_ticks == 0) {
+        throw std::runtime_error("'" + revive_path + "' debe ser positivo en config.toml");
+    }
+    cfg.vampire_revive_radius = optionalValue<uint16_t>(base + "vampire_revive_radius")
+                                        .value_or(cfg.vampire_revive_radius);
     cfg.max_enemies_per_level = require<uint32_t>(base + "max_enemies_per_level");
     cfg.gold_drop_max = requireInRange<uint8_t>(base + "gold_drop_max", 1, 50);
     cfg.skull_flame_ticks_per_step =
