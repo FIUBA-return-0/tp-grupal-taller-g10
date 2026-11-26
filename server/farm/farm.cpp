@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "../../common/furniture.h"
 #include "../entities/animals/chicken.h"
 #include "../entities/animals/cow.h"
 #include "../utils/state_utils.h"
@@ -23,6 +24,8 @@ Farm::Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref
         animal_configs(configs), rng(std::random_device{}()), map(map_ref, catalog) {}
 
 Map* Farm::getMap() { return &map; }
+
+const Map* Farm::getMap() const { return &map; }
 
 const map_t& Farm::getMapInfo() const { return map.getMapInfo(); }
 
@@ -259,25 +262,34 @@ bool Farm::hasMilkableCow(const position_t& pos) const {
     return cow && cow->availableMilk().has_value();
 }
 
-std::vector<CropData> Farm::cropsData() const {
-    std::vector<CropData> result;
-    result.reserve(crops.size());
+FarmData Farm::data() const {
+    FarmData result;
+    result.crops.reserve(crops.size());
     for (const auto& [pos, crop]: crops) {
-        result.push_back(crop.data(pos));
+        result.crops.push_back(crop.data(pos));
     }
+    result.animals.reserve(animals.size());
+    for (const auto& [pos, animal]: animals) {
+        result.animals.push_back({animal->getType(), pos, animal->getDaysSinceProduced(),
+                                  animal->productReady(), animal_ids.at(pos)});
+    }
+    result.fertilized = map.fertilizedTiles();
+    result.decorations = decorations.data();
     return result;
 }
 
-std::vector<AnimalData> Farm::animalsData() const {
-    std::vector<AnimalData> result;
-    result.reserve(animals.size());
-
-    for (const auto& [pos, animal]: animals) {
-        result.push_back({animal->getType(), pos, animal->getDaysSinceProduced(),
-                          animal->productReady(), animal_ids.at(pos)});
+void Farm::restore(const FarmData& saved, const GameConfig& config, IdGenerator& ids) {
+    map.restoreFertilized(saved.fertilized);
+    for (const auto& crop_data: saved.crops) {
+        Crop crop(crop_data.seed, config.crops, config.quality_multipliers);
+        crop.restoreState(crop_data.days_planted, crop_data.times_watered, crop_data.care_factor,
+                          crop_data.time_factor, crop_data.luck_factor);
+        restoreCrop(crop_data.pos, std::move(crop));
     }
-
-    return result;
+    for (const auto& animal_data: saved.animals) {
+        restoreAnimal(animal_data);
+    }
+    decorations.restore(map, Furniture::all(), saved.decorations, ids);
 }
 
 void Farm::restoreCrop(const position_t& pos, Crop crop) {
@@ -326,12 +338,6 @@ std::vector<CropGrowth> Farm::getCropsInfo() const {
     return result;
 }
 
-std::vector<position_t> Farm::getFertilizedTiles() const { return map.fertilizedTiles(); }
-
-std::unordered_map<position_t, std::vector<dropped_item_t>> Farm::getDrops() const {
-    return map.getDroppedItems();
-}
-
 void Farm::getState(FullState& full_state) const {
     full_state.animals = getAnimalsInfo();
     map.getState(full_state);
@@ -343,8 +349,6 @@ position_t Farm::move(Player& player, int16_t x, int16_t y) {
 }
 bool Farm::can_fertilize(position_t pos) const { return map.can_fertilize(pos); }
 bool Farm::can_plant(position_t pos) const { return map.can_plant(pos); }
-void Farm::restoreFertilized(const std::vector<position_t>& data) { map.restoreFertilized(data); }
-
 void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }
 
 void Farm::placeDecoration(const DecorationConfig& config, const position_t& pos, const uint32_t id,
@@ -373,13 +377,6 @@ bool Farm::hasChest(const position_t& pos) const { return decorations.hasChestAt
 Chest& Farm::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
 
 std::vector<std::pair<position_t, TileId>> Farm::soilState() const { return map.soilState(); }
-
-std::vector<DecorationData> Farm::decorationsData() const { return decorations.data(); }
-
-void Farm::restoreDecorations(const std::map<ItemType, DecorationConfig>& configs,
-                              const std::vector<DecorationData>& saved, IdGenerator& ids) {
-    decorations.restore(map, configs, saved, ids);
-}
 
 std::optional<position_t> Farm::spotNextToBedOf(const std::string& username) const {
     return decorations.spotNextToBedOf(username, map);

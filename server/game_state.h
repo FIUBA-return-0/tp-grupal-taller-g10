@@ -73,8 +73,13 @@ private:
     // mapa y celda donde amanece; nullopt si se queda donde esta
     std::optional<std::pair<std::string, position_t>> wakeUpSpot(const std::string& username,
                                                                  const std::string& map_name) const;
-    bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
+    // persistencia: cada parte del snapshot de la partida
+    std::vector<const Map*> allMaps() const;
     std::vector<DropData> dropsData() const;
+    void restoreDrops(const std::vector<DropData>& drops);
+    std::vector<PlayerData> playersData() const;
+    std::vector<HouseData> housesData() const;
+    void restoreHouses(const std::vector<HouseData>& saved);
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
@@ -134,7 +139,6 @@ public:
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
     PartyData data() const;
     void restoreState(const PartyData& data);
-    std::vector<position_t> getFertilizedTiles() const;
     std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
     // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion
