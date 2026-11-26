@@ -32,5 +32,4 @@ std::vector<char> GiftOfferResponse::parse() {
     return buff.getBuffer();
 }
 
-// TODO(cliente): agregar visit(const GiftOfferResponse&) a ResponseVisitor y despachar aca
-void GiftOfferResponse::accept(ResponseVisitor&) const {}
+void GiftOfferResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }
