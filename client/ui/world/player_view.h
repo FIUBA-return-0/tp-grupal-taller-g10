@@ -76,8 +76,10 @@ private:
 
     // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
-    std::optional<ItemType> currentTool() const;
     void drawTool(SDL2pp::Renderer& renderer);
+    void drawNameTag(SDL2pp::Renderer& renderer);
+
+    std::optional<ItemType> currentTool() const;
 
 public:
     PlayerView(TextureManager& textures, TextManager& texts, SoundManager& sounds,
@@ -99,8 +101,6 @@ public:
     const std::string& getUsername() const;
 
     void update(float delta_time) override;
-
-    void drawNameTag(SDL2pp::Renderer& renderer);
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

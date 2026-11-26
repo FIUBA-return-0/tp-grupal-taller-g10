@@ -51,7 +51,6 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     }
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
-        view->drawNameTag(renderer);
     }
 
     this->map_view.drawPermanentObjects(renderer);
