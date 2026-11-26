@@ -110,6 +110,7 @@ public:
     void harvestCrop(const std::string& username, const position_t& pos);
     void milkCow(const std::string& username, const position_t& pos);
     void modifyGold(const ModifyGoldRequest& request);
+    void setValue(int16_t new_value, Opcode value_name, const std::string& username);
     void setHP(const SetHPRequest& request);
     void setEnergy(const SetEnergyRequest& request);
     void donate(const DonateRequest& request);

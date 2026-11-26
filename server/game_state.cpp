@@ -276,7 +276,6 @@ void GameState::giveReward(Player& player, const Reward& reward) {
 
             dropped_item_t new_drop = {global_ids.next(), item};
 
-            // sirve para cualquier mapa, casas incluidas
             current_map->dropItem(player.position, new_drop);
         }
     }

@@ -170,9 +170,8 @@ std::shared_ptr<RecvQueue> Party::connect(
 
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
-        const bool restored = game_state.addPlayer(username);
 
-        if (!restored) {
+        if (const bool restored = game_state.addPlayer(username); !restored) {
             game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
         }
     }
@@ -414,6 +413,7 @@ void Party::milkCow(const std::string& username, const position_t& pos) {
 }
 
 
+//? cheat
 void Party::modifyGold(const ModifyGoldRequest& request) {
     if (!canAct(request.username)) {
         return;
@@ -431,36 +431,48 @@ void Party::modifyGold(const ModifyGoldRequest& request) {
                  request.username);
 }
 
+void Party::setValue(const int16_t new_value, const Opcode value_name,
+                     const std::string& username) {
+    auto& player = game_state.getPlayer(username);
+    if (new_value < 0) {
+        sendToPlayer(std::make_shared<StatusResponse>(value_name, 1, "Invalid Value"), username);
+        return;
+    }
+    player.setValue(new_value, value_name);
+    sendToPlayer(std::make_shared<StatusResponse>(value_name, 0, "value updated!"), username);
+}
+
 void Party::setHP(const SetHPRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
-    auto& player = game_state.getPlayer(request.username);
-    if (request.new_hp < 0) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
-                     request.username);
-        return;
-    }
-    player.setHP(static_cast<uint16_t>(request.new_hp));
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 0, "HP updated!"),
-                 request.username);
+    setValue(request.new_hp, SET_HP, request.username);
 }
 
 void Party::setEnergy(const SetEnergyRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
-    auto& player = game_state.getPlayer(request.username);
-    if (request.new_energy < 0) {
-        sendToPlayer(
-                std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
-                request.username);
+    setValue(request.new_energy, SET_ENERGY, request.username);
+}
+
+void Party::fillBundle(const CompleteBundleRequest& request) {
+    if (!canAct(request.username)) {
         return;
     }
-    player.setEnergy(static_cast<uint16_t>(request.new_energy));
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 0, "Energy updated!"),
-                 request.username);
+    game_state.fillBundle(request.bundle_type);
+    announceIfFinished();
 }
+
+void Party::fillBundles(const CompleteAllBundlesRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundles();
+    announceIfFinished();
+}
+
+//?=====
 
 void Party::donate(const DonateRequest& request) {
     if (!canAct(request.username)) {
@@ -478,27 +490,6 @@ void Party::donate(const DonateRequest& request) {
     }
 }
 
-void Party::stop() {
-    Thread::stop();
-    std::lock_guard<std::mutex> guard(mtx);
-    closed = true;
-}
-void Party::fillBundle(const CompleteBundleRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    game_state.fillBundle(request.bundle_type);
-    announceIfFinished();
-}
-
-void Party::fillBundles(const CompleteAllBundlesRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    game_state.fillBundles();
-    announceIfFinished();
-}
-
 void Party::attackEnemy(const std::string& username, const position_t& pos) {
     game_state.attack(username, pos);
 }
@@ -507,7 +498,6 @@ void Party::mineOre(const std::string& username, const position_t& pos) {
     game_state.mine(username, pos);
 }
 
-Party::~Party() = default;
 
 // todo poner el trycatch
 void Party::run() {
@@ -667,3 +657,10 @@ void Party::sleepPlayer(const SleepRequest& req) {
         sendToPlayer(res, req.username);
     } catch (const ClosedQueue&) {}
 }
+void Party::stop() {
+    Thread::stop();
+    std::lock_guard<std::mutex> guard(mtx);
+    closed = true;
+}
+
+Party::~Party() = default;
