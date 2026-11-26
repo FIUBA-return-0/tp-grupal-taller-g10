@@ -20,6 +20,7 @@
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/donate_request.h"
 #include "common/requests/get_catalog_request.h"
+#include "common/requests/gift_answer_request.h"
 #include "common/requests/leave_bed_request.h"
 #include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
@@ -61,6 +62,15 @@ private:
     std::string code;
     void saveState();
     std::unordered_map<NPCType, NonPlayableCharacter> npcs;
+
+    // regalo ofrecido que espera que el receptor lo acepte o lo rechace
+    struct GiftOffer {
+        std::string from;
+        uint8_t slot;
+        item_t item;
+    };
+    // receptor -> oferta. Cada jugador puede tener una sola oferta pendiente a la vez
+    std::unordered_map<std::string, GiftOffer> pending_gifts;
 
     Chatlog chat_history;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
@@ -133,6 +143,9 @@ public:
     ~Party() override;
     void run() override;
     void goToBed(const std::string& username);
+    void offerGift(const std::string& username, const position_t& pos);
+    void answerGift(const GiftAnswerRequest& request);
+    void cancelGiftsOf(const std::string& username);
     void sleepPlayer(const SleepRequest& req);
     void leaveBed(const LeaveBedRequest& req);
 

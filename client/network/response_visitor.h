@@ -18,6 +18,7 @@ class CropChangeResponse;
 class ActionResponse;
 class EmptyCropResponse;
 class ChestContentResponse;
+class GiftOfferResponse;
 class BundleInfoResponse;
 class LeaveBundleRoomResponse;
 class FinishGameResponse;
@@ -39,6 +40,7 @@ public:
     virtual void visit(const ActionResponse&) {}
     virtual void visit(const EmptyCropResponse&) {}
     virtual void visit(const ChestContentResponse&) {}
+    virtual void visit(const GiftOfferResponse&) {}
     virtual void visit(const BundleInfoResponse&) {}
     virtual void visit(const LeaveBundleRoomResponse&) {}
     virtual void visit(const AvailableMapResponse&) {}
