@@ -173,12 +173,17 @@ bool Dungeon::hasSkullAt(const std::string& level_name) {
                                [](const auto& e) { return e->getType() == EnemyType::skull; });
 }
 
+
 void Dungeon::damagePlayer(const DungeonLevel& level, Player& player, uint16_t amount) {
     if (amount == 0)
         return;
 
     const auto hit_pos = player.position;
     player.takeDamage(amount);
+
+    const bool fainted = player.getState() == PlayerState::FAINTED;
+    if (!fainted && !player.isBadlyHurt())
+        return;
 
     for (const auto& enemy: level.enemies) {
         if (const auto vampire = std::dynamic_pointer_cast<Vampire>(enemy)) {

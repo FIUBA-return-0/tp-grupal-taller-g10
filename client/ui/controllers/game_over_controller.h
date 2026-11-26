@@ -7,7 +7,7 @@
 
 class GameOverController {
 private:
-    const GameState& game_state;
+    [[maybe_unused]] const GameState& game_state;
     GameOverOverlay& view;
     FocusManager& focus_manager;
 
