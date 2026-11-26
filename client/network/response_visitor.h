@@ -20,6 +20,7 @@ class EmptyCropResponse;
 class ChestContentResponse;
 class BundleInfoResponse;
 class LeaveBundleRoomResponse;
+class FinishGameResponse;
 
 class ResponseVisitor {
 public:
@@ -41,6 +42,7 @@ public:
     virtual void visit(const BundleInfoResponse&) {}
     virtual void visit(const LeaveBundleRoomResponse&) {}
     virtual void visit(const AvailableMapResponse&) {}
+    virtual void visit(const FinishGameResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
 

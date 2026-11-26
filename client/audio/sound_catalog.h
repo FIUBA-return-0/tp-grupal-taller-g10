@@ -13,6 +13,7 @@ inline constexpr SoundDef SOUND_CATALOG[] = {
         {SoundID::BUTTON_HOVER, "assets/sounds/hover_button.wav"},
         {SoundID::WATER_CROP, "assets/sounds/water_crop.wav"},
         {SoundID::SHOVEL_DIRT, "assets/sounds/shovel_dirt.wav"},
+        {SoundID::GAME_OVER, "assets/sounds/game_over.wav"},
 };
 
 #endif
