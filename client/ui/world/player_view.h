@@ -17,6 +17,7 @@
 #include "../../core/positions.h"
 #include "../../render/animation.h"
 #include "../../render/item_map.h"
+#include "../../render/text_manager.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
 #include "../components/ui_component.h"
@@ -34,7 +35,12 @@ private:
     static constexpr int FRAMES_PER_DIRECTION = 4;
     static constexpr int COLUMNS_PER_ACTION = 16;  // 4 direcciones * 4 frames
 
+    static constexpr int NAME_TAG_PADDING = 6;
+    static constexpr int NAME_TAG_GAP = 4;
+    static constexpr uint8_t NAME_TAG_ALPHA = 140;  // transparencia
+
     TextureManager& texture_manager;
+    TextManager& text_manager;
     SoundManager& sound_manager;
     ToolView tool_view;
 
@@ -74,9 +80,9 @@ private:
     void drawTool(SDL2pp::Renderer& renderer);
 
 public:
-    PlayerView(TextureManager& textures, SoundManager& sounds, const ItemMap& item_map,
-               WorldAssetPosition pos, int width, int height, std::string username,
-               CharacterAppearance appearance);
+    PlayerView(TextureManager& textures, TextManager& texts, SoundManager& sounds,
+               const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
+               std::string username, CharacterAppearance appearance);
 
     void setTarget(WorldAssetPosition pos);
     void setScreenPosition(const Camera& camera);
@@ -93,6 +99,9 @@ public:
     const std::string& getUsername() const;
 
     void update(float delta_time) override;
+
+    void drawNameTag(SDL2pp::Renderer& renderer);
+
     void draw(SDL2pp::Renderer& renderer) override;
 };
 

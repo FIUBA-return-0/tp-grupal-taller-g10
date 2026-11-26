@@ -5,14 +5,16 @@
 
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
-                     SoundManager& sound_manager, const editor::Catalog& catalog,
-                     const ItemMap& item_map, std::function<void(NPCType)> on_npc_interact,
+                     TextManager& text_manager, SoundManager& sound_manager,
+                     const editor::Catalog& catalog, const ItemMap& item_map,
+                     std::function<void(NPCType)> on_npc_interact,
                      std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
                      std::function<void()> on_map_change):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         game_state(game_state),
         textures(texture_manager),
+        texts(text_manager),
         sounds(sound_manager),
         catalog(catalog),
         item_map(item_map),
@@ -49,6 +51,7 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
     }
     for (auto& [id, view]: player_views) {
         view->draw(renderer);
+        view->drawNameTag(renderer);
     }
 
     this->map_view.drawPermanentObjects(renderer);
@@ -100,7 +103,7 @@ void WorldView::reconcilePlayerViews() {
 
         if (!player_views.contains(username)) {
             player_views.emplace(username,
-                                 std::make_unique<PlayerView>(textures, sounds, item_map,
+                                 std::make_unique<PlayerView>(textures, texts, sounds, item_map,
                                                               world_asset_pos, PLAYER_WIDTH,
                                                               PLAYER_HEIGHT, username, appearance));
         }
