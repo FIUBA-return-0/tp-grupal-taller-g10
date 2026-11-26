@@ -117,12 +117,20 @@ GameScreen::GameScreen(Context& ctx):
     configureControls();
     configureCheats();
     createPanels();
+    changeMusic();
 
     focus_manager.transitionToDefault();
 
     this->view_bundle_button.setVisible(false);
     response_ui_visitor.setBundleViewController(this->bundle_view_controller);
     response_ui_visitor.setGameOverController(this->game_over_controller);
+}
+
+void GameScreen::changeMusic() {
+    // if (!game_state.getCurrentMap())
+    //     return;
+
+    this->ctx.sounds.playMusic("assets/sounds/music_farm.ogg", 100);
 }
 
 void GameScreen::configureControls() {

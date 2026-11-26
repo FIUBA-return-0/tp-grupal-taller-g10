@@ -30,6 +30,8 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
     panel->addComponent(std::move(centered_components));
 
     this->addPanel(std::move(panel));
+
+    this->ctx.sounds.playMusic("assets/sounds/music_farm.ogg", 100);
 }
 
 

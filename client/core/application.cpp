@@ -2,7 +2,7 @@
 
 Application::Application():
         sdl(SDL_INIT_VIDEO),
-        window("Return 0; Valley", UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
+        window("Stardew Valley", UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         ctx(
                 [this](std::shared_ptr<IParseable> r) {
                     return this->requests->try_push(std::move(r));
