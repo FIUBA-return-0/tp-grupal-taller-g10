@@ -92,8 +92,10 @@ add_custom_command(TARGET server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${CMAKE_SOURCE_DIR}/server/persistence.toml
         ${CMAKE_SOURCE_DIR}/server/config.toml
-        ${CMAKE_SOURCE_DIR}/server/maps/available/mock.json
-        ${CMAKE_SOURCE_DIR}/server/maps/available/demo.json
+        ${CMAKE_SOURCE_DIR}/server/maps/available/world_1.json
+        ${CMAKE_SOURCE_DIR}/server/maps/available/world_2.json
+        ${CMAKE_SOURCE_DIR}/server/maps/available/world_3.json
+        ${CMAKE_SOURCE_DIR}/server/maps/available/world_4.json
         ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_interior.json
         ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_pierre.json
         ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_marnie.json
