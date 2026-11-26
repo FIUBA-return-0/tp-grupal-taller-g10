@@ -197,7 +197,7 @@ void EditorWindow::resizeScenario() {
         }
     } catch (const std::exception& error) {
         updateScenarioLabel();
-        QMessageBox::warning(this, "No se pudo redimensionar",
+        QMessageBox::warning(this, "Could not resize scenario",
                              QString::fromStdString(error.what()));
     }
 }

@@ -26,7 +26,7 @@ bool Catalog::buys(const ItemType& name) const {
 
 int Catalog::sellPriceOf(const ItemType& name) const {
     if (!sells(name)) {
-        throw std::runtime_error("El NPC no vende ese producto");
+        throw std::runtime_error("This NPC does not sell this item");
     }
 
     return *find(name)->sell_price;
@@ -34,7 +34,7 @@ int Catalog::sellPriceOf(const ItemType& name) const {
 
 int Catalog::buyPriceOf(const ItemType& name) const {
     if (!buys(name)) {
-        throw std::runtime_error("El NPC no compra ese producto");
+        throw std::runtime_error("This NPC does not buy this item");
     }
 
     return *find(name)->buy_price;
