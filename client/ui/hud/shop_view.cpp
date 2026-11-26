@@ -116,6 +116,7 @@ void ShopView::setCatalog(const std::vector<ShopItemData>& items) {
     scroll_offset = 0;
 
     for (const auto& product: items) {
+        // cppcheck-suppress useStlAlgorithm
         rows.push_back(std::make_unique<ShopItemRow>(0, 0, CATALOG_WIDTH, ROW_HEIGHT, product,
                                                      textures, texts, on_buy));
     }

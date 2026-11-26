@@ -58,7 +58,7 @@ GameScreen::GameScreen(Context& ctx):
                     std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
         }),
         cheat_binder(this->ctx),
-        focus_manager(&keybinder, &keybinder),
+        focus_manager(&keybinder, &keybinder, [this] { this->movement_input_handler.stop(); }),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
                 this->ctx.sounds, this->catalog, ctx.item_map,
@@ -317,8 +317,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (this->world_view.handleEvent(event))
         return true;
 
-    if (this->movement_input_handler.handleEvent(event))
-        return true;
+    if (event.type == SDL_KEYUP || focus_manager.isDefaultFocus())
+        if (this->movement_input_handler.handleEvent(event))
+            return true;
 
     return false;
 }
