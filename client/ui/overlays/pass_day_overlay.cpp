@@ -1,14 +1,17 @@
 #include "pass_day_overlay.h"
 
 namespace PassDayOverlayTexts {
-inline const std::string SKIP_DAY_TEXT = "Skip day?";
+inline const std::string SKIP_DAY_TEXT = "Skip day? (ESC to get up)";
 inline const std::string SKIP_DAY_OKED_TEXT = "Waiting for everyone to sleep...";
 inline const std::string FAINTED_TEXT = "You passed out. Waiting for everyone to sleep...";
 }  // namespace PassDayOverlayTexts
 
 PassDayOverlay::PassDayOverlay(int x, int y, TextureManager& textures, SoundManager& sounds,
-                               TextManager& texts, std::function<void()> send_ok):
-        UIComponent(x, y, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT), send_ok(send_ok) {
+                               TextManager& texts, std::function<void()> send_ok,
+                               std::function<void()> send_cancel):
+        UIComponent(x, y, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
+        send_ok(std::move(send_ok)),
+        send_cancel(std::move(send_cancel)) {
     this->setVisible(false);
 
     auto auto_center_buttons_layout = std::make_unique<LinearLayout>(
@@ -25,6 +28,7 @@ PassDayOverlay::PassDayOverlay(int x, int y, TextureManager& textures, SoundMana
     auto ok_button = std::make_unique<Button>(
             0, 0, 96, 96, textures, TextureID::BUTTON_OK,
             [this] {
+                this->can_cancel = false;
                 this->disableButton();
                 this->setOkedSleepText();
                 this->send_ok();
@@ -46,6 +50,14 @@ void PassDayOverlay::draw(SDL2pp::Renderer& renderer) {
 }
 
 bool PassDayOverlay::handleEvent(const SDL_Event& event) {
+    if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_ESCAPE &&
+        !event.key.repeat) {
+        if (this->can_cancel) {
+            this->can_cancel = false;
+            this->send_cancel();
+        }
+        return true;
+    }
     return this->components_container->handleEvent(event);
 }
 
@@ -66,10 +78,12 @@ void PassDayOverlay::disableButton() {
 }
 
 void PassDayOverlay::setFaintedText() {
+    this->can_cancel = false;
     this->info_label_p->setText(PassDayOverlayTexts::FAINTED_TEXT);
     this->components_container->updateLayout();
 }
 void PassDayOverlay::setSleepText() {
+    this->can_cancel = true;
     this->info_label_p->setText(PassDayOverlayTexts::SKIP_DAY_TEXT);
     this->components_container->updateLayout();
 }

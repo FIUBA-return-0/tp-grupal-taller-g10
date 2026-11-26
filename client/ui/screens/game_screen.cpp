@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "../../../common/libs/queue.h"
+#include "../../../common/requests/leave_bed_request.h"
 #include "../../../common/requests/quit_party_request.h"
 #include "../../input/cheats/commands/all_bundles_cheat.h"
 #include "../../input/cheats/commands/bundle_cheat.h"
@@ -60,7 +61,7 @@ GameScreen::GameScreen(Context& ctx):
         cheat_binder(this->ctx),
         focus_manager(&keybinder, &keybinder),
         world_view(
-                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
+                ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures, this->ctx.texts,
                 this->ctx.sounds, this->catalog, ctx.item_map,
                 [this](NPCType npc) { this->interactWithNPC(npc); },
                 [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {}),
@@ -76,7 +77,10 @@ GameScreen::GameScreen(Context& ctx):
         clock_controller(game_state, clock_view),
         pass_day_overlay(
                 0, 0, ctx.textures, ctx.sounds, ctx.texts,
-                [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); }),
+                [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); },
+                [this] {
+                    this->ctx.send(std::make_shared<LeaveBedRequest>(this->ctx.my_username));
+                }),
         pass_day_controller(game_state, pass_day_overlay, focus_manager),
         view_bundle_button(
                 UIConstants::SCREEN_WIDTH / 2 - 250 / 2, UIConstants::SCREEN_HEIGHT - 88 - 20 - 100,
