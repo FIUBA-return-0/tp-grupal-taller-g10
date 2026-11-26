@@ -29,6 +29,8 @@ class GameStateResponse;
 class MoveRequest;
 
 class GameState {
+    friend class ActionResolver;
+
 private:
     std::unordered_map<std::string, Player> players;
     std::unordered_map<std::string, position_t> public_player_info;

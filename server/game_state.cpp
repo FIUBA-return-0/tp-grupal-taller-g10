@@ -21,6 +21,7 @@
 #include "entities/animals/cow.h"
 #include "utils/configuration.h"
 
+#include "action_resolver.h"
 #include "constants.h"
 #include "json_parser.h"
 
@@ -573,77 +574,7 @@ position_t GameState::move(const MoveRequest& movereq) {
 
 ActionType GameState::resolveAction(const std::string& username, const position_t& pos,
                                     const ClickButton button) {
-    Player& player = getPlayer(username);
-
-    const int distance =
-            std::max(std::abs(pos.x - player.position.x), std::abs(pos.y - player.position.y));
-    if (distance > PLAYER_REACH) {
-        return ActionType::NONE;
-    }
-
-    const auto& current_map_name = player.getMap()->getName();
-    const bool in_farm = current_map_name == "farm";
-    const bool in_dungeon = current_map_name.starts_with("dungeon");
-    const bool in_house = isDecoratableHouse(current_map_name);
-    const bool can_decorate = in_farm || in_house;
-
-    const item_t* held = player.getSelected();
-    const ItemType held_type = held ? held->type : ItemType::NONE;
-
-    if (button == ClickButton::LEFT) {
-        if (can_decorate && hasDecorationAt(current_map_name, pos)) {
-            return ActionType::REMOVE_DECORATION;
-        }
-        if (held_type == ItemType::SWORD && in_dungeon &&
-            Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map_name), pos)) {
-            return ActionType::ATTACK;
-        }
-        if (held_type == ItemType::PICKAXE && in_dungeon &&
-            Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map_name), pos)) {
-            return ActionType::MINE;
-        }
-        if (!in_farm) {
-            return ActionType::NONE;
-        }
-        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) && !farm.hasAnimal(pos)) {
-            return ActionType::FERTILIZE;
-        }
-        if (held_type == ItemType::WATERING_CAN && farm.hasCrop(pos)) {
-            return ActionType::WATER;
-        }
-        return ActionType::NONE;
-    }
-
-    if (can_decorate) {
-        if (hasChestAt(current_map_name, pos)) {
-            return ActionType::OPEN_CHEST;
-        }
-        if (hasBedAt(current_map_name, pos)) {
-            return ActionType::GO_TO_BED;
-        }
-        const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
-                                      Furniture::isFurniture(held->type);
-        // en la granja, si hay cultivo o animal, el click derecho es para eso
-        const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
-        if (holds_decoration && farm_cell_free) {
-            return ActionType::PLACE_DECORATION;
-        }
-    }
-
-    if (!in_farm) {
-        return ActionType::NONE;
-    }
-    if (held && held->category == ItemCategory::Seed && farm.can_plant(pos) && !farm.hasCrop(pos) &&
-        !farm.hasAnimal(pos)) {
-        return ActionType::PLANT;
-    }
-    if (farm.hasCrop(pos) && !(held && held->category == ItemCategory::Seed)) {
-        return ActionType::HARVEST;
-    }
-    if (farm.hasMilkableCow(pos)) {
-        return ActionType::MILK_COW;
-    }
-    return ActionType::NONE;
+    return ActionResolver(*this).resolve(username, pos, button);
 }
 
 ItemType GameState::heldItemType(const std::string& username) {
