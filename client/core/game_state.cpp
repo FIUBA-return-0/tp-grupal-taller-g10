@@ -22,10 +22,13 @@ void GameState::updateOnePlayer(const std::string& username, position_t position
     it->second.position = tile;
 }
 
-void GameState::updateOwnPlayerStatus(const uint8_t health, const uint8_t energy,
+void GameState::updateOwnPlayerStatus(const uint16_t health, const uint16_t max_health,
+                                      const uint16_t energy, const uint16_t max_energy,
                                       const uint16_t gold, const PlayerState state) {
     this->own_player_model.health = health;
+    this->own_player_model.max_health = max_health;
     this->own_player_model.energy = energy;
+    this->own_player_model.max_energy = max_energy;
     this->own_player_model.gold = gold;
     this->own_player_model.state = state;
 }
@@ -55,11 +58,16 @@ void GameState::reconcilePlayersModels(
     }
 }
 
-void GameState::updateNPC(NPCType type, position_t position) {
-    const WorldPosition tile{static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)};
-
-    this->npcs.try_emplace(type, NPCModel(type, tile));
-    this->npcs.at(type).position = tile;
+void GameState::reconcileNPCModels(const std::vector<npc_t>& net_npcs) {
+    std::unordered_set<NPCType> incoming;
+    for (const auto& net_npc: net_npcs) {
+        const WorldPosition tile{static_cast<uint16_t>(net_npc.pos.x),
+                                 static_cast<uint16_t>(net_npc.pos.y)};
+        this->npcs.try_emplace(net_npc.type, NPCModel(net_npc.type, tile));
+        this->npcs.at(net_npc.type).position = tile;
+        incoming.insert(net_npc.type);
+    }
+    std::erase_if(this->npcs, [&](const auto& entry) { return !incoming.contains(entry.first); });
 }
 
 void GameState::updateFarmAnimals(const FarmAnimalCounts& counts) { farm_animals = counts; }

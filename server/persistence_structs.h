@@ -56,8 +56,7 @@ struct DecorationData {
 
 struct HouseData {
     std::string map;
-    std::optional<std::string> owner;
-    std::vector<DecorationData> decorations;
+    std::vector<DecorationData> decorations;  // cada mueble guarda su dueno
 };
 
 struct NPCData {

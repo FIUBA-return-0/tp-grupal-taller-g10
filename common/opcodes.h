@@ -6,7 +6,6 @@ enum Opcode {
     CREATE,
     JOIN,
     PLAYER_STATUS,
-    NPC,
     GAME_STATE,
     SELECT_SLOT,
     SEND_MESSAGE,
@@ -45,10 +44,11 @@ enum Opcode {
     FINISH_GAME,
     LEAVE_BED,
     BUNDLE_INFO,
-    // StatusResponse con el resultado de ofrecer, aceptar o rechazar un regalo
     GIFT,
     GIFT_OFFER,
-    GIFT_ANSWER
+    GIFT_ANSWER,
+    LEAVE_BUNDLE_ROOM,
+    AVAILABLE_MAPS
 };
 
 #endif

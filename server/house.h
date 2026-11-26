@@ -10,22 +10,21 @@
 #include "decorations.h"
 #include "map.h"
 
+// interior de un edificio. Las casas de la granja son de todos: cualquiera puede decorarlas, y lo
+// que tiene dueno es cada mueble (por ejemplo la cama). Los interiores de los NPCs no se decoran
 class House {
 private:
     Map map;
-    std::optional<std::string> owner;
     Decorations decorations;
+    bool decoratable;
 
 public:
-    House(const map_t& map_data, const editor::Catalog& catalog);
+    House(const map_t& map_data, const editor::Catalog& catalog, bool decoratable);
 
-    bool hasOwner() const;
-    bool isOwner(const std::string& username) const;
-    void assignOwner(const std::string& username);
-
-    const std::optional<std::string>& getOwner() const;
+    bool isDecoratable() const;
 
     Map* getMap();
+    const Map* getMap() const;
     const map_t& getMapInfo() const;
     void getState(FullState& state);
 
@@ -40,6 +39,8 @@ public:
                          const std::vector<position_t>& occupied, const std::string& owner);
     void ensureRemovable(const position_t& pos, const std::string& username) const;
     bool isNextToBedOf(const std::string& username, const position_t& pos) const;
+    // primera celda libre al lado de la cama de username en esta casa, si tiene una
+    std::optional<position_t> spotNextToBedOf(const std::string& username) const;
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;

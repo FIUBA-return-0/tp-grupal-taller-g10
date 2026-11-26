@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "../party.h"
+#include "common/requests/available_map_request.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/chest_close_request.h"
 #include "common/requests/chest_put_request.h"
@@ -31,6 +32,10 @@ void PartyVisitor::visit(const CreateRequest& request) {
 }
 
 void PartyVisitor::visit(const JoinRequest& request) {
+    throw std::runtime_error("cannto fullfill request for " + request.username);
+}
+
+void PartyVisitor::visit(const AvailableMapRequest& request) {
     throw std::runtime_error("cannto fullfill request for " + request.username);
 }
 

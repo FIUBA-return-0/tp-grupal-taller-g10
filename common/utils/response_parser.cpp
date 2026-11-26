@@ -4,6 +4,7 @@
 
 #include "common/opcodes.h"
 #include "common/responses/action_response.h"
+#include "common/responses/available_maps_response.h"
 #include "common/responses/bundle_info_response.h"
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
@@ -12,11 +13,9 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
-#include "common/responses/gift_offer_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
-#include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
@@ -26,7 +25,7 @@
 std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, Protocol& protocol) {
     const auto op = static_cast<Opcode>(opcode);
     switch (op) {
-        case Opcode::MOVE:
+        case MOVE:
             return MoveResponse::fromProtocol(protocol);
         case Opcode::CREATE:
         case Opcode::JOIN:
@@ -43,42 +42,37 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
         case Opcode::SET_HP:
         case Opcode::SET_ENERGY:
         case Opcode::DONATE:
-        case Opcode::GIFT:
             return StatusResponse::fromProtocol(protocol, op);
-        case Opcode::NEW_PLAYER:
+        case NEW_PLAYER:
             return PartyResponse::fromProtocol(protocol);
-        case Opcode::PLAYER_STATUS:
+        case PLAYER_STATUS:
             return PlayerStatusResponse::fromProtocol(protocol);
-        case Opcode::NPC:
-            return NPCResponse::fromProtocol(protocol);
         case Opcode::GAME_STATE:
             return GameStateResponse::fromProtocol(protocol);
-        case Opcode::OPEN_CHAT:
+        case OPEN_CHAT:
             return OpenChatResponse::fromProtocol(protocol);
-        case Opcode::RECEIVE_MESSAGE:
+        case RECEIVE_MESSAGE:
             return ReceiveMessageResponse::fromProtocol(protocol);
-        case Opcode::GET_CATALOG:
+        case GET_CATALOG:
             return GetCatalogResponse::fromProtocol(protocol);
-        case Opcode::GET_MAP:
+        case GET_MAP:
             return GetMapResponse::fromProtocol(protocol);
-        case Opcode::NEW_TILE:
+        case NEW_TILE:
             return NewTileResponse::fromProtocol(protocol);
-        case Opcode::NPC_INTERACT:
+        case NPC_INTERACT:
             return NPCInteractResponse::fromProtocol(protocol);
-        case Opcode::CROP_CHANGE:
+        case CROP_CHANGE:
             return CropChangeResponse::fromProtocol(protocol);
-        case Opcode::ACTION_RESULT:
+        case ACTION_RESULT:
             return ActionResponse::fromProtocol(protocol);
-        case Opcode::EMPTY_CROP:
+        case EMPTY_CROP:
             return EmptyCropResponse::fromProtocol(protocol);
-        case Opcode::OPEN_CHEST:
+        case OPEN_CHEST:
             return ChestContentResponse::fromProtocol(protocol);
-        case Opcode::FINISH_GAME:
+        case FINISH_GAME:
             return FinishGameResponse::fromProtocol(protocol);
-        case Opcode::BUNDLE_INFO:
+        case BUNDLE_INFO:
             return BundleInfoResponse::fromProtocol(protocol);
-        case Opcode::GIFT_OFFER:
-            return GiftOfferResponse::fromProtocol(protocol);
         default:
             throw std::invalid_argument("Unknown response opcode: " + std::to_string(opcode));
     }

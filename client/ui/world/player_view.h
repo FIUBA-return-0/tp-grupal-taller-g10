@@ -51,7 +51,7 @@ private:
 
     std::optional<ItemType> equipped_tool;
 
-    uint8_t last_health = 0;
+    uint16_t last_health = 0;
     PlayerState last_state = PlayerState::ALIVE;
 
     static Facing directionFrom(float dx, float dy);

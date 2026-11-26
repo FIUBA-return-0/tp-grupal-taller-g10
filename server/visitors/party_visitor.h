@@ -39,6 +39,7 @@ public:
     void visit(const SleepRequest& request) override;
     void visit(const LeaveBedRequest& request) override;
     void visit(const GiftAnswerRequest& request) override;
+    void visit(const AvailableMapRequest& request) override;
 };
 
 #endif

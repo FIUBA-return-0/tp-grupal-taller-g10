@@ -28,10 +28,10 @@
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
+#include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/npc_interact_response.h"
-#include "common/responses/npc_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
@@ -53,14 +53,15 @@ using std::chrono::steady_clock;
 Party::Party(std::shared_ptr<RecvQueue> recv_queue,
              std::shared_ptr<SenderQueue> starter_player_queue, const std::string& player_name,
              const std::string& party_code, const std::string& party_name,
-             const std::unordered_map<std::string, CharacterAppearance>& appearances):
+             const std::unordered_map<std::string, CharacterAppearance>& appearances,
+             const std::string& map_id):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
         action_parser(std::make_unique<ActionParser>(*this)),
         recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
         catalog(editor::Catalog()),
         game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
-                   loadMaps(catalog, "")),
+                   loadMaps(catalog, map_id)),
         party_store(party_code, "./parties") {
 
     for (auto& [type, config]: configuration.npcs) {
@@ -149,9 +150,8 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
     } catch (const ClosedQueue&) {}
 }
 
-std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string&) {
-    // todo: ver bien de donde me viene el path del mapa
-    return JsonParser(catalog).parseWorld("./mock.json").scenarios;
+std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string& map_id) {
+    return JsonParser(catalog).parseWorld("./maps/available/" + map_id + ".json").scenarios;
 }
 
 
@@ -188,7 +188,6 @@ std::shared_ptr<RecvQueue> Party::connect(
             game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
         }
     }
-    send_npcs(user_queue);
     sendMaps(username);
     sendFarmSnapshot(username);
     sendBundleInfo(username);
@@ -224,7 +223,7 @@ void Party::move(const MoveRequest& move_req) {
     const auto& username = move_req.getUsername();
     const position_t direction{move_req.offsetX(), move_req.offsetY()};
 
-    if (!senders.contains(username) || std::abs(direction.x) + std::abs(direction.y) > 1) {
+    if (!senders.contains(username) || std::abs(direction.x) > 1 || std::abs(direction.y) > 1) {
         return;
     }
 
@@ -255,6 +254,10 @@ void Party::stepMovement(const std::string& username, Movement& movement, int64_
     }
     // cppcheck-suppress knownConditionTrueFalse
     if (player.getMap() != previous_map) {
+        const auto& previous_name = previous_map->getName();
+        if (CommunityCenter::bundleForRoom(previous_name)) {
+            sendToPlayer(std::make_shared<LeaveBundleRoomResponse>(previous_name), username);
+        }
         sendBundleInfo(username);
     }
     if (player.getState() != PlayerState::ALIVE) {
@@ -289,15 +292,6 @@ void Party::quitParty(const QuitPartyRequest& request) {
         user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
                                                           "Successfully left the party!"));
     } catch (const ClosedQueue&) {}
-}
-
-void Party::send_npcs(const std::shared_ptr<SenderQueue>& user_queue) {
-    for (const auto& [npc_type, npc_config]: configuration.npcs) {
-        const auto npc_res = std::make_shared<NPCResponse>(npc_type, position_t{0, 0});
-        try {
-            user_queue->try_push(npc_res);
-        } catch (const ClosedQueue&) {}
-    }
 }
 
 void Party::sendFarmSnapshot(const std::string& username) {

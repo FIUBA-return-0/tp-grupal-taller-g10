@@ -7,6 +7,6 @@ StatusBarController::StatusBarController(const GameState& game_state, StatusBar&
 void StatusBarController::updateStatusBar() {
     const auto& own_player_model = this->game_state.getOwnPlayerModel();
 
-    health_bar.setValue(own_player_model.health);
-    energy_bar.setValue(own_player_model.energy);
+    health_bar.setValue(own_player_model.health, own_player_model.max_health);
+    energy_bar.setValue(own_player_model.energy, own_player_model.max_energy);
 }

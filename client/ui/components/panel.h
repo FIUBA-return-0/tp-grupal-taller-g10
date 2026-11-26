@@ -18,6 +18,8 @@ public:
 
     void addComponent(std::unique_ptr<UIComponent> component);
 
+    void clearComponents();
+
     void draw(SDL2pp::Renderer& renderer) override;
 
     bool handleEvent(const SDL_Event& event) override;

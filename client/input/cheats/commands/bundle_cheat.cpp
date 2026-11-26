@@ -14,7 +14,8 @@ bool BundleCheat::execute(Context& ctx, const std::vector<std::string>& args) {
             {"crops", BundleType::CROPS},
             {"metals", BundleType::METALS},
             {"animals", BundleType::ANIMAL_PRODUCTS},
-            {"money", BundleType::MONEY}};
+            {"money", BundleType::MONEY},
+            {"enemies", BundleType::ENEMY}};
 
     auto it = bundles.find(args[0]);
     if (it == bundles.end())

@@ -86,15 +86,19 @@ target_link_libraries(server PRIVATE nlohmann_json::nlohmann_json)
 target_compile_options(server PRIVATE ${WARNINGS})
 
 add_custom_command(TARGET server POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/server/maps/available"
+        "$<TARGET_FILE_DIR:server>/maps/available"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${CMAKE_SOURCE_DIR}/server/persistence.toml
         ${CMAKE_SOURCE_DIR}/server/config.toml
-        ${CMAKE_SOURCE_DIR}/server/mock.json
-        ${CMAKE_SOURCE_DIR}/server/house_interior.json
-        ${CMAKE_SOURCE_DIR}/server/house_pierre.json
-        ${CMAKE_SOURCE_DIR}/server/house_marnie.json
-        ${CMAKE_SOURCE_DIR}/server/house_clint.json
-        ${CMAKE_SOURCE_DIR}/server/house_robin.json
+        ${CMAKE_SOURCE_DIR}/server/maps/available/mock.json
+        ${CMAKE_SOURCE_DIR}/server/maps/available/demo.json
+        ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_interior.json
+        ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_pierre.json
+        ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_marnie.json
+        ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_clint.json
+        ${CMAKE_SOURCE_DIR}/server/maps/fixed/house_robin.json
         $<TARGET_FILE_DIR:server>
 
 )
@@ -110,7 +114,9 @@ if (WITH_SDL)
             client/ui/controllers/chest_controller.cpp
             client/ui/controllers/chest_controller.h
             client/ui/hud/chest_view.cpp
-            client/ui/hud/chest_view.h)
+            client/ui/hud/chest_view.h
+            client/ui/components/map_selector.cpp
+            client/ui/components/map_selector.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

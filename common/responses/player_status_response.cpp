@@ -1,13 +1,16 @@
 #include "player_status_response.h"
 
 PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const uint16_t hp,
-                                           const uint16_t energy,
+                                           const uint16_t max_hp, const uint16_t energy,
+                                           const uint16_t max_energy,
                                            const std::array<item_t, INVENTORY_SLOTS>& hotbar,
                                            const uint8_t slot, uint16_t current_gold,
                                            PlayerState state):
         username(username),
-        energy(energy),
         hp(hp),
+        max_hp(max_hp),
+        energy(energy),
+        max_energy(max_energy),
         hotbar(hotbar),
         selected_slot(slot),
         current_gold(current_gold),
@@ -16,7 +19,9 @@ PlayerStatusResponse::PlayerStatusResponse(const std::string& username, const ui
 std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protocol& protocol) {
     auto username = protocol.readString();
     const uint16_t hp = protocol.readInt16();
+    const uint16_t max_hp = protocol.readInt16();
     const uint16_t energy = protocol.readInt16();
+    const uint16_t max_energy = protocol.readInt16();
     std::array<item_t, INVENTORY_SLOTS> hotbar{};
 
     // hotbar type-category-quality-quantity
@@ -38,19 +43,21 @@ std::shared_ptr<PlayerStatusResponse> PlayerStatusResponse::fromProtocol(Protoco
 
     const auto state = static_cast<PlayerState>(protocol.readByte());
 
-    return std::make_shared<PlayerStatusResponse>(std::move(username), hp, energy, hotbar,
-                                                  selected_slot, gold, state);
+    return std::make_shared<PlayerStatusResponse>(std::move(username), hp, max_hp, energy,
+                                                  max_energy, hotbar, selected_slot, gold, state);
 }
 
 std::vector<char> PlayerStatusResponse::parse() {
-    auto buff = BufferConstructor(4);  // solo los campos compartidos
+    auto buff = BufferConstructor(15 + username.size() + 4 * hotbar.size());
 
     buff.writeByte(Opcode::PLAYER_STATUS);
     buff.writeInt16(username.size());
     buff.writeString(username);
 
     buff.writeInt16(hp);
+    buff.writeInt16(max_hp);
     buff.writeInt16(energy);
+    buff.writeInt16(max_energy);
 
     for (const auto& item: hotbar) {
         buff.writeByte(static_cast<uint8_t>(item.type));

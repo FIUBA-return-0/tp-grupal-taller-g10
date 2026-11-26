@@ -12,7 +12,6 @@
 #include "../../common/responses/get_map_response.h"
 #include "../../common/responses/move_response.h"
 #include "../../common/responses/new_tile_response.h"
-#include "../../common/responses/npc_response.h"
 #include "../../common/responses/party_response.h"
 #include "../../common/responses/player_status_response.h"
 #include "../../common/responses/status_response.h"
@@ -31,7 +30,6 @@ public:
     void visit(const MoveResponse& response) override;
     void visit(const StatusResponse& response) override;
     void visit(const GameStateResponse& response) override;
-    void visit(const NPCResponse& response) override;
     void visit(const NewTileResponse&) override;
     void visit(const CropChangeResponse&) override;
     void visit(const EmptyCropResponse&) override;

@@ -38,9 +38,6 @@ constexpr int BAR_WIDTH = 48;
 constexpr int BAR_HEIGHT = 228;
 constexpr int BAR_GAP = 10;
 
-constexpr uint8_t MAX_HP = 100;
-constexpr uint8_t MAX_ENERGY = 100;
-
 constexpr int ENERGY_BAR_X = UIConstants::SCREEN_WIDTH - BAR_WIDTH - RIGHT_MARGIN;
 constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
 constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
@@ -64,14 +61,15 @@ GameScreen::GameScreen(Context& ctx):
         focus_manager(&keybinder, &keybinder),
         world_view(
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures,
-                this->ctx.sounds, ctx.item_map, [this](NPCType npc) { this->interactWithNPC(npc); },
-                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }),
+                this->ctx.sounds, this->catalog, ctx.item_map,
+                [this](NPCType npc) { this->interactWithNPC(npc); },
+                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {}),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, [this] { this->closePauseMenu(); },
                 [this] { this->quitParty(); }),
-        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH, MAX_HP,
+        health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH,
                    ctx.textures),
-        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY, MAX_ENERGY,
+        energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY,
                    ctx.textures),
         status_bar_controller(game_state, health_bar, energy_bar),
         clock_view(CLOCK_X, CLOCK_Y, ctx.textures, ctx.texts),
@@ -79,13 +77,25 @@ GameScreen::GameScreen(Context& ctx):
         pass_day_overlay(
                 0, 0, ctx.textures, ctx.sounds, ctx.texts,
                 [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); }),
-        pass_day_controller(game_state, pass_day_overlay, focus_manager) {
+        pass_day_controller(game_state, pass_day_overlay, focus_manager),
+        view_bundle_button(
+                UIConstants::SCREEN_WIDTH / 2 - 250 / 2, UIConstants::SCREEN_HEIGHT - 88 - 20 - 100,
+                250, 100, ctx.textures, TextureID::BUTTON_REPAIR,
+                [this] { this->bundle_view_controller.hideButtonAndShowBundle(); }, ctx.sounds),
+        bundle_view_controller(
+                focus_manager, ctx.textures, ctx.texts, ctx.sounds, ctx.item_map, this->bundle_view,
+                this->view_bundle_button, [this](BundleType type) {
+                    this->ctx.send(std::make_shared<DonateRequest>(this->ctx.my_username, type));
+                }) {
 
     configureControls();
     configureCheats();
     createPanels();
 
     focus_manager.transitionToDefault();
+
+    this->view_bundle_button.setVisible(false);
+    response_ui_visitor.setBundleViewController(this->bundle_view_controller);
 }
 
 void GameScreen::configureControls() {
@@ -241,6 +251,11 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->clock_view.draw(renderer);
     this->health_bar.draw(renderer);
     this->energy_bar.draw(renderer);
+
+    view_bundle_button.draw(renderer);
+    if (bundle_view)
+        this->bundle_view->draw(renderer);
+
     this->pause_menu.draw(renderer);
     this->pass_day_overlay.draw(renderer);
 }
@@ -286,6 +301,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
         return true;
 
     if (focus_manager.handleEvent(event))
+        return true;
+
+    if (this->view_bundle_button.handleEvent(event))
         return true;
 
     if (this->world_view.handleEvent(event))

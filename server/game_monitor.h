@@ -24,7 +24,8 @@ public:
     std::shared_ptr<RecvQueue> create_party(const std::string& username,
                                             const std::string& party_name,
                                             const std::shared_ptr<SenderQueue>& player_queue,
-                                            const CharacterAppearance& appearance);
+                                            const CharacterAppearance& appearance,
+                                            const std::string& map_id);
 
     JoinStatus join(const std::string& username, const std::string& code,
                     const std::shared_ptr<SenderQueue>& player_queue,
@@ -34,6 +35,8 @@ public:
                                                 const std::string& code,
                                                 const std::shared_ptr<SenderQueue>& player_queue,
                                                 const CharacterAppearance& appearance);
+
+    static std::vector<std::string> getAvailableMaps();
 
     GameMonitor(const GameMonitor&) = delete;
     GameMonitor& operator=(const GameMonitor&) = delete;

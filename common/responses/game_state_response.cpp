@@ -11,6 +11,7 @@ GameStateResponse::GameStateResponse(const FullState& full_state):
         projectiles(full_state.projectiles),
         decorations(full_state.decorations),
         minerals(full_state.minerals),
+        npcs(full_state.npcs),
         dayphase(full_state.dayphase),
         map_name(full_state.map_name) {}
 
@@ -129,6 +130,16 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         full_state.minerals.push_back({{x, y}, type});
     }
 
+    const uint8_t npc_count = protocol.readByte();
+    full_state.npcs.reserve(npc_count);
+
+    for (uint8_t i = 0; i < npc_count; ++i) {
+        const auto type = static_cast<NPCType>(protocol.readByte());
+        const int16_t x = protocol.readInt16();
+        const int16_t y = protocol.readInt16();
+        full_state.npcs.push_back({type, {x, y}});
+    }
+
     full_state.dayphase = static_cast<DayPhase>(protocol.readByte());
 
     full_state.map_name = protocol.readString();
@@ -229,6 +240,14 @@ std::vector<char> GameStateResponse::parse() {
         buff.writeByte(static_cast<uint8_t>(mineral.type));
         buff.writeInt16(mineral.pos.x);
         buff.writeInt16(mineral.pos.y);
+    }
+
+    buff.writeByte(static_cast<uint8_t>(npcs.size()));
+
+    for (const auto& npc: npcs) {
+        buff.writeByte(static_cast<uint8_t>(npc.type));
+        buff.writeInt16(npc.pos.x);
+        buff.writeInt16(npc.pos.y);
     }
 
 
