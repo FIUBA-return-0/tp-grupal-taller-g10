@@ -19,6 +19,8 @@ class PassDayOverlay: public UIComponent, public IFocusable {
 private:
     std::unique_ptr<LinearLayout> components_container;
     std::function<void()> send_ok;
+    std::function<void()> send_cancel;
+    bool can_cancel = false;
 
     Label* info_label_p = nullptr;
     Button* ok_button_p = nullptr;
@@ -27,7 +29,7 @@ private:
 
 public:
     PassDayOverlay(int x, int y, TextureManager& textures, SoundManager& sounds, TextManager& texts,
-                   std::function<void()> send_ok);
+                   std::function<void()> send_ok, std::function<void()> send_cancel);
 
     void draw(SDL2pp::Renderer& renderer) override;
 

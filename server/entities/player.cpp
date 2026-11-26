@@ -222,6 +222,12 @@ uint8_t Player::take(const item_t& wanted, const uint8_t max) {
     return taken;
 }
 
+bool Player::hasInSlot(const uint8_t slot, const item_t& expected) const {
+    const item_t& item = hotbar.at(slot);
+    return !isEmpty(item) && item == expected && expected.quantity &&
+           *item.quantity >= *expected.quantity;
+}
+
 uint16_t Player::takeGold(const uint16_t max) {
     const uint16_t taken = std::min(gold, max);
     gold -= taken;

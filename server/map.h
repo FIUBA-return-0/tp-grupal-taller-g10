@@ -55,6 +55,7 @@ public:
     void addTeleport(position_t pos, const Teleport& teleport);
     bool hasTeleportAt(position_t pos) const;
     const Teleport& getTeleportFor(position_t pos) const;
+    const std::unordered_map<position_t, Teleport>& getTeleports() const;
     void block(const position_t& origin, int width, int height);
     void unblock(const position_t& origin, int width, int height);
 };

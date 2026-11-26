@@ -25,8 +25,6 @@
 #include "json_parser.h"
 
 namespace {
-// donde aparece un jugador nuevo (Player arranca en {0, 0} de la granja)
-[[maybe_unused]] constexpr position_t FARM_SPAWN{0, 0};
 
 const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::MARNIE, NPCType::Marnie},
@@ -34,8 +32,6 @@ const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::CLINT, NPCType::Clint},
         {ObjectRole::ROBIN, NPCType::Robin},
 };
-// si la granja no tiene un player_spawn puesto desde el editor
-constexpr position_t DEFAULT_FARM_SPAWN{10, 10};
 }  // namespace
 
 // busca un objeto cualquiera en realidad, pero siempre uso para un portal
@@ -117,13 +113,55 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
     initializeHouses(catalog);
     initializeBundleRooms(catalog, maps);
     dungeon.generateMinerals(this->config);
+    buildOverworldAnchors();
+}
+
+void GameState::buildOverworldAnchors() {
+    // recorrido en anchura desde farm y town: lo que se alcanza directo desde una puerta de ellos
+    // queda anclado a esa puerta, y lo que esta mas adentro (habitaciones del community center,
+    // pisos de la mina) hereda el ancla del lugar por el que se llega
+    std::vector<std::string> pending;
+    for (const auto* outside: {farm.getMap(), town.getMap()}) {
+        for (const auto& [door, teleport]: outside->getTeleports()) {
+            const auto& inside = teleport.destination_map;
+            if (inside == "farm" || inside == "town") {
+                continue;
+            }
+            if (overworld_anchors.try_emplace(inside, outside->getName(), door).second) {
+                pending.push_back(inside);
+            }
+        }
+    }
+    for (size_t i = 0; i < pending.size(); ++i) {
+        const auto anchor = overworld_anchors.at(pending[i]);
+        for (const auto& teleport: getMapByName(pending[i]).getTeleports() | std::views::values) {
+            const auto& next = teleport.destination_map;
+            if (next == "farm" || next == "town") {
+                continue;
+            }
+            if (overworld_anchors.try_emplace(next, anchor).second) {
+                pending.push_back(next);
+            }
+        }
+    }
+}
+
+std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& player) const {
+    const auto& map_name = player.getMap()->getName();
+    if (map_name == "farm" || map_name == "town") {
+        return {map_name, player.position};
+    }
+    if (const auto anchor = overworld_anchors.find(map_name); anchor != overworld_anchors.end()) {
+        return anchor->second;
+    }
+    return {"farm", farm_spawn};
 }
 
 position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
     const Map& farm_map = *farm.getMap();
     const auto marker = findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
     if (!marker) {
-        return DEFAULT_FARM_SPAWN;
+        throw std::runtime_error("No player spawn was found");
     }
     if (farm_map.can_move(*marker)) {
         return *marker;
@@ -406,7 +444,9 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
 
     for (const auto& [name, player]: players) {
         const auto* m = player.getMap();
-        full_state.players.emplace_back(name, m->getName(), player.position);
+        // para el mapa general: siempre farm o town, los de adentro en la puerta del lugar
+        auto [overworld_map, overworld_pos] = overworldLocationOf(player);
+        full_state.players.emplace_back(name, std::move(overworld_map), overworld_pos);
 
         if (m == current_map) {
             full_state.visible_players.emplace(name, player.position);
@@ -546,6 +586,11 @@ ActionType GameState::resolveAction(const std::string& username, const position_
 
     const item_t* held = player.getSelected();
     const ItemType held_type = held ? held->type : ItemType::NONE;
+
+    // click derecho sobre otro jugador con algo regalable en la mano: se le ofrece de regalo
+    if (button == ClickButton::RIGHT && held && isGiftable(*held) && otherPlayerAt(username, pos)) {
+        return ActionType::GIFT;
+    }
 
     if (button == ClickButton::LEFT) {
         if (can_decorate && hasDecorationAt(current_map_name, pos)) {
@@ -1046,4 +1091,37 @@ bool GameState::isNextToOwnBed(const std::string& username) const {
         return farm.isNextToBedOf(username, player.position);
     const auto it = houses.find(map_name);
     return it != houses.end() && it->second.isNextToBedOf(username, player.position);
+}
+
+std::optional<std::string> GameState::otherPlayerAt(const std::string& username,
+                                                    const position_t& pos) const {
+    const Map* current_map = players.at(username).getMap();
+    const auto other = std::ranges::find_if(players, [&](const auto& entry) {
+        const auto& [name, player] = entry;
+        return name != username && player.getMap() == current_map && player.position == pos;
+    });
+    if (other == players.end()) {
+        return std::nullopt;
+    }
+    return other->first;
+}
+
+bool GameState::isGiftable(const item_t& item) {
+    return item.category != ItemCategory::Tool && item.type != ItemType::BED;
+}
+
+void GameState::transferGift(const std::string& from, const std::string& to, const uint8_t slot,
+                             const item_t& item) {
+    Player& giver = getPlayer(from);
+    Player& receiver = getPlayer(to);
+    if (!giver.hasInSlot(slot, item)) {
+        throw std::invalid_argument("The gift is no longer available");
+    }
+    try {
+        // give no toca nada si no encuentra lugar
+        receiver.give(item);
+    } catch (const std::invalid_argument&) {
+        throw std::invalid_argument(to + " has no room for the gift");
+    }
+    giver.removeFrom(slot, *item.quantity);
 }

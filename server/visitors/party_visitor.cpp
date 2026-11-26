@@ -80,3 +80,5 @@ void PartyVisitor::visit(const ChestTakeRequest& request) { party.takeFromChest(
 void PartyVisitor::visit(const ChestCloseRequest& request) { party.closeChest(request); }
 void PartyVisitor::visit(const SleepRequest& request) { party.sleepPlayer(request); }
 void PartyVisitor::visit(const LeaveBedRequest& request) { party.leaveBed(request); }
+
+void PartyVisitor::visit(const GiftAnswerRequest& request) { party.answerGift(request); }

@@ -55,7 +55,7 @@ void AskFarmCodeScreen::returnBack() { ctx.navigate(ScreenId::MAIN_MENU); }
 void AskFarmCodeScreen::tryJoin() {
     this->form_p->setVisible(false);
     this->back_button_p->setVisible(false);
-    this->info_label_p->setText("Conectando...");
+    this->info_label_p->setText("Connecting...");
     this->label_layout_p->updateLayout();
     this->info_label_p->setVisible(true);
 
@@ -67,7 +67,7 @@ IResponseHandler* AskFarmCodeScreen::asResponseHandler() { return this; }
 void AskFarmCodeScreen::handleResponse(const IResponse& response) {
     if (const auto* status = dynamic_cast<const StatusResponse*>(&response)) {
         if (status->getStatus() == (uint8_t)JoinStatus::NOT_FOUND) {
-            this->info_label_p->setText("Partida no encontrada");
+            this->info_label_p->setText("Party not found");
             this->label_layout_p->updateLayout();
             this->back_button_p->setVisible(true);
         } else if (status->getStatus() == (uint8_t)JoinStatus::ALREADY_JOINED) {

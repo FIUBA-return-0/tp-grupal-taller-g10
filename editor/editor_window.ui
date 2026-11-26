@@ -61,7 +61,7 @@
      <layout class="QHBoxLayout" name="mapSizeControlsLayout">
       <item>
        <widget class="QLabel" name="widthLabel">
-        <property name="text"><string>Ancho:</string></property>
+        <property name="text"><string>Width:</string></property>
         <property name="buddy"><cstring>widthSpinBox</cstring></property>
        </widget>
       </item>
@@ -70,13 +70,13 @@
         <property name="minimum"><number>16</number></property>
         <property name="maximum"><number>255</number></property>
         <property name="value"><number>32</number></property>
-        <property name="suffix"><string> celdas</string></property>
-        <property name="accessibleName"><string>Ancho del escenario</string></property>
+        <property name="suffix"><string> cells</string></property>
+        <property name="accessibleName"><string>Scenario width</string></property>
        </widget>
       </item>
       <item>
        <widget class="QLabel" name="heightLabel">
-        <property name="text"><string>Alto:</string></property>
+        <property name="text"><string>Height:</string></property>
         <property name="buddy"><cstring>heightSpinBox</cstring></property>
        </widget>
       </item>
@@ -85,14 +85,14 @@
         <property name="minimum"><number>16</number></property>
         <property name="maximum"><number>255</number></property>
         <property name="value"><number>32</number></property>
-        <property name="suffix"><string> celdas</string></property>
-        <property name="accessibleName"><string>Alto del escenario</string></property>
+        <property name="suffix"><string> cells</string></property>
+        <property name="accessibleName"><string>Scenario height</string></property>
        </widget>
       </item>
       <item>
        <widget class="QPushButton" name="resizeButton">
-        <property name="text"><string>Redimensionar</string></property>
-        <property name="toolTip"><string>Redimensionar el escenario actual desde la esquina superior izquierda. Las celdas nuevas se rellenan con pasto. Al achicar, se recorta el terreno fuera del nuevo tamaño; los objetos deben quedar completamente dentro.</string></property>
+        <property name="text"><string>Resize</string></property>
+        <property name="toolTip"><string>Resize the current scenario from the top-left corner. New cells are filled with grass. When shrinking, terrain outside the new size is cropped; objects must remain fully inside.</string></property>
        </widget>
       </item>
       <item>

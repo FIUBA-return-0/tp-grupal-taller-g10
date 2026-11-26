@@ -45,6 +45,7 @@ private:
     const std::string& my_username;
     GameState& game_state;
     TextureManager& textures;
+    TextManager& texts;
     SoundManager& sounds;
     [[maybe_unused]] const editor::Catalog& catalog;
     const ItemMap& item_map;
@@ -82,8 +83,8 @@ private:
 
 public:
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
-              TextureManager& texture_manager, SoundManager& sound_manager,
-              const editor::Catalog& catalog, const ItemMap& item_map,
+              TextureManager& texture_manager, TextManager& text_manager,
+              SoundManager& sound_manager, const editor::Catalog& catalog, const ItemMap& item_map,
               std::function<void(NPCType)> on_npc_interact,
               std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
               std::function<void()> on_map_change, std::function<void()> on_town_and_farm_rendered);

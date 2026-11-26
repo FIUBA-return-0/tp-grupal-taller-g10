@@ -42,6 +42,7 @@
 #include "../i_response_handler.h"
 #include "../i_updatable.h"
 #include "../overlays/game_over_overlay.h"
+#include "../overlays/gift_offer_overlay.h"
 #include "../overlays/minimap_overlay.h"
 #include "../overlays/pass_day_overlay.h"
 #include "../overlays/pause_menu.h"
@@ -61,6 +62,7 @@ private:
     std::unique_ptr<ChestController> chest_controller;
     bool waiting_quit_response = false;
     GameStateVisitor response_visitor;
+    GiftOfferOverlay gift_offer;
     GameUIVisitor response_ui_visitor;
     KeyBinder keybinder;
     MovementInputHandler movement_input_handler;
