@@ -10,7 +10,6 @@
 #include "../common/libs/queue.h"
 #include "../common/libs/thread.h"
 #include "common/configuration_structs.h"
-#include "common/npc_type.h"
 #include "common/queues_types.h"
 #include "common/requests/buy_item_request.h"
 #include "common/requests/chest_close_request.h"
@@ -33,13 +32,13 @@
 #include "common/requests/set_hp_request.h"
 #include "common/responses/action_response.h"
 #include "common/types_temp.h"
-#include "entities/npc/npc.h"
 #include "farm/crop.h"
 
 #include "action_parser.h"
 #include "chatlog.h"
 #include "game_state.h"
 #include "map.h"
+#include "market.h"
 #include "party_store.h"
 
 class PartyVisitor;
@@ -55,12 +54,12 @@ private:
     GameConfig configuration;
     editor::Catalog catalog;
     GameState game_state;
+    Market market;
     std::unordered_map<std::string, Movement> movements;
     void stepMovement(const std::string& username, Movement& movement, int64_t current_time);
     PartyStore party_store;
     std::string code;
     void saveState();
-    std::unordered_map<NPCType, NonPlayableCharacter> npcs;
 
     Chatlog chat_history;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
@@ -110,10 +109,6 @@ public:
     void waterPlant(const std::string& username, const position_t& pos);
     void harvestCrop(const std::string& username, const position_t& pos);
     void milkCow(const std::string& username, const position_t& pos);
-    void processBuy(const BuyItemRequest& request);
-    void processSell(const SellItemRequest& request);
-    void sellAnimal(const SellItemRequest& request);
-    void sellInventoryItem(const SellItemRequest& request);
     void modifyGold(const ModifyGoldRequest& request);
     void setHP(const SetHPRequest& request);
     void setEnergy(const SetEnergyRequest& request);
