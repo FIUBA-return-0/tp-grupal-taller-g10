@@ -14,7 +14,8 @@ private:
 
 public:
     FormField(int x, int y, int width, int height, std::string label, TextureManager& textures,
-              TextManager& texts, GapMode gap_mode = GapMode::EVENLY, int gap = 0,
+              TextManager& texts, std::function<void(const std::string&)> on_submit = nullptr,
+              GapMode gap_mode = GapMode::EVENLY, int gap = 0,
               const TextStyle& label_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)});
 
     const std::string& getText() const;
