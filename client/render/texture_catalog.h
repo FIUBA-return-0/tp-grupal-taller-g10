@@ -88,6 +88,7 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::SHOP_BACKGROUND, "assets/ui/backgrounds/shop_menu_background.png"},
         {TextureID::PAPER_BACKGROUND, "assets/ui/backgrounds/paper_background.png"},
         {TextureID::MAP_SELECTOR_BACKGROUND, "assets/ui/backgrounds/map_selector_background.png"},
+        {TextureID::GAME_OVER_BACKGROUND, "assets/ui/backgrounds/game_over_background.png"},
         {TextureID::INPUT_BOX, "assets/ui/backgrounds/input_box.png"},
 
         {TextureID::LOGO_BIG, "assets/ui/logos/logo_big.png"},
@@ -110,6 +111,8 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::BUTTON_REPAIR, "assets/ui/buttons/button_repair.png"},
         {TextureID::BUTTON_DONATE, "assets/ui/buttons/button_donate.png"},
         {TextureID::BUTTON_SELECT_MAP, "assets/ui/buttons/select_map.png"},
+        {TextureID::BUTTON_KEEP_PLAYING, "assets/ui/buttons/keep_playing_button.png"},
+        {TextureID::BUTTON_RETURN_MAIN_MENU, "assets/ui/buttons/return_to_main_menu_button.png"},
 
         // pause menu
         {TextureID::PAUSE_MENU_EXIT, "assets/ui/buttons/pause_menu_exit.png"},

@@ -88,9 +88,15 @@ GameScreen::GameScreen(Context& ctx):
                 [this] { this->bundle_view_controller.hideButtonAndShowBundle(); }, ctx.sounds),
         bundle_view_controller(
                 focus_manager, ctx.textures, ctx.texts, ctx.sounds, ctx.item_map, this->bundle_view,
-                this->view_bundle_button, [this](BundleType type) {
+                this->view_bundle_button,
+                [this](BundleType type) {
                     this->ctx.send(std::make_shared<DonateRequest>(this->ctx.my_username, type));
-                }) {
+                }),
+        game_over_overlay(
+                0, 0, ctx.textures, ctx.sounds,
+                [this] { this->game_over_controller.closeOverlay(); },
+                [this] { this->quitParty(); }),
+        game_over_controller(game_state, game_over_overlay, focus_manager) {
 
     configureControls();
     configureCheats();
@@ -100,6 +106,7 @@ GameScreen::GameScreen(Context& ctx):
 
     this->view_bundle_button.setVisible(false);
     response_ui_visitor.setBundleViewController(this->bundle_view_controller);
+    response_ui_visitor.setGameOverController(this->game_over_controller);
 }
 
 void GameScreen::configureControls() {
@@ -262,6 +269,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
 
     this->pause_menu.draw(renderer);
     this->pass_day_overlay.draw(renderer);
+    this->game_over_overlay.draw(renderer);
 }
 
 void GameScreen::updateHotbar() {

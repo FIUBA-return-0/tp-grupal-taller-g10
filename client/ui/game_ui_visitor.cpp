@@ -23,6 +23,10 @@ void GameUIVisitor::setBundleViewController(BundleViewController& controller) {
     this->bundle_view_controller = &controller;
 }
 
+void GameUIVisitor::setGameOverController(GameOverController& controller) {
+    this->game_over_controller = &controller;
+}
+
 void GameUIVisitor::visit(const ChestContentResponse& r) {
     if (!waiting_quit_response)
         chest_controller->handleContent(r);
@@ -76,4 +80,9 @@ void GameUIVisitor::visit(const BundleInfoResponse& r) {
 void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
     if (this->bundle_view_controller)
         this->bundle_view_controller->hideAllAndReset();
+}
+
+void GameUIVisitor::visit(const FinishGameResponse&) {
+    if (this->game_over_controller)
+        this->game_over_controller->openOverlay();
 }
