@@ -16,6 +16,16 @@ public:
             username(username), position(position) {}
 };
 
+class MinimapPlayerModel {
+public:
+    std::string map;
+    std::string username;
+    WorldPosition position;
+
+    MinimapPlayerModel(const std::string& map, const std::string& username, WorldPosition position):
+            map(map), username(username), position(position) {}
+};
+
 class OwnPlayerModel {
 public:
     uint16_t health;

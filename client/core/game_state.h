@@ -8,6 +8,7 @@
 #include <memory>
 #include <set>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -37,6 +38,7 @@ private:
     OwnPlayerModel own_player_model;
     FarmAnimalCounts farm_animals;
     std::unordered_map<std::string, PlayerModel> players_models;
+    std::vector<MinimapPlayerModel> minimap_players;
     std::unordered_map<NPCType, NPCModel> npcs;
     std::unordered_map<uint32_t, EnemyModel> enemies;
     std::unordered_map<uint32_t, AnimalModel> animals;
@@ -63,6 +65,9 @@ public:
     GameState();
 
     void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
+
+    void reconcileMinimapPlayers(
+            const std::vector<std::tuple<std::string, std::string, position_t>>& net_players);
 
     void reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies);
 
@@ -112,6 +117,7 @@ public:
     std::vector<PlayerActionEvent> consumePlayerActions();
 
     const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
+    const std::vector<MinimapPlayerModel>& getMinimapPlayers() const;
     const OwnPlayerModel& getOwnPlayerModel() const;
 
     const std::unordered_map<NPCType, NPCModel>& getNPCModels() const;
@@ -147,6 +153,7 @@ public:
 
     const std::optional<std::string>& getCurrentMapName() const;
     const MapModel* getCurrentMap() const;
+    std::unordered_map<std::string, MapModel> getMaps() const;
 
     DayPhase getDayPhase() const;
 };

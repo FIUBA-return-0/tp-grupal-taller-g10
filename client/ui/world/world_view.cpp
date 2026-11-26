@@ -9,7 +9,8 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
                      const editor::Catalog& catalog, const ItemMap& item_map,
                      std::function<void(NPCType)> on_npc_interact,
                      std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
-                     std::function<void()> on_map_change):
+                     std::function<void()> on_map_change,
+                     std::function<void()> on_town_and_farm_rendered):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         game_state(game_state),
@@ -21,7 +22,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
         combat_layer(game_state, texture_manager, camera),
-        map_view(game_state, camera, texture_manager, on_map_change),
+        map_view(game_state, camera, texture_manager, on_map_change, on_town_and_farm_rendered),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
         objects_layer(texture_manager, camera, game_state.getObjects(), catalog),
@@ -261,4 +262,8 @@ void WorldView::updateAnimalViewsScreenPosition() {
     for (auto& [id, view]: animal_views) {
         view->setScreenPosition(camera);
     }
+}
+
+std::unordered_map<std::string, RenderedMap>& WorldView::getMaps() {
+    return this->map_view.getMaps();
 }

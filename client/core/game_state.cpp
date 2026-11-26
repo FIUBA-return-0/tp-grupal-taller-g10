@@ -58,6 +58,19 @@ void GameState::reconcilePlayersModels(
     }
 }
 
+void GameState::reconcileMinimapPlayers(
+        const std::vector<std::tuple<std::string, std::string, position_t>>& net_players) {
+    this->minimap_players.clear();
+    this->minimap_players.reserve(net_players.size());
+
+    for (const auto& [username, mapa, position]: net_players) {
+        const WorldPosition tile{static_cast<uint16_t>(position.x),
+                                 static_cast<uint16_t>(position.y)};
+
+        this->minimap_players.emplace_back(mapa, username, tile);
+    }
+}
+
 void GameState::reconcileNPCModels(const std::vector<npc_t>& net_npcs) {
     std::unordered_set<NPCType> incoming;
     for (const auto& net_npc: net_npcs) {
@@ -254,6 +267,8 @@ void GameState::addMap(const map_t& map) {
     this->maps.emplace(model.name, model);
 }
 
+std::unordered_map<std::string, MapModel> GameState::getMaps() const { return this->maps; }
+
 void GameState::reconcileCurrentMap(const std::string& map_name) {
     if (current_map == map_name)
         return;
@@ -304,6 +319,10 @@ const daytime_t& GameState::getTime() const { return this->game_time; }
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {
     return this->players_models;
+}
+
+const std::vector<MinimapPlayerModel>& GameState::getMinimapPlayers() const {
+    return this->minimap_players;
 }
 
 const std::unordered_map<NPCType, NPCModel>& GameState::getNPCModels() const { return this->npcs; }

@@ -11,13 +11,9 @@
 #include "../ui/constants.h"
 
 #include "objects_map.h"
+#include "rendered_map.h"
 #include "texture_manager.h"
 #include "tiles_map.h"
-
-struct RenderedMap {
-    SDL2pp::Texture ground;
-    SDL2pp::Texture permanent_objects_top;
-};
 
 class MapRenderer {
 private:

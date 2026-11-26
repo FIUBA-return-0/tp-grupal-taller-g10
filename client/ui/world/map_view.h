@@ -31,15 +31,23 @@ private:
 
     std::function<void()> on_map_change;
 
+    bool rendered_town = false;
+    bool rendered_farm = false;
+    bool town_and_farm_rendered = false;
+    std::function<void()> on_town_and_farm_rendered;
+
+    void checkForTownAndFarm(SDL2pp::Renderer& renderer);
     void updateMapIfNeeded(SDL2pp::Renderer& renderer);
     void drawLayer(SDL2pp::Renderer& renderer, const SDL2pp::Texture& layer_tex);
 
 public:
     MapView(GameState& game_state, Camera& camera, TextureManager& texture_manager,
-            std::function<void()> on_map_change);
+            std::function<void()> on_map_change, std::function<void()> on_town_and_farm_rendered);
 
     void drawGround(SDL2pp::Renderer& renderer);
     void drawPermanentObjects(SDL2pp::Renderer& renderer);
+
+    std::unordered_map<std::string, RenderedMap>& getMaps();
 };
 
 #endif
