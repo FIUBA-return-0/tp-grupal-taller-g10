@@ -76,6 +76,8 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
                 it->second.restoreDailyOffset(npc_data.daily_offset);
             }
         }
+        // si la partida guardada ya estaba terminada, el fin ya se anuncio cuando se completo
+        finish_announced = game_state.isGameFinished();
     }
 
     connect(player_name, starter_player_queue, party_name, appearances);
@@ -192,9 +194,6 @@ std::shared_ptr<RecvQueue> Party::connect(
     sendMaps(username);
     sendFarmSnapshot(username);
     sendBundleInfo(username);
-    if (game_state.isGameFinished()) {
-        sendToPlayer(std::make_shared<FinishGameResponse>(), username);
-    }
     return recv_queue;
 }
 
