@@ -885,6 +885,7 @@ void Party::sleepPlayer(const SleepRequest& req) {
     } else {
         p.setState(PlayerState::ASLEEP);
         res = std::make_shared<StatusResponse>(SLEEP, 0, "");
+        sendMessage(SendMessageRequest(req.username, "I'm ready to sleep! zzz..."));
     }
 
     try {
