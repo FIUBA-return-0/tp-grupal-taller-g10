@@ -394,7 +394,6 @@ DayChanges GameState::processNewDay() {
     for (auto& [username, player]: players) {
         player.recoverForNewDay();
         wakeUp(player);
-        public_player_info[username] = player.position;
     }
     for (auto& [username, saved]: saved_players) {
         saved.hp = config.player_config.default_hp;
@@ -431,7 +430,6 @@ void GameState::removePlayer(const std::string& username) {
     open_chests.erase(username);
 
     players.erase(it);
-    public_player_info.erase(username);
 }
 
 std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& username) {
@@ -443,26 +441,24 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     const Map* current_map = recipient.getMap();
 
     for (const auto& [name, player]: players) {
+        const auto state = player.getState();
         const auto* m = player.getMap();
         // para el mapa general: siempre farm o town, los de adentro en la puerta del lugar
         auto [overworld_map, overworld_pos] = overworldLocationOf(player);
         full_state.players.emplace_back(name, std::move(overworld_map), overworld_pos);
 
         if (m == current_map) {
-            full_state.visible_players.emplace(name, player.position);
+            full_state.visible_players.emplace(name, std::make_tuple(player.position, state));
         }
     }
-
-    // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
-    // clase Mapped o algo asi
     const auto& map_name = current_map->getName();
     full_state.map_name = map_name;
+
     if (map_name.starts_with("dungeon")) {
         dungeon.getState(full_state, recipient);
     } else if (map_name == "farm") {
         farm.getState(full_state);
     } else if (const auto house = houses.find(map_name); house != houses.end()) {
-        // el mapa (drops) mas los muebles de la casa
         house->second.getState(full_state);
     } else {
         current_map->getState(full_state);
@@ -471,7 +467,6 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         full_state.npcs.push_back(npc->second);
     }
 
-    // todo: agregar si es que metemos mas clases para cada escenario
 
     full_state.time_of_day = time.getCurrentTime();
 
@@ -506,11 +501,9 @@ bool GameState::addPlayer(const std::string& username) {
         it->second.restoreState(saved->second);
         saved_players.erase(saved);
 
-        public_player_info[username] = it->second.position;
         return true;
     }
 
-    public_player_info[username] = it->second.position;
     return false;
 }
 
@@ -560,11 +553,9 @@ position_t GameState::move(const MoveRequest& movereq) {
             std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
                       << destination_map.getName() << " (" << destination_pos.x << ", "
                       << destination_pos.y << ")" << std::endl;
-            public_player_info[movereq.getUsername()] = destination_pos;
             return destination_pos;
         }
     }
-    public_player_info[movereq.getUsername()] = new_pos;
     return new_pos;
 }
 

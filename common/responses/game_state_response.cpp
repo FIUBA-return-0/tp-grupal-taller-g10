@@ -28,8 +28,9 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         auto username = protocol.readString();
         const auto x = protocol.readInt16();
         const auto y = protocol.readInt16();
+        const auto state = protocol.readByte();
 
-        full_state.visible_players[username] = position_t{x, y};
+        full_state.visible_players[username] = {position_t{x, y}, static_cast<PlayerState>(state)};
     }
 
     const uint16_t player_count = protocol.readInt16();
@@ -161,10 +162,14 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeInt16(visible_players.size());
 
     for (const auto& player: visible_players) {
-        buff.writeInt16(player.first.size());
-        buff.writeString(player.first);
-        buff.writeInt16(player.second.x);
-        buff.writeInt16(player.second.y);
+        auto& username = player.first;
+        auto& [pos, state] = player.second;
+
+        buff.writeInt16(username.size());
+        buff.writeString(username);
+        buff.writeInt16(pos.x);
+        buff.writeInt16(pos.y);
+        buff.writeByte(static_cast<uint8_t>(state));
     }
 
     buff.writeInt16(players.size());
