@@ -8,7 +8,7 @@
 
 class MinimapController: public IUpdatable {
 private:
-    const GameState& game_state;
+    [[maybe_unused]] const GameState& game_state;
     MinimapOverlay& view;
     FocusManager& focus_manager;
 
