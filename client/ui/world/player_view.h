@@ -53,7 +53,6 @@ private:
     PlayerAction current_action = PlayerAction::WALK;  // walk = ninguna accion especial
     uint8_t current_frame = 0;
     float animation_timer = 0.0f;
-    bool is_moving = false;
 
     std::optional<ItemType> equipped_tool;
 

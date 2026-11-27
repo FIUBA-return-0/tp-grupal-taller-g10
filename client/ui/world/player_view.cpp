@@ -74,9 +74,7 @@ int PlayerView::elapsedFrames(float delta_time, float frame_time) {
 }
 
 void PlayerView::updateWalkAnimation(float delta_time, WorldAssetPosition offset) {
-    this->is_moving = InterpolatedPosition::isMoving(offset);
-
-    if (is_moving) {
+    if (InterpolatedPosition::isMoving(offset)) {
         updateFacing(offset.x, offset.y);
         advanceWalkFrame(delta_time);
     } else {
@@ -191,9 +189,7 @@ void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uin
 std::optional<ItemType> PlayerView::currentTool() const {
     switch (current_action) {
         case PlayerAction::WALK:
-            if (is_moving)
-                return std::nullopt;  // el personaje no lleva nada mientras camina
-            return equipped_tool;     // cuando se queda quieto se queda con esa herramienta
+            return equipped_tool;
         case PlayerAction::MINE:
             return ItemType::PICKAXE;
         case PlayerAction::WATER:
@@ -216,7 +212,7 @@ void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
             static_cast<float>(height) / texture_manager.get(TextureID::PLAYER_ACTIONS).getFrameH();
 
     if (current_action == PlayerAction::WALK)
-        tool_view.drawHeld(renderer, tool.value(), facing, x, y, scale);
+        tool_view.drawHeld(renderer, tool.value(), facing, current_frame, x, y, scale);
     else
         tool_view.draw(renderer, tool.value(), facing, current_frame, x, y, scale);
 }

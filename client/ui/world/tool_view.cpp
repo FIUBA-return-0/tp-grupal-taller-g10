@@ -6,15 +6,14 @@ ToolView::ToolView(TextureManager& textures, const ItemMap& item_map):
 ToolView::ToolData ToolView::getToolData(ItemType tool) const {
     switch (tool) {
         case ItemType::PICKAXE:
-            return {0.144f, 0.794f};
         case ItemType::SHOVEL:
-            return {0.150f, 0.850f};
+            return {0.19f, 0.81f};
         case ItemType::SWORD:
-            return {0.168f, 0.833f};
+            return {0.22f, 0.75f};
         case ItemType::WATERING_CAN:
-            return {0.06f, 0.60f};
+            return {0.11f, 0.59f};
         default:
-            return {0.144f, 0.794f};
+            return {0.19f, 0.81f};
     }
 }
 
@@ -25,7 +24,7 @@ ToolView::Swing ToolView::getSwing(ItemType tool, Facing direction) const {
             if (direction == Facing::UP)
                 return {{50, 62, -20}, {48, 72, 40}};
             if (direction == Facing::DOWN)
-                return {{10, 42, -40}, {14, 74, 130}};
+                return {{22, 40, -45}, {30, 84, 135}};
             return {{10, 44, -75}, {50, 70, 70}};  // derecha
 
         case ItemType::SWORD:
@@ -42,26 +41,53 @@ ToolView::Swing ToolView::getSwing(ItemType tool, Facing direction) const {
                 return {{16, 84, 0}, {16, 84, 20}};
             return {{50, 84, 0}, {50, 84, 25}};  // derecha
 
+        // izq espeja derecha
         default:
             return {{50, 70, 0}, {50, 70, 0}};
     }
 }
 
-ToolView::Pose ToolView::getHeldPose(ItemType tool, Facing direction) const {
+ToolView::HeldPose ToolView::getHeldPose(ItemType tool, Facing direction) const {
     if (tool == ItemType::WATERING_CAN) {
         if (direction == Facing::UP)
-            return {54, 90, 0};  // mano derecha
+            return {{52, 88, 0}, Hand::RIGHT};
         if (direction == Facing::DOWN)
-            return {52, 93, 0};  // mano derecha
-        return {26, 92, 0};      // derecha
+            return {{52, 91, 0}, Hand::LEFT};  // de frente, la izquierda queda a la derecha
+        return {{46, 88, 0}, Hand::LEFT};      // derecha
     }
 
-    // pico, pala y espada
     if (direction == Facing::UP)
-        return {54, 90, -30};
+        return {{52, 88, 0}, Hand::RIGHT};
     if (direction == Facing::DOWN)
-        return {12, 93, -70};
-    return {22, 90, -85};  // derecha
+        return {{12, 91, -90}, Hand::RIGHT};
+    return {{46, 88, 0}, Hand::LEFT};  // derecha
+}
+
+/*
+ * Puntos de anclaje de la caminata cuanto se corre cada mano respecto del frame 0 en cada frame del
+ * paso. Medido sobre player_actions.png, los brazos se balancean, por eso cada frame tiene su
+ * propio desplazamiento.
+ */
+ToolView::Offset ToolView::walkOffset(Hand hand, Facing direction, int walk_frame) {
+    static constexpr WalkOffsets RIGHT_HAND_UP = {{{0, 0}, {0, 2}, {0, 0}, {-6, -2}}};
+    static constexpr WalkOffsets RIGHT_HAND_SIDE = {{{0, 0}, {-3, 0}, {0, 0}, {7, 0}}};
+    static constexpr WalkOffsets RIGHT_HAND_DOWN = {{{0, 0}, {2, 0}, {0, 0}, {0, 3}}};
+
+    static constexpr WalkOffsets LEFT_HAND_UP = {{{0, 0}, {6, -2}, {0, 0}, {0, 2}}};
+    static constexpr WalkOffsets LEFT_HAND_SIDE = {{{0, 0}, {4, -4}, {0, 0}, {-6, 0}}};
+    static constexpr WalkOffsets LEFT_HAND_DOWN = {{{0, 0}, {0, 3}, {0, 0}, {-2, 0}}};
+
+    const bool right = (hand == Hand::RIGHT);
+    const int frame = walk_frame % FRAMES;
+
+    switch (direction) {
+        case Facing::UP:
+            return right ? RIGHT_HAND_UP[frame] : LEFT_HAND_UP[frame];
+        case Facing::DOWN:
+            return right ? RIGHT_HAND_DOWN[frame] : LEFT_HAND_DOWN[frame];
+        default:  // derecha (la izquierda llega aca ya convertida a derecha)
+            return right ? RIGHT_HAND_SIDE[frame] : LEFT_HAND_SIDE[frame];
+    }
 }
 
 void ToolView::drawAt(SDL2pp::Renderer& renderer, ItemType tool, bool mirrored, Pose pose,
@@ -119,12 +145,17 @@ void ToolView::draw(SDL2pp::Renderer& renderer, ItemType tool, Facing direction,
     drawAt(renderer, tool, mirrored, pose, foot_x, foot_y, scale);
 }
 
-void ToolView::drawHeld(SDL2pp::Renderer& renderer, ItemType tool, Facing direction, int foot_x,
-                        int foot_y, float scale) {
+void ToolView::drawHeld(SDL2pp::Renderer& renderer, ItemType tool, Facing direction, int walk_frame,
+                        int foot_x, int foot_y, float scale) {
     const bool mirrored = (direction == Facing::LEFT);
     const Facing base_direction = mirrored ? Facing::RIGHT : direction;
 
-    const Pose pose = getHeldPose(tool, base_direction);
+    HeldPose held = getHeldPose(tool, base_direction);
 
-    drawAt(renderer, tool, mirrored, pose, foot_x, foot_y, scale);
+    // movemos la herramienta lo mismo que se movio la mano en este frame del paso
+    const Offset offset = walkOffset(held.hand, base_direction, walk_frame);
+    held.pose.x += offset.dx;
+    held.pose.y += offset.dy;
+
+    drawAt(renderer, tool, mirrored, held.pose, foot_x, foot_y, scale);
 }
