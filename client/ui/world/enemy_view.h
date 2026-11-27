@@ -7,17 +7,12 @@
 
 #include "../../../common/enemy_type.h"
 #include "../../core/models/enemy_model.h"
-#include "../../core/positions.h"
-#include "../../render/animation.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
-#include "../components/ui_component.h"
-#include "../i_updatable.h"
 
-#include "camera.h"
-#include "interpolated_position.h"
+#include "entity_view.h"
 
-class EnemyView: public UIComponent, public IUpdatable {
+class EnemyView: public EntityView {
 private:
     struct SpriteProfile {
         TextureID texture;
@@ -40,12 +35,9 @@ private:
     const SpriteProfile& sprite_profile;
     int zoom;
 
-    InterpolatedPosition position;
     bool facing_left = false;
 
     EnemyAction animation = EnemyAction::IDLE;
-    uint8_t current_frame = 0;
-    float animation_timer = 0.0f;
 
     uint16_t hp = 0;
     uint16_t max_hp = 0;
@@ -60,12 +52,13 @@ private:
     void faceHorizontalMovement(float dx);
 
     int frameCountOf(EnemyAction requested_animation) const;
-    float secondsPerFrame() const;
+    float oneShotFrameTime() const;
     bool isPlayingOneShot() const;
     bool isDefeated() const;
     void playUnlessDefeated(EnemyAction one_shot);
     void playAnimation(EnemyAction requested_animation);
-    void advanceAnimation(float delta_time, bool is_moving);
+
+    void animate(float delta_time, WorldAssetPosition offset) override;
 
     void drawBody(SDL2pp::Renderer& renderer);
     void drawHealthBar(SDL2pp::Renderer& renderer);
@@ -75,9 +68,7 @@ public:
 
     // Toma lo ultimo que mando el servidor: posicion, vida y ataques
     void syncWith(const EnemyModel& enemy, const Camera& camera);
-    void projectOntoScreen(const Camera& camera);
 
-    void update(float delta_time) override;
     void draw(SDL2pp::Renderer& renderer) override;
 };
 
