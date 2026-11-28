@@ -118,26 +118,16 @@ void PlayerView::playServerAction(ActionType action, int dx, int dy) {
             startAction(PlayerAction::MINE);
             break;
         default:
-            break;  // TODO resto de animaciones
+            break;
     }
 }
 
-void PlayerView::syncOwnStatus(const OwnPlayerModel& status) {
-    const bool was_fainted = last_state == PlayerState::FAINTED;
-    const bool is_fainted = status.state == PlayerState::FAINTED;
-
-    if (!was_fainted && is_fainted) {
-        startAction(PlayerAction::FAINT);
-    } else if (was_fainted && !is_fainted) {
-        getUp();
-    } else if (!is_fainted && status.health < last_health) {
-        sounds.playerHurt();
-        startAction(PlayerAction::HURT);
-    }
-
-    last_health = status.health;
-    last_state = status.state;
+void PlayerView::playHurt() {
+    sounds.playerHurt();
+    startAction(PlayerAction::HURT);
 }
+
+void PlayerView::faint() { startAction(PlayerAction::FAINT); }
 
 void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant) {
     // en el caso de que no tenga sombrero, etc

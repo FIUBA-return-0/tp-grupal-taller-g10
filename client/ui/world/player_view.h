@@ -12,7 +12,6 @@
 #include "../../../common/character_appearance.h"
 #include "../../../common/item_type.h"
 #include "../../../common/types_temp.h"
-#include "../../core/models/player_model.h"
 #include "../../render/item_map.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_id.h"
@@ -47,9 +46,6 @@ private:
 
     std::optional<ItemType> equipped_tool;
 
-    uint16_t last_health = 0;
-    PlayerState last_state = PlayerState::ALIVE;
-
     void updateFacing(float dx, float dy);
     void faceTowards(int dx, int dy);
 
@@ -60,7 +56,6 @@ private:
 
     void startAction(PlayerAction action);
     void finishAction();
-    void getUp();
 
     // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
@@ -80,7 +75,9 @@ public:
     // anima una accion que el servidor dice que hizo este jugador sobre un tile a (dx, dy)
     void playServerAction(ActionType action, int dx, int dy);
 
-    void syncOwnStatus(const OwnPlayerModel& status);
+    void playHurt();
+    void faint();
+    void getUp();
 
     const std::string& getUsername() const;
 

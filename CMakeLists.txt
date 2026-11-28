@@ -126,7 +126,8 @@ if (WITH_SDL)
             client/ui/world/world_sounds.cpp
             client/ui/world/world_sounds.h
             client/audio/music_id.h
-            client/audio/music_catalog.h)
+            client/audio/music_catalog.h
+            client/core/events/combat_events.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

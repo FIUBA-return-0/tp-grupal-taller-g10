@@ -26,7 +26,10 @@ private:
 
     void syncEnemyViews();
     void syncProjectileViews();
-    void syncOwnPlayer(PlayerView* own_player);
+
+    // le pasan a cada view los eventos de combate que detecto el GameState
+    void dispatchEnemyEvents();
+    void dispatchOwnPlayerEvents(PlayerView* own_player);
 
 public:
     CombatLayer(GameState& game_state, TextureManager& textures, WorldSounds& sounds,
