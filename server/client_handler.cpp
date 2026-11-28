@@ -6,13 +6,15 @@
 
 #include "states/lobby_state.h"
 
+#include "constants.h"
+
 
 ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)),
         // game_monitor(monitor),
-        sender_queue(std::make_shared<SenderQueue>()),
+        sender_queue(std::make_shared<SenderQueue>(SENDER_BOUND)),
         receiver(std::make_unique<Receiver>(
-                protocol, std::make_shared<Queue<std::shared_ptr<IParseable>>>(),
+                protocol, nullptr,
                 [this](std::shared_ptr<IParseable> msg) {
                     auto req = std::dynamic_pointer_cast<IRequest>(msg);
                     if (req) {

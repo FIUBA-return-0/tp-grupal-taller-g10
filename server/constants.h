@@ -4,6 +4,8 @@
 
 const int SHUT_RDWR = 2;
 inline constexpr int PLAYER_REACH = 2;
+inline constexpr int SENDER_BOUND = 128;
+inline constexpr int RECEIVER_BOUND = 256;
 
 const char UNEXPECTED_ERROR[] = "Unexpected error\n";
 const char ACCEPTOR_SHUTDOWN[] = "Acceptor shutdown\n";

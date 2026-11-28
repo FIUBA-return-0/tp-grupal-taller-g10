@@ -284,6 +284,21 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     player.selected_slot = request.getSlotIndex();
 }
 
+
+bool Party::hasConnection(const std::string& username, const std::shared_ptr<SenderQueue>& queue) {
+    std::lock_guard<std::mutex> guard(mtx);
+
+    const auto it = senders.find(username);
+    return !closed && it != senders.end() && it->second == queue;
+}
+
+void Party::removePlayer(const std::string& username) {
+    senders.erase(username);
+    movements.erase(username);
+    game_state.removePlayer(username);
+    cancelGiftsOf(username);
+}
+
 void Party::quitParty(const QuitPartyRequest& request) {
     const auto it = senders.find(request.username);
     if (it == senders.end()) {
@@ -291,10 +306,7 @@ void Party::quitParty(const QuitPartyRequest& request) {
     }
 
     const auto user_queue = it->second;
-    senders.erase(it);
-    movements.erase(request.username);
-    game_state.removePlayer(request.username);
-    cancelGiftsOf(request.username);
+    removePlayer(request.username);
 
     try {
         user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
@@ -682,19 +694,23 @@ void Party::run() {
             for (auto& [username, movement]: movements) {
                 stepMovement(username, movement, current_time);
             }
+
             for (auto it = senders.begin(); it != senders.end();) {
+                const auto current = it++;
+                const std::string username = current->first;
+
+                auto player_status = game_state.getPlayer(username).getCurrentStatus();
+                const auto current_state = game_state.getGameState(username);
+                bool queued = false;
                 try {
-                    auto player_status = game_state.getPlayer(it->first).getCurrentStatus();
-                    const auto current_state = game_state.getGameState(it->first);
-                    it->second->push(current_state);
-                    it->second->push(player_status);
-                    ++it;
+                    queued = current->second->try_push(current_state) &&
+                             current->second->try_push(player_status);
                 } catch (const ClosedQueue&) {
-                    const std::string gone = it->first;
-                    movements.erase(gone);
-                    game_state.removePlayer(gone);
-                    it = senders.erase(it);
-                    cancelGiftsOf(gone);
+                    queued = false;
+                }
+
+                if (!queued) {
+                    removePlayer(username);
                 }
             }
 

@@ -10,15 +10,22 @@
 
 #include "lobby_state.h"
 
-PartyState::PartyState(std::shared_ptr<RecvQueue> party_queue, GameMonitor& game_monitor,
+PartyState::PartyState(PartyMembership membership, GameMonitor& game_monitor,
                        std::shared_ptr<SenderQueue> sender_queue, std::string username):
-        party_queue(std::move(party_queue)),
+        membership(std::move(membership)),
         game_monitor(game_monitor),
         sender_queue(std::move(sender_queue)),
         username(std::move(username)) {}
 
+bool PartyState::isStillInParty() const {
+    const auto current_party = membership.party.lock();
+    return current_party && current_party->hasConnection(username, sender_queue);
+}
 
 std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) {
+    if (!isStillInParty()) {
+        return std::make_unique<LobbyState>(game_monitor, sender_queue);
+    }
     if (auto sleep = std::dynamic_pointer_cast<SleepRequest>(req);
         sleep && sleep->username != username)
         return nullptr;
@@ -31,7 +38,7 @@ std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) 
         return nullptr;
 
     if (auto msg = std::dynamic_pointer_cast<IParseable>(req))
-        party_queue->push(msg);
+        membership.recv_queue->push(msg);
     if (std::dynamic_pointer_cast<QuitPartyRequest>(req)) {
         return std::make_unique<LobbyState>(game_monitor, sender_queue);
     }

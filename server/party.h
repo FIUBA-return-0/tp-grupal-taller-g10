@@ -108,6 +108,8 @@ public:
     void refreshBundleInfo();
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
+    bool hasConnection(const std::string& username, const std::shared_ptr<SenderQueue>& queue);
+    void removePlayer(const std::string& username);
     void quitParty(const QuitPartyRequest& request);
     void sendFarmSnapshot(const std::string& username);
     void sendMessage(const SendMessageRequest& message);

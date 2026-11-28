@@ -4,6 +4,7 @@
 #include <string>
 
 #include "../visitors/party_visitor.h"
+#include "server/game_monitor.h"
 
 #include "state.h"
 
@@ -15,14 +16,15 @@ class GameMonitor;
 
 class PartyState: public State {
 private:
-    std::shared_ptr<RecvQueue> party_queue;
+    PartyMembership membership;
     GameMonitor& game_monitor;
     std::shared_ptr<SenderQueue> sender_queue;
     std::string username;
 
 public:
-    explicit PartyState(std::shared_ptr<RecvQueue> party_queue, GameMonitor& game_monitor,
+    explicit PartyState(PartyMembership party_membership, GameMonitor& game_monitor,
                         std::shared_ptr<SenderQueue> sender_queue, std::string username);
+    bool isStillInParty() const;
     std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;
     ~PartyState() override = default;
 };
