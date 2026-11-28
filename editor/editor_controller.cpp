@@ -66,6 +66,4 @@ void EditorController::importFrom(const std::string& path) {
     current_scenario = 0;
 }
 
-void EditorController::save(const std::string& path) const { WorldExporter::save(path, scenarios); }
-
 const std::vector<Scenario>& EditorController::getScenarios() const { return scenarios; }

@@ -86,7 +86,6 @@ bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     if (terrain[idx] == new_terrain) {
         return false;
     }
-    // Mantener transitables el terreno bajo los objetos y sus accesos.
     if (!catalog.getTile(new_terrain).walkable) {
         // cppcheck-suppress useStlAlgorithm
         for (const auto& object: objects) {

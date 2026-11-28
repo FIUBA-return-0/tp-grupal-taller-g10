@@ -53,7 +53,6 @@ void EditorWindow::connectSignals() {
     connect(canvas, &TerrainCanvas::cellHovered, this, &EditorWindow::showCell);
     connect(canvas, &TerrainCanvas::editRejected, this, &EditorWindow::showEditError);
     connect(ui->actionImport, &QAction::triggered, this, &EditorWindow::importWorld);
-    connect(ui->actionSave, &QAction::triggered, this, &EditorWindow::saveWorld);
     connect(ui->actionExport, &QAction::triggered, this, &EditorWindow::exportWorld);
     connect(ui->resizeButton, &QPushButton::clicked, this, &EditorWindow::resizeScenario);
     connect(ui->actionQuit, &QAction::triggered, this, &QWidget::close);
@@ -253,25 +252,6 @@ void EditorWindow::importWorld() {
     } catch (const std::exception& error) {
         QString message = QString::fromStdString(error.what());
         QMessageBox::critical(this, "Could not import world", message);
-    }
-}
-
-void EditorWindow::saveWorld() {
-    QFileDialog dialog(this, "Save World");
-    dialog.setAcceptMode(QFileDialog::AcceptSave);
-    dialog.setNameFilter("JSON Worlds (*.json)");
-    dialog.setDefaultSuffix("json");
-    dialog.selectFile("world.json");
-    if (dialog.exec() != QDialog::Accepted)
-        return;
-    QString path = dialog.selectedFiles().first();
-    try {
-        controller.save(path.toStdString());
-        setWindowModified(false);
-        ui->statusbar->showMessage("World saved: " + path, 5000);
-    } catch (const std::exception& error) {
-        QString message = QString::fromStdString(error.what());
-        QMessageBox::critical(this, "Could not save world", message);
     }
 }
 

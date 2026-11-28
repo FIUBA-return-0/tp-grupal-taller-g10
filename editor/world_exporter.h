@@ -17,7 +17,6 @@ class WorldExporter {
     static void fillDocument(nlohmann::json& document, const std::vector<Scenario>& scenarios);
 
 public:
-    static void save(const std::string& path, const std::vector<Scenario>& scenarios);
     static void exportTo(const std::string& path, const std::vector<Scenario>& scenarios);
 };
 
