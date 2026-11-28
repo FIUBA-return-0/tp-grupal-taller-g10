@@ -22,7 +22,7 @@ void Receiver::run() {
             if (handler) {
                 handler(std::move(msg));
             } else {
-                receiver_queue->try_push(std::move(msg));
+                receiver_queue->try_push(msg);
             }
         } catch (const std::exception& e) {
             if (should_keep_running()) {
