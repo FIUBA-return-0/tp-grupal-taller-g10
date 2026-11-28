@@ -11,6 +11,8 @@ private:
     Party& party;
 
 public:
+    ActionParser(const ActionParser&) = delete;
+    ActionParser& operator=(const ActionParser&) = delete;
     explicit ActionParser(Party& party);
 
     void dispatch(ActionType action, const UseRequest& request);

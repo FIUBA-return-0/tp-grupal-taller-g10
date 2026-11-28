@@ -13,6 +13,8 @@ private:
     Party& party;
 
 public:
+    PartyVisitor(const PartyVisitor&) = delete;
+    PartyVisitor& operator=(const PartyVisitor&) = delete;
     explicit PartyVisitor(Party& party);
     void visit(const CreateRequest& request) override;
     void visit(const JoinRequest& request) override;

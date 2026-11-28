@@ -621,7 +621,6 @@ void Party::answerGift(const GiftAnswerRequest& request) {
     sendGiftNotices(gifts.answer(request.username, request.accepted));
 }
 
-// a los que ya se fueron de la partida no se les manda nada
 void Party::sendGiftNotices(const std::vector<GiftNotice>& notices) {
     for (const auto& [to, status, message]: notices) {
         if (senders.contains(to)) {

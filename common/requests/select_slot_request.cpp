@@ -5,7 +5,7 @@
 
 
 SelectSlotRequest::SelectSlotRequest(std::string username, uint8_t slot):
-        username(username), slot_index(slot) {}
+        username(std::move(username)), slot_index(slot) {}
 
 const std::string& SelectSlotRequest::getUsername() const { return username; }
 

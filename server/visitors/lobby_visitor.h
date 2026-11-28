@@ -21,6 +21,8 @@ private:
     std::string username;
 
 public:
+    LobbyVisitor(const LobbyVisitor&) = delete;
+    LobbyVisitor& operator=(const LobbyVisitor&) = delete;
     LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue);
     void visit(const AvailableMapRequest& request) override;
     std::shared_ptr<RecvQueue> getParty();

@@ -21,6 +21,8 @@ class WorldBuilder {
                    const editor::Catalog& catalog, bool decoratable) const;
 
 public:
+    WorldBuilder(const WorldBuilder&) = delete;
+    WorldBuilder& operator=(const WorldBuilder&) = delete;
     static std::optional<position_t> findPortalMarker(const Map& map,
                                                       const editor::Catalog& catalog,
                                                       ObjectRole role);

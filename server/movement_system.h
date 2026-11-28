@@ -11,28 +11,20 @@
 
 class GameState;
 
-// un jugador que paso a otro mapa al dar un paso; Party avisa lo que corresponda
 struct MapChange {
     std::string username;
     std::string previous_map;
 };
 
-/*
- * Movimiento continuo de los jugadores: el cliente manda la direccion en la que quiere caminar y
- * el server da un paso cada STEP_INTERVAL_US mientras la direccion no sea {0, 0}. No manda
- * mensajes: devuelve los cambios de mapa y Party se encarga de avisar.
- */
 class MovementSystem {
 public:
+    MovementSystem(const MovementSystem&) = delete;
+    MovementSystem& operator=(const MovementSystem&) = delete;
     explicit MovementSystem(GameState& game_state);
 
-    // cambia la direccion de username (-1, 0 o 1 en cada eje; si no, se ignora) y da el paso si ya
-    // le toca
     std::optional<MapChange> setDirection(const std::string& username, const position_t& direction,
                                           int64_t now);
-    // da el paso de todos a los que ya les toca
     std::vector<MapChange> update(int64_t now);
-    // username salio de la partida
     void remove(const std::string& username);
 
 private:

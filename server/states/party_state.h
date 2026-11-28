@@ -21,6 +21,8 @@ private:
     std::string username;
 
 public:
+    PartyState(const PartyState&) = delete;
+    PartyState& operator=(const PartyState&) = delete;
     explicit PartyState(std::shared_ptr<RecvQueue> party_queue, GameMonitor& game_monitor,
                         std::shared_ptr<SenderQueue> sender_queue, std::string username);
     std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req) override;

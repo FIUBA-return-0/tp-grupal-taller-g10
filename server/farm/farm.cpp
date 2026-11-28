@@ -349,7 +349,9 @@ position_t Farm::move(Player& player, int16_t x, int16_t y) {
 }
 bool Farm::can_fertilize(position_t pos) const { return map.can_fertilize(pos); }
 bool Farm::can_plant(position_t pos) const { return map.can_plant(pos); }
-void Farm::dropItem(position_t position, dropped_item_t item) { map.dropItem(position, item); }
+void Farm::dropItem(const position_t& position, const dropped_item_t& item) {
+    map.dropItem(position, item);
+}
 
 Map& Farm::decoratedMap() { return map; }
 

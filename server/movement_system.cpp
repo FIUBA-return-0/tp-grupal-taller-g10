@@ -54,7 +54,6 @@ std::optional<MapChange> MovementSystem::step(const std::string& username, Movem
     } catch (const std::exception&) {
         movement.direction = {0, 0};
     }
-    // movio y quedo desmayado, por ejemplo: deja de caminar
     if (player.getState() != PlayerState::ALIVE) {
         movement.direction = {0, 0};
     }

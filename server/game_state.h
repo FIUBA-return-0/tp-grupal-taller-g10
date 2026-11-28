@@ -98,6 +98,8 @@ private:
 
 
 public:
+    GameState(const GameState&) = delete;
+    GameState& operator=(const GameState&) = delete;
     std::vector<Map> map;
     std::vector<CropGrowth> getCropsInfo() const;
     GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,

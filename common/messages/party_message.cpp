@@ -7,12 +7,12 @@
 #include "common/protocol.h"
 #include "common/utils/buffer_constructor.h"
 
-PartyMessage::PartyMessage(const std::string& username, const std::string& party_name, Opcode op,
+PartyMessage::PartyMessage(std::string username, std::string party_name, Opcode op,
                            const CharacterAppearance& appearance):
         username(std::move(username)),
         party_name(std::move(party_name)),
         op(op),
-        appearance(std::move(appearance)) {}
+        appearance(appearance) {}
 
 
 std::vector<char> PartyMessage::parse() {

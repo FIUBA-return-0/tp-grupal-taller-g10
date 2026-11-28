@@ -10,6 +10,8 @@ private:
     std::vector<message_t> history;
 
 public:
+    Chatlog(const Chatlog&) = delete;
+    Chatlog& operator=(const Chatlog&) = delete;
     Chatlog() = default;
 
     std::vector<message_t> getHistoryFor(const std::string& username) const;

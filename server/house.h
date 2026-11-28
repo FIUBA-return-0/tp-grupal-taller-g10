@@ -22,6 +22,8 @@ protected:
     const Map& decoratedMap() const override;
 
 public:
+    House(const House&) = delete;
+    House& operator=(const House&) = delete;
     House(const map_t& map_data, const editor::Catalog& catalog, bool decoratable);
 
     bool isDecoratable() const;

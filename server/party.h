@@ -60,7 +60,6 @@ private:
     Market market;
     GiftManager gifts;
     MovementSystem movement;
-    // avisos al cambiar de mapa caminando: salir de la habitacion de un bundle, info del nuevo
     void onMapChanged(const MapChange& change);
     PartyStore party_store;
     std::string code;

@@ -45,7 +45,6 @@ std::vector<GiftNotice> GiftManager::answer(const std::string& receiver, const b
 }
 
 void GiftManager::transfer(const Offer& offer, const std::string& to) {
-    // el que regala puede haberse ido de la partida mientras tanto
     if (!game_state.hasPlayer(offer.from)) {
         throw std::invalid_argument(offer.from + " is no longer in the game");
     }

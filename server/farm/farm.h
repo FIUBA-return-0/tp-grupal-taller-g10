@@ -43,6 +43,8 @@ protected:
     std::vector<position_t> occupiedByOthers() const override;
 
 public:
+    Farm(const Farm&) = delete;
+    Farm& operator=(const Farm&) = delete;
     explicit Farm(const std::map<ItemType, AnimalConfig>& configs, const map_t& map_ref,
                   const editor::Catalog& catalog);
 
@@ -76,7 +78,7 @@ public:
     position_t move(Player& player, int16_t x, int16_t y);
     bool can_fertilize(position_t pos) const;
     bool can_plant(position_t pos) const;
-    void dropItem(position_t position, dropped_item_t item);
+    void dropItem(const position_t& position, const dropped_item_t& item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;
 };

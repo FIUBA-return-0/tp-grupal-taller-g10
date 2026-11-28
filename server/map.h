@@ -28,6 +28,10 @@ private:
     void setTile(const position_t& pos, const TileId& id);
 
 public:
+    Map(const Map&) = delete;
+    Map& operator=(const Map&) = delete;
+    Map(Map&&) = default;
+    Map& operator=(Map&&) = default;
     explicit Map(const map_t& map_reference, const editor::Catalog& catalog);
     bool inBound(const position_t& pos) const;
     const std::unordered_map<position_t, std::vector<dropped_item_t>>& getDroppedItems() const;
