@@ -65,19 +65,7 @@ private:
     RewardSystem reward_system;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
-    bool market_bonus_pending = false;
     bool market_bonus_active = false;
-    void applyReward(const Reward& reward);
-    void giveReward(Player& player, const Reward& reward);
-    // el set de pelea no se dona: se completa solo al cumplir el ultimo objetivo. Se llama despues
-    // de registrar un objetivo y, si recien se completo, reparte el premio
-    void rewardEnemyBundleIfCompleted(bool was_completed);
-    // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
-    void wakeUp(Player& player);
-    void wakeUp(const std::string& username, PlayerData& saved) const;
-    // mapa y celda donde amanece; nullopt si se queda donde esta
-    [[nodiscard]] std::optional<std::pair<std::string, position_t>> wakeUpSpot(
-            const std::string& username, const std::string& map_name) const;
     // persistencia: cada parte del snapshot de la partida
     [[nodiscard]] std::vector<const Map*> allMaps() const;
     [[nodiscard]] std::vector<DropData> dropsData() const;
@@ -137,7 +125,7 @@ public:
     [[nodiscard]] std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
     DayManager& days();
     [[nodiscard]] const DayManager& days() const;
-    void fillBundles();
+    void fillBundles() const;
     [[nodiscard]] bool isGameFinished() const;
     // true si cambio el progreso de algun bundle desde la ultima llamada
     bool consumeBundleChanges();
