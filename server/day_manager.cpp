@@ -5,6 +5,7 @@
 
 #include "common/opcodes.h"
 
+#include "constants.h"
 #include "game_state.h"
 
 DayManager::DayManager(GameState& game_state, const uint8_t game_speed):
@@ -63,13 +64,13 @@ bool DayManager::allPlayersSleeping() const {
 std::optional<std::pair<std::string, position_t>> DayManager::wakeUpSpot(
         const std::string& username, const std::string& map_name) const {
     if (const auto bed = game_state.farm.spotNextToBedOf(username))
-        return std::pair{std::string("farm"), *bed};
+        return std::pair{std::string(FARM_MAP_NAME), *bed};
     for (const auto& [name, house]: game_state.houses) {
         if (const auto spot = house.spotNextToBedOf(username))
             return std::pair{name, *spot};
     }
-    if (map_name != "farm")
-        return std::pair{std::string("farm"), game_state.farm_spawn};
+    if (map_name != FARM_MAP_NAME)
+        return std::pair{std::string(FARM_MAP_NAME), game_state.farm_spawn};
     return std::nullopt;
 }
 
@@ -118,9 +119,13 @@ std::shared_ptr<StatusResponse> DayManager::sleep(const std::string& username) {
 
 void DayManager::grantMarketBonus() { market_bonus_pending = true; }
 
-uint8_t DayManager::buyPercent() const { return market_bonus_active ? 50 : 100; }
+uint8_t DayManager::buyPercent() const {
+    return market_bonus_active ? MARKET_BONUS_BUY_PERCENT : BASE_PRICE_PERCENT;
+}
 
-uint8_t DayManager::sellPercent() const { return market_bonus_active ? 200 : 100; }
+uint8_t DayManager::sellPercent() const {
+    return market_bonus_active ? MARKET_BONUS_SELL_PERCENT : BASE_PRICE_PERCENT;
+}
 
 daytime_t DayManager::currentTime() const { return time.getCurrentTime(); }
 

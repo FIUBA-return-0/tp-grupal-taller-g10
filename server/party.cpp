@@ -26,10 +26,9 @@
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
+#include "constants.h"
 #include "json_parser.h"
 
-// TODO pasar a constante
-constexpr int64_t FRAMERATE = 1000000 / 60;
 using std::chrono::duration_cast;
 using std::chrono::microseconds;
 using std::chrono::steady_clock;
@@ -51,7 +50,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         gifts(game_state),
         movement(game_state),
         cheats(game_state),
-        party_store(party_code, "./parties"),
+        party_store(party_code, PARTIES_DIR),
         code(party_code) {
 
     if (const auto saved = party_store.load()) {
@@ -72,20 +71,19 @@ void Party::saveState() {
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
-    const int64_t rest = FRAMERATE - (t2 - t1);  // el tiempo que deberia descamsar
+    const int64_t rest = FRAME_DURATION_US - (t2 - t1);  // el tiempo que deberia descamsar
 
     if (rest < 0) {  // si no tengo que descansar ( me tomo mas tiempo de lo que ocupa un frame )
-        const int64_t over = -rest;  // lo que me pase  5
-        const int64_t lost =
-                over -
-                over % FRAMERATE;  // tmb es lo que me pase pero es util si me pase mas de unframe
+        const int64_t over = -rest;                            // lo que me pase  5
+        const int64_t lost = over - over % FRAME_DURATION_US;  // tmb es lo que me pase pero es util
+                                                               // si me pase mas de unframe
         t1 += lost;
-        tick += lost / FRAMERATE;  // cuantosticks ocuparon ese tiempo que me pase.
+        tick += lost / FRAME_DURATION_US;  // cuantosticks ocuparon ese tiempo que me pase.
     } else {
         std::this_thread::sleep_for(microseconds(rest));
     }
 
-    t1 += FRAMERATE;
+    t1 += FRAME_DURATION_US;
     tick += 1;
 }
 
@@ -98,7 +96,7 @@ bool Party::canAct(const std::string& username) {
 
 void Party::broadcastDayChanges(const DayChanges& changes) {
     for (const auto& pos: changes.dried) {
-        connections.broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
+        connections.broadcast(std::make_shared<NewTileResponse>(pos, FERTILIZED_EARTH_TILE));
     }
     for (const auto& g: changes.grown) {
         connections.broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
@@ -118,7 +116,9 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
 }
 
 std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string& map_id) {
-    return JsonParser(catalog).parseWorld("./maps/available/" + map_id + ".json").scenarios;
+    return JsonParser(catalog)
+            .parseWorld(std::string(AVAILABLE_MAPS_DIR) + "/" + map_id + ".json")
+            .scenarios;
 }
 
 

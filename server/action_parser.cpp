@@ -4,6 +4,7 @@
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/new_tile_response.h"
 
+#include "constants.h"
 #include "game_state.h"
 #include "party.h"
 
@@ -17,15 +18,15 @@ std::shared_ptr<IParseable> ActionParser::dispatch(const ActionType action,
     switch (action) {
         case ActionType::FERTILIZE:
             game_state.fertilize(username, pos);
-            return std::make_shared<NewTileResponse>(pos, "fertilized_earth");
+            return std::make_shared<NewTileResponse>(pos, FERTILIZED_EARTH_TILE);
         case ActionType::PLANT:
             return std::make_shared<CropChangeResponse>(pos, game_state.plant(username, pos), 0);
         case ActionType::WATER:
             game_state.water(username, pos);
-            return std::make_shared<NewTileResponse>(pos, "watered_earth");
+            return std::make_shared<NewTileResponse>(pos, WATERED_EARTH_TILE);
         case ActionType::HARVEST:
             game_state.harvest(username, pos);
-            return std::make_shared<EmptyCropResponse>(pos, "fertilized_earth");
+            return std::make_shared<EmptyCropResponse>(pos, FERTILIZED_EARTH_TILE);
         case ActionType::MILK_COW:
             game_state.milkCow(username, pos);
             break;

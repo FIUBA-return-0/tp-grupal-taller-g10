@@ -15,6 +15,7 @@
 #include "utils/configuration.h"
 #include "utils/persistence_parser.h"
 
+#include "constants.h"
 #include "party_store.h"
 
 namespace {
@@ -112,7 +113,7 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
 }
 
 std::vector<std::string> GameMonitor::getAvailableMaps() {
-    const std::filesystem::path base = "./maps/available";
+    const std::filesystem::path base = AVAILABLE_MAPS_DIR;
     std::vector<std::string> res;
     for (const auto& entry: std::filesystem::directory_iterator(base)) {
         if (entry.is_regular_file() && entry.path().extension() == ".json")

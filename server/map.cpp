@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "constants.h"
+
 // cppcheck-suppress-begin useStlAlgorithm
 
 Map::Map(const map_t& map_reference, const editor::Catalog& catalog):
@@ -119,7 +121,7 @@ void Map::fertilize(const position_t& pos) {
         throw std::invalid_argument("can't fertilize here");
     }
     fertilized_cells.insert(pos);
-    setTile(pos, "fertilized_earth");
+    setTile(pos, FERTILIZED_EARTH_TILE);
 }
 
 void Map::plant(const position_t& pos) {
@@ -133,7 +135,7 @@ void Map::harvest(const position_t& pos) {
     if (!inBound(pos) || !fertilized_cells.contains(pos))
         throw std::invalid_argument("can't harvest here");
     planted_cells.erase(pos);
-    setTile(pos, "fertilized_earth");  // el mismo tile que mandás por NewTileResponse
+    setTile(pos, FERTILIZED_EARTH_TILE);  // el mismo tile que mandás por NewTileResponse
 }
 
 void Map::setTile(const position_t& pos, const TileId& id) {
@@ -145,8 +147,8 @@ const std::unordered_map<position_t, std::vector<dropped_item_t>>& Map::getDropp
     return dropped_items;
 }
 
-void Map::water(const position_t& pos) { setTile(pos, "watered_earth"); }
-void Map::dry(const position_t& pos) { setTile(pos, "fertilized_earth"); }
+void Map::water(const position_t& pos) { setTile(pos, WATERED_EARTH_TILE); }
+void Map::dry(const position_t& pos) { setTile(pos, FERTILIZED_EARTH_TILE); }
 void Map::dropItem(const position_t pos, const dropped_item_t& drop) {
     dropped_items[pos].push_back(drop);
 }

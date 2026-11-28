@@ -9,6 +9,7 @@
 #include "../farm/harvest.h"
 #include "../map.h"
 #include "common/responses/player_status_response.h"
+#include "server/constants.h"
 #include "server/map.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map,
@@ -146,7 +147,7 @@ void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 uint16_t Player::getGold() const { return gold; }
 
 void Player::changeMap(Map* destination_map, const position_t destination_pos) {
-    if (destination_map->getName().starts_with("dungeon")) {
+    if (destination_map->getName().starts_with(DUNGEON_MAP_PREFIX)) {
         took_damage = false;
     }
     this->current_map = destination_map;

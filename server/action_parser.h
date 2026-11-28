@@ -20,8 +20,6 @@ public:
     ActionParser& operator=(const ActionParser&) = delete;
     ActionParser(Party& party, GameState& game_state);
 
-    // ejecuta la accion y devuelve lo que hay que avisarles a todos ademas de la accion (el tile o
-    // el cultivo que cambio), o nullptr si no hay nada. Tira invalid_argument si no se pudo hacer
     std::shared_ptr<IParseable> dispatch(ActionType action, const UseRequest& request);
 };
 

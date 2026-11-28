@@ -7,13 +7,14 @@
 
 #include "utils/toml_parser.h"
 
+#include "constants.h"
 #include "persistence_structs.h"
 
 class PartyStore: public TOMLParser {
 public:
     PartyStore(const PartyStore&) = delete;
     PartyStore& operator=(const PartyStore&) = delete;
-    explicit PartyStore(const std::string& code, const std::string& dir = "parties");
+    explicit PartyStore(const std::string& code, const std::string& dir = PARTIES_DIR);
 
     void save(const PartyData& data);
 
