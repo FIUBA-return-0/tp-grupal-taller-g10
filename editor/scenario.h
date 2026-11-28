@@ -44,7 +44,7 @@ public:
     static constexpr int MaxSize = 255;
 
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-             const TileId& initial_terrain = "grass_1");
+             const TileId& initial_terrain = "void_1");
     bool is_cell_valid(int x, int y) const;
     bool resize(int new_width, int new_height);
 

@@ -53,7 +53,7 @@ bool Scenario::resize(int new_width, int new_height) {
         }
     }
 
-    std::vector<TileId> resized_terrain(new_width * new_height, "grass_1");
+    std::vector<TileId> resized_terrain(new_width * new_height, "void_1");
     const int preserved_width = std::min(width, new_width);
     const int preserved_height = std::min(height, new_height);
     for (int y = 0; y < preserved_height; ++y) {
