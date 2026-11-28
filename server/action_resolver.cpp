@@ -67,10 +67,10 @@ ActionType ActionResolver::resolveRightClick(const std::string& map_name, const 
     const Farm& farm = game_state.farm;
     const bool in_farm = map_name == "farm";
     if (game_state.canDecorate(map_name)) {
-        if (game_state.hasChestAt(map_name, pos)) {
+        if (game_state.hasTypeAt(map_name, pos, ItemType::CHEST)) {
             return ActionType::OPEN_CHEST;
         }
-        if (game_state.hasBedAt(map_name, pos)) {
+        if (game_state.hasTypeAt(map_name, pos, ItemType::BED)) {
             return ActionType::GO_TO_BED;
         }
         const bool holds_decoration = held && held->category == ItemCategory::Decoration &&

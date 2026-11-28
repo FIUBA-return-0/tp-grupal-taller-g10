@@ -1,7 +1,6 @@
 #include "game_state.h"
 
 #include <algorithm>
-#include <cstdlib>
 #include <iostream>
 #include <iterator>
 #include <memory>
@@ -36,7 +35,8 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config,
                          catalog),
         town(WorldBuilder::findMap(TOWN_MAP_NAME, maps), catalog),
         config(config),
-        reward_system(community_center, farm, players, global_ids, config, market_bonus_pending) {
+        reward_system(community_center, farm, players, global_ids, config, market_bonus_pending),
+        decoration_manager(farm, houses, global_ids) {
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
     Map& com_center = *community_center.getMap();
@@ -185,7 +185,7 @@ void GameState::removePlayer(const std::string& username) {
     }
 
     saved_players.insert_or_assign(username, it->second.data());
-    open_chests.erase(username);
+    decoration_manager.closeChest(username);
 
     players.erase(it);
     public_player_info.erase(username);
@@ -483,118 +483,44 @@ std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name
     return positions;
 }
 
-Decoratable* GameState::decoratableIn(const std::string& map_name) {
-    return const_cast<Decoratable*>(std::as_const(*this).decoratableIn(map_name));
-}
-
-const Decoratable* GameState::decoratableIn(const std::string& map_name) const {
-    if (map_name == FARM_MAP_NAME) {
-        return &farm;
-    }
-    const auto it = houses.find(map_name);
-    if (it != houses.end() && it->second.isDecoratable()) {
-        return &it->second;
-    }
-    return nullptr;
-}
-
-Decoratable& GameState::requireDecoratable(const std::string& map_name) {
-    Decoratable* place = decoratableIn(map_name);
-    if (!place) {
-        throw std::invalid_argument("can't decorate here");
-    }
-    return *place;
-}
-
 bool GameState::canDecorate(const std::string& map_name) const {
-    return decoratableIn(map_name) != nullptr;
+    return decoration_manager.canDecorate(map_name);
 }
 
 bool GameState::hasDecorationAt(const std::string& map_name, const position_t& pos) const {
-    const Decoratable* place = decoratableIn(map_name);
-    return place && place->hasDecoration(pos);
+    return decoration_manager.hasDecorationAt(map_name, pos);
 }
 
 void GameState::placeDecoration(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    const item_t* held = player.getSelected();
-    if (!held || held->category != ItemCategory::Decoration)
-        throw std::invalid_argument("selected slot does not hold a decoration");
-
-    const auto cfg = Furniture::all().find(held->type);
-    if (cfg == Furniture::all().end())
-        throw std::invalid_argument("this decoration can't be placed");
-
-    const auto& map_name = player.getMap()->getName();
-    requireDecoratable(map_name).placeDecoration(cfg->second, pos, global_ids.next(),
-                                                 playerPositionsIn(map_name), username);
-    player.consumeItem(player.selected_slot);
+    decoration_manager.placeDecoration(player, pos, playerPositionsIn(player.getMap()->getName()));
 }
 
 void GameState::removeDecoration(const std::string& username, const position_t& pos) {
-    Player& player = getPlayer(username);
-    Decoratable& place = requireDecoratable(player.getMap()->getName());
-
-    // validar antes de dar el item: si no se puede romper, el jugador no recibe nada
-    place.ensureRemovable(pos, username);
-
-    item_t item{};
-    item.category = ItemCategory::Decoration;
-    item.type = place.decorationAt(pos);
-    item.quality = ItemQuality::BASE;
-    item.quantity = 1;
-
-    player.give(item);
-    place.removeDecoration(pos);
+    decoration_manager.removeDecoration(getPlayer(username), pos);
 }
 
-bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) const {
-    const Decoratable* place = decoratableIn(map_name);
-    return place && place->hasChest(pos);
+bool GameState::hasTypeAt(const std::string& map_name, const position_t& pos, ItemType type) const {
+    return decoration_manager.hasTypeAt(map_name, pos, type);
 }
 
-bool GameState::hasBedAt(const std::string& map_name, const position_t& pos) const {
-    const Decoratable* place = decoratableIn(map_name);
-    return place && place->hasBedAt(pos);
-}
-
-Chest& GameState::getChest(const std::string& username, const position_t& pos) {
-    const Player& player = getPlayer(username);
-    if (std::abs(pos.x - player.position.x) > PLAYER_REACH ||
-        std::abs(pos.y - player.position.y) > PLAYER_REACH) {
-        throw std::invalid_argument("chest out of reach");
-    }
-    return requireDecoratable(player.getMap()->getName()).chestAt(pos);
-}
 
 Chest& GameState::openChest(const std::string& username, const position_t& pos) {
-    Chest& chest = getChest(username, pos);
-    open_chests.insert_or_assign(username,
-                                 std::make_pair(getPlayer(username).getMap()->getName(), pos));
-    return chest;
+    return decoration_manager.openChest(getPlayer(username), pos);
 }
 
 Chest& GameState::getOpenChest(const std::string& username) {
-    const auto it = open_chests.find(username);
-    if (it == open_chests.end())
+    const auto player = players.find(username);
+    if (player == players.end()) {
         throw std::invalid_argument("no open chest");
-    const auto& [map_name, pos] = it->second;
-    try {
-        if (getPlayer(username).getMap()->getName() != map_name)
-            throw std::invalid_argument("chest is in another map");
-        return getChest(username, pos);
-    } catch (const std::invalid_argument&) {
-        open_chests.erase(it);
-        throw;
     }
+    return decoration_manager.getOpenChest(player->second);
 }
 
-void GameState::closeChest(const std::string& username) { open_chests.erase(username); }
+void GameState::closeChest(const std::string& username) { decoration_manager.closeChest(username); }
 
 bool GameState::isNextToOwnBed(const std::string& username) const {
-    const Player& player = players.at(username);
-    const Decoratable* place = decoratableIn(player.getMap()->getName());
-    return place && place->isNextToBedOf(username, player.position);
+    return decoration_manager.isNextToOwnBed(players.at(username));
 }
 
 std::optional<std::string> GameState::otherPlayerAt(const std::string& username,

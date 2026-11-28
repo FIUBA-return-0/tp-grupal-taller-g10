@@ -21,6 +21,7 @@
 
 #include "community_center.h"
 #include "day_manager.h"
+#include "decoration_manager.h"
 #include "house.h"
 #include "map.h"
 #include "persistence_structs.h"
@@ -63,6 +64,7 @@ private:
     void updateDungeon();
     IdGenerator global_ids;
     RewardSystem reward_system;
+    DecorationManager decoration_manager;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
     bool market_bonus_active = false;
@@ -74,18 +76,11 @@ private:
     [[nodiscard]] std::vector<HouseData> housesData() const;
     void restoreHouses(const std::vector<HouseData>& saved);
 
-    std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
-
     [[nodiscard]] std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
-    // donde se pueden poner muebles: la granja o una cabaña; nullptr en cualquier otro mapa
-    Decoratable* decoratableIn(const std::string& map_name);
-    [[nodiscard]] const Decoratable* decoratableIn(const std::string& map_name) const;
-    // como decoratableIn, pero tira si en map_name no se decora
-    Decoratable& requireDecoratable(const std::string& map_name);
     [[nodiscard]] bool canDecorate(const std::string& map_name) const;
     [[nodiscard]] bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
-    [[nodiscard]] bool hasChestAt(const std::string& map_name, const position_t& pos) const;
-    [[nodiscard]] bool hasBedAt(const std::string& map_name, const position_t& pos) const;
+    [[nodiscard]] bool hasTypeAt(const std::string& map_name, const position_t& pos,
+                                 ItemType type) const;
 
 
 public:
@@ -135,7 +130,6 @@ public:
     void placeDecoration(const std::string& username, const position_t& pos);
     void removeDecoration(const std::string& username, const position_t& pos);
     [[nodiscard]] bool isNextToOwnBed(const std::string& username) const;
-    Chest& getChest(const std::string& username, const position_t& pos);
     Chest& openChest(const std::string& username, const position_t& pos);
     Chest& getOpenChest(const std::string& username);
     void closeChest(const std::string& username);

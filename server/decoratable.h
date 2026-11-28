@@ -36,9 +36,8 @@ public:
     ItemType removeDecoration(const position_t& pos);
     bool hasDecoration(const position_t& pos) const;
     ItemType decorationAt(const position_t& pos) const;
-    bool hasChest(const position_t& pos) const;
+    bool hasTypeAt(const position_t& pos, ItemType type) const;
     Chest& chestAt(const position_t& pos);
-    bool hasBedAt(const position_t& pos) const;
     bool isNextToBedOf(const std::string& username, const position_t& pos) const;
     // primera celda libre al lado de la cama de username en este lugar, si tiene una
     std::optional<position_t> spotNextToBedOf(const std::string& username) const;

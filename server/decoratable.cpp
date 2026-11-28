@@ -22,13 +22,11 @@ bool Decoratable::hasDecoration(const position_t& pos) const { return decoration
 
 ItemType Decoratable::decorationAt(const position_t& pos) const { return decorations.typeAt(pos); }
 
-bool Decoratable::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
+bool Decoratable::hasTypeAt(const position_t& pos, ItemType type) const {
+    return decorations.hasTypeAt(pos, type);
+}
 
 Chest& Decoratable::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
-
-bool Decoratable::hasBedAt(const position_t& pos) const {
-    return hasDecoration(pos) && decorationAt(pos) == ItemType::BED;
-}
 
 bool Decoratable::isNextToBedOf(const std::string& username, const position_t& pos) const {
     return decorations.isNextToBedOf(username, pos);
