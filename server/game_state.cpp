@@ -31,9 +31,10 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config,
         dungeon(config.enemies_config.spawn_interval_ticks,
                 config.enemies_config.max_enemies_per_level, std::random_device{}(),
                 WorldBuilder::findDungeonMaps(maps), catalog),
-        farm(config.animals, WorldBuilder::findMap("farm", maps), catalog),
-        community_center(config.crops, WorldBuilder::findMap("community_center", maps), catalog),
-        town(WorldBuilder::findMap("town", maps), catalog),
+        farm(config.animals, WorldBuilder::findMap(FARM_MAP_NAME, maps), catalog),
+        community_center(config.crops, WorldBuilder::findMap(COMMUNITY_CENTER_MAP_NAME, maps),
+                         catalog),
+        town(WorldBuilder::findMap(TOWN_MAP_NAME, maps), catalog),
         config(config) {
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
@@ -49,13 +50,13 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config,
 
 std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& player) const {
     const auto& map_name = player.getMap()->getName();
-    if (map_name == "farm" || map_name == "town") {
+    if (map_name == FARM_MAP_NAME || map_name == TOWN_MAP_NAME) {
         return {map_name, player.position};
     }
     if (const auto anchor = overworld_anchors.find(map_name); anchor != overworld_anchors.end()) {
         return anchor->second;
     }
-    return {"farm", farm_spawn};
+    return {FARM_MAP_NAME, farm_spawn};
 }
 
 
@@ -258,9 +259,9 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     // clase Mapped o algo asi
     const auto& map_name = current_map->getName();
     full_state.map_name = map_name;
-    if (map_name.starts_with("dungeon")) {
+    if (map_name.starts_with(DUNGEON_MAP_PREFIX)) {
         dungeon.getState(full_state, recipient);
-    } else if (map_name == "farm") {
+    } else if (map_name == FARM_MAP_NAME) {
         farm.getState(full_state);
     } else if (const auto house = houses.find(map_name); house != houses.end()) {
         // el mapa (drops) mas los muebles de la casa
@@ -272,7 +273,6 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
         full_state.npcs.push_back(npc->second);
     }
 
-    // todo: agregar si es que metemos mas clases para cada escenario
 
     full_state.time_of_day = day_manager.currentTime();
     full_state.dayphase = day_manager.dayPhase();
@@ -287,16 +287,12 @@ bool GameState::addPlayer(const std::string& username) {
     const auto saved = saved_players.find(username);
     const bool restoring = saved != saved_players.end();
 
-    Map& spawn_map = getMapByName(restoring ? saved->second.map_name : "farm");
+    Map& spawn_map = getMapByName(restoring ? saved->second.map_name : FARM_MAP_NAME);
 
     // si se restaura, la posicion guardada la pone restoreState
     auto [it, inserted] =
             players.try_emplace(username, username, config.player_config, spawn_map, farm_spawn);
 
-    (void)inserted;
-    // el premio del set de pelea es para todos: tambien para quien entra despues de
-    // completarlo. Si viene de una partida guardada su vida y energia actuales ya estaban
-    // guardadas
     if (community_center.isCompleted(BundleType::ENEMY)) {
         it->second.boostMaxStats(community_center.collect(BundleType::ENEMY).stats_bonus_percent,
                                  !restoring);
@@ -314,16 +310,16 @@ bool GameState::addPlayer(const std::string& username) {
 }
 
 Map& GameState::getMapByName(const std::string& name) {
-    if (name == "farm") {
+    if (name == FARM_MAP_NAME) {
         return *farm.getMap();
     }
-    if (name == "town") {
+    if (name == TOWN_MAP_NAME) {
         return *town.getMap();
     }
-    if (name == "community_center") {
+    if (name == COMMUNITY_CENTER_MAP_NAME) {
         return *community_center.getMap();
     }
-    if (name.starts_with("dungeon")) {
+    if (name.starts_with(DUNGEON_MAP_PREFIX)) {
         return dungeon.getLevelFromName(name).map;
     }
     if (const auto it = houses.find(name); it != houses.end()) {
@@ -520,7 +516,7 @@ void GameState::mine(const std::string& username, const position_t& pos) {
         throw std::invalid_argument("selected slot does not hold a pickaxe");
     }
     const auto& current_map_name = player.getMap()->getName();
-    if (!current_map_name.starts_with("dungeon")) {
+    if (!current_map_name.starts_with(DUNGEON_MAP_PREFIX)) {
         throw std::invalid_argument("can only mine in the dungeon");
     }
     auto& level = dungeon.getLevelFromName(current_map_name);
@@ -548,7 +544,7 @@ Decoratable* GameState::decoratableIn(const std::string& map_name) {
 }
 
 const Decoratable* GameState::decoratableIn(const std::string& map_name) const {
-    if (map_name == "farm") {
+    if (map_name == FARM_MAP_NAME) {
         return &farm;
     }
     const auto it = houses.find(map_name);
