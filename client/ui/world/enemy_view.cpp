@@ -2,12 +2,17 @@
 
 #include <cmath>
 
-EnemyView::EnemyView(TextureManager& textures, const EnemyModel& enemy, Camera& camera):
+EnemyView::EnemyView(TextureManager& textures, WorldSounds& sounds, const EnemyModel& enemy,
+                     Camera& camera):
         EntityView(camera.fromWorldtoWorldAssetSpritePossition(enemy.position),
                    FRAME_SIZE * camera.getZoom(), FRAME_SIZE * camera.getZoom()),
         texture_manager(textures),
+        sounds(sounds),
+        type(enemy.type),
         sprite_profile(spriteProfileFor(enemy.type)),
-        zoom(camera.getZoom()) {}
+        zoom(camera.getZoom()),
+        hp(enemy.hp),
+        max_hp(enemy.max_hp) {}
 
 const EnemyView::SpriteProfile& EnemyView::spriteProfileFor(EnemyType type) {
     static constexpr SpriteProfile SKELETON = {TextureID::SKELETON_VIEW, {6, 10, 9, 5, 17}};
@@ -47,8 +52,8 @@ EnemyAction EnemyView::movementLoop(bool is_moving) {
 
 void EnemyView::syncWith(const EnemyModel& enemy, const Camera& camera) {
     setTarget(camera.fromWorldtoWorldAssetSpritePossition(enemy.position));
-    syncHealth(enemy.hp, enemy.max_hp);
-    syncAttackCount(enemy.attack_count);
+    hp = enemy.hp;
+    max_hp = enemy.max_hp;
 }
 
 void EnemyView::faceHorizontalMovement(float dx) {
@@ -56,27 +61,19 @@ void EnemyView::faceHorizontalMovement(float dx) {
         facing_left = dx < 0;
 }
 
-void EnemyView::syncHealth(uint16_t new_hp, uint16_t new_max_hp) {
-    const bool lost_health = new_hp > 0 && new_hp < hp;
+void EnemyView::playAttack() {
+    if (isDefeated())
+        return;
 
-    if (new_hp == 0 && animation != EnemyAction::DEATH)
-        playAnimation(EnemyAction::DEATH);
-    else if (new_hp > 0 && animation == EnemyAction::DEATH)
-        playAnimation(EnemyAction::IDLE);
-
-    hp = new_hp;
-    max_hp = new_max_hp;
-
-    if (lost_health)
-        playUnlessDefeated(EnemyAction::HURT);
+    sounds.enemyAttacked(type, getCurrentPos());
+    playAnimation(EnemyAction::ATTACK);
 }
 
-void EnemyView::syncAttackCount(uint32_t attack_count) {
-    if (attack_count != last_attack_count)
-        playUnlessDefeated(EnemyAction::ATTACK);
+void EnemyView::playHurt() { playUnlessDefeated(EnemyAction::HURT); }
 
-    last_attack_count = attack_count;
-}
+void EnemyView::playDeath() { playAnimation(EnemyAction::DEATH); }
+
+void EnemyView::revive() { playAnimation(EnemyAction::IDLE); }
 
 bool EnemyView::isDefeated() const { return hp == 0; }
 
@@ -105,7 +102,7 @@ void EnemyView::animate(float delta_time, WorldAssetPosition offset) {
 
     const EnemyAction loop = movementLoop(InterpolatedPosition::isMoving(offset));
 
-    // sin ataque/danio/muerte en curso -> idle o caminar segun se mueva
+    // sin ataque/danio/muerte en curso, idle o caminar segun se mueva
     if (!isPlayingOneShot()) {
         if (animation != loop)
             playAnimation(loop);
@@ -116,7 +113,7 @@ void EnemyView::animate(float delta_time, WorldAssetPosition offset) {
     const bool finished =
             animator.advanceOnce(delta_time, oneShotFrameTime(), frameCountOf(animation));
 
-    // al morir se queda en el ultimo frame -> el resto vuelve a idle o caminar
+    // al morir se queda en el ultimo frame
     if (finished && animation != EnemyAction::DEATH)
         playAnimation(loop);
 }

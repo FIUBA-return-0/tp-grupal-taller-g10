@@ -17,12 +17,27 @@ constexpr uint8_t SHADOW_ALPHA = 90;
 }  // namespace
 
 
-DropsLayer::DropsLayer(TextureManager& textures, Camera& camera, const ItemMap& item_map,
-                       const std::unordered_map<uint32_t, DropItemModel>& drops):
-        textures(textures), camera(camera), item_map(item_map), drops(drops) {}
+DropsLayer::DropsLayer(GameState& game_state, TextureManager& textures, Camera& camera,
+                       const ItemMap& item_map, WorldSounds& sounds):
+        game_state(game_state),
+        textures(textures),
+        camera(camera),
+        item_map(item_map),
+        sounds(sounds),
+        drops(game_state.getDrops()) {}
 
 
-void DropsLayer::update(float delta_time) { this->past_time += delta_time; }
+void DropsLayer::update(float delta_time) {
+    this->past_time += delta_time;
+    this->playPickupSounds();
+}
+
+void DropsLayer::playPickupSounds() {
+    for (const WorldPosition& tile: game_state.consumePickedUpDrops()) {
+        const WorldAssetPosition pos = camera.fromWorldtoWorldAssetSpritePossition(tile);
+        sounds.dropPickedUp(pos);
+    }
+}
 
 void DropsLayer::draw(SDL2pp::Renderer& renderer) {
     const int zoom = this->camera.getZoom();

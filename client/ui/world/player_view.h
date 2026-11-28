@@ -12,8 +12,6 @@
 #include "../../../common/character_appearance.h"
 #include "../../../common/item_type.h"
 #include "../../../common/types_temp.h"
-#include "../../audio/sound_manager.h"
-#include "../../core/models/player_model.h"
 #include "../../render/item_map.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_id.h"
@@ -21,6 +19,7 @@
 
 #include "entity_view.h"
 #include "tool_view.h"
+#include "world_sounds.h"
 
 class PlayerView: public EntityView {
 private:
@@ -36,7 +35,7 @@ private:
 
     TextureManager& texture_manager;
     TextManager& text_manager;
-    SoundManager& sound_manager;
+    WorldSounds& sounds;
     ToolView tool_view;
 
     std::string username;
@@ -47,19 +46,16 @@ private:
 
     std::optional<ItemType> equipped_tool;
 
-    uint16_t last_health = 0;
-    PlayerState last_state = PlayerState::ALIVE;
-
     void updateFacing(float dx, float dy);
     void faceTowards(int dx, int dy);
 
     void animate(float delta_time, WorldAssetPosition offset) override;
     void updateWalkAnimation(float delta_time, WorldAssetPosition offset);
+    static bool isFootstepFrame(uint8_t frame);
     void updateActionAnimation(float delta_time);
 
     void startAction(PlayerAction action);
     void finishAction();
-    void getUp();
 
     // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
@@ -69,7 +65,7 @@ private:
     std::optional<ItemType> currentTool() const;
 
 public:
-    PlayerView(TextureManager& textures, TextManager& texts, SoundManager& sounds,
+    PlayerView(TextureManager& textures, TextManager& texts, WorldSounds& sounds,
                const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
                std::string username, CharacterAppearance appearance);
 
@@ -79,7 +75,9 @@ public:
     // anima una accion que el servidor dice que hizo este jugador sobre un tile a (dx, dy)
     void playServerAction(ActionType action, int dx, int dy);
 
-    void syncOwnStatus(const OwnPlayerModel& status);
+    void playHurt();
+    void faint();
+    void getUp();
 
     const std::string& getUsername() const;
 

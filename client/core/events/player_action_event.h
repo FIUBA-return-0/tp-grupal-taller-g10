@@ -3,9 +3,8 @@
 
 #include <string>
 
+#include "../positions.h"
 #include "common/action_type.h"
-
-#include "positions.h"
 
 struct PlayerActionEvent {
     std::string username;

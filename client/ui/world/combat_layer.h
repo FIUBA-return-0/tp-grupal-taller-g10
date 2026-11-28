@@ -12,11 +12,13 @@
 #include "enemy_view.h"
 #include "player_view.h"
 #include "projectile_view.h"
+#include "world_sounds.h"
 
 class CombatLayer {
 private:
     GameState& game_state;
     TextureManager& textures;
+    WorldSounds& sounds;
     Camera& camera;
 
     std::unordered_map<uint32_t, std::unique_ptr<EnemyView>> enemy_views;
@@ -24,10 +26,14 @@ private:
 
     void syncEnemyViews();
     void syncProjectileViews();
-    void syncOwnPlayer(PlayerView* own_player);
+
+    // le pasan a cada view los eventos de combate que detecto el GameState
+    void dispatchEnemyEvents();
+    void dispatchOwnPlayerEvents(PlayerView* own_player);
 
 public:
-    CombatLayer(GameState& game_state, TextureManager& textures, Camera& camera);
+    CombatLayer(GameState& game_state, TextureManager& textures, WorldSounds& sounds,
+                Camera& camera);
 
     void syncWithServerSnapshot(PlayerView* own_player);
     void advanceAnimations(float delta_time);

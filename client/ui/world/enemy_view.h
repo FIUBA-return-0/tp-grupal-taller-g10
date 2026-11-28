@@ -11,6 +11,7 @@
 #include "../../render/texture_manager.h"
 
 #include "entity_view.h"
+#include "world_sounds.h"
 
 class EnemyView: public EntityView {
 private:
@@ -32,6 +33,8 @@ private:
     static constexpr int HP_BAR_MARGIN = 4;
 
     TextureManager& texture_manager;
+    WorldSounds& sounds;
+    EnemyType type;
     const SpriteProfile& sprite_profile;
     int zoom;
 
@@ -39,16 +42,13 @@ private:
 
     EnemyAction animation = EnemyAction::IDLE;
 
-    uint16_t hp = 0;
-    uint16_t max_hp = 0;
-    uint32_t last_attack_count = 0;
+    uint16_t hp;
+    uint16_t max_hp;
 
     static const SpriteProfile& spriteProfileFor(EnemyType type);
     static std::optional<float> oneShotDuration(EnemyAction animation);
     static EnemyAction movementLoop(bool is_moving);
 
-    void syncHealth(uint16_t hp, uint16_t max_hp);
-    void syncAttackCount(uint32_t attack_count);
     void faceHorizontalMovement(float dx);
 
     int frameCountOf(EnemyAction requested_animation) const;
@@ -64,10 +64,15 @@ private:
     void drawHealthBar(SDL2pp::Renderer& renderer);
 
 public:
-    EnemyView(TextureManager& textures, const EnemyModel& enemy, Camera& camera);
+    EnemyView(TextureManager& textures, WorldSounds& sounds, const EnemyModel& enemy,
+              Camera& camera);
 
-    // Toma lo ultimo que mando el servidor: posicion, vida y ataques
     void syncWith(const EnemyModel& enemy, const Camera& camera);
+
+    void playAttack();
+    void playHurt();
+    void playDeath();
+    void revive();
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

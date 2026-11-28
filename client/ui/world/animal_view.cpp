@@ -1,11 +1,31 @@
 #include "animal_view.h"
 
-AnimalView::AnimalView(TextureManager& textures, TextureID texture_id, WorldAssetPosition pos,
-                       int width, int height):
+#include <random>
+
+AnimalView::AnimalView(TextureManager& textures, WorldSounds& sounds, TextureID texture_id,
+                       AnimalType type, WorldAssetPosition pos, int width, int height):
         EntityView(pos, width, height),
         texture_manager(textures),
+        sounds(sounds),
         texture_id(texture_id),
-        ready_icon(textures) {}
+        type(type),
+        ready_icon(textures),
+        time_until_call(randomCallInterval()) {}
+
+float AnimalView::randomCallInterval() {
+    std::random_device device;
+    std::uniform_real_distribution<float> interval(MIN_CALL_INTERVAL, MAX_CALL_INTERVAL);
+    return interval(device);
+}
+
+void AnimalView::updateCall(float delta_time) {
+    time_until_call -= delta_time;
+
+    if (time_until_call <= 0.0f) {
+        sounds.animalCalled(type, getCurrentPos());
+        time_until_call = randomCallInterval();  // sorteamos el proximo
+    }
+}
 
 void AnimalView::setReady(bool is_ready) { this->ready = is_ready; }
 
@@ -21,13 +41,14 @@ void AnimalView::updateFacing(float dx, float dy) {
 
 void AnimalView::animate(float delta_time, WorldAssetPosition offset) {
     ready_icon.update(delta_time);
+    updateCall(delta_time);
 
     if (InterpolatedPosition::isMoving(offset)) {
         updateFacing(offset.x, offset.y);
         const int frames = texture_manager.get(texture_id).getFrameCount();
         animator.advanceLoop(delta_time, FRAME_TIME, frames);
     } else {
-        animator.reset();  // primer frame
+        animator.reset();
     }
 }
 

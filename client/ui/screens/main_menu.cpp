@@ -31,7 +31,7 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
     this->addPanel(std::move(panel));
 
-    this->ctx.sounds.playMusic("assets/sounds/music_farm.ogg", 100);
+    this->ctx.sounds.playMusic(MusicID::FARM, 100);
 }
 
 
