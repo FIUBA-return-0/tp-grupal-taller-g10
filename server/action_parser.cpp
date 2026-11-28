@@ -1,48 +1,57 @@
 #include "action_parser.h"
 
+#include "common/responses/crop_change_response.h"
+#include "common/responses/empty_crop_response.h"
+#include "common/responses/new_tile_response.h"
+
+#include "game_state.h"
 #include "party.h"
 
-ActionParser::ActionParser(Party& party): party(party) {}
+ActionParser::ActionParser(Party& party, GameState& game_state):
+        party(party), game_state(game_state) {}
 
-void ActionParser::dispatch(const ActionType action, const UseRequest& request) {
+std::shared_ptr<IParseable> ActionParser::dispatch(const ActionType action,
+                                                   const UseRequest& request) {
+    const auto& username = request.username;
+    const auto& pos = request.pos;
     switch (action) {
         case ActionType::FERTILIZE:
-            party.fertilizeEarth(request.username, request.pos);
-            break;
+            game_state.fertilize(username, pos);
+            return std::make_shared<NewTileResponse>(pos, "fertilized_earth");
         case ActionType::PLANT:
-            party.plantSeed(request.username, request.pos);
-            break;
+            return std::make_shared<CropChangeResponse>(pos, game_state.plant(username, pos), 0);
         case ActionType::WATER:
-            party.waterPlant(request.username, request.pos);
-            break;
+            game_state.water(username, pos);
+            return std::make_shared<NewTileResponse>(pos, "watered_earth");
         case ActionType::HARVEST:
-            party.harvestCrop(request.username, request.pos);
-            break;
+            game_state.harvest(username, pos);
+            return std::make_shared<EmptyCropResponse>(pos, "fertilized_earth");
         case ActionType::MILK_COW:
-            party.milkCow(request.username, request.pos);
+            game_state.milkCow(username, pos);
             break;
         case ActionType::ATTACK:
-            party.attackEnemy(request.username, request.pos);
+            game_state.attack(username, pos);
             break;
         case ActionType::MINE:
-            party.mineOre(request.username, request.pos);
+            game_state.mine(username, pos);
             break;
         case ActionType::PLACE_DECORATION:
-            party.placeDecoration(request.username, request.pos);
+            game_state.placeDecoration(username, pos);
             break;
         case ActionType::REMOVE_DECORATION:
-            party.removeDecoration(request.username, request.pos);
+            game_state.removeDecoration(username, pos);
             break;
         case ActionType::OPEN_CHEST:
-            party.openChest(request.username, request.pos);
+            party.openChest(username, pos);
             break;
         case ActionType::GO_TO_BED:
-            party.goToBed(request.username);
+            party.goToBed(username);
             break;
         case ActionType::GIFT:
-            party.offerGift(request.username, request.pos);
+            party.offerGift(username, pos);
             break;
         case ActionType::NONE:
             break;
     }
+    return nullptr;
 }

@@ -2,32 +2,21 @@
 
 #include <chrono>
 #include <cstdint>
-#include <cstdlib>
-#include <ranges>
 #include <string>
 #include <unordered_map>
 #include <utility>
 
-#include <sys/socket.h>
-#include <unistd.h>
-
-#include "common/receiver.h"
-#include "common/requests/complete_bundle_request.h"
-#include "common/requests/leave_bed_request.h"
-#include "common/requests/move_request.h"
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
 #include "common/requests/use_request.h"
 #include "common/responses/bundle_info_response.h"
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
-#include "common/responses/empty_crop_response.h"
 #include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
 #include "common/responses/leave_bundle_room_response.h"
-#include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
@@ -52,7 +41,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
              const std::unordered_map<std::string, CharacterAppearance>& appearances,
              const std::string& map_id):
         party_visitor(std::make_unique<PartyVisitor>(*this)),
-        action_parser(std::make_unique<ActionParser>(*this)),
+        action_parser(std::make_unique<ActionParser>(*this, game_state)),
         recv_queue(std::move(recv_queue)),
         configuration(Configuration::getInstance()->getGameConfig()),
         catalog(editor::Catalog()),
@@ -103,14 +92,6 @@ void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
 int64_t Party::now() {
     return std::chrono::duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count();
 }
-std::optional<Crop> Party::makeCropFromSeed(ItemType seed_type) const {
-    const auto it = configuration.crops.find(seed_type);
-    if (it == configuration.crops.end()) {
-        return std::nullopt;
-    }
-    return Crop(seed_type, configuration.crops, configuration.quality_multipliers);
-}
-
 bool Party::canAct(const std::string& username) {
     return game_state.getPlayer(username).getState() == PlayerState::ALIVE;
 }
@@ -299,40 +280,13 @@ void Party::useItem(const UseRequest& request) {
     }
 
     try {
-        action_parser->dispatch(action, request);
+        if (const auto changed = action_parser->dispatch(action, request)) {
+            connections.broadcast(changed);
+        }
     } catch (const std::invalid_argument&) {
         return;
     }
     connections.broadcast(std::make_shared<ActionResponse>(request.username, action, request.pos));
-}
-
-void Party::fertilizeEarth(const std::string& username, const position_t& pos) {
-    game_state.fertilize(username, pos);
-    connections.broadcast(std::make_shared<NewTileResponse>(pos, "fertilized_earth"));
-}
-
-void Party::plantSeed(const std::string& username, const position_t& pos) {
-    const ItemType seed = game_state.heldItemType(username);
-    const auto crop = makeCropFromSeed(seed);
-    if (!crop) {
-        throw std::invalid_argument("not a seed");
-    }
-    game_state.plant(username, pos, *crop);
-    connections.broadcast(std::make_shared<CropChangeResponse>(pos, seed, 0));
-}
-
-void Party::waterPlant(const std::string& username, const position_t& pos) {
-    game_state.water(username, pos);
-    connections.broadcast(std::make_shared<NewTileResponse>(pos, "watered_earth"));
-}
-
-void Party::harvestCrop(const std::string& username, const position_t& pos) {
-    game_state.harvest(username, pos);
-    connections.broadcast(std::make_shared<EmptyCropResponse>(pos, "fertilized_earth"));
-}
-
-void Party::milkCow(const std::string& username, const position_t& pos) {
-    game_state.milkCow(username, pos);
 }
 
 
@@ -371,16 +325,7 @@ void Party::donate(const DonateRequest& request) {
     }
 }
 
-void Party::attackEnemy(const std::string& username, const position_t& pos) {
-    game_state.attack(username, pos);
-}
 
-void Party::mineOre(const std::string& username, const position_t& pos) {
-    game_state.mine(username, pos);
-}
-
-
-// todo poner el trycatch
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
@@ -441,19 +386,9 @@ void Party::endOfTick() {
     }
 }
 
-void Party::placeDecoration(const std::string& username, const position_t& pos) {
-    game_state.placeDecoration(username, pos);
-}
-
-void Party::removeDecoration(const std::string& username, const position_t& pos) {
-    game_state.removeDecoration(username, pos);
-}
-
 void Party::openChest(const std::string& username, const position_t& pos) {
     const Chest& chest = game_state.openChest(username, pos);
 
-    if (!connections.contains(username))
-        return;
     sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), username);
 }
 

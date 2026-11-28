@@ -73,7 +73,6 @@ private:
     std::mutex mtx;
     bool closed = false;
 
-    std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
     void broadcastDayChanges(const DayChanges& changes);
     void announceIfFinished();
     bool finish_announced = false;
@@ -113,21 +112,12 @@ public:
     void sellItem(const SellItemRequest& request);
     void buyItem(const BuyItemRequest& request);
     void useItem(const UseRequest& request);
-    void fertilizeEarth(const std::string& username, const position_t& pos);
-    void plantSeed(const std::string& username, const position_t& pos);
-    void waterPlant(const std::string& username, const position_t& pos);
-    void harvestCrop(const std::string& username, const position_t& pos);
-    void milkCow(const std::string& username, const position_t& pos);
     void modifyGold(const ModifyGoldRequest& request);
     void setHP(const SetHPRequest& request);
     void setEnergy(const SetEnergyRequest& request);
     void donate(const DonateRequest& request);
     void fillBundle(const CompleteBundleRequest& request);
     void fillBundles();
-    void attackEnemy(const std::string& username, const position_t& pos);
-    void mineOre(const std::string& username, const position_t& pos);
-    void placeDecoration(const std::string& username, const position_t& pos);
-    void removeDecoration(const std::string& username, const position_t& pos);
     void openChest(const std::string& username, const position_t& pos);
     void putInChest(const ChestPutRequest& request);
     void takeFromChest(const ChestTakeRequest& request);

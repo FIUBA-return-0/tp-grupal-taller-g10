@@ -368,27 +368,27 @@ ActionType GameState::resolveAction(const std::string& username, const position_
     return ActionResolver(*this).resolve(username, pos, button);
 }
 
-ItemType GameState::heldItemType(const std::string& username) {
-    const item_t* held = getPlayer(username).getSelected();
-    return held ? held->type : ItemType::NONE;
-}
-
 void GameState::fertilize(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     farm.fertilize(pos);
     spendEnergy(player, config.player_config.fertilize_energy_cost);
 }
 
-void GameState::plant(const std::string& username, const position_t& pos, Crop crop) {
+ItemType GameState::plant(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const item_t* selected = player.getSelected();
     if (!selected || selected->category != ItemCategory::Seed) {
         throw std::invalid_argument("selected slot does not hold a seed");
     }
+    const ItemType seed = selected->type;
+    if (!config.crops.contains(seed)) {
+        throw std::invalid_argument("not a seed");
+    }
 
-    farm.plant(pos, std::move(crop));
+    farm.plant(pos, Crop(seed, config.crops, config.quality_multipliers));
     player.consumeItem(player.selected_slot);
     spendEnergy(player, config.player_config.plant_energy_cost);
+    return seed;
 }
 
 void GameState::water(const std::string& username, const position_t& pos) {

@@ -106,10 +106,10 @@ public:
 
     ActionType resolveAction(const std::string& username, const position_t& pos,
                              ClickButton button);
-    ItemType heldItemType(const std::string& username);
 
     void fertilize(const std::string& username, const position_t& pos);
-    void plant(const std::string& username, const position_t& pos, Crop crop);
+    // planta la semilla que username tiene en la mano y devuelve cual era
+    ItemType plant(const std::string& username, const position_t& pos);
     void water(const std::string& username, const position_t& pos);
     void harvest(const std::string& username, const position_t& pos);
     void milkCow(const std::string& username, const position_t& pos);
