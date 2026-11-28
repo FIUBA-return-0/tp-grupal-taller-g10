@@ -44,6 +44,7 @@
 #include "market.h"
 #include "movement_system.h"
 #include "party_store.h"
+#include "player_connections.h"
 
 class PartyVisitor;
 class ActionParser;
@@ -52,9 +53,8 @@ class Party: public Thread {
 private:
     std::unique_ptr<PartyVisitor> party_visitor;
     std::unique_ptr<ActionParser> action_parser;
-    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
+    PlayerConnections connections;
     std::shared_ptr<RecvQueue> recv_queue;
-    // bool is_collective(uint8_t opcode);
     GameConfig configuration;
     editor::Catalog catalog;
     GameState game_state;
@@ -74,13 +74,15 @@ private:
     bool closed = false;
 
     std::optional<Crop> makeCropFromSeed(ItemType seed_type) const;
-    bool canAct(const std::string& username);
     void broadcastDayChanges(const DayChanges& changes);
-    // avisa a todos una sola vez, cuando se completa el ultimo set
     void announceIfFinished();
     bool finish_announced = false;
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
+    std::shared_ptr<SenderQueue> disconnect(const std::string& username);
+    void processRequests();
+    void sendStateToAll();
+    void endOfTick();
     void sendGiftNotices(const std::vector<GiftNotice>& notices);
     static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& map_id);
 
@@ -121,7 +123,7 @@ public:
     void setEnergy(const SetEnergyRequest& request);
     void donate(const DonateRequest& request);
     void fillBundle(const CompleteBundleRequest& request);
-    void fillBundles(const CompleteAllBundlesRequest& request);
+    void fillBundles();
     void attackEnemy(const std::string& username, const position_t& pos);
     void mineOre(const std::string& username, const position_t& pos);
     void placeDecoration(const std::string& username, const position_t& pos);
@@ -130,6 +132,8 @@ public:
     void putInChest(const ChestPutRequest& request);
     void takeFromChest(const ChestTakeRequest& request);
     void closeChest(const ChestCloseRequest& request);
+
+    bool canAct(const std::string& username);
 
     void stop() override;
     ~Party() override;
@@ -145,16 +149,6 @@ public:
 
     Party(Party&& other) = delete;
     Party& operator=(Party&& other) = delete;
-
-
-    template <typename Response>
-    void broadcast(const std::shared_ptr<Response>& res) {
-        for (auto& [username, sender_queue]: senders) {
-            try {
-                sender_queue->push(res);
-            } catch (const ClosedQueue&) {}
-        }
-    }
 };
 
 #endif
