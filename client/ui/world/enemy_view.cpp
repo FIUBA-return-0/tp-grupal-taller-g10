@@ -3,11 +3,11 @@
 #include <cmath>
 
 EnemyView::EnemyView(TextureManager& textures, const EnemyModel& enemy, Camera& camera):
-        UIComponent(0, 0, FRAME_SIZE * camera.getZoom(), FRAME_SIZE * camera.getZoom()),
+        EntityView(camera.fromWorldtoWorldAssetSpritePossition(enemy.position),
+                   FRAME_SIZE * camera.getZoom(), FRAME_SIZE * camera.getZoom()),
         texture_manager(textures),
         sprite_profile(spriteProfileFor(enemy.type)),
-        zoom(camera.getZoom()),
-        position(camera.fromWorldtoWorldAssetSpritePossition(enemy.position), true) {}
+        zoom(camera.getZoom()) {}
 
 const EnemyView::SpriteProfile& EnemyView::spriteProfileFor(EnemyType type) {
     static constexpr SpriteProfile SKELETON = {TextureID::SKELETON_VIEW, {6, 10, 9, 5, 17}};
@@ -46,14 +46,9 @@ EnemyAction EnemyView::movementLoop(bool is_moving) {
 }
 
 void EnemyView::syncWith(const EnemyModel& enemy, const Camera& camera) {
-    position.setTarget(camera.fromWorldtoWorldAssetSpritePossition(enemy.position));
+    setTarget(camera.fromWorldtoWorldAssetSpritePossition(enemy.position));
     syncHealth(enemy.hp, enemy.max_hp);
     syncAttackCount(enemy.attack_count);
-}
-
-void EnemyView::projectOntoScreen(const Camera& camera) {
-    const ScreenPosition screen_pos = position.onScreen(camera);
-    setPosition(screen_pos.x, screen_pos.y);
 }
 
 void EnemyView::faceHorizontalMovement(float dx) {
@@ -94,49 +89,36 @@ int EnemyView::frameCountOf(EnemyAction requested_animation) const {
     return sprite_profile.frames_per_action[static_cast<int>(requested_animation)];
 }
 
-float EnemyView::secondsPerFrame() const {
-    const auto duration = oneShotDuration(animation);
-    return duration ? *duration / frameCountOf(animation) : LOOP_FRAME_TIME;
+float EnemyView::oneShotFrameTime() const {
+    return oneShotDuration(animation).value_or(0.0f) / frameCountOf(animation);
 }
 
 bool EnemyView::isPlayingOneShot() const { return oneShotDuration(animation).has_value(); }
 
 void EnemyView::playAnimation(EnemyAction requested_animation) {
     animation = requested_animation;
-    current_frame = 0;
-    animation_timer = 0.0f;
+    animator.reset();
 }
 
-void EnemyView::advanceAnimation(float delta_time, bool is_moving) {
-    const EnemyAction loop = movementLoop(is_moving);
-    if (!isPlayingOneShot() && animation != loop)
-        playAnimation(loop);
-
-    animation_timer += delta_time;
-    const float frame_time = secondsPerFrame();
-
-    while (animation_timer >= frame_time) {
-        animation_timer -= frame_time;
-
-        if (current_frame < frameCountOf(animation) - 1) {
-            current_frame++;
-        } else if (animation == EnemyAction::DEATH) {
-            return;
-        } else if (isPlayingOneShot()) {
-            playAnimation(loop);
-            return;
-        } else {
-            current_frame = 0;
-        }
-    }
-}
-
-void EnemyView::update(float delta_time) {
-    const WorldAssetPosition offset = position.offsetToTarget();
-
-    position.approach(delta_time);
+void EnemyView::animate(float delta_time, WorldAssetPosition offset) {
     faceHorizontalMovement(offset.x);
-    advanceAnimation(delta_time, InterpolatedPosition::isMoving(offset));
+
+    const EnemyAction loop = movementLoop(InterpolatedPosition::isMoving(offset));
+
+    // sin ataque/danio/muerte en curso -> idle o caminar segun se mueva
+    if (!isPlayingOneShot()) {
+        if (animation != loop)
+            playAnimation(loop);
+        animator.advanceLoop(delta_time, LOOP_FRAME_TIME, frameCountOf(animation));
+        return;
+    }
+
+    const bool finished =
+            animator.advanceOnce(delta_time, oneShotFrameTime(), frameCountOf(animation));
+
+    // al morir se queda en el ultimo frame -> el resto vuelve a idle o caminar
+    if (finished && animation != EnemyAction::DEATH)
+        playAnimation(loop);
 }
 
 void EnemyView::draw(SDL2pp::Renderer& renderer) {
@@ -147,7 +129,7 @@ void EnemyView::draw(SDL2pp::Renderer& renderer) {
 void EnemyView::drawBody(SDL2pp::Renderer& renderer) {
     Sprite& sprite = texture_manager.get(sprite_profile.texture);
 
-    SDL2pp::Rect src(current_frame * sprite.getFrameW(),
+    SDL2pp::Rect src(animator.current() * sprite.getFrameW(),
                      static_cast<int>(animation) * sprite.getFrameH(), sprite.getFrameW(),
                      sprite.getFrameH());
 

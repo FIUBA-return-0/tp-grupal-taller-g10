@@ -14,20 +14,15 @@
 #include "../../../common/types_temp.h"
 #include "../../audio/sound_manager.h"
 #include "../../core/models/player_model.h"
-#include "../../core/positions.h"
-#include "../../render/animation.h"
 #include "../../render/item_map.h"
 #include "../../render/text_manager.h"
 #include "../../render/texture_id.h"
 #include "../../render/texture_manager.h"
-#include "../components/ui_component.h"
-#include "../i_updatable.h"
 
-#include "camera.h"
-#include "interpolated_position.h"
+#include "entity_view.h"
 #include "tool_view.h"
 
-class PlayerView: public UIComponent, public IUpdatable {
+class PlayerView: public EntityView {
 private:
     static constexpr float WALK_FRAME_TIME = 0.1f;
     static constexpr float ACTION_FRAME_TIME = 0.12f;
@@ -47,31 +42,23 @@ private:
     std::string username;
     CharacterAppearance appearance;
 
-    InterpolatedPosition position;
-
     Facing facing = Facing::DOWN;
     PlayerAction current_action = PlayerAction::WALK;  // walk = ninguna accion especial
-    uint8_t current_frame = 0;
-    float animation_timer = 0.0f;
-    bool is_moving = false;
 
     std::optional<ItemType> equipped_tool;
 
     uint16_t last_health = 0;
     PlayerState last_state = PlayerState::ALIVE;
 
-    static Facing directionFrom(float dx, float dy);
     void updateFacing(float dx, float dy);
+    void faceTowards(int dx, int dy);
 
-    void resetAnimation();
-    int elapsedFrames(float delta_time, float frame_time);
+    void animate(float delta_time, WorldAssetPosition offset) override;
     void updateWalkAnimation(float delta_time, WorldAssetPosition offset);
-    void advanceWalkFrame(float delta_time);
+    void updateActionAnimation(float delta_time);
 
     void startAction(PlayerAction action);
-    void updateActionAnimation(float delta_time);
     void finishAction();
-    void faceTowards(int dx, int dy);
     void getUp();
 
     // Dibujo
@@ -86,8 +73,6 @@ public:
                const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
                std::string username, CharacterAppearance appearance);
 
-    void setTarget(WorldAssetPosition pos);
-    void setScreenPosition(const Camera& camera);
     void setAppearance(const CharacterAppearance& appearance);
     void setEquippedTool(std::optional<ItemType> tool);
 
@@ -96,11 +81,7 @@ public:
 
     void syncOwnStatus(const OwnPlayerModel& status);
 
-    WorldAssetPosition getCurrentPos() const;
-
     const std::string& getUsername() const;
-
-    void update(float delta_time) override;
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

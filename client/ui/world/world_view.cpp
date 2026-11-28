@@ -131,7 +131,7 @@ void WorldView::reconcilePlayerViews() {
 
 void WorldView::updatePlayerViewsScreenPosition() {
     for (auto& [username, view]: player_views) {
-        view->setScreenPosition(camera);
+        view->projectOntoScreen(camera);
     }
 }
 
@@ -262,7 +262,7 @@ void WorldView::reconcileAnimalViews() {
 
 void WorldView::updateAnimalViewsScreenPosition() {
     for (auto& [id, view]: animal_views) {
-        view->setScreenPosition(camera);
+        view->projectOntoScreen(camera);
     }
 }
 

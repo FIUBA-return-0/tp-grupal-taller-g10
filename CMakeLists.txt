@@ -118,7 +118,11 @@ if (WITH_SDL)
             client/ui/hud/chest_view.cpp
             client/ui/hud/chest_view.h
             client/ui/components/map_selector.cpp
-            client/ui/components/map_selector.h)
+            client/ui/components/map_selector.h
+            client/render/frame_animator.cpp
+            client/render/frame_animator.h
+            client/ui/world/entity_view.cpp
+            client/ui/world/entity_view.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

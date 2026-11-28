@@ -1,43 +1,27 @@
 #include "player_view.h"
 
-#include <cmath>
 #include <utility>
 
 PlayerView::PlayerView(TextureManager& textures, TextManager& texts, SoundManager& sounds,
                        const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
                        std::string username, CharacterAppearance appearance):
-        UIComponent(0, 0, width, height),
+        EntityView(pos, width, height),
         texture_manager(textures),
         text_manager(texts),
         sound_manager(sounds),
         tool_view(textures, item_map),
         username(std::move(username)),
-        appearance(appearance),
-        position(pos, true) {}
-
-void PlayerView::setTarget(WorldAssetPosition n_pos) { this->position.setTarget(n_pos); }
-
-void PlayerView::setScreenPosition(const Camera& camera) {
-    const ScreenPosition screen_pos = this->position.onScreen(camera);
-    this->setPosition(screen_pos.x, screen_pos.y);
-}
-
-WorldAssetPosition PlayerView::getCurrentPos() const { return this->position.get(); }
+        appearance(appearance) {}
 
 void PlayerView::setEquippedTool(std::optional<ItemType> tool) { this->equipped_tool = tool; }
 
-Facing PlayerView::directionFrom(float dx, float dy) {
-    if (std::abs(dx) >= std::abs(dy))
-        return dx > 0 ? Facing::RIGHT : Facing::LEFT;
-    return dy > 0 ? Facing::DOWN : Facing::UP;
-}
-
 void PlayerView::updateFacing(float dx, float dy) {
-    const Facing new_facing = directionFrom(dx, dy);
+    const Facing new_facing = facingFrom(dx, dy);
 
+    // al girar arranca la animacion de la nueva direccion desde el primer frame
     if (new_facing != facing) {
         facing = new_facing;
-        resetAnimation();
+        animator.reset();
     }
 }
 
@@ -57,36 +41,28 @@ void PlayerView::setAppearance(const CharacterAppearance& appearance) {
     this->appearance = appearance;
 }
 
-void PlayerView::resetAnimation() {
-    current_frame = 0;
-    animation_timer = 0.0f;
-}
-
-int PlayerView::elapsedFrames(float delta_time, float frame_time) {
-    animation_timer += delta_time;
-
-    int frames = 0;
-    while (animation_timer >= frame_time) {
-        animation_timer -= frame_time;
-        frames++;
-    }
-    return frames;
+void PlayerView::animate(float delta_time, WorldAssetPosition offset) {
+    if (current_action != PlayerAction::WALK)
+        updateActionAnimation(delta_time);
+    else
+        updateWalkAnimation(delta_time, offset);
 }
 
 void PlayerView::updateWalkAnimation(float delta_time, WorldAssetPosition offset) {
-    this->is_moving = InterpolatedPosition::isMoving(offset);
-
-    if (is_moving) {
+    if (InterpolatedPosition::isMoving(offset)) {
         updateFacing(offset.x, offset.y);
-        advanceWalkFrame(delta_time);
+        animator.advanceLoop(delta_time, WALK_FRAME_TIME, FRAMES_PER_DIRECTION);
     } else {
-        resetAnimation();
+        animator.reset();  // quieto: primer frame de la caminata
     }
 }
 
-void PlayerView::advanceWalkFrame(float delta_time) {
-    const int frames = elapsedFrames(delta_time, WALK_FRAME_TIME);
-    current_frame = (current_frame + frames) % FRAMES_PER_DIRECTION;
+void PlayerView::updateActionAnimation(float delta_time) {
+    const bool finished = animator.advanceOnce(delta_time, ACTION_FRAME_TIME, FRAMES_PER_DIRECTION);
+
+    // cuando se desmaya, se queda en el ultimo frame hasta que se levante (getUp)
+    if (finished && current_action != PlayerAction::FAINT)
+        finishAction();
 }
 
 void PlayerView::startAction(PlayerAction action) {
@@ -100,26 +76,12 @@ void PlayerView::startAction(PlayerAction action) {
         return;
 
     current_action = action;
-    resetAnimation();
-}
-
-void PlayerView::updateActionAnimation(float delta_time) {
-    const int frames = elapsedFrames(delta_time, ACTION_FRAME_TIME);
-
-    for (int i = 0; i < frames; i++) {
-        if (current_frame < FRAMES_PER_DIRECTION - 1) {
-            current_frame++;
-        } else if (current_action != PlayerAction::FAINT) {
-            finishAction();
-            return;
-        }
-        // cuando se desmaya, se queda en el ultimo frame
-    }
+    animator.reset();
 }
 
 void PlayerView::finishAction() {
     current_action = PlayerAction::WALK;
-    resetAnimation();
+    animator.reset();
 }
 
 void PlayerView::getUp() {
@@ -179,7 +141,7 @@ void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uin
      * - la animacion de la derecha tiene 4 frames: 24, 25, 26 y 27
      */
     const int column = static_cast<int>(current_action) * COLUMNS_PER_ACTION +
-                       static_cast<int>(facing) * FRAMES_PER_DIRECTION + current_frame;
+                       static_cast<int>(facing) * FRAMES_PER_DIRECTION + animator.current();
 
     SDL2pp::Rect src(column * sprite.getFrameW(), variant * sprite.getFrameH(), sprite.getFrameW(),
                      sprite.getFrameH());
@@ -191,9 +153,7 @@ void PlayerView::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uin
 std::optional<ItemType> PlayerView::currentTool() const {
     switch (current_action) {
         case PlayerAction::WALK:
-            if (is_moving)
-                return std::nullopt;  // el personaje no lleva nada mientras camina
-            return equipped_tool;     // cuando se queda quieto se queda con esa herramienta
+            return equipped_tool;  // quieto o caminando, lleva la herramienta equipada
         case PlayerAction::MINE:
             return ItemType::PICKAXE;
         case PlayerAction::WATER:
@@ -216,20 +176,9 @@ void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
             static_cast<float>(height) / texture_manager.get(TextureID::PLAYER_ACTIONS).getFrameH();
 
     if (current_action == PlayerAction::WALK)
-        tool_view.drawHeld(renderer, tool.value(), facing, x, y, scale);
+        tool_view.drawHeld(renderer, tool.value(), facing, animator.current(), x, y, scale);
     else
-        tool_view.draw(renderer, tool.value(), facing, current_frame, x, y, scale);
-}
-
-void PlayerView::update(float delta_time) {
-    const WorldAssetPosition offset = this->position.offsetToTarget();
-
-    this->position.approach(delta_time);
-
-    if (current_action != PlayerAction::WALK)
-        updateActionAnimation(delta_time);
-    else
-        updateWalkAnimation(delta_time, offset);
+        tool_view.draw(renderer, tool.value(), facing, animator.current(), x, y, scale);
 }
 
 void PlayerView::drawNameTag(SDL2pp::Renderer& renderer) {
