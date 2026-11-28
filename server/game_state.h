@@ -83,20 +83,7 @@ private:
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
-    static std::optional<position_t> findPortalMarker(const Map& map,
-                                                      const editor::Catalog& catalog,
-                                                      ObjectRole role);
-    static position_t findPortalArrival(const Map& map, position_t marker);
-    static void linkPortal(Map& source, ObjectRole source_role, const Map& destination,
-                           ObjectRole destination_role, const editor::Catalog& catalog);
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
-    void initializeHouses(const editor::Catalog& catalog);
-    void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
-                   const editor::Catalog& catalog, bool decoratable);
-    // deja al NPC en una celda caminable al azar del interior de su casa
-    void placeNPC(NPCType type, Map& interior);
-    static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
-                                    ObjectRole exit_role, const editor::Catalog& catalog);
 
     std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
     // donde se pueden poner muebles: la granja o una cabaña; nullptr en cualquier otro mapa

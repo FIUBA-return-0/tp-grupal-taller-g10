@@ -23,7 +23,7 @@
 
 #include "action_resolver.h"
 #include "constants.h"
-#include "json_parser.h"
+#include "world_builder.h"
 
 namespace {
 
@@ -33,49 +33,9 @@ const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::CLINT, NPCType::Clint},
         {ObjectRole::ROBIN, NPCType::Robin},
 };
+// si la granja no tiene un player_spawn puesto desde el editor
+constexpr position_t DEFAULT_FARM_SPAWN{10, 10};
 }  // namespace
-
-// busca un objeto cualquiera en realidad, pero siempre uso para un portal
-std::optional<position_t> GameState::findPortalMarker(const Map& map,
-                                                      const editor::Catalog& catalog,
-                                                      ObjectRole role) {
-    const auto& objects = map.getMapInfo().objects;
-    const auto marker = std::ranges::find_if(objects, [&](const auto& object) {
-        return catalog.getObject(object.definition_id).role == role;
-    });
-    if (marker == objects.end()) {
-        return std::nullopt;
-    }
-    return position_t{marker->x, marker->y};
-}
-
-position_t GameState::findPortalArrival(const Map& map, position_t marker) {
-    constexpr position_t offsets[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
-    for (const auto offset: offsets) {
-        const auto arrival = marker + offset;
-        if (map.can_move(arrival)) {
-            return arrival;
-        }
-    }
-    throw std::invalid_argument("No walkable arrival next to portal in " + map.getName());
-}
-
-void GameState::linkPortal(Map& source, ObjectRole source_role, const Map& destination,
-                           ObjectRole destination_role, const editor::Catalog& catalog) {
-    const auto source_marker = findPortalMarker(source, catalog, source_role);
-    if (!source_marker) {
-        return;
-    }
-    const auto destination_marker = findPortalMarker(destination, catalog, destination_role);
-    if (!destination_marker) {
-        throw std::invalid_argument("Missing arrival marker for portal from " + source.getName() +
-                                    " to " + destination.getName());
-    }
-
-    source.addTeleport(
-            *source_marker,
-            Teleport{destination.getName(), findPortalArrival(destination, *destination_marker)});
-}
 
 GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
                      const std::vector<map_t>& maps):
@@ -90,28 +50,30 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
     Map& first_floor = getMapByName("dungeon1");
-    linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
-    linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
-    linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
-               catalog);
-    linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
-               catalog);
-    linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map, ObjectRole::DUNGEON_ENTRANCE,
-               catalog);
+    WorldBuilder::linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
+    WorldBuilder::linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
+    WorldBuilder::linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor,
+                             ObjectRole::LEVEL_ENTRANCE, catalog);
+    WorldBuilder::linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor,
+                             ObjectRole::LEVEL_ENTRANCE, catalog);
+    WorldBuilder::linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map,
+                             ObjectRole::DUNGEON_ENTRANCE, catalog);
 
     for (size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
         Map& current = getMapByName("dungeon" + std::to_string(floor));
-        linkPortal(current, ObjectRole::TO_FARM, farm_map, ObjectRole::DUNGEON_ENTRANCE, catalog);
+        WorldBuilder::linkPortal(current, ObjectRole::TO_FARM, farm_map,
+                                 ObjectRole::DUNGEON_ENTRANCE, catalog);
         if (floor < Dungeon::LEVEL_COUNT) {
             Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
-            linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE,
-                       catalog);
-            linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current, ObjectRole::LEVEL_DESCENT,
-                       catalog);
+            WorldBuilder::linkPortal(current, ObjectRole::LEVEL_DESCENT, next,
+                                     ObjectRole::LEVEL_ENTRANCE, catalog);
+            WorldBuilder::linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current,
+                                     ObjectRole::LEVEL_DESCENT, catalog);
         }
     }
     farm_spawn = findFarmSpawn(catalog);
-    initializeHouses(catalog);
+    WorldBuilder builder(houses, npcs_by_map);
+    builder.initializeHouses(farm_map, town_map, *community_center.getMap(), catalog);
     initializeBundleRooms(catalog, maps);
     dungeon.generateMinerals(this->config);
     buildOverworldAnchors();
@@ -160,7 +122,7 @@ std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& 
 
 position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
     const Map& farm_map = *farm.getMap();
-    const auto marker = findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
+    const auto marker = WorldBuilder::findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
     if (!marker) {
         throw std::runtime_error("No player spawn was found");
     }
@@ -168,7 +130,7 @@ position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
         return *marker;
     }
     // si el marcador quedo sobre algo solido, la primera celda caminable al lado
-    return findPortalArrival(farm_map, *marker);
+    return WorldBuilder::findPortalArrival(farm_map, *marker);
 }
 
 void GameState::initializeBundleRooms(const editor::Catalog& catalog,
@@ -176,8 +138,10 @@ void GameState::initializeBundleRooms(const editor::Catalog& catalog,
     Map& com_center = *community_center.getMap();
     for (const auto& [name, rol]: role_names) {
         auto current_room = Map(findMap(name, maps), catalog);
-        linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER, catalog);
-        linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol, catalog);
+        WorldBuilder::linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER,
+                                 catalog);
+        WorldBuilder::linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol,
+                                 catalog);
         bundle_rooms.insert({name, std::move(current_room)});
     }
 }
@@ -743,103 +707,6 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     Dungeon::hitMineral(dungeon.getLevelFromName(current_map_name), player, pos, global_ids);
     // cada golpe de pico cansa, se termine de picar o no
     spendEnergy(player, config.player_config.mine_energy_cost);
-}
-
-void GameState::initializeHouses(const editor::Catalog& catalog) {
-    const JsonParser parser(catalog);
-    const auto cabin_template = parser.parseMapFile("./house_interior.json", "interior_map");
-
-    Map& farm_map = *farm.getMap();
-    // casas
-    int house_counter = 0;
-    for (const auto& object: farm_map.getMapInfo().objects) {
-        const auto& definition = catalog.getObject(object.definition_id);
-        if (definition.role == ObjectRole::CABIN && definition.door_offset) {
-            const auto& offset = *definition.door_offset;
-            auto cabin_map = cabin_template;
-            cabin_map.name = "house" + std::to_string(++house_counter);
-            linkHouse(farm_map, {object.x + offset.x, object.y + offset.y}, cabin_map,
-                      ObjectRole::TO_FARM, catalog, true);
-        }
-    }
-    // npcs
-    Map& town_map = *town.getMap();
-    for (const auto& object: town_map.getMapInfo().objects) {
-        const auto& definition = catalog.getObject(object.definition_id);
-        const auto role = definition.role;
-        if (definition.door_offset && (role == ObjectRole::MARNIE || role == ObjectRole::CLINT ||
-                                       role == ObjectRole::PIERRE || role == ObjectRole::ROBIN)) {
-
-            const auto& offset = *definition.door_offset;
-            const auto interior =
-                    parser.parseMapFile("./" + definition.id + ".json", definition.id);
-
-            linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
-                      ObjectRole::TO_TOWN, catalog, false);
-            placeNPC(NPC_FOR_HOUSE.at(role), *houses.at(interior.name).getMap());
-        } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
-            const auto& offset = *definition.door_offset;
-            linkBuildingPortals(town_map, {object.x + offset.x, object.y + offset.y},
-                                *community_center.getMap(), ObjectRole::TO_TOWN, catalog);
-        }
-    }
-}
-
-void GameState::placeNPC(const NPCType type, Map& interior) {
-    constexpr position_t neighbours[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
-    // no lo pongo sobre la puerta ni al lado, asi no tapa la llegada del jugador
-    const auto near_teleport = [&](const position_t& pos) {
-        return interior.hasTeleportAt(pos) ||
-               std::ranges::any_of(neighbours, [&](const position_t& offset) {
-                   return interior.hasTeleportAt(pos + offset);
-               });
-    };
-
-    const auto& info = interior.getMapInfo();
-    std::vector<position_t> candidates;
-    for (int y = 0; y < info.height; ++y) {
-        for (int x = 0; x < info.width; ++x) {
-            const position_t pos{x, y};
-            if (interior.can_move(pos) && !near_teleport(pos)) {
-                candidates.push_back(pos);
-            }
-        }
-    }
-    if (candidates.empty()) {
-        throw std::invalid_argument("No free cell for the NPC in " + interior.getName());
-    }
-
-    std::mt19937 rng(std::random_device{}());
-    std::uniform_int_distribution<size_t> pick(0, candidates.size() - 1);
-    const position_t spot = candidates[pick(rng)];
-    // se bloquea la celda para que los jugadores no lo atraviesen
-    interior.block(spot, 1, 1);
-    npcs_by_map.insert_or_assign(interior.getName(), npc_t{type, spot});
-}
-
-void GameState::linkHouse(Map& exterior, position_t door, const map_t& interior_map,
-                          ObjectRole exit_role, const editor::Catalog& catalog,
-                          const bool decoratable) {
-    const auto& name = interior_map.name;
-    auto [house, inserted] = houses.try_emplace(name, interior_map, catalog, decoratable);
-    if (!inserted) {
-        throw std::invalid_argument("Duplicate house in " + exterior.getName() + ": " + name);
-    }
-
-    linkBuildingPortals(exterior, door, *house->second.getMap(), exit_role, catalog);
-}
-
-void GameState::linkBuildingPortals(Map& exterior, position_t door, Map& interior,
-                                    ObjectRole exit_role, const editor::Catalog& catalog) {
-    const auto exit = findPortalMarker(interior, catalog, exit_role);
-    if (!exit) {
-        throw std::invalid_argument("Missing exit in " + interior.getName());
-    }
-
-    const auto inside_arrival = findPortalArrival(interior, *exit);
-    const auto outside_arrival = findPortalArrival(exterior, door);
-    exterior.addTeleport(door, {interior.getName(), inside_arrival});
-    interior.addTeleport(*exit, {exterior.getName(), outside_arrival});
 }
 
 std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name) const {
