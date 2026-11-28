@@ -35,7 +35,8 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config,
         community_center(config.crops, WorldBuilder::findMap(COMMUNITY_CENTER_MAP_NAME, maps),
                          catalog),
         town(WorldBuilder::findMap(TOWN_MAP_NAME, maps), catalog),
-        config(config) {
+        config(config),
+        reward_system(community_center, farm, players, global_ids, config, market_bonus_pending) {
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
     Map& com_center = *community_center.getMap();
@@ -70,22 +71,6 @@ void GameState::updateDungeon() {
                            [](auto& player) { return &player; });
 
     dungeon.update(aux_players, config, global_ids);
-}
-
-void GameState::applyReward(const Reward& reward) {
-    for (auto& player: players | std::views::values) {
-        giveReward(player, reward);
-    }
-
-    if (reward.market_bonus) {
-        day_manager.grantMarketBonus();
-    }
-}
-
-void GameState::rewardEnemyBundleIfCompleted(const bool was_completed) {
-    if (!was_completed && community_center.isCompleted(BundleType::ENEMY)) {
-        applyReward(community_center.collect(BundleType::ENEMY));
-    }
 }
 
 bool GameState::consumeBundleChanges() { return community_center.consumeChanges(); }
@@ -154,36 +139,6 @@ void GameState::restoreHouses(const std::vector<HouseData>& saved) {
         }
     }
 }
-
-void GameState::giveReward(Player& player, const Reward& reward) {
-    for (const item_t& item: reward.items) {
-        try {
-            player.give(item);
-        } catch (const std::invalid_argument&) {
-            auto* current_map = player.getMap();
-
-            dropped_item_t new_drop = {global_ids.next(), item};
-
-            current_map->dropItem(player.position, new_drop);
-        }
-    }
-
-    player.boostMaxStats(reward.stats_bonus_percent, true);
-
-    uint32_t gold = reward.gold;
-    for (const auto& [type, amount]: reward.animals) {
-        try {
-            addAnimals(type, amount);
-        } catch (const std::invalid_argument&) {
-            gold += uint32_t{config.animals.at(type).price} * amount;
-        }
-    }
-    if (gold > 0) {
-        player.setGold(static_cast<uint16_t>(
-                std::min<uint32_t>(UINT16_MAX, uint32_t{player.getGold()} + gold)));
-    }
-}
-
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
 
@@ -349,7 +304,7 @@ position_t GameState::move(const MoveRequest& movereq) {
                 !p.hasTakenDamage()) {
                 const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
                 community_center.completeSkull();
-                rewardEnemyBundleIfCompleted(was_completed);
+                reward_system.rewardEnemyBundleIfCompleted(was_completed);
             }
             p.changeMap(&destination_map, destination_pos);
             std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
@@ -449,10 +404,7 @@ std::vector<std::pair<position_t, TileId>> GameState::getSoilState() const {
 }
 
 void GameState::donateBundle(const std::string& username, const BundleType bundle) {
-    Player& player = getPlayer(username);
-    if (community_center.donate(player, bundle)) {
-        applyReward(community_center.collect(bundle));
-    }
+    reward_system.donateBundle(getPlayer(username), bundle);
 }
 
 
@@ -469,17 +421,9 @@ std::optional<BundleInfo> GameState::bundleInfoFor(const std::string& map_name) 
 
 bool GameState::isGameFinished() const { return community_center.allCompleted(); }
 
-void GameState::fillBundles() {
-    for (const Reward& reward: community_center.fillAllBundles()) {
-        applyReward(reward);
-    }
-}
+void GameState::fillBundles() const { reward_system.fillBundles(); }
 
-void GameState::fillBundle(BundleType bundle) {
-    if (community_center.fill(bundle)) {
-        applyReward(community_center.collect(bundle));
-    }
-}
+void GameState::fillBundle(const BundleType bundle) const { reward_system.fillBundle(bundle); }
 
 void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
@@ -504,7 +448,7 @@ void GameState::attack(const std::string& username, const position_t& pos) {
         const auto level = std::stoi(map_name.substr(7));
         community_center.logSkeletonKill(level);
     }
-    rewardEnemyBundleIfCompleted(was_completed);
+    reward_system.rewardEnemyBundleIfCompleted(was_completed);
 
     spendEnergy(player, config.player_config.damage_energy_cost);
 }
