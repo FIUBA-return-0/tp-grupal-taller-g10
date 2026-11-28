@@ -129,8 +129,6 @@ private:
 
     void openSettings();  // TODO
 
-    void changeMusic();
-
 public:
     explicit GameScreen(Context& ctx);
 

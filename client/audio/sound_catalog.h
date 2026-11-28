@@ -20,8 +20,18 @@ inline constexpr SoundDef SOUND_CATALOG[] = {
         {SoundID::SHOVEL_DIRT, "assets/sounds/shovel_dirt.wav"},
         {SoundID::PICKAXE, "assets/sounds/pickaxe.wav"},
         {SoundID::SWORD, "assets/sounds/sword.wav"},
-        {SoundID::STEPS, "assets/sounds/steps.wav"},
+
+        // otros
+        {SoundID::GRASS_STEPS, "assets/sounds/grass_steps.wav"},
+        {SoundID::STONE_STEPS, "assets/sounds/stone_steps.wav"},
+        {SoundID::WOOD_STEPS, "assets/sounds/wood_steps.wav"},
+        {SoundID::SAND_STEPS, "assets/sounds/sand_steps.wav"},
         {SoundID::PICKUP, "assets/sounds/pickup.wav"},
+        {SoundID::PLANT, "assets/sounds/plant.wav"},
+        {SoundID::HARVEST, "assets/sounds/harvest.wav"},
+        {SoundID::MILK, "assets/sounds/milk.wav"},
+        {SoundID::PLACE_OBJECT, "assets/sounds/place_object.wav"},
+        {SoundID::CHEST, "assets/sounds/chest.wav"},
         {SoundID::RECEIVE_DAMAGE, "assets/sounds/receive_damage.wav"},
 
         // animales

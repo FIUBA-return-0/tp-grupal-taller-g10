@@ -42,14 +42,15 @@ private:
     static constexpr int PLAYER_HEIGHT = 128;
     static constexpr float TOOL_COOLDOWN = 0.5f;
 
-    // TODO needed?
     const std::string& my_username;
     GameState& game_state;
+
     TextureManager& textures;
     TextManager& texts;
     SoundManager& sounds;
-    [[maybe_unused]] const editor::Catalog& catalog;
+
     const ItemMap& item_map;
+
     std::function<void(NPCType)> on_npc_interact;
     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;
 
@@ -63,9 +64,7 @@ private:
     std::unordered_map<uint32_t, std::unique_ptr<AnimalView>> animal_views;
 
     CombatLayer combat_layer;
-
     MapView map_view;
-
     PatchLayer patch_layer;
     CropsLayer crops_layer;
     ObjectsLayer objects_layer;

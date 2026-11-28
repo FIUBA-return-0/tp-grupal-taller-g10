@@ -17,13 +17,18 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         textures(texture_manager),
         texts(text_manager),
         sounds(sound_manager),
-        catalog(catalog),
         item_map(item_map),
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
-        world_sounds(sound_manager),
+        world_sounds(sound_manager, game_state),
         combat_layer(game_state, texture_manager, world_sounds, camera),
-        map_view(game_state, camera, texture_manager, on_map_change, on_town_and_farm_rendered),
+        map_view(
+                game_state, camera, texture_manager,
+                [this, on_map_change] {
+                    this->world_sounds.playMapMusic();
+                    on_map_change();
+                },
+                on_town_and_farm_rendered),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
         objects_layer(texture_manager, camera, game_state.getObjects(), catalog),

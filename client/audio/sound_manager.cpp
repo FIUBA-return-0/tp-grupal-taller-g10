@@ -11,7 +11,6 @@ void SoundManager::play(SoundID id, int loops) {
 
     try {
         const int channel = mixer.PlayChannel(-1, it->second, loops);
-        // los canales se reusan -> si antes algo sono bajo, dejamos al max otra vez
         mixer.SetVolume(channel, MIX_MAX_VOLUME);
     } catch (const SDL2pp::Exception&) {}
 }
@@ -27,14 +26,28 @@ void SoundManager::playAtVolume(SoundID id, float volume) {
     } catch (const SDL2pp::Exception&) {}
 }
 
-void SoundManager::playMusic(const std::string& path, int volume) {
-    music.emplace(SDL2pp::Music(path));
+void SoundManager::playMusic(MusicID id, int volume) {
     mixer.SetMusicVolume(volume);
-    mixer.PlayMusic(*music, -1);
+
+    if (current_music == id)
+        return;
+
+    auto it = musics.find(id);
+    if (it == musics.end())
+        return;
+
+    try {
+        mixer.PlayMusic(it->second, -1);
+        current_music = id;
+    } catch (const SDL2pp::Exception&) {}
 }
 
 void SoundManager::loadAllPreloaded() {
     for (const auto& s: SOUND_CATALOG) {
         this->loadSound(s.id, s.path);
+    }
+
+    for (const auto& m: MUSIC_CATALOG) {
+        musics.try_emplace(m.id, m.path);
     }
 }

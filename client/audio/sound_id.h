@@ -13,8 +13,18 @@ enum class SoundID {
     SHOVEL_DIRT,
     PICKAXE,
     SWORD,
-    STEPS,
+
+    // otros
+    GRASS_STEPS,
+    STONE_STEPS,
+    WOOD_STEPS,
+    SAND_STEPS,
     PICKUP,
+    PLANT,
+    HARVEST,
+    MILK,
+    PLACE_OBJECT,
+    CHEST,
     RECEIVE_DAMAGE,
 
     // animales
