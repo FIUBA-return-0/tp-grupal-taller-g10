@@ -29,6 +29,8 @@ class GameStateResponse;
 class MoveRequest;
 
 class GameState {
+    friend class ActionResolver;
+
 private:
     std::unordered_map<std::string, Player> players;
     std::unordered_map<std::string, position_t> public_player_info;
@@ -71,30 +73,25 @@ private:
     // mapa y celda donde amanece; nullopt si se queda donde esta
     std::optional<std::pair<std::string, position_t>> wakeUpSpot(const std::string& username,
                                                                  const std::string& map_name) const;
-    bool dropInMap(const std::string& map_name, const position_t& pos, const item_t& item);
+    // persistencia: cada parte del snapshot de la partida
+    std::vector<const Map*> allMaps() const;
     std::vector<DropData> dropsData() const;
+    void restoreDrops(const std::vector<DropData>& drops);
+    std::vector<PlayerData> playersData() const;
+    std::vector<HouseData> housesData() const;
+    void restoreHouses(const std::vector<HouseData>& saved);
 
     static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
     static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
-    static std::optional<position_t> findPortalMarker(const Map& map,
-                                                      const editor::Catalog& catalog,
-                                                      ObjectRole role);
-    static position_t findPortalArrival(const Map& map, position_t marker);
-    static void linkPortal(Map& source, ObjectRole source_role, const Map& destination,
-                           ObjectRole destination_role, const editor::Catalog& catalog);
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
-    void initializeHouses(const editor::Catalog& catalog);
-    void linkHouse(Map& exterior, position_t door, const map_t& interior_map, ObjectRole exit_role,
-                   const editor::Catalog& catalog, bool decoratable);
-    // deja al NPC en una celda caminable al azar del interior de su casa
-    void placeNPC(NPCType type, Map& interior);
-    static void linkBuildingPortals(Map& exterior, position_t door, Map& interior,
-                                    ObjectRole exit_role, const editor::Catalog& catalog);
 
     std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
-    // casa de jugadores (decorable) en la que se esta; tira si map_name no es una
-    House& getDecoratableHouse(const std::string& map_name);
-    bool isDecoratableHouse(const std::string& map_name) const;
+    // donde se pueden poner muebles: la granja o una cabaña; nullptr en cualquier otro mapa
+    Decoratable* decoratableIn(const std::string& map_name);
+    const Decoratable* decoratableIn(const std::string& map_name) const;
+    // como decoratableIn, pero tira si en map_name no se decora
+    Decoratable& requireDecoratable(const std::string& map_name);
+    bool canDecorate(const std::string& map_name) const;
     bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
     bool hasChestAt(const std::string& map_name, const position_t& pos) const;
     bool hasBedAt(const std::string& map_name, const position_t& pos) const;
@@ -132,7 +129,6 @@ public:
     std::shared_ptr<Animal> getAnimal(const position_t& position) const;
     PartyData data() const;
     void restoreState(const PartyData& data);
-    std::vector<position_t> getFertilizedTiles() const;
     std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
     // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion

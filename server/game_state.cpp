@@ -21,8 +21,9 @@
 #include "entities/animals/cow.h"
 #include "utils/configuration.h"
 
+#include "action_resolver.h"
 #include "constants.h"
-#include "json_parser.h"
+#include "world_builder.h"
 
 namespace {
 
@@ -32,49 +33,9 @@ const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::CLINT, NPCType::Clint},
         {ObjectRole::ROBIN, NPCType::Robin},
 };
+// si la granja no tiene un player_spawn puesto desde el editor
+constexpr position_t DEFAULT_FARM_SPAWN{10, 10};
 }  // namespace
-
-// busca un objeto cualquiera en realidad, pero siempre uso para un portal
-std::optional<position_t> GameState::findPortalMarker(const Map& map,
-                                                      const editor::Catalog& catalog,
-                                                      ObjectRole role) {
-    const auto& objects = map.getMapInfo().objects;
-    const auto marker = std::ranges::find_if(objects, [&](const auto& object) {
-        return catalog.getObject(object.definition_id).role == role;
-    });
-    if (marker == objects.end()) {
-        return std::nullopt;
-    }
-    return position_t{marker->x, marker->y};
-}
-
-position_t GameState::findPortalArrival(const Map& map, position_t marker) {
-    constexpr position_t offsets[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
-    for (const auto offset: offsets) {
-        const auto arrival = marker + offset;
-        if (map.can_move(arrival)) {
-            return arrival;
-        }
-    }
-    throw std::invalid_argument("No walkable arrival next to portal in " + map.getName());
-}
-
-void GameState::linkPortal(Map& source, ObjectRole source_role, const Map& destination,
-                           ObjectRole destination_role, const editor::Catalog& catalog) {
-    const auto source_marker = findPortalMarker(source, catalog, source_role);
-    if (!source_marker) {
-        return;
-    }
-    const auto destination_marker = findPortalMarker(destination, catalog, destination_role);
-    if (!destination_marker) {
-        throw std::invalid_argument("Missing arrival marker for portal from " + source.getName() +
-                                    " to " + destination.getName());
-    }
-
-    source.addTeleport(
-            *source_marker,
-            Teleport{destination.getName(), findPortalArrival(destination, *destination_marker)});
-}
 
 GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
                      const std::vector<map_t>& maps):
@@ -89,28 +50,30 @@ GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor:
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
     Map& first_floor = getMapByName("dungeon1");
-    linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
-    linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
-    linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
-               catalog);
-    linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
-               catalog);
-    linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map, ObjectRole::DUNGEON_ENTRANCE,
-               catalog);
+    WorldBuilder::linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
+    WorldBuilder::linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
+    WorldBuilder::linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor,
+                             ObjectRole::LEVEL_ENTRANCE, catalog);
+    WorldBuilder::linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor,
+                             ObjectRole::LEVEL_ENTRANCE, catalog);
+    WorldBuilder::linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map,
+                             ObjectRole::DUNGEON_ENTRANCE, catalog);
 
     for (size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
         Map& current = getMapByName("dungeon" + std::to_string(floor));
-        linkPortal(current, ObjectRole::TO_FARM, farm_map, ObjectRole::DUNGEON_ENTRANCE, catalog);
+        WorldBuilder::linkPortal(current, ObjectRole::TO_FARM, farm_map,
+                                 ObjectRole::DUNGEON_ENTRANCE, catalog);
         if (floor < Dungeon::LEVEL_COUNT) {
             Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
-            linkPortal(current, ObjectRole::LEVEL_DESCENT, next, ObjectRole::LEVEL_ENTRANCE,
-                       catalog);
-            linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current, ObjectRole::LEVEL_DESCENT,
-                       catalog);
+            WorldBuilder::linkPortal(current, ObjectRole::LEVEL_DESCENT, next,
+                                     ObjectRole::LEVEL_ENTRANCE, catalog);
+            WorldBuilder::linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current,
+                                     ObjectRole::LEVEL_DESCENT, catalog);
         }
     }
     farm_spawn = findFarmSpawn(catalog);
-    initializeHouses(catalog);
+    WorldBuilder builder(houses, npcs_by_map);
+    builder.initializeHouses(farm_map, town_map, *community_center.getMap(), catalog);
     initializeBundleRooms(catalog, maps);
     dungeon.generateMinerals(this->config);
     buildOverworldAnchors();
@@ -159,7 +122,7 @@ std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& 
 
 position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
     const Map& farm_map = *farm.getMap();
-    const auto marker = findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
+    const auto marker = WorldBuilder::findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
     if (!marker) {
         throw std::runtime_error("No player spawn was found");
     }
@@ -167,7 +130,7 @@ position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
         return *marker;
     }
     // si el marcador quedo sobre algo solido, la primera celda caminable al lado
-    return findPortalArrival(farm_map, *marker);
+    return WorldBuilder::findPortalArrival(farm_map, *marker);
 }
 
 void GameState::initializeBundleRooms(const editor::Catalog& catalog,
@@ -175,8 +138,10 @@ void GameState::initializeBundleRooms(const editor::Catalog& catalog,
     Map& com_center = *community_center.getMap();
     for (const auto& [name, rol]: role_names) {
         auto current_room = Map(findMap(name, maps), catalog);
-        linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER, catalog);
-        linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol, catalog);
+        WorldBuilder::linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER,
+                                 catalog);
+        WorldBuilder::linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol,
+                                 catalog);
         bundle_rooms.insert({name, std::move(current_room)});
     }
 }
@@ -210,57 +175,69 @@ void GameState::rewardEnemyBundleIfCompleted(const bool was_completed) {
 
 bool GameState::consumeBundleChanges() { return community_center.consumeChanges(); }
 
-bool GameState::dropInMap(const std::string& map_name, const position_t& pos, const item_t& item) {
-    if (map_name == "farm") {
-        farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
-        return true;
-    }
-    if (map_name == "community_center") {
-        community_center.dropItem(pos, dropped_item_t{global_ids.next(), item});
-        return true;
-    }
-    if (map_name == "town") {
-        town.dropItem(pos, dropped_item_t{global_ids.next(), item});
-        return true;
-    }
-    if (map_name.starts_with("dungeon")) {
-        try {
-            dungeon.getLevelFromName(map_name).map.dropItem(pos, {global_ids.next(), item});
-            return true;
-        } catch (const std::invalid_argument&) {
-            return false;
-        }
-    }
-    if (const auto it = houses.find(map_name); it != houses.end()) {
-        it->second.dropItem(pos, {global_ids.next(), item});
-        return true;
-    }
-    return false;
+std::vector<const Map*> GameState::allMaps() const {
+    std::vector<const Map*> result{farm.getMap(), town.getMap(), community_center.getMap()};
+    const auto out = std::back_inserter(result);
+    std::ranges::transform(dungeon.getLevels(), out, [](const auto& level) { return &level.map; });
+    std::ranges::transform(houses | std::views::values, out,
+                           [](const House& house) { return house.getMap(); });
+    std::ranges::transform(bundle_rooms | std::views::values, out,
+                           [](const Map& room) { return &room; });
+    return result;
 }
-
-namespace {
-void appendDrops(std::vector<DropData>& out, const std::string& map_name,
-                 const std::unordered_map<position_t, std::vector<dropped_item_t>>& drops) {
-    for (const auto& [pos, items]: drops) {
-        std::ranges::transform(items, std::back_inserter(out), [&](const dropped_item_t& d) {
-            return DropData{map_name, pos, d.item};
-        });
-    }
-}
-}  // namespace
 
 std::vector<DropData> GameState::dropsData() const {
     std::vector<DropData> result;
-    appendDrops(result, "farm", farm.getDrops());
-    appendDrops(result, "community_center", community_center.getDrops());
-    appendDrops(result, "town", town.getDrops());
-    for (const auto& level: dungeon.getLevels()) {
-        appendDrops(result, level.map.getMapInfo().name, level.map.getDroppedItems());
-    }
-    for (const auto& [name, house]: houses) {
-        appendDrops(result, name, house.getMap()->getDroppedItems());
+    for (const Map* current_map: allMaps()) {
+        for (const auto& [pos, items]: current_map->getDroppedItems()) {
+            std::ranges::transform(items, std::back_inserter(result), [&](const dropped_item_t& d) {
+                return DropData{current_map->getName(), pos, d.item};
+            });
+        }
     }
     return result;
+}
+
+void GameState::restoreDrops(const std::vector<DropData>& drops) {
+    for (const auto& drop: drops) {
+        try {
+            getMapByName(drop.map).dropItem(drop.pos, {global_ids.next(), drop.item});
+        } catch (const std::invalid_argument&) {
+            std::cerr << "Drop descartado: el mapa '" << drop.map << "' no existe" << std::endl;
+        }
+    }
+}
+
+std::vector<PlayerData> GameState::playersData() const {
+    std::vector<PlayerData> result;
+    for (const auto& [username, saved]: saved_players) {
+        if (!players.contains(username)) {
+            result.push_back(saved);
+        }
+    }
+    std::ranges::transform(players | std::views::values, std::back_inserter(result),
+                           [](const Player& player) { return player.data(); });
+    return result;
+}
+
+std::vector<HouseData> GameState::housesData() const {
+    std::vector<HouseData> result;
+    // solo las cabañas: las casas de los NPC no se decoran, no tienen nada que guardar
+    for (const auto& house: houses | std::views::values) {
+        if (house.isDecoratable()) {
+            result.push_back(house.data());
+        }
+    }
+    return result;
+}
+
+void GameState::restoreHouses(const std::vector<HouseData>& saved) {
+    for (const auto& house_data: saved) {
+        if (auto it = houses.find(house_data.map);
+            it != houses.end() && it->second.isDecoratable()) {
+            it->second.restore(Furniture::all(), house_data, global_ids);
+        }
+    }
 }
 
 void GameState::giveReward(Player& player, const Reward& reward) {
@@ -272,7 +249,6 @@ void GameState::giveReward(Player& player, const Reward& reward) {
 
             dropped_item_t new_drop = {global_ids.next(), item};
 
-            // sirve para cualquier mapa, casas incluidas
             current_map->dropItem(player.position, new_drop);
         }
     }
@@ -570,82 +546,7 @@ position_t GameState::move(const MoveRequest& movereq) {
 
 ActionType GameState::resolveAction(const std::string& username, const position_t& pos,
                                     const ClickButton button) {
-    Player& player = getPlayer(username);
-
-    const int distance =
-            std::max(std::abs(pos.x - player.position.x), std::abs(pos.y - player.position.y));
-    if (distance > PLAYER_REACH) {
-        return ActionType::NONE;
-    }
-
-    const auto& current_map_name = player.getMap()->getName();
-    const bool in_farm = current_map_name == "farm";
-    const bool in_dungeon = current_map_name.starts_with("dungeon");
-    const bool in_house = isDecoratableHouse(current_map_name);
-    const bool can_decorate = in_farm || in_house;
-
-    const item_t* held = player.getSelected();
-    const ItemType held_type = held ? held->type : ItemType::NONE;
-
-    // click derecho sobre otro jugador con algo regalable en la mano: se le ofrece de regalo
-    if (button == ClickButton::RIGHT && held && isGiftable(*held) && otherPlayerAt(username, pos)) {
-        return ActionType::GIFT;
-    }
-
-    if (button == ClickButton::LEFT) {
-        if (can_decorate && hasDecorationAt(current_map_name, pos)) {
-            return ActionType::REMOVE_DECORATION;
-        }
-        if (held_type == ItemType::SWORD && in_dungeon &&
-            Dungeon::hasEnemyAt(dungeon.getLevelFromName(current_map_name), pos)) {
-            return ActionType::ATTACK;
-        }
-        if (held_type == ItemType::PICKAXE && in_dungeon &&
-            Dungeon::hasMineralAt(dungeon.getLevelFromName(current_map_name), pos)) {
-            return ActionType::MINE;
-        }
-        if (!in_farm) {
-            return ActionType::NONE;
-        }
-        if (held_type == ItemType::SHOVEL && farm.can_fertilize(pos) && !farm.hasAnimal(pos)) {
-            return ActionType::FERTILIZE;
-        }
-        if (held_type == ItemType::WATERING_CAN && farm.hasCrop(pos)) {
-            return ActionType::WATER;
-        }
-        return ActionType::NONE;
-    }
-
-    if (can_decorate) {
-        if (hasChestAt(current_map_name, pos)) {
-            return ActionType::OPEN_CHEST;
-        }
-        if (hasBedAt(current_map_name, pos)) {
-            return ActionType::GO_TO_BED;
-        }
-        const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
-                                      Furniture::isFurniture(held->type);
-        // en la granja, si hay cultivo o animal, el click derecho es para eso
-        const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
-        if (holds_decoration && farm_cell_free) {
-            return ActionType::PLACE_DECORATION;
-        }
-    }
-
-    if (!in_farm) {
-        return ActionType::NONE;
-    }
-    if (held && held->category == ItemCategory::Seed && farm.can_plant(pos) && !farm.hasCrop(pos) &&
-        !farm.hasAnimal(pos)) {
-        return ActionType::PLANT;
-    }
-    if (farm.hasCrop(pos) && !(held && held->category == ItemCategory::Seed)) {
-        return ActionType::HARVEST;
-    }
-    if (farm.hasMilkableCow(pos)) {
-        return ActionType::MILK_COW;
-    }
-    return ActionType::NONE;
+    return ActionResolver(*this).resolve(username, pos, button);
 }
 
 ItemType GameState::heldItemType(const std::string& username) {
@@ -702,83 +603,32 @@ std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
 
 PartyData GameState::data() const {
     PartyData result{};
-
     result.day = current_day;
-
-    result.crops = farm.cropsData();
-    result.animals = farm.animalsData();
-    result.fertilized = farm.getFertilizedTiles();
-    result.drops = dropsData();
-    result.farm_decorations = farm.decorationsData();
-    for (const auto& house: houses | std::views::values) {
-        if (house.isDecoratable()) {
-            result.houses.push_back(house.data());
-        }
-    }
-
-    for (const auto& [username, saved]: saved_players) {
-        if (!players.contains(username)) {
-            result.players.push_back(saved);
-        }
-    }
-
-    for (const auto& [username, player]: players) {
-        result.players.push_back(player.data());
-    }
-
-    result.bundles = community_center.data();
     result.market_bonus_pending = market_bonus_pending;
     result.market_bonus_active = market_bonus_active;
-
+    result.players = playersData();
+    result.farm = farm.data();
+    result.drops = dropsData();
+    result.houses = housesData();
+    result.bundles = community_center.data();
     return result;
 }
 
 void GameState::restoreState(const PartyData& saved_data) {
     current_day = saved_data.day;
     time.restoreDay(saved_data.day);
+    market_bonus_pending = saved_data.market_bonus_pending;
+    market_bonus_active = saved_data.market_bonus_active;
 
     saved_players.clear();
-
     for (const auto& player: saved_data.players) {
         saved_players.insert_or_assign(player.name, player);
     }
-
-    farm.restoreFertilized(saved_data.fertilized);
-
-    for (const auto& crop_data: saved_data.crops) {
-        Crop crop(crop_data.seed, config.crops, config.quality_multipliers);
-
-        crop.restoreState(crop_data.days_planted, crop_data.times_watered, crop_data.care_factor,
-                          crop_data.time_factor, crop_data.luck_factor);
-
-        farm.restoreCrop(crop_data.pos, std::move(crop));
-    }
-
-    for (const auto& animal_data: saved_data.animals) {
-        farm.restoreAnimal(animal_data);
-    }
-
-    farm.restoreDecorations(Furniture::all(), saved_data.farm_decorations, global_ids);
-    for (const auto& house_data: saved_data.houses) {
-        if (auto it = houses.find(house_data.map);
-            it != houses.end() && it->second.isDecoratable()) {
-            it->second.restore(Furniture::all(), house_data, global_ids);
-        }
-    }
-
-    for (const auto& drop: saved_data.drops) {
-        if (!dropInMap(drop.map, drop.pos, drop.item)) {
-            std::cerr << "Drop descartado: el mapa '" << drop.map << "' no admite drops"
-                      << std::endl;
-        }
-    }
-
+    farm.restore(saved_data.farm, config, global_ids);
+    restoreHouses(saved_data.houses);
+    restoreDrops(saved_data.drops);
     community_center.restore(saved_data.bundles);
-    market_bonus_pending = saved_data.market_bonus_pending;
-    market_bonus_active = saved_data.market_bonus_active;
 }
-
-std::vector<position_t> GameState::getFertilizedTiles() const { return farm.getFertilizedTiles(); }
 
 std::vector<std::pair<position_t, TileId>> GameState::getSoilState() const {
     return farm.soilState();
@@ -865,103 +715,6 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     spendEnergy(player, config.player_config.mine_energy_cost);
 }
 
-void GameState::initializeHouses(const editor::Catalog& catalog) {
-    const JsonParser parser(catalog);
-    const auto cabin_template = parser.parseMapFile("./house_interior.json", "interior_map");
-
-    Map& farm_map = *farm.getMap();
-    // casas
-    int house_counter = 0;
-    for (const auto& object: farm_map.getMapInfo().objects) {
-        const auto& definition = catalog.getObject(object.definition_id);
-        if (definition.role == ObjectRole::CABIN && definition.door_offset) {
-            const auto& offset = *definition.door_offset;
-            auto cabin_map = cabin_template;
-            cabin_map.name = "house" + std::to_string(++house_counter);
-            linkHouse(farm_map, {object.x + offset.x, object.y + offset.y}, cabin_map,
-                      ObjectRole::TO_FARM, catalog, true);
-        }
-    }
-    // npcs
-    Map& town_map = *town.getMap();
-    for (const auto& object: town_map.getMapInfo().objects) {
-        const auto& definition = catalog.getObject(object.definition_id);
-        const auto role = definition.role;
-        if (definition.door_offset && (role == ObjectRole::MARNIE || role == ObjectRole::CLINT ||
-                                       role == ObjectRole::PIERRE || role == ObjectRole::ROBIN)) {
-
-            const auto& offset = *definition.door_offset;
-            const auto interior =
-                    parser.parseMapFile("./" + definition.id + ".json", definition.id);
-
-            linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
-                      ObjectRole::TO_TOWN, catalog, false);
-            placeNPC(NPC_FOR_HOUSE.at(role), *houses.at(interior.name).getMap());
-        } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
-            const auto& offset = *definition.door_offset;
-            linkBuildingPortals(town_map, {object.x + offset.x, object.y + offset.y},
-                                *community_center.getMap(), ObjectRole::TO_TOWN, catalog);
-        }
-    }
-}
-
-void GameState::placeNPC(const NPCType type, Map& interior) {
-    constexpr position_t neighbours[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
-    // no lo pongo sobre la puerta ni al lado, asi no tapa la llegada del jugador
-    const auto near_teleport = [&](const position_t& pos) {
-        return interior.hasTeleportAt(pos) ||
-               std::ranges::any_of(neighbours, [&](const position_t& offset) {
-                   return interior.hasTeleportAt(pos + offset);
-               });
-    };
-
-    const auto& info = interior.getMapInfo();
-    std::vector<position_t> candidates;
-    for (int y = 0; y < info.height; ++y) {
-        for (int x = 0; x < info.width; ++x) {
-            const position_t pos{x, y};
-            if (interior.can_move(pos) && !near_teleport(pos)) {
-                candidates.push_back(pos);
-            }
-        }
-    }
-    if (candidates.empty()) {
-        throw std::invalid_argument("No free cell for the NPC in " + interior.getName());
-    }
-
-    std::mt19937 rng(std::random_device{}());
-    std::uniform_int_distribution<size_t> pick(0, candidates.size() - 1);
-    const position_t spot = candidates[pick(rng)];
-    // se bloquea la celda para que los jugadores no lo atraviesen
-    interior.block(spot, 1, 1);
-    npcs_by_map.insert_or_assign(interior.getName(), npc_t{type, spot});
-}
-
-void GameState::linkHouse(Map& exterior, position_t door, const map_t& interior_map,
-                          ObjectRole exit_role, const editor::Catalog& catalog,
-                          const bool decoratable) {
-    const auto& name = interior_map.name;
-    auto [house, inserted] = houses.try_emplace(name, interior_map, catalog, decoratable);
-    if (!inserted) {
-        throw std::invalid_argument("Duplicate house in " + exterior.getName() + ": " + name);
-    }
-
-    linkBuildingPortals(exterior, door, *house->second.getMap(), exit_role, catalog);
-}
-
-void GameState::linkBuildingPortals(Map& exterior, position_t door, Map& interior,
-                                    ObjectRole exit_role, const editor::Catalog& catalog) {
-    const auto exit = findPortalMarker(interior, catalog, exit_role);
-    if (!exit) {
-        throw std::invalid_argument("Missing exit in " + interior.getName());
-    }
-
-    const auto inside_arrival = findPortalArrival(interior, *exit);
-    const auto outside_arrival = findPortalArrival(exterior, door);
-    exterior.addTeleport(door, {interior.getName(), inside_arrival});
-    interior.addTeleport(*exit, {exterior.getName(), outside_arrival});
-}
-
 std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name) const {
     std::vector<position_t> positions;
     for (const auto& player: players | std::views::values) {
@@ -971,23 +724,36 @@ std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name
     return positions;
 }
 
-House& GameState::getDecoratableHouse(const std::string& map_name) {
-    const auto it = houses.find(map_name);
-    if (it == houses.end() || !it->second.isDecoratable())
-        throw std::invalid_argument("can't decorate here");
-    return it->second;
+Decoratable* GameState::decoratableIn(const std::string& map_name) {
+    return const_cast<Decoratable*>(std::as_const(*this).decoratableIn(map_name));
 }
 
-bool GameState::isDecoratableHouse(const std::string& map_name) const {
+const Decoratable* GameState::decoratableIn(const std::string& map_name) const {
+    if (map_name == "farm") {
+        return &farm;
+    }
     const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.isDecoratable();
+    if (it != houses.end() && it->second.isDecoratable()) {
+        return &it->second;
+    }
+    return nullptr;
+}
+
+Decoratable& GameState::requireDecoratable(const std::string& map_name) {
+    Decoratable* place = decoratableIn(map_name);
+    if (!place) {
+        throw std::invalid_argument("can't decorate here");
+    }
+    return *place;
+}
+
+bool GameState::canDecorate(const std::string& map_name) const {
+    return decoratableIn(map_name) != nullptr;
 }
 
 bool GameState::hasDecorationAt(const std::string& map_name, const position_t& pos) const {
-    if (map_name == "farm")
-        return farm.hasDecoration(pos);
-    const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.hasDecoration(pos);
+    const Decoratable* place = decoratableIn(map_name);
+    return place && place->hasDecoration(pos);
 }
 
 void GameState::placeDecoration(const std::string& username, const position_t& pos) {
@@ -1001,57 +767,36 @@ void GameState::placeDecoration(const std::string& username, const position_t& p
         throw std::invalid_argument("this decoration can't be placed");
 
     const auto& map_name = player.getMap()->getName();
-    const auto occupied = playerPositionsIn(map_name);
-
-    if (map_name == "farm") {
-        farm.placeDecoration(cfg->second, pos, global_ids.next(), occupied, username);
-    } else {
-        getDecoratableHouse(map_name).placeDecoration(cfg->second, pos, global_ids.next(), occupied,
-                                                      username);
-    }
+    requireDecoratable(map_name).placeDecoration(cfg->second, pos, global_ids.next(),
+                                                 playerPositionsIn(map_name), username);
     player.consumeItem(player.selected_slot);
 }
 
 void GameState::removeDecoration(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    const auto& map_name = player.getMap()->getName();
-
-    const bool in_farm = map_name == "farm";
-    House* house = in_farm ? nullptr : &getDecoratableHouse(map_name);
+    Decoratable& place = requireDecoratable(player.getMap()->getName());
 
     // validar antes de dar el item: si no se puede romper, el jugador no recibe nada
-    if (in_farm)
-        farm.ensureRemovable(pos, username);
-    else
-        house->ensureRemovable(pos, username);
+    place.ensureRemovable(pos, username);
 
     item_t item{};
     item.category = ItemCategory::Decoration;
-    item.type = in_farm ? farm.decorationAt(pos) : house->decorationAt(pos);
+    item.type = place.decorationAt(pos);
     item.quality = ItemQuality::BASE;
     item.quantity = 1;
 
     player.give(item);
-
-    if (in_farm)
-        farm.removeDecoration(pos);
-    else
-        house->removeDecoration(pos);
+    place.removeDecoration(pos);
 }
 
 bool GameState::hasChestAt(const std::string& map_name, const position_t& pos) const {
-    if (map_name == "farm")
-        return farm.hasChest(pos);
-    const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.hasChest(pos);
+    const Decoratable* place = decoratableIn(map_name);
+    return place && place->hasChest(pos);
 }
 
 bool GameState::hasBedAt(const std::string& map_name, const position_t& pos) const {
-    if (!hasDecorationAt(map_name, pos))
-        return false;
-    if (map_name == "farm")
-        return farm.decorationAt(pos) == ItemType::BED;
-    return houses.at(map_name).decorationAt(pos) == ItemType::BED;
+    const Decoratable* place = decoratableIn(map_name);
+    return place && place->hasBedAt(pos);
 }
 
 Chest& GameState::getChest(const std::string& username, const position_t& pos) {
@@ -1060,10 +805,7 @@ Chest& GameState::getChest(const std::string& username, const position_t& pos) {
         std::abs(pos.y - player.position.y) > PLAYER_REACH) {
         throw std::invalid_argument("chest out of reach");
     }
-    const auto& map_name = player.getMap()->getName();
-    if (map_name == "farm")
-        return farm.chestAt(pos);
-    return getDecoratableHouse(map_name).chestAt(pos);
+    return requireDecoratable(player.getMap()->getName()).chestAt(pos);
 }
 
 Chest& GameState::openChest(const std::string& username, const position_t& pos) {
@@ -1092,11 +834,8 @@ void GameState::closeChest(const std::string& username) { open_chests.erase(user
 
 bool GameState::isNextToOwnBed(const std::string& username) const {
     const Player& player = players.at(username);
-    const auto& map_name = player.getMap()->getName();
-    if (map_name == "farm")
-        return farm.isNextToBedOf(username, player.position);
-    const auto it = houses.find(map_name);
-    return it != houses.end() && it->second.isNextToBedOf(username, player.position);
+    const Decoratable* place = decoratableIn(player.getMap()->getName());
+    return place && place->isNextToBedOf(username, player.position);
 }
 
 std::optional<std::string> GameState::otherPlayerAt(const std::string& username,

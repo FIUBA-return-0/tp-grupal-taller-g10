@@ -11,7 +11,6 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include "common/inventory_rules.h"
 #include "common/receiver.h"
 #include "common/requests/complete_bundle_request.h"
 #include "common/requests/leave_bed_request.h"
@@ -25,13 +24,11 @@
 #include "common/responses/empty_crop_response.h"
 #include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
-#include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
 #include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
-#include "common/responses/npc_interact_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
@@ -62,20 +59,13 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         catalog(editor::Catalog()),
         game_state(TimeOfDay::speedFor(configuration.day_velocity), configuration, catalog,
                    loadMaps(catalog, map_id)),
+        market(game_state, configuration.npcs),
         party_store(party_code, "./parties"),
         code(party_code) {
 
-    for (auto& [type, config]: configuration.npcs) {
-        npcs.try_emplace(type, NonPlayableCharacter(type, configuration.npcs));
-    }
-
     if (const auto saved = party_store.load()) {
         game_state.restoreState(*saved);
-        for (const auto& npc_data: saved->npcs) {
-            if (const auto it = npcs.find(npc_data.type); it != npcs.end()) {
-                it->second.restoreDailyOffset(npc_data.daily_offset);
-            }
-        }
+        market.restore(saved->npcs);
         // si la partida guardada ya estaba terminada, el fin ya se anuncio cuando se completo
         finish_announced = game_state.isGameFinished();
     }
@@ -85,9 +75,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
 
 void Party::saveState() {
     PartyData data = game_state.data();
-    for (const auto& [type, npc]: npcs) {
-        data.npcs.push_back({type, static_cast<uint32_t>(npc.getDailyOffset())});
-    }
+    data.npcs = market.getData();
     party_store.save(data);
 }
 
@@ -185,9 +173,8 @@ std::shared_ptr<RecvQueue> Party::connect(
 
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
-        const bool restored = game_state.addPlayer(username);
 
-        if (!restored) {
+        if (const bool restored = game_state.addPlayer(username); !restored) {
             game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
         }
     }
@@ -355,69 +342,26 @@ void Party::getChatHistory(const std::string& username) const {
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        sendToPlayer(market.interact(request.npc), request.username);
     }
-    auto npc_it = npcs.find(request.npc);
-    if (npc_it == npcs.end()) {
-        throw std::invalid_argument("This NPC does not exist");
-    }
-    std::set commands = npc_it->second.onClick();
-
-    auto it = senders.find(request.username);
-    auto res = std::make_shared<NPCInteractResponse>(npc_it->second.getType(), commands);
-    try {
-        it->second->push(res);
-    } catch (const ClosedQueue&) {}
 }
 
-
 void Party::getNPCCatalog(const GetCatalogRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        sendToPlayer(market.getCatalog(request.npc), request.username);
     }
-    auto npc_it = npcs.find(request.npc);
-    if (npc_it == npcs.end()) {
-        throw std::invalid_argument("This NPC does not exist");
-    }
-    auto npc_catalog = npc_it->second.getCatalog();
-    const auto catalog_res =
-            std::make_shared<GetCatalogResponse>(npc_it->second.getType(), npc_catalog);
-    auto it = senders.find(request.username);
-    try {
-        it->second->push(catalog_res);
-    } catch (const ClosedQueue&) {}
 }
 
 void Party::sellItem(const SellItemRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-
-    try {
-        processSell(request);
-        sendToPlayer(
-                std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 0, "Successful transaction!"),
-                request.username);
-    } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SELL_ITEM, 1, e.what()),
-                     request.username);
+    if (canAct(request.username)) {
+        sendToPlayer(market.itemTransaction(request), request.username);
     }
 }
 
 void Party::buyItem(const BuyItemRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-
-    try {
-        processBuy(request);
-        sendToPlayer(
-                std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 0, "Successful transaction!"),
-                request.username);
-    } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::BUY_ITEM, 1, e.what()),
-                     request.username);
+    if (canAct(request.username)) {
+        sendToPlayer(market.itemTransaction(request), request.username);
     }
 }
 
@@ -469,88 +413,8 @@ void Party::milkCow(const std::string& username, const position_t& pos) {
     game_state.milkCow(username, pos);
 }
 
-void Party::processBuy(const BuyItemRequest& request) {
-    auto& npc = npcs.at(request.npc);
-    auto& player = game_state.getPlayer(request.username);
 
-    const item_t bought = npc.itemFor(request.item, request.amount);
-    const int balance = npc.sellProduct(request.item, player.getGold(), request.amount,
-                                        game_state.buyPercent());
-
-    if (bought.category == ItemCategory::Animal) {
-        game_state.addAnimals(request.item, request.amount);
-    } else {
-        player.give(bought);
-    }
-
-    player.setGold(static_cast<uint16_t>(balance));
-}
-
-void Party::processSell(const SellItemRequest& request) {
-    if (request.amount == 0) {
-        throw std::invalid_argument("Invalid amount");
-    }
-
-    const auto& npc = npcs.at(request.npc);
-
-    if (!npc.buyProduct(request.item)) {
-        throw std::invalid_argument("NPC doesn't buy this item");
-    }
-
-    const auto& item = npc.getCatalog().at(request.item);
-
-    if (item.category == ItemCategory::Animal) {
-        sellAnimal(request);
-    } else {
-        sellInventoryItem(request);
-    }
-}
-
-void Party::sellAnimal(const SellItemRequest& request) {
-    auto& player = game_state.getPlayer(request.username);
-    const auto& npc = npcs.at(request.npc);
-
-    const uint32_t price =
-            static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *
-            request.amount * game_state.sellPercent() / 100;
-
-    const uint32_t balance = player.getGold() + price;
-
-    if (balance > UINT16_MAX) {
-        throw std::overflow_error("Gold limit exceeded");
-    }
-
-    game_state.removeAnimals(request.item, request.amount);
-    player.setGold(static_cast<uint16_t>(balance));
-}
-
-void Party::sellInventoryItem(const SellItemRequest& request) {
-    auto& player = game_state.getPlayer(request.username);
-    const auto& npc = npcs.at(request.npc);
-    const item_t* item = player.getSlot(request.slot);
-
-    if (!item || item->type != request.item || !item->quantity ||
-        *item->quantity < request.amount) {
-        throw std::invalid_argument("Invalid item or amount");
-    }
-
-    const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
-                                        *item->buy_price :
-                                        npc.getCatalog().at(request.item).buy_price.value_or(0);
-    if (unit_price == 0) {
-        throw std::invalid_argument("NPC doesn't pay for this item");
-    }
-
-    const uint32_t price = unit_price * request.amount * game_state.sellPercent() / 100;
-    const uint32_t balance = player.getGold() + price;
-    if (balance > UINT16_MAX) {
-        throw std::overflow_error("Gold limit exceeded");
-    }
-
-    player.sellFrom(request.slot, request.item, request.amount);
-    player.setGold(static_cast<uint16_t>(balance));
-}
-
+//? cheat
 void Party::modifyGold(const ModifyGoldRequest& request) {
     if (!canAct(request.username)) {
         return;
@@ -568,36 +432,48 @@ void Party::modifyGold(const ModifyGoldRequest& request) {
                  request.username);
 }
 
+void Party::setValue(const int16_t new_value, const Opcode value_name,
+                     const std::string& username) {
+    auto& player = game_state.getPlayer(username);
+    if (new_value < 0) {
+        sendToPlayer(std::make_shared<StatusResponse>(value_name, 1, "Invalid Value"), username);
+        return;
+    }
+    player.setValue(new_value, value_name);
+    sendToPlayer(std::make_shared<StatusResponse>(value_name, 0, "value updated!"), username);
+}
+
 void Party::setHP(const SetHPRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
-    auto& player = game_state.getPlayer(request.username);
-    if (request.new_hp < 0) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 1, "Invalid HP value"),
-                     request.username);
-        return;
-    }
-    player.setHP(static_cast<uint16_t>(request.new_hp));
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_HP, 0, "HP updated!"),
-                 request.username);
+    setValue(request.new_hp, SET_HP, request.username);
 }
 
 void Party::setEnergy(const SetEnergyRequest& request) {
     if (!canAct(request.username)) {
         return;
     }
-    auto& player = game_state.getPlayer(request.username);
-    if (request.new_energy < 0) {
-        sendToPlayer(
-                std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 1, "Invalid energy value"),
-                request.username);
+    setValue(request.new_energy, SET_ENERGY, request.username);
+}
+
+void Party::fillBundle(const CompleteBundleRequest& request) {
+    if (!canAct(request.username)) {
         return;
     }
-    player.setEnergy(static_cast<uint16_t>(request.new_energy));
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::SET_ENERGY, 0, "Energy updated!"),
-                 request.username);
+    game_state.fillBundle(request.bundle_type);
+    announceIfFinished();
 }
+
+void Party::fillBundles(const CompleteAllBundlesRequest& request) {
+    if (!canAct(request.username)) {
+        return;
+    }
+    game_state.fillBundles();
+    announceIfFinished();
+}
+
+//?=====
 
 void Party::donate(const DonateRequest& request) {
     if (!canAct(request.username)) {
@@ -615,27 +491,6 @@ void Party::donate(const DonateRequest& request) {
     }
 }
 
-void Party::stop() {
-    Thread::stop();
-    std::lock_guard<std::mutex> guard(mtx);
-    closed = true;
-}
-void Party::fillBundle(const CompleteBundleRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    game_state.fillBundle(request.bundle_type);
-    announceIfFinished();
-}
-
-void Party::fillBundles(const CompleteAllBundlesRequest& request) {
-    if (!canAct(request.username)) {
-        return;
-    }
-    game_state.fillBundles();
-    announceIfFinished();
-}
-
 void Party::attackEnemy(const std::string& username, const position_t& pos) {
     game_state.attack(username, pos);
 }
@@ -644,7 +499,6 @@ void Party::mineOre(const std::string& username, const position_t& pos) {
     game_state.mine(username, pos);
 }
 
-Party::~Party() = default;
 
 // todo poner el trycatch
 void Party::run() {
@@ -699,9 +553,7 @@ void Party::run() {
             }
 
             if (changes.new_day) {
-                for (auto& npc: npcs | std::views::values) {
-                    npc.advanceDay();
-                }
+                market.advanceDay();
                 saveState();
             }
         }
@@ -891,3 +743,10 @@ void Party::sleepPlayer(const SleepRequest& req) {
         sendToPlayer(res, req.username);
     } catch (const ClosedQueue&) {}
 }
+void Party::stop() {
+    Thread::stop();
+    std::lock_guard<std::mutex> guard(mtx);
+    closed = true;
+}
+
+Party::~Party() = default;
