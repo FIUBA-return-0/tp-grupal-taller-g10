@@ -1,7 +1,8 @@
 #include "combat_layer.h"
 
-CombatLayer::CombatLayer(GameState& game_state, TextureManager& textures, Camera& camera):
-        game_state(game_state), textures(textures), camera(camera) {}
+CombatLayer::CombatLayer(GameState& game_state, TextureManager& textures, WorldSounds& sounds,
+                         Camera& camera):
+        game_state(game_state), textures(textures), sounds(sounds), camera(camera) {}
 
 void CombatLayer::syncWithServerSnapshot(PlayerView* own_player) {
     syncEnemyViews();
@@ -15,7 +16,7 @@ void CombatLayer::syncEnemyViews() {
     for (const auto& [id, enemy]: enemies) {
         std::unique_ptr<EnemyView>& view = enemy_views[id];
         if (!view)
-            view = std::make_unique<EnemyView>(textures, enemy, camera);
+            view = std::make_unique<EnemyView>(textures, sounds, enemy, camera);
 
         view->syncWith(enemy, camera);
     }

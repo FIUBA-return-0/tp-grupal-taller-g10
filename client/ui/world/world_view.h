@@ -34,6 +34,7 @@
 #include "objects_layer.h"
 #include "patch_layer.h"
 #include "player_view.h"
+#include "world_sounds.h"
 
 class WorldView: public UIComponent, public IUpdatable {
 private:
@@ -54,6 +55,8 @@ private:
 
     Camera camera;
     float tool_cooldown = 0.0f;
+
+    WorldSounds world_sounds;
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;

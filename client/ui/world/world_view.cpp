@@ -21,13 +21,14 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         item_map(item_map),
         on_npc_interact(std::move(on_npc_interact)),
         send_map_interact(std::move(send_map_interact)),
-        combat_layer(game_state, texture_manager, camera),
+        world_sounds(sound_manager),
+        combat_layer(game_state, texture_manager, world_sounds, camera),
         map_view(game_state, camera, texture_manager, on_map_change, on_town_and_farm_rendered),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
         objects_layer(texture_manager, camera, game_state.getObjects(), catalog),
         minerals_layer(texture_manager, camera, game_state.getMinerals()),
-        drops_layer(texture_manager, camera, this->item_map, game_state.getDrops()) {
+        drops_layer(game_state, texture_manager, camera, this->item_map, world_sounds) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
 }
 
@@ -87,8 +88,11 @@ void WorldView::update(float delta_time) {
     this->day_cycle_layer.update(delta_time);
 
     auto it = this->player_views.find(this->my_username);
-    if (it != this->player_views.end())
+    if (it != this->player_views.end()) {
         this->camera.follow(it->second->getCurrentPos());
+        this->world_sounds.setListener(
+                it->second->getCurrentPos());  // el oyente es el jugador propio
+    }
 
     this->updatePlayerViewsScreenPosition();
     this->updateAnimalViewsScreenPosition();
@@ -104,10 +108,10 @@ void WorldView::reconcilePlayerViews() {
         const CharacterAppearance appearance = game_state.getPlayerAppearance(username);
 
         if (!player_views.contains(username)) {
-            player_views.emplace(username,
-                                 std::make_unique<PlayerView>(textures, texts, sounds, item_map,
-                                                              world_asset_pos, PLAYER_WIDTH,
-                                                              PLAYER_HEIGHT, username, appearance));
+            player_views.emplace(
+                    username, std::make_unique<PlayerView>(textures, texts, world_sounds, item_map,
+                                                           world_asset_pos, PLAYER_WIDTH,
+                                                           PLAYER_HEIGHT, username, appearance));
         }
 
         PlayerView& view = *player_views.at(username);
@@ -240,8 +244,8 @@ void WorldView::reconcileAnimalViews() {
             const int height = sprite.getFrameH() * camera.getZoom();
 
             this->animal_views.try_emplace(
-                    id, std::make_unique<AnimalView>(this->textures, texture_id, world_asset_pos,
-                                                     width, height));
+                    id, std::make_unique<AnimalView>(this->textures, this->world_sounds, texture_id,
+                                                     model.type, world_asset_pos, width, height));
         }
 
         this->animal_views.at(id)->setTarget(world_asset_pos);

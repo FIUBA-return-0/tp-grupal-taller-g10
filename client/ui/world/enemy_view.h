@@ -11,6 +11,7 @@
 #include "../../render/texture_manager.h"
 
 #include "entity_view.h"
+#include "world_sounds.h"
 
 class EnemyView: public EntityView {
 private:
@@ -32,6 +33,8 @@ private:
     static constexpr int HP_BAR_MARGIN = 4;
 
     TextureManager& texture_manager;
+    WorldSounds& sounds;
+    EnemyType type;
     const SpriteProfile& sprite_profile;
     int zoom;
 
@@ -64,7 +67,8 @@ private:
     void drawHealthBar(SDL2pp::Renderer& renderer);
 
 public:
-    EnemyView(TextureManager& textures, const EnemyModel& enemy, Camera& camera);
+    EnemyView(TextureManager& textures, WorldSounds& sounds, const EnemyModel& enemy,
+              Camera& camera);
 
     // Toma lo ultimo que mando el servidor: posicion, vida y ataques
     void syncWith(const EnemyModel& enemy, const Camera& camera);

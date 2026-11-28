@@ -18,7 +18,7 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.reconcileEnemyModels(response.enemies);
     game_state.reconcileAnimalModels(response.animals);
     game_state.updateFarmAnimals(response.farm_animals);
-    game_state.reconcileDrops(response.drops);
+    game_state.reconcileDrops(response.drops, response.map_name);
     game_state.reconcileProjectiles(response.projectiles);
     game_state.updateMinerals(response.minerals);
     game_state.reconcileNPCModels(response.npcs);

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <tuple>
@@ -55,6 +56,9 @@ private:
 
     std::vector<PlayerActionEvent> pending_actions;
 
+    std::vector<WorldPosition> picked_up_drops;
+    std::optional<std::string> drops_map;
+
     daytime_t game_time;
     DayPhase day_phase;
 
@@ -75,7 +79,8 @@ public:
 
     void updateFarmAnimals(const FarmAnimalCounts& counts);
 
-    void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops);
+    void reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops,
+                        const std::string& map_name);
 
     void reconcileProjectiles(const std::vector<projectile_t>& net_projectiles);
 
@@ -115,6 +120,8 @@ public:
     CharacterAppearance getPlayerAppearance(const std::string& username) const;
 
     std::vector<PlayerActionEvent> consumePlayerActions();
+
+    std::vector<WorldPosition> consumePickedUpDrops();
 
     const std::unordered_map<std::string, PlayerModel>& getPlayersModels() const;
     const std::vector<MinimapPlayerModel>& getMinimapPlayers() const;

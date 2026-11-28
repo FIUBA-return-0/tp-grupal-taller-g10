@@ -2,13 +2,13 @@
 
 #include <utility>
 
-PlayerView::PlayerView(TextureManager& textures, TextManager& texts, SoundManager& sounds,
+PlayerView::PlayerView(TextureManager& textures, TextManager& texts, WorldSounds& sounds,
                        const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
                        std::string username, CharacterAppearance appearance):
         EntityView(pos, width, height),
         texture_manager(textures),
         text_manager(texts),
-        sound_manager(sounds),
+        sounds(sounds),
         tool_view(textures, item_map),
         username(std::move(username)),
         appearance(appearance) {}
@@ -49,13 +49,23 @@ void PlayerView::animate(float delta_time, WorldAssetPosition offset) {
 }
 
 void PlayerView::updateWalkAnimation(float delta_time, WorldAssetPosition offset) {
-    if (InterpolatedPosition::isMoving(offset)) {
-        updateFacing(offset.x, offset.y);
-        animator.advanceLoop(delta_time, WALK_FRAME_TIME, FRAMES_PER_DIRECTION);
-    } else {
-        animator.reset();  // quieto: primer frame de la caminata
+    if (!InterpolatedPosition::isMoving(offset)) {
+        animator.reset();
+        return;
     }
+
+    updateFacing(offset.x, offset.y);
+
+    const uint8_t frame_before = animator.current();
+    animator.advanceLoop(delta_time, WALK_FRAME_TIME, FRAMES_PER_DIRECTION);
+    const uint8_t frame_now = animator.current();
+
+    if (frame_now != frame_before && isFootstepFrame(frame_now))
+        sounds.playerStepped(getCurrentPos());
 }
+
+// en los frames 1 y 3 de la caminata es cuando el pie toca el piso
+bool PlayerView::isFootstepFrame(uint8_t frame) { return frame == 1 || frame == 3; }
 
 void PlayerView::updateActionAnimation(float delta_time) {
     const bool finished = animator.advanceOnce(delta_time, ACTION_FRAME_TIME, FRAMES_PER_DIRECTION);
@@ -92,13 +102,13 @@ void PlayerView::getUp() {
 void PlayerView::playServerAction(ActionType action, int dx, int dy) {
     faceTowards(dx, dy);
 
+    sounds.playerActed(action, getCurrentPos());
+
     switch (action) {
         case ActionType::FERTILIZE:
-            sound_manager.play(SoundID::SHOVEL_DIRT);
             startAction(PlayerAction::SHOVEL);
             break;
         case ActionType::WATER:
-            sound_manager.play(SoundID::WATER_CROP);
             startAction(PlayerAction::WATER);
             break;
         case ActionType::ATTACK:
@@ -116,12 +126,14 @@ void PlayerView::syncOwnStatus(const OwnPlayerModel& status) {
     const bool was_fainted = last_state == PlayerState::FAINTED;
     const bool is_fainted = status.state == PlayerState::FAINTED;
 
-    if (!was_fainted && is_fainted)
+    if (!was_fainted && is_fainted) {
         startAction(PlayerAction::FAINT);
-    else if (was_fainted && !is_fainted)
+    } else if (was_fainted && !is_fainted) {
         getUp();
-    else if (!is_fainted && status.health < last_health)
+    } else if (!is_fainted && status.health < last_health) {
+        sounds.playerHurt();
         startAction(PlayerAction::HURT);
+    }
 
     last_health = status.health;
     last_state = status.state;

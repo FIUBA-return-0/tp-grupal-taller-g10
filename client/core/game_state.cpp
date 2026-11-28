@@ -153,10 +153,14 @@ void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) 
 }
 
 
-void GameState::reconcileDrops(
-        const std::vector<std::pair<position_t, dropped_item_t>>& net_drops) {
+void GameState::reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops,
+                               const std::string& map_name) {
+    // si cambiamos de mapa, los drops del mapa anterior desaparecen pero nadie los levanto
+    const bool same_map = (drops_map == map_name);
+    drops_map = map_name;
+
     // en cada tick el server manda la lista completa de drops en el mapa, lo que llega se agrega y
-    // lo que no se borra (alguien lo pickeo)
+    // lo que no, se borra (alguien lo pickeo)
 
     std::unordered_set<uint32_t> incoming_ids;
     incoming_ids.reserve(net_drops.size());
@@ -182,6 +186,8 @@ void GameState::reconcileDrops(
     }
 
     for (const auto& id: to_remove) {
+        if (same_map)
+            this->picked_up_drops.push_back(this->drops.at(id).position);
         this->drops.erase(id);
     }
 }
@@ -238,6 +244,12 @@ std::vector<PlayerActionEvent> GameState::consumePlayerActions() {
     std::vector<PlayerActionEvent> actions;
     actions.swap(this->pending_actions);
     return actions;
+}
+
+std::vector<WorldPosition> GameState::consumePickedUpDrops() {
+    std::vector<WorldPosition> picked;
+    picked.swap(this->picked_up_drops);
+    return picked;
 }
 
 void GameState::setPlayerAppearance(const std::string& username,

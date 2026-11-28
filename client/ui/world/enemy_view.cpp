@@ -2,12 +2,16 @@
 
 #include <cmath>
 
-EnemyView::EnemyView(TextureManager& textures, const EnemyModel& enemy, Camera& camera):
+EnemyView::EnemyView(TextureManager& textures, WorldSounds& sounds, const EnemyModel& enemy,
+                     Camera& camera):
         EntityView(camera.fromWorldtoWorldAssetSpritePossition(enemy.position),
                    FRAME_SIZE * camera.getZoom(), FRAME_SIZE * camera.getZoom()),
         texture_manager(textures),
+        sounds(sounds),
+        type(enemy.type),
         sprite_profile(spriteProfileFor(enemy.type)),
-        zoom(camera.getZoom()) {}
+        zoom(camera.getZoom()),
+        last_attack_count(enemy.attack_count) {}
 
 const EnemyView::SpriteProfile& EnemyView::spriteProfileFor(EnemyType type) {
     static constexpr SpriteProfile SKELETON = {TextureID::SKELETON_VIEW, {6, 10, 9, 5, 17}};
@@ -72,8 +76,10 @@ void EnemyView::syncHealth(uint16_t new_hp, uint16_t new_max_hp) {
 }
 
 void EnemyView::syncAttackCount(uint32_t attack_count) {
-    if (attack_count != last_attack_count)
-        playUnlessDefeated(EnemyAction::ATTACK);
+    if (attack_count != last_attack_count && !isDefeated()) {
+        sounds.enemyAttacked(type, getCurrentPos());
+        playAnimation(EnemyAction::ATTACK);
+    }
 
     last_attack_count = attack_count;
 }
@@ -105,7 +111,7 @@ void EnemyView::animate(float delta_time, WorldAssetPosition offset) {
 
     const EnemyAction loop = movementLoop(InterpolatedPosition::isMoving(offset));
 
-    // sin ataque/danio/muerte en curso -> idle o caminar segun se mueva
+    // sin ataque/danio/muerte en curso, idle o caminar segun se mueva
     if (!isPlayingOneShot()) {
         if (animation != loop)
             playAnimation(loop);
@@ -116,7 +122,7 @@ void EnemyView::animate(float delta_time, WorldAssetPosition offset) {
     const bool finished =
             animator.advanceOnce(delta_time, oneShotFrameTime(), frameCountOf(animation));
 
-    // al morir se queda en el ultimo frame -> el resto vuelve a idle o caminar
+    // al morir se queda en el ultimo frame
     if (finished && animation != EnemyAction::DEATH)
         playAnimation(loop);
 }

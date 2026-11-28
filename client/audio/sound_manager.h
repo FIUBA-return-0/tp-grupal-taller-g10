@@ -24,6 +24,9 @@ public:
 
     void loadSound(SoundID id, const std::string& path);
     void play(SoundID id, int loops = 0);
+
+    // 0 = no se escucha, 1 = lo mas fuerte
+    void playAtVolume(SoundID id, float volume);
     void loadAllPreloaded();
     void playMusic(const std::string& path, int volume);
 };
