@@ -23,6 +23,7 @@
 #include "house.h"
 #include "map.h"
 #include "persistence_structs.h"
+#include "reward_system.h"
 #include "time_of_day.h"
 #include "town.h"
 class GameStateResponse;
@@ -41,6 +42,9 @@ private:
     Town town;
     std::unordered_map<std::string, Map> bundle_rooms;
     std::unordered_map<std::string, House> houses;
+    bool market_bonus_pending = false;
+    const GameConfig& config;
+
     // interior de la casa de cada NPC -> el NPC que vive ahi y donde esta parado
     std::unordered_map<std::string, npc_t> npcs_by_map;
     // donde aparecen los jugadores nuevos y despiertan los que no tienen cama: el player_spawn que
@@ -53,19 +57,13 @@ private:
             const Player& player) const;
 
 
-    const GameConfig& config;
     static void spendEnergy(Player& player, uint8_t cost);
     void updateDungeon();
     IdGenerator global_ids;
+    RewardSystem reward_system;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
-    bool market_bonus_pending = false;
     bool market_bonus_active = false;
-    void applyReward(const Reward& reward);
-    void giveReward(Player& player, const Reward& reward);
-    // el set de pelea no se dona: se completa solo al cumplir el ultimo objetivo. Se llama despues
-    // de registrar un objetivo y, si recien se completo, reparte el premio
-    void rewardEnemyBundleIfCompleted(bool was_completed);
     // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
     void wakeUp(Player& player);
     void wakeUp(const std::string& username, PlayerData& saved) const;
@@ -132,11 +130,11 @@ public:
     [[nodiscard]] std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
     [[nodiscard]] uint8_t buyPercent() const;
     [[nodiscard]] uint8_t sellPercent() const;
-    void fillBundles();
+    void fillBundles() const;
     [[nodiscard]] bool isGameFinished() const;
     // true si cambio el progreso de algun bundle desde la ultima llamada
     bool consumeBundleChanges();
-    void fillBundle(BundleType bundle);
+    void fillBundle(BundleType bundle) const;
     void attack(const std::string& username, const position_t& pos);
     void mine(const std::string& username, const position_t& pos);
     void placeDecoration(const std::string& username, const position_t& pos);
