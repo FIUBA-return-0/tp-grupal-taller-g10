@@ -61,6 +61,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         market(game_state, configuration.npcs),
         gifts(game_state),
         movement(game_state),
+        cheats(game_state),
         party_store(party_code, "./parties"),
         code(party_code) {
 
@@ -368,61 +369,35 @@ void Party::milkCow(const std::string& username, const position_t& pos) {
 
 //? cheat
 void Party::modifyGold(const ModifyGoldRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        sendToPlayer(cheats.modifyGold(request), request.username);
     }
-    auto& player = game_state.getPlayer(request.username);
-    const int32_t new_gold = static_cast<int32_t>(player.getGold()) + request.additional_gold;
-    if (new_gold < 0 || new_gold > UINT16_MAX) {
-        sendToPlayer(
-                std::make_shared<StatusResponse>(Opcode::MODIFY_GOLD, 1, "Invalid gold amount"),
-                request.username);
-        return;
-    }
-    player.setGold(static_cast<uint16_t>(new_gold));
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::MODIFY_GOLD, 0, "Gold updated!"),
-                 request.username);
-}
-
-void Party::setValue(const int16_t new_value, const Opcode value_name,
-                     const std::string& username) {
-    auto& player = game_state.getPlayer(username);
-    if (new_value < 0) {
-        sendToPlayer(std::make_shared<StatusResponse>(value_name, 1, "Invalid Value"), username);
-        return;
-    }
-    player.setValue(new_value, value_name);
-    sendToPlayer(std::make_shared<StatusResponse>(value_name, 0, "value updated!"), username);
 }
 
 void Party::setHP(const SetHPRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        sendToPlayer(cheats.setHP(request), request.username);
     }
-    setValue(request.new_hp, SET_HP, request.username);
 }
 
 void Party::setEnergy(const SetEnergyRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        sendToPlayer(cheats.setEnergy(request), request.username);
     }
-    setValue(request.new_energy, SET_ENERGY, request.username);
 }
 
 void Party::fillBundle(const CompleteBundleRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        cheats.fillBundle(request);
+        announceIfFinished();
     }
-    game_state.fillBundle(request.bundle_type);
-    announceIfFinished();
 }
 
 void Party::fillBundles(const CompleteAllBundlesRequest& request) {
-    if (!canAct(request.username)) {
-        return;
+    if (canAct(request.username)) {
+        cheats.fillBundles();
+        announceIfFinished();
     }
-    game_state.fillBundles();
-    announceIfFinished();
 }
 
 //?=====
