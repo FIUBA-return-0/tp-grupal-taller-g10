@@ -27,7 +27,7 @@
 
 GameState::GameState(const uint8_t game_speed, const GameConfig& config,
                      const editor::Catalog& catalog, const std::vector<map_t>& maps):
-        time(game_speed),
+        day_manager(*this, game_speed),
         dungeon(config.enemies_config.spawn_interval_ticks,
                 config.enemies_config.max_enemies_per_level, std::random_device{}(),
                 WorldBuilder::findDungeonMaps(maps), catalog),
@@ -174,78 +174,7 @@ std::vector<map_t> GameState::getAllMaps() const {
 DayChanges GameState::update() {
     updateDungeon();
     farm.updateAnimals();
-    if (time.updateTick()) {
-        return processNewDay();
-    }
-    if (allPlayersSleeping()) {
-        return updateDay();
-    }
-    return {};
-}
-
-DayChanges GameState::updateDay() {
-    time.nextDay();
-    return processNewDay();
-}
-
-// si tiene cama (en la granja o en una casa) aparece al lado; si no, y estaba fuera de la granja
-// (desmayado en la mazmorra, por ejemplo), vuelve al spawn de la granja; si ya estaba en la granja
-// sin cama, se queda donde esta
-std::optional<std::pair<std::string, position_t>> GameState::wakeUpSpot(
-        const std::string& username, const std::string& map_name) const {
-    if (const auto bed = farm.spotNextToBedOf(username))
-        return std::pair{std::string(FARM_MAP_NAME), *bed};
-    for (const auto& [name, house]: houses) {
-        if (const auto spot = house.spotNextToBedOf(username))
-            return std::pair{name, *spot};
-    }
-    if (map_name != FARM_MAP_NAME)
-        return std::pair{std::string(FARM_MAP_NAME), farm_spawn};
-    return std::nullopt;
-}
-
-void GameState::wakeUp(Player& player) {
-    if (const auto spot = wakeUpSpot(player.getUsername(), player.getMap()->getName()))
-        player.changeMap(&getMapByName(spot->first), spot->second);
-}
-
-void GameState::wakeUp(const std::string& username, PlayerData& saved) const {
-    if (const auto spot = wakeUpSpot(username, saved.map_name)) {
-        saved.map_name = spot->first;
-        saved.position = spot->second;
-    }
-}
-
-DayChanges GameState::processNewDay() {
-    ++current_day;
-
-    for (auto& [username, player]: players) {
-        player.recoverForNewDay();
-        wakeUp(player);
-        public_player_info[username] = player.position;
-    }
-    for (auto& [username, saved]: saved_players) {
-        saved.hp = config.player_config.default_hp;
-        saved.energy = config.player_config.default_energy;
-        wakeUp(username, saved);
-    }
-
-    market_bonus_active = market_bonus_pending;
-    market_bonus_pending = false;
-
-    DayChanges changes = farm.updateDay();
-    for (const auto& [pos, item]: changes.drops) {
-        farm.dropItem(pos, dropped_item_t{global_ids.next(), item});
-    }
-    changes.new_day = true;
-    return changes;
-}
-
-bool GameState::allPlayersSleeping() const {
-    return !players.empty() &&
-           std::ranges::all_of(players | std::views::values, [](const Player& p) {
-               return p.isSleeping() || p.getState() == PlayerState::FAINTED;
-           });
+    return day_manager.update();
 }
 
 void GameState::removePlayer(const std::string& username) {
@@ -300,10 +229,8 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     }
 
 
-    full_state.time_of_day = time.getCurrentTime();
-
-
-    full_state.dayphase = time.getDayPhase();
+    full_state.time_of_day = day_manager.currentTime();
+    full_state.dayphase = day_manager.dayPhase();
     return std::make_shared<GameStateResponse>(full_state);
 }
 
@@ -450,9 +377,7 @@ std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
 
 PartyData GameState::data() const {
     PartyData result{};
-    result.day = current_day;
-    result.market_bonus_pending = market_bonus_pending;
-    result.market_bonus_active = market_bonus_active;
+    day_manager.save(result);
     result.players = playersData();
     result.farm = farm.data();
     result.drops = dropsData();
@@ -462,10 +387,7 @@ PartyData GameState::data() const {
 }
 
 void GameState::restoreState(const PartyData& saved_data) {
-    current_day = saved_data.day;
-    time.restoreDay(saved_data.day);
-    market_bonus_pending = saved_data.market_bonus_pending;
-    market_bonus_active = saved_data.market_bonus_active;
+    day_manager.restore(saved_data);
 
     saved_players.clear();
     for (const auto& player: saved_data.players) {
@@ -485,9 +407,10 @@ void GameState::donateBundle(const std::string& username, const BundleType bundl
     reward_system.donateBundle(getPlayer(username), bundle);
 }
 
-uint8_t GameState::buyPercent() const { return market_bonus_active ? 50 : 100; }
 
-uint8_t GameState::sellPercent() const { return market_bonus_active ? 200 : 100; }
+DayManager& GameState::days() { return day_manager; }
+
+const DayManager& GameState::days() const { return day_manager; }
 std::optional<BundleInfo> GameState::bundleInfoFor(const std::string& map_name) const {
     const auto bundle = CommunityCenter::bundleForRoom(map_name);
     if (!bundle) {

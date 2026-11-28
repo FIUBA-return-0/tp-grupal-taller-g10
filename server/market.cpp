@@ -78,7 +78,7 @@ void Market::process(const BuyItemRequest& request) const {
 
     const item_t bought = npc.itemFor(request.item, request.amount);
     const int balance = npc.sellProduct(request.item, player.getGold(), request.amount,
-                                        game_state.buyPercent());
+                                        game_state.days().buyPercent());
 
     if (bought.category == ItemCategory::Animal) {
         game_state.addAnimals(request.item, request.amount);
@@ -115,7 +115,7 @@ void Market::sellAnimal(const SellItemRequest& request) {
 
     const uint32_t price =
             static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *
-            request.amount * game_state.sellPercent() / 100;
+            request.amount * game_state.days().sellPercent() / 100;
 
     const uint32_t balance = player.getGold() + price;
 
@@ -144,7 +144,7 @@ void Market::sellInventoryItem(const SellItemRequest& request) {
         throw std::invalid_argument("NPC doesn't pay for this item");
     }
 
-    const uint32_t price = unit_price * request.amount * game_state.sellPercent() / 100;
+    const uint32_t price = unit_price * request.amount * game_state.days().sellPercent() / 100;
     const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
         throw std::overflow_error("Gold limit exceeded");

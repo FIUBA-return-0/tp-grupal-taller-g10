@@ -8,6 +8,8 @@
 
 class Animal {
 public:
+    Animal(const Animal&) = delete;
+    Animal& operator=(const Animal&) = delete;
     explicit Animal(const AnimalConfig& attributes);
 
     virtual std::optional<item_t> onClick() { return std::nullopt; }

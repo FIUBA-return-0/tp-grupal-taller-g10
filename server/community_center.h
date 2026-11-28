@@ -27,6 +27,8 @@ struct Reward {
 
 class CommunityCenter {
 public:
+    CommunityCenter(const CommunityCenter&) = delete;
+    CommunityCenter& operator=(const CommunityCenter&) = delete;
     CommunityCenter(const std::map<ItemType, CropConfig>& crops, const map_t& map,
                     const editor::Catalog& catalog);
 

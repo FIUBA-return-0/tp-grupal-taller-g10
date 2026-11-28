@@ -16,6 +16,8 @@
 
 class Market {
 public:
+    Market(const Market&) = delete;
+    Market& operator=(const Market&) = delete;
     Market(GameState& game_state, const std::map<NPCType, NPCConfig>& configuration);
 
     void restore(const std::vector<NPCData>& data);

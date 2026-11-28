@@ -37,10 +37,12 @@
 
 #include "action_parser.h"
 #include "chatlog.h"
+#include "cheat_handler.h"
 #include "game_state.h"
 #include "gift_manager.h"
 #include "map.h"
 #include "market.h"
+#include "movement_system.h"
 #include "party_store.h"
 
 class PartyVisitor;
@@ -58,8 +60,9 @@ private:
     GameState game_state;
     Market market;
     GiftManager gifts;
-    std::unordered_map<std::string, Movement> movements;
-    void stepMovement(const std::string& username, Movement& movement, int64_t current_time);
+    MovementSystem movement;
+    CheatHandler cheats;
+    void onMapChanged(const MapChange& change);
     PartyStore party_store;
     std::string code;
     void saveState();
@@ -114,7 +117,6 @@ public:
     void harvestCrop(const std::string& username, const position_t& pos);
     void milkCow(const std::string& username, const position_t& pos);
     void modifyGold(const ModifyGoldRequest& request);
-    void setValue(int16_t new_value, Opcode value_name, const std::string& username);
     void setHP(const SetHPRequest& request);
     void setEnergy(const SetEnergyRequest& request);
     void donate(const DonateRequest& request);

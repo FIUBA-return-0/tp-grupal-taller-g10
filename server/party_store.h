@@ -11,6 +11,8 @@
 
 class PartyStore: public TOMLParser {
 public:
+    PartyStore(const PartyStore&) = delete;
+    PartyStore& operator=(const PartyStore&) = delete;
     explicit PartyStore(const std::string& code, const std::string& dir = "parties");
 
     void save(const PartyData& data);

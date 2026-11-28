@@ -26,6 +26,9 @@ protected:
     virtual std::vector<position_t> occupiedByOthers() const { return {}; }
 
 public:
+    Decoratable() = default;
+    Decoratable(const Decoratable&) = delete;
+    Decoratable& operator=(const Decoratable&) = delete;
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
                          std::vector<position_t> occupied, const std::string& owner);
     // tira si no hay mueble en pos o si es la cama de otro jugador

@@ -19,6 +19,8 @@ struct GiftNotice {
 
 class GiftManager {
 public:
+    GiftManager(const GiftManager&) = delete;
+    GiftManager& operator=(const GiftManager&) = delete;
     explicit GiftManager(GameState& game_state);
 
     static bool isGiftable(const item_t& item);

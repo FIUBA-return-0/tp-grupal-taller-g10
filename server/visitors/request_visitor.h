@@ -35,6 +35,9 @@ class ChestCloseRequest;
 
 class RequestVisitor {
 public:
+    RequestVisitor() = default;
+    RequestVisitor(const RequestVisitor&) = delete;
+    RequestVisitor& operator=(const RequestVisitor&) = delete;
     virtual void visit(const CreateRequest& request) = 0;
     virtual void visit(const JoinRequest& request) = 0;
     virtual void visit(const MoveRequest& request) = 0;

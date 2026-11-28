@@ -10,6 +10,8 @@ class GameState;
 
 class ActionResolver {
 public:
+    ActionResolver(const ActionResolver&) = delete;
+    ActionResolver& operator=(const ActionResolver&) = delete;
     explicit ActionResolver(GameState& game_state): game_state(game_state) {}
 
     ActionType resolve(const std::string& username, const position_t& pos, ClickButton button);

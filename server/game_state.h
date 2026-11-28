@@ -20,6 +20,7 @@
 #include "utils/state_utils.h"
 
 #include "community_center.h"
+#include "day_manager.h"
 #include "house.h"
 #include "map.h"
 #include "persistence_structs.h"
@@ -31,11 +32,12 @@ class MoveRequest;
 
 class GameState {
     friend class ActionResolver;
+    friend class DayManager;
 
 private:
     std::unordered_map<std::string, Player> players;
     std::unordered_map<std::string, position_t> public_player_info;
-    TimeOfDay time;
+    DayManager day_manager;
     Dungeon dungeon;
     Farm farm;
     CommunityCenter community_center;
@@ -63,7 +65,13 @@ private:
     RewardSystem reward_system;
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
+    bool market_bonus_pending = false;
     bool market_bonus_active = false;
+    void applyReward(const Reward& reward);
+    void giveReward(Player& player, const Reward& reward);
+    // el set de pelea no se dona: se completa solo al cumplir el ultimo objetivo. Se llama despues
+    // de registrar un objetivo y, si recien se completo, reparte el premio
+    void rewardEnemyBundleIfCompleted(bool was_completed);
     // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
     void wakeUp(Player& player);
     void wakeUp(const std::string& username, PlayerData& saved) const;
@@ -93,6 +101,8 @@ private:
 
 
 public:
+    GameState(const GameState&) = delete;
+    GameState& operator=(const GameState&) = delete;
     std::vector<Map> map;
     [[nodiscard]] std::vector<CropGrowth> getCropsInfo() const;
     GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
@@ -101,9 +111,6 @@ public:
     [[nodiscard]] bool hasPlayer(const std::string& username) const;
     [[nodiscard]] std::vector<map_t> getAllMaps() const;
     DayChanges update();
-    DayChanges updateDay();
-    DayChanges processNewDay();
-    [[nodiscard]] bool allPlayersSleeping() const;
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     bool addPlayer(const std::string& username);
@@ -128,9 +135,9 @@ public:
     void donateBundle(const std::string& username, BundleType bundle);
     // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion
     [[nodiscard]] std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
-    [[nodiscard]] uint8_t buyPercent() const;
-    [[nodiscard]] uint8_t sellPercent() const;
-    void fillBundles() const;
+    DayManager& days();
+    [[nodiscard]] const DayManager& days() const;
+    void fillBundles();
     [[nodiscard]] bool isGameFinished() const;
     // true si cambio el progreso de algun bundle desde la ultima llamada
     bool consumeBundleChanges();

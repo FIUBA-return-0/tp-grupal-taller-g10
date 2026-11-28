@@ -9,6 +9,8 @@ class Town {
     Map map;
 
 public:
+    Town(const Town&) = delete;
+    Town& operator=(const Town&) = delete;
     Town(const map_t& map, const editor::Catalog& catalog);
     Map* getMap();
     const Map* getMap() const;

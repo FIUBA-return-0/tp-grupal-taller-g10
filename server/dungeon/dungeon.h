@@ -37,6 +37,8 @@ struct HitResult {
 
 class Dungeon {
 public:
+    Dungeon(const Dungeon&) = delete;
+    Dungeon& operator=(const Dungeon&) = delete;
     static constexpr std::size_t LEVEL_COUNT = 10;
     Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed, const std::vector<map_t>& maps,
             const editor::Catalog& catalog);
