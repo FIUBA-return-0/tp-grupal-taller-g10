@@ -16,6 +16,7 @@ class Scenario {
     std::vector<TileId> terrain;        // las tiles del terreno
     std::vector<PlacedObject> objects;  // cualquier cosa que se ponga por encima (estructuras)
     const Catalog& catalog;
+    const TileId default_tile;
     const std::unordered_set<ObjectRole> unique_roles = {ObjectRole::TO_TOWN,
                                                          ObjectRole::TO_FARM,
                                                          ObjectRole::DUNGEON_ENTRANCE,

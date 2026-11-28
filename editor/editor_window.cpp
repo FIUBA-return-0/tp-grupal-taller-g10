@@ -77,7 +77,7 @@ void EditorWindow::changeZoom(int index) {
 void EditorWindow::changeEraser(bool enabled) {
     if (enabled) {
         canvas->selectEraser();
-        ui->statusbar->showMessage("Erase Objects");
+        ui->statusbar->showMessage("Erase");
     } else {
         selectCurrentBrush();
     }

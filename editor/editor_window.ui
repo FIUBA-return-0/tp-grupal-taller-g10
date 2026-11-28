@@ -181,9 +181,9 @@
   </action>
   <action name="actionEraser">
    <property name="checkable"><bool>true</bool></property>
-   <property name="text"><string>Erase Objects</string></property>
+   <property name="text"><string>Erase</string></property>
    <property name="shortcut"><string>E</string></property>
-   <property name="toolTip"><string>Remove objects and keep the terrain</string></property>
+   <property name="toolTip"><string>Remove an object or restore the default terrain on an empty tile</string></property>
   </action>
   <action name="actionQuit">
    <property name="text"><string>Quit</string></property>
