@@ -16,6 +16,7 @@ class Scenario {
     std::vector<TileId> terrain;        // las tiles del terreno
     std::vector<PlacedObject> objects;  // cualquier cosa que se ponga por encima (estructuras)
     const Catalog& catalog;
+    const TileId default_tile;
     const std::unordered_set<ObjectRole> unique_roles = {ObjectRole::TO_TOWN,
                                                          ObjectRole::TO_FARM,
                                                          ObjectRole::DUNGEON_ENTRANCE,
@@ -44,7 +45,7 @@ public:
     static constexpr int MaxSize = 255;
 
     Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-             const TileId& initial_terrain = "grass_1");
+             const TileId& initial_terrain = "void_1");
     bool is_cell_valid(int x, int y) const;
     bool resize(int new_width, int new_height);
 

@@ -34,13 +34,6 @@ nlohmann::json editor::WorldExporter::serializeScenario(const Scenario& scenario
             {"objects", std::move(objects)}};
 }
 
-void editor::WorldExporter::save(const std::string& path, const std::vector<Scenario>& scenarios) {
-    auto document = nlohmann::json::object();
-    fillDocument(document, scenarios);
-    const auto contents = document.dump(2);
-    writeToJson(contents, path);
-}
-
 void editor::WorldExporter::exportTo(const std::string& path,
                                      const std::vector<Scenario>& scenarios) {
     try {
@@ -48,7 +41,10 @@ void editor::WorldExporter::exportTo(const std::string& path,
     } catch (const std::exception& e) {
         throw std::runtime_error("World validation failed. " + std::string(e.what()));
     }
-    save(path, scenarios);
+    auto document = nlohmann::json::object();
+    fillDocument(document, scenarios);
+    const auto contents = document.dump(2);
+    writeToJson(contents, path);
 }
 
 void editor::WorldExporter::fillDocument(nlohmann::json& document,
