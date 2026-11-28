@@ -542,21 +542,11 @@ void Party::closeChest(const ChestCloseRequest& request) {
 // se dispara con el click derecho sobre una cama (UseRequest). Si falla, avisa con el
 // StatusResponse y tira invalid_argument para que no se haga el broadcast de la accion
 void Party::goToBed(const std::string& username) {
-    auto& player = game_state.getPlayer(username);
-    std::string error;
-    if (player.getState() != PlayerState::ALIVE) {
-        error = "Cannot go to bed right now";
-    } else if (!game_state.isNextToOwnBed(username)) {
-        error = "You can only sleep in your own bed";
+    const auto res = game_state.days().goToBed(username);
+    sendToPlayer(res, username);
+    if (res->getStatus() != 0) {
+        throw std::invalid_argument(res->getMessage());
     }
-
-    if (!error.empty()) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1, error), username);
-        throw std::invalid_argument(error);
-    }
-
-    player.setState(PlayerState::IN_BED);
-    sendToPlayer(std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, ""), username);
 }
 
 void Party::offerGift(const std::string& username, const position_t& pos) {
@@ -584,30 +574,11 @@ void Party::sendGiftNotices(const std::vector<GiftNotice>& notices) {
 
 // boton de cancelar de la pantalla de dormir: se levanta de la cama sin dormir
 void Party::leaveBed(const LeaveBedRequest& req) {
-    auto& player = game_state.getPlayer(req.username);
-    std::shared_ptr<StatusResponse> res;
-    if (!player.isInBed()) {
-        res = std::make_shared<StatusResponse>(LEAVE_BED, 1, "You are not in bed");
-    } else {
-        player.setState(PlayerState::ALIVE);
-        res = std::make_shared<StatusResponse>(LEAVE_BED, 0, "");
-    }
-    sendToPlayer(res, req.username);
+    sendToPlayer(game_state.days().leaveBed(req.username), req.username);
 }
 
 void Party::sleepPlayer(const SleepRequest& req) {
-    auto& p = game_state.getPlayer(req.username);
-    std::shared_ptr<StatusResponse> res;
-    if (!p.isInBed()) {
-        res = std::make_shared<StatusResponse>(SLEEP, 1, "Can only sleep in bed");
-    } else {
-        p.setState(PlayerState::ASLEEP);
-        res = std::make_shared<StatusResponse>(SLEEP, 0, "");
-    }
-
-    try {
-        sendToPlayer(res, req.username);
-    } catch (const ClosedQueue&) {}
+    sendToPlayer(game_state.days().sleep(req.username), req.username);
 }
 void Party::stop() {
     Thread::stop();
