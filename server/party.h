@@ -99,6 +99,8 @@ public:
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
             const std::string& party_name,
             const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    // cuantos jugadores estan conectados ahora, sin contar a username (por si se reconecta)
+    size_t connectedPlayersExcept(const std::string& username);
     void sendMaps(const std::string& player);
     // si el jugador esta en una habitacion del community center le manda el progreso de su bundle
     void sendBundleInfo(const std::string& username);

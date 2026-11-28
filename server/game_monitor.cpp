@@ -73,14 +73,15 @@ JoinStatus GameMonitor::join(const std::string& username, const std::string& cod
         return JoinStatus::NOT_FOUND;
     }
 
+    if (isFull(code, username)) {
+        player_queue->push(std::make_shared<StatusResponse>(
+                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), "the party is full"));
+        return JoinStatus::FULL;
+    }
+
     const auto players = persistence.parsePlayers(code);
     const auto player = players.find(username);
     if (player == players.end()) {
-        if (players.size() >= Configuration::getInstance()->getGameConfig().max_players) {
-            player_queue->push(std::make_shared<StatusResponse>(
-                    Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), "the party is full"));
-            return JoinStatus::FULL;
-        }
         player_queue->push(
                 std::make_shared<StatusResponse>(Opcode::JOIN, 2, "customize character"));
         return JoinStatus::NOT_JOINED;
@@ -101,7 +102,8 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
     if (players.contains(username)) {
         throw std::invalid_argument("you already joined this party");
     }
-    if (players.size() >= Configuration::getInstance()->getGameConfig().max_players) {
+    // se vuelve a chequear: entre el JOIN y la personalizacion pudo haber entrado otro
+    if (isFull(code, username)) {
         throw std::invalid_argument("the party is full");
     }
 
@@ -109,6 +111,12 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
     player_queue->push(std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, 0,
                                                         "Succesfully joined!"));
     return enter_party(username, code, player_queue, appearance);
+}
+
+bool GameMonitor::isFull(const std::string& code, const std::string& username) {
+    const auto& party = parties.at(code);
+    return party && party->connectedPlayersExcept(username) >=
+                            Configuration::getInstance()->getGameConfig().max_players;
 }
 
 std::vector<std::string> GameMonitor::getAvailableMaps() {
