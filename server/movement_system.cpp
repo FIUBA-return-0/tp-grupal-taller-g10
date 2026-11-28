@@ -6,6 +6,7 @@
 
 #include "common/requests/move_request.h"
 
+#include "constants.h"
 #include "game_state.h"
 
 MovementSystem::MovementSystem(GameState& game_state): game_state(game_state) {}
@@ -47,7 +48,7 @@ std::optional<MapChange> MovementSystem::step(const std::string& username, Movem
         return std::nullopt;
     }
 
-    movement.next_step_at = now + STEP_INTERVAL_US;
+    movement.next_step_at = now + PLAYER_STEP_INTERVAL_US;
     const Map* previous_map = player.getMap();
     try {
         game_state.move(MoveRequest(username, movement.direction.x, movement.direction.y));

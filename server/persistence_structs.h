@@ -13,6 +13,8 @@
 #include "common/npc_type.h"
 #include "common/types_temp.h"
 
+#include "constants.h"
+
 struct PlayerData {
     std::string name;
     position_t position;
@@ -20,7 +22,7 @@ struct PlayerData {
     std::array<item_t, INVENTORY_SLOTS> hotbar;
     uint16_t hp;
     uint16_t energy;
-    std::string map_name = "farm";
+    std::string map_name = FARM_MAP_NAME;
 };
 
 struct CropData {

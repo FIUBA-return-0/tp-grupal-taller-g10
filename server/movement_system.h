@@ -32,7 +32,6 @@ private:
         position_t direction{0, 0};
         int64_t next_step_at = 0;
     };
-    static constexpr int64_t STEP_INTERVAL_US = 150'000;
 
     GameState& game_state;
     std::unordered_map<std::string, Movement> movements;

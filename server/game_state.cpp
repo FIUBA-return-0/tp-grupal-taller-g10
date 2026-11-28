@@ -22,6 +22,7 @@
 
 #include "action_resolver.h"
 #include "constants.h"
+#include "game_state_serializer.h"
 #include "world_builder.h"
 
 GameState::GameState(const uint8_t game_speed, const GameConfig& config,
@@ -84,60 +85,6 @@ std::vector<const Map*> GameState::allMaps() const {
     std::ranges::transform(bundle_rooms | std::views::values, out,
                            [](const Map& room) { return &room; });
     return result;
-}
-
-std::vector<DropData> GameState::dropsData() const {
-    std::vector<DropData> result;
-    for (const Map* current_map: allMaps()) {
-        for (const auto& [pos, items]: current_map->getDroppedItems()) {
-            std::ranges::transform(items, std::back_inserter(result), [&](const dropped_item_t& d) {
-                return DropData{current_map->getName(), pos, d.item};
-            });
-        }
-    }
-    return result;
-}
-
-void GameState::restoreDrops(const std::vector<DropData>& drops) {
-    for (const auto& drop: drops) {
-        try {
-            getMapByName(drop.map).dropItem(drop.pos, {global_ids.next(), drop.item});
-        } catch (const std::invalid_argument&) {
-            std::cerr << "Drop descartado: el mapa '" << drop.map << "' no existe" << std::endl;
-        }
-    }
-}
-
-std::vector<PlayerData> GameState::playersData() const {
-    std::vector<PlayerData> result;
-    for (const auto& [username, saved]: saved_players) {
-        if (!players.contains(username)) {
-            result.push_back(saved);
-        }
-    }
-    std::ranges::transform(players | std::views::values, std::back_inserter(result),
-                           [](const Player& player) { return player.data(); });
-    return result;
-}
-
-std::vector<HouseData> GameState::housesData() const {
-    std::vector<HouseData> result;
-    // solo las cabañas: las casas de los NPC no se decoran, no tienen nada que guardar
-    for (const auto& house: houses | std::views::values) {
-        if (house.isDecoratable()) {
-            result.push_back(house.data());
-        }
-    }
-    return result;
-}
-
-void GameState::restoreHouses(const std::vector<HouseData>& saved) {
-    for (const auto& house_data: saved) {
-        if (auto it = houses.find(house_data.map);
-            it != houses.end() && it->second.isDecoratable()) {
-            it->second.restore(Furniture::all(), house_data, global_ids);
-        }
-    }
 }
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
@@ -375,28 +322,10 @@ std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
 }
 
 
-PartyData GameState::data() const {
-    PartyData result{};
-    day_manager.save(result);
-    result.players = playersData();
-    result.farm = farm.data();
-    result.drops = dropsData();
-    result.houses = housesData();
-    result.bundles = community_center.data();
-    return result;
-}
+PartyData GameState::data() const { return GameStateSerializer::save(*this); }
 
 void GameState::restoreState(const PartyData& saved_data) {
-    day_manager.restore(saved_data);
-
-    saved_players.clear();
-    for (const auto& player: saved_data.players) {
-        saved_players.insert_or_assign(player.name, player);
-    }
-    farm.restore(saved_data.farm, config, global_ids);
-    restoreHouses(saved_data.houses);
-    restoreDrops(saved_data.drops);
-    community_center.restore(saved_data.bundles);
+    GameStateSerializer::restore(*this, saved_data);
 }
 
 std::vector<std::pair<position_t, TileId>> GameState::getSoilState() const {

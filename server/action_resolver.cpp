@@ -37,8 +37,8 @@ ActionType ActionResolver::resolve(const std::string& username, const position_t
 ActionType ActionResolver::resolveLeftClick(const std::string& map_name, const position_t& pos,
                                             ItemType held_type) const {
     const Farm& farm = game_state.farm;
-    const bool in_farm = map_name == "farm";
-    const bool in_dungeon = map_name.starts_with("dungeon");
+    const bool in_farm = map_name == FARM_MAP_NAME;
+    const bool in_dungeon = map_name.starts_with(DUNGEON_MAP_PREFIX);
     if (game_state.hasDecorationAt(map_name, pos)) {
         return ActionType::REMOVE_DECORATION;
     }
@@ -65,7 +65,7 @@ ActionType ActionResolver::resolveLeftClick(const std::string& map_name, const p
 ActionType ActionResolver::resolveRightClick(const std::string& map_name, const position_t& pos,
                                              const item_t* held) const {
     const Farm& farm = game_state.farm;
-    const bool in_farm = map_name == "farm";
+    const bool in_farm = map_name == FARM_MAP_NAME;
     if (game_state.canDecorate(map_name)) {
         if (game_state.hasTypeAt(map_name, pos, ItemType::CHEST)) {
             return ActionType::OPEN_CHEST;

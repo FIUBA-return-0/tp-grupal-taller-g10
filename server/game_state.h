@@ -34,6 +34,7 @@ class MoveRequest;
 class GameState {
     friend class ActionResolver;
     friend class DayManager;
+    friend class GameStateSerializer;
 
 private:
     std::unordered_map<std::string, Player> players;
@@ -68,13 +69,7 @@ private:
     std::unordered_map<std::string, PlayerData> saved_players;
     uint16_t current_day = 1;
     bool market_bonus_active = false;
-    // persistencia: cada parte del snapshot de la partida
     [[nodiscard]] std::vector<const Map*> allMaps() const;
-    [[nodiscard]] std::vector<DropData> dropsData() const;
-    void restoreDrops(const std::vector<DropData>& drops);
-    [[nodiscard]] std::vector<PlayerData> playersData() const;
-    [[nodiscard]] std::vector<HouseData> housesData() const;
-    void restoreHouses(const std::vector<HouseData>& saved);
 
     [[nodiscard]] std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
     [[nodiscard]] bool canDecorate(const std::string& map_name) const;
