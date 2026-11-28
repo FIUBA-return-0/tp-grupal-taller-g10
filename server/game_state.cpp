@@ -241,22 +241,19 @@ position_t GameState::move(const MoveRequest& movereq) {
     const auto previous = p.position;
     auto* current_map = p.getMap();
     position_t new_pos = current_map->move_player(p, movereq.offsetX(), movereq.offsetY());
-
     if (new_pos.x != previous.x || new_pos.y != previous.y) {
         if (current_map->hasTeleportAt(new_pos)) {
             auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
             auto& destination_map = getMapByName(destination_map_name);
-            const auto& source_name = current_map->getName();
-            if (source_name == "dungeon10" && dungeon.hasSkullAt(source_name) &&
+            const auto& last_floor = dungeon.getLevels().back();
+
+            if (&last_floor.map == current_map && dungeon.hasSkullAt(last_floor.map.getName()) &&
                 !p.hasTakenDamage()) {
                 const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
                 community_center.completeSkull();
                 reward_system.rewardEnemyBundleIfCompleted(was_completed);
             }
             p.changeMap(&destination_map, destination_pos);
-            std::cout << "[Teleport] " << p.getUsername() << " " << current_map->getName() << " -> "
-                      << destination_map.getName() << " (" << destination_pos.x << ", "
-                      << destination_pos.y << ")" << std::endl;
             public_player_info[movereq.getUsername()] = destination_pos;
             return destination_pos;
         }
@@ -359,8 +356,8 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     const auto& map_name = player.getMap()->getName();
     const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
     const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
-
-    HitResult hit_result = Dungeon::damageEnemy(dungeon.getLevelFromName(map_name), pos, dmg);
+    const auto& level = dungeon.getLevelFromName(map_name);
+    HitResult hit_result = Dungeon::damageEnemy(level, pos, dmg);
     if (!hit_result.hit) {
         throw std::invalid_argument("no enemy at that tile");
     }
@@ -374,8 +371,7 @@ void GameState::attack(const std::string& username, const position_t& pos) {
         community_center.killedVampirePair();
     }
     if (hit_result.killed_skeleton) {
-        const auto level = std::stoi(map_name.substr(7));
-        community_center.logSkeletonKill(level);
+        community_center.logSkeletonKill(level.number);
     }
     reward_system.rewardEnemyBundleIfCompleted(was_completed);
 

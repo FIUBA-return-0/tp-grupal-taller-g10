@@ -20,8 +20,9 @@ Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
     if (interval == 0 || max_enemies == 0)
         throw std::invalid_argument("spawn interval and enemy limit must be positive");
     levels.reserve(LEVEL_COUNT);
-    std::ranges::transform(maps, std::back_inserter(levels),
-                           [&catalog](const auto& m) { return DungeonLevel(m, catalog); });
+    for (size_t i = 0; i < maps.size(); ++i) {
+        levels.emplace_back(maps[i], catalog, i + 1);
+    }
 }
 
 std::vector<map_t> Dungeon::getMaps() const {
@@ -71,7 +72,7 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
     auto free_positions =
             getFreePositions(level, level_players, level.map, level.map.getFreePositions());
     auto spawned = spawner.spawn(config, std::move(free_positions), level.enemies,
-                                 max_enemies_per_level, getLevelIndex(level.map), global_ids);
+                                 max_enemies_per_level, level.number, global_ids);
     level.enemies.insert(level.enemies.end(), spawned.begin(), spawned.end());
 }
 
@@ -192,9 +193,16 @@ void Dungeon::damagePlayer(const DungeonLevel& level, Player& player, uint16_t a
     }
 }
 
+void Dungeon::executeEnemyAttack(DungeonLevel& level, IdGenerator& global_ids,
+                                 std::shared_ptr<Enemy>& enemy, Player& target) {
+    if (const auto skull = std::dynamic_pointer_cast<Skull>(enemy)) {
+        level.projectiles.push_back(skull->shoot(target.position, global_ids.next()));
+    } else {
+        damagePlayer(level, target, enemy->getDamage());
+    }
+}
 void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                             IdGenerator& global_ids) {
-    const auto& map = level.map;
     for (auto& enemy: level.enemies) {
         // el atauqe anterior pudo haber desmayado a un jugador
         std::vector<Player*> targets;
@@ -212,25 +220,11 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
 
         if (kind == EnemyActionType::ATTACK) {
             // la skull no pega directo, dispara una llama hacia donde esta el jugador
-            if (const auto skull = std::dynamic_pointer_cast<Skull>(enemy)) {
-                level.projectiles.push_back(
-                        skull->shoot(targets.at(target_idx)->position, global_ids.next()));
-            } else {
-                damagePlayer(level, *targets.at(target_idx), enemy->getDamage());
-            }
-        } else if (kind == EnemyActionType::MOVE) {
-            const auto next = enemy->getPosition();
-            // hay un enemigo donde me voy a ir ?
-            const bool enemy_here = std::ranges::any_of(level.enemies, [&](const auto& other) {
-                return other != enemy && other->getPosition() == next;
-            });
-            // idem pero con jugador
-            const bool player_here = std::ranges::any_of(
-                    players, [&](const auto* player) { return player->position == next; });
-            if (!map.can_move(next) || enemy_here || player_here) {
-                enemy->setPosition(previous);
-                done = EnemyActionType::NONE;
-            }
+            executeEnemyAttack(level, global_ids, enemy, *targets.at(target_idx));
+        } else if (kind == EnemyActionType::MOVE &&
+                   !canEnemyMoveTo(level, *enemy, enemy->getPosition(), players)) {
+            enemy->setPosition(previous);
+            done = EnemyActionType::NONE;
         }
         enemy->setLastAction(done);
     }
@@ -239,6 +233,20 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
         auto vampire = std::dynamic_pointer_cast<Vampire>(enemy);
         return vampire && vampire->isPermanentlyDead();
     });
+}
+
+bool Dungeon::canEnemyMoveTo(const DungeonLevel& level, const Enemy& enemy, const position_t& pos,
+                             const std::vector<Player*>& players) {
+    if (!level.map.can_move(pos)) {
+        return false;
+    }
+
+    const bool enemy_here = std::ranges::any_of(level.enemies, [&](const auto& other) {
+        return other.get() != &enemy && other->getPosition() == pos;
+    });
+    const bool player_here = std::ranges::any_of(
+            players, [&](const Player* player) { return player->position == pos; });
+    return !enemy_here && !player_here;
 }
 
 void Dungeon::updateProjectiles(DungeonLevel& level, const std::vector<Player*>& players) {
@@ -294,7 +302,7 @@ bool Dungeon::hasEnemyAt(const DungeonLevel& level, const position_t& pos) {
 void Dungeon::generateMinerals(const GameConfig& config) {
     for (size_t index = 0; index < levels.size(); ++index) {
         auto& level = levels[index];
-        const auto room = static_cast<unsigned>(index + 1);
+        const auto room = level.number;
 
         std::vector<ItemType> types;
         std::vector<double> weights;
@@ -321,11 +329,6 @@ void Dungeon::generateMinerals(const GameConfig& config) {
             level.mine.placeMineral(type, pos, room, config.minerals.at(type));
         }
     }
-}
-
-int Dungeon::getLevelIndex(const Map& map) {
-    auto map_name = map.getMapInfo().name;
-    return std::stoi(map_name.substr(7));  // saco la parte dedungeon y me quedo solo con el numero
 }
 
 std::vector<position_t> Dungeon::getWalkablePositions(const DungeonLevel& level) {
