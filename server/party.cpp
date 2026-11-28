@@ -268,51 +268,29 @@ void Party::sendFarmSnapshot(const std::string& username) {
 void Party::sendMessage(const SendMessageRequest& message) {
     const std::string& sender = message.sender;
     const std::string& receiver = message.receiver;
+    if (!receiver.empty() && !senders.contains(receiver)) {
+        if (senders.contains(sender)) {
+            sendToPlayer(
+                    std::make_shared<ReceiveMessageResponse>("", receiver + " is not connected"),
+                    sender);
+        }
+        return;
+    }
+    const auto connected = senders | std::views::keys;
     const auto res = std::make_shared<ReceiveMessageResponse>(sender, message.content, receiver);
-
-    try {
-        // publico -> le llega a todos los conectados
-        if (receiver.empty()) {
-            for (const auto& p_queue: senders | std::views::values) {
-                p_queue->push(res);
-            }
-            chat_history.logMessage({sender, receiver, message.content});
-            return;
-        }
-
-        // privado -> solo le llega al destinatario si esta conectado
-        const auto sender_it = senders.find(sender);
-        const auto receiver_it = senders.find(receiver);
-
-        if (receiver_it == senders.end()) {
-            if (sender_it != senders.end())
-                sender_it->second->push(std::make_shared<ReceiveMessageResponse>(
-                        "", receiver + " is not connected"));
-            return;
-        }
-
-        receiver_it->second->push(res);
-
-        if (sender_it != senders.end() && receiver != sender)
-            sender_it->second->push(res);
-
-        chat_history.logMessage({sender, receiver, message.content});
-
-    } catch (...) {}
+    for (const auto& to: chat_history.send({sender, receiver, message.content},
+                                           {connected.begin(), connected.end()})) {
+        sendToPlayer(res, to);
+    }
 }
 
 void Party::getChatHistory(const std::string& username) const {
     const auto q = senders.find(username);
-
     if (q == senders.end()) {
         throw std::invalid_argument("Player Not Found");
     }
-
-    auto history = chat_history.getHistoryFor(username);
-
-    const auto history_res = std::make_shared<OpenChatResponse>(username, std::move(history));
-
-    q->second->push(history_res);
+    q->second->push(
+            std::make_shared<OpenChatResponse>(username, chat_history.getHistoryFor(username)));
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
