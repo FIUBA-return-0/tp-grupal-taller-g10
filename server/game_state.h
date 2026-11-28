@@ -104,6 +104,7 @@ public:
               const std::vector<map_t>& maps);
     void initializeBundleRooms(const editor::Catalog& catalog, const std::vector<map_t>& maps);
     Player& getPlayer(const std::string& username);
+    bool hasPlayer(const std::string& username) const;
     std::vector<map_t> getAllMaps() const;
     DayChanges update();
     DayChanges updateDay();
@@ -152,12 +153,6 @@ public:
     // otro jugador parado en pos, en el mismo mapa que username (para regalarle algo)
     std::optional<std::string> otherPlayerAt(const std::string& username,
                                              const position_t& pos) const;
-    // se puede regalar cualquier cosa del inventario menos las herramientas y la cama
-    static bool isGiftable(const item_t& item);
-    // pasa el item del slot de from al inventario de to. Es todo o nada: si from ya no lo tiene o
-    // to no tiene lugar, tira invalid_argument sin tocar ningun inventario
-    void transferGift(const std::string& from, const std::string& to, uint8_t slot,
-                      const item_t& item);
 };
 
 #endif

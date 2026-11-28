@@ -7,6 +7,7 @@
 
 #include "constants.h"
 #include "game_state.h"
+#include "gift_manager.h"
 
 ActionType ActionResolver::resolve(const std::string& username, const position_t& pos,
                                    ClickButton button) {
@@ -22,7 +23,7 @@ ActionType ActionResolver::resolve(const std::string& username, const position_t
     const item_t* held = player.getSelected();
 
     // click derecho sobre otro jugador con algo regalable en la mano: se le ofrece de regalo
-    if (button == ClickButton::RIGHT && held && GameState::isGiftable(*held) &&
+    if (button == ClickButton::RIGHT && held && GiftManager::isGiftable(*held) &&
         game_state.otherPlayerAt(username, pos)) {
         return ActionType::GIFT;
     }

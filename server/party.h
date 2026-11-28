@@ -38,6 +38,7 @@
 #include "action_parser.h"
 #include "chatlog.h"
 #include "game_state.h"
+#include "gift_manager.h"
 #include "map.h"
 #include "market.h"
 #include "party_store.h"
@@ -56,20 +57,12 @@ private:
     editor::Catalog catalog;
     GameState game_state;
     Market market;
+    GiftManager gifts;
     std::unordered_map<std::string, Movement> movements;
     void stepMovement(const std::string& username, Movement& movement, int64_t current_time);
     PartyStore party_store;
     std::string code;
     void saveState();
-
-    // regalo ofrecido que espera que el receptor lo acepte o lo rechace
-    struct GiftOffer {
-        std::string from;
-        uint8_t slot;
-        item_t item;
-    };
-    // receptor -> oferta. Cada jugador puede tener una sola oferta pendiente a la vez
-    std::unordered_map<std::string, GiftOffer> pending_gifts;
 
     Chatlog chat_history;
     void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
@@ -85,6 +78,7 @@ private:
     bool finish_announced = false;
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
+    void sendGiftNotices(const std::vector<GiftNotice>& notices);
     static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& map_id);
 
 public:
@@ -141,7 +135,6 @@ public:
     void goToBed(const std::string& username);
     void offerGift(const std::string& username, const position_t& pos);
     void answerGift(const GiftAnswerRequest& request);
-    void cancelGiftsOf(const std::string& username);
     void sleepPlayer(const SleepRequest& req);
     void leaveBed(const LeaveBedRequest& req);
 
