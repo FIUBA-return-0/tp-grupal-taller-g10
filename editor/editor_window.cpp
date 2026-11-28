@@ -7,8 +7,10 @@
 #include <QListWidgetItem>
 #include <QMessageBox>
 #include <QSignalBlocker>
+#include <algorithm>
 #include <exception>
 #include <string>
+#include <vector>
 
 #include "terrain_canvas.h"
 #include "ui_editor_window.h"
@@ -43,9 +45,6 @@ void EditorWindow::connectSignals() {
     connect(ui->paletteList, &QListWidget::currentItemChanged, this,
             &EditorWindow::selectCurrentBrush);
     connect(ui->paletteList, &QListWidget::itemClicked, this, &EditorWindow::selectCurrentBrush);
-    connect(ui->objectList, &QListWidget::currentItemChanged, this,
-            &EditorWindow::selectCurrentBrush);
-    connect(ui->objectList, &QListWidget::itemClicked, this, &EditorWindow::selectCurrentBrush);
     connect(ui->paletteTabs, &QTabWidget::currentChanged, this, &EditorWindow::selectCurrentBrush);
     connect(ui->actionEraser, &QAction::triggered, this, &EditorWindow::changeEraser);
 
@@ -110,7 +109,6 @@ void EditorWindow::populatePalettes() {
 
     constexpr int IconSize = 48;
     ui->paletteList->setIconSize(QSize(IconSize, IconSize));
-    ui->objectList->setIconSize(QSize(IconSize, IconSize));
 
     for (const auto& tile_id: catalog.getTileOrder()) {
         const TileType& definition = catalog.getTile(tile_id);
@@ -127,22 +125,54 @@ void EditorWindow::populatePalettes() {
         }
     }
 
+    struct ObjectTab {
+        EditorObjectCategory category;
+        const char* title;
+    };
+    constexpr ObjectTab tabs[] = {
+            {EditorObjectCategory::BUILDINGS, "Buildings"},
+            {EditorObjectCategory::TELEPORTS_AND_ENTRANCES, "Teleports"},
+            {EditorObjectCategory::SPAWN_POINTS, "Spawns"},
+            {EditorObjectCategory::BUNDLES, "Bundles"},
+            {EditorObjectCategory::DECORATIONS, "Decorations"},
+    };
+
+    std::vector<const ObjectDefinition*> objects;
     for (const auto& object_id: catalog.getObjectOrder()) {
-        const ObjectDefinition& definition = catalog.getObject(object_id);
+        const auto& definition = catalog.getObject(object_id);
+        if (!fromGameOnly(definition.id)) {
+            objects.push_back(&definition);
+        }
+    }
+    std::stable_sort(objects.begin(), objects.end(),
+                     [](const ObjectDefinition* left, const ObjectDefinition* right) {
+                         return left->name < right->name;
+                     });
 
-        if (fromGameOnly((definition.id)))
-            continue;
+    for (const auto& tab: tabs) {
+        auto* list = new QListWidget(ui->paletteTabs);
+        list->setIconSize(QSize(IconSize, IconSize));
+        list->setAccessibleName(tab.title);
+        ui->paletteTabs->addTab(list, tab.title);
+        for (const auto* object: objects) {
+            if (object->editor_category != tab.category) {
+                continue;
+            }
+            const auto& definition = *object;
+            QPixmap image = SpriteCache::icon(sprites.object(definition), IconSize);
+            QString name = QString::fromStdString(definition.name);
+            QString id = QString::fromStdString(definition.id);
+            QListWidgetItem* item = new QListWidgetItem(QIcon(image), name);
 
-        QPixmap image = SpriteCache::icon(sprites.object(definition), IconSize);
-        QString name = QString::fromStdString(definition.name);
-        QString id = QString::fromStdString(definition.id);
-        QListWidgetItem* item = new QListWidgetItem(QIcon(image), name);
-
-        QString dimensions = QString::number(definition.width) + " x ";
-        dimensions += QString::number(definition.height) + " cells";
-        item->setData(Qt::UserRole, id);
-        item->setToolTip(id + " | " + dimensions);
-        ui->objectList->addItem(item);
+            QString dimensions = QString::number(definition.width) + " x ";
+            dimensions += QString::number(definition.height) + " cells";
+            item->setData(Qt::UserRole, id);
+            item->setToolTip(id + " | " + dimensions);
+            list->addItem(item);
+        }
+        list->setCurrentRow(0);
+        connect(list, &QListWidget::currentItemChanged, this, &EditorWindow::selectCurrentBrush);
+        connect(list, &QListWidget::itemClicked, this, &EditorWindow::selectCurrentBrush);
     }
 
     if (grass_item != nullptr) {
@@ -150,7 +180,6 @@ void EditorWindow::populatePalettes() {
     } else {
         ui->paletteList->setCurrentRow(0);
     }
-    ui->objectList->setCurrentRow(0);
 }
 
 bool EditorWindow::fromGameOnly(const std::string& id) {
@@ -158,9 +187,12 @@ bool EditorWindow::fromGameOnly(const std::string& id) {
 }
 
 void EditorWindow::selectCurrentBrush() {
-    // segun la pestana activa, usamos la lista de terrenos o la de objetos.
-    const bool objects = ui->paletteTabs->currentIndex() == 1;
-    QListWidget* list = objects ? ui->objectList : ui->paletteList;
+    QWidget* tab = ui->paletteTabs->currentWidget();
+    const bool objects = tab != ui->terrainTab;
+    auto* list = objects ? qobject_cast<QListWidget*>(tab) : ui->paletteList;
+    if (list == nullptr) {
+        return;
+    }
     QListWidgetItem* item = list->currentItem();
     if (item == nullptr) {
         return;
