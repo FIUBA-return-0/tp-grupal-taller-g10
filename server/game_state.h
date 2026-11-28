@@ -46,12 +46,11 @@ private:
     // donde aparecen los jugadores nuevos y despiertan los que no tienen cama: el player_spawn que
     // se pone en la granja desde el editor
     position_t farm_spawn{};
-    position_t findFarmSpawn(const editor::Catalog& catalog);
     // para el mapa general: cada lugar que no es farm ni town se muestra en la puerta por la que se
     // entra a el desde farm o town (lugar -> {farm|town, celda del teleport})
     std::unordered_map<std::string, std::pair<std::string, position_t>> overworld_anchors;
-    void buildOverworldAnchors();
-    std::pair<std::string, position_t> overworldLocationOf(const Player& player) const;
+    [[nodiscard]] std::pair<std::string, position_t> overworldLocationOf(
+            const Player& player) const;
 
 
     const GameConfig& config;
@@ -71,47 +70,44 @@ private:
     void wakeUp(Player& player);
     void wakeUp(const std::string& username, PlayerData& saved) const;
     // mapa y celda donde amanece; nullopt si se queda donde esta
-    std::optional<std::pair<std::string, position_t>> wakeUpSpot(const std::string& username,
-                                                                 const std::string& map_name) const;
+    [[nodiscard]] std::optional<std::pair<std::string, position_t>> wakeUpSpot(
+            const std::string& username, const std::string& map_name) const;
     // persistencia: cada parte del snapshot de la partida
-    std::vector<const Map*> allMaps() const;
-    std::vector<DropData> dropsData() const;
+    [[nodiscard]] std::vector<const Map*> allMaps() const;
+    [[nodiscard]] std::vector<DropData> dropsData() const;
     void restoreDrops(const std::vector<DropData>& drops);
-    std::vector<PlayerData> playersData() const;
-    std::vector<HouseData> housesData() const;
+    [[nodiscard]] std::vector<PlayerData> playersData() const;
+    [[nodiscard]] std::vector<HouseData> housesData() const;
     void restoreHouses(const std::vector<HouseData>& saved);
 
-    static map_t findMap(const std::string& target, const std::vector<map_t>& maps);
-    static std::vector<map_t> findDungeonMaps(const std::vector<map_t>& maps);
     std::unordered_map<std::string, std::pair<std::string, position_t>> open_chests;
 
-    std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
+    [[nodiscard]] std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
     // donde se pueden poner muebles: la granja o una cabaña; nullptr en cualquier otro mapa
     Decoratable* decoratableIn(const std::string& map_name);
-    const Decoratable* decoratableIn(const std::string& map_name) const;
+    [[nodiscard]] const Decoratable* decoratableIn(const std::string& map_name) const;
     // como decoratableIn, pero tira si en map_name no se decora
     Decoratable& requireDecoratable(const std::string& map_name);
-    bool canDecorate(const std::string& map_name) const;
-    bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
-    bool hasChestAt(const std::string& map_name, const position_t& pos) const;
-    bool hasBedAt(const std::string& map_name, const position_t& pos) const;
+    [[nodiscard]] bool canDecorate(const std::string& map_name) const;
+    [[nodiscard]] bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
+    [[nodiscard]] bool hasChestAt(const std::string& map_name, const position_t& pos) const;
+    [[nodiscard]] bool hasBedAt(const std::string& map_name, const position_t& pos) const;
 
 
 public:
     GameState(const GameState&) = delete;
     GameState& operator=(const GameState&) = delete;
     std::vector<Map> map;
-    std::vector<CropGrowth> getCropsInfo() const;
+    [[nodiscard]] std::vector<CropGrowth> getCropsInfo() const;
     GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
               const std::vector<map_t>& maps);
-    void initializeBundleRooms(const editor::Catalog& catalog, const std::vector<map_t>& maps);
     Player& getPlayer(const std::string& username);
-    bool hasPlayer(const std::string& username) const;
-    std::vector<map_t> getAllMaps() const;
+    [[nodiscard]] bool hasPlayer(const std::string& username) const;
+    [[nodiscard]] std::vector<map_t> getAllMaps() const;
     DayChanges update();
     DayChanges updateDay();
     DayChanges processNewDay();
-    bool allPlayersSleeping() const;
+    [[nodiscard]] bool allPlayersSleeping() const;
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     bool addPlayer(const std::string& username);
@@ -129,17 +125,17 @@ public:
     void milkCow(const std::string& username, const position_t& pos);
     void addAnimals(ItemType type, uint8_t amount);
     void removeAnimals(ItemType type, uint8_t amount);
-    std::shared_ptr<Animal> getAnimal(const position_t& position) const;
-    PartyData data() const;
+    [[nodiscard]] std::shared_ptr<Animal> getAnimal(const position_t& position) const;
+    [[nodiscard]] PartyData data() const;
     void restoreState(const PartyData& data);
-    std::vector<std::pair<position_t, TileId>> getSoilState() const;
+    [[nodiscard]] std::vector<std::pair<position_t, TileId>> getSoilState() const;
     void donateBundle(const std::string& username, BundleType bundle);
     // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion
-    std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
-    uint8_t buyPercent() const;
-    uint8_t sellPercent() const;
+    [[nodiscard]] std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
+    [[nodiscard]] uint8_t buyPercent() const;
+    [[nodiscard]] uint8_t sellPercent() const;
     void fillBundles();
-    bool isGameFinished() const;
+    [[nodiscard]] bool isGameFinished() const;
     // true si cambio el progreso de algun bundle desde la ultima llamada
     bool consumeBundleChanges();
     void fillBundle(BundleType bundle);
@@ -147,14 +143,14 @@ public:
     void mine(const std::string& username, const position_t& pos);
     void placeDecoration(const std::string& username, const position_t& pos);
     void removeDecoration(const std::string& username, const position_t& pos);
-    bool isNextToOwnBed(const std::string& username) const;
+    [[nodiscard]] bool isNextToOwnBed(const std::string& username) const;
     Chest& getChest(const std::string& username, const position_t& pos);
     Chest& openChest(const std::string& username, const position_t& pos);
     Chest& getOpenChest(const std::string& username);
     void closeChest(const std::string& username);
     // otro jugador parado en pos, en el mismo mapa que username (para regalarle algo)
-    std::optional<std::string> otherPlayerAt(const std::string& username,
-                                             const position_t& pos) const;
+    [[nodiscard]] std::optional<std::string> otherPlayerAt(const std::string& username,
+                                                           const position_t& pos) const;
 };
 
 #endif

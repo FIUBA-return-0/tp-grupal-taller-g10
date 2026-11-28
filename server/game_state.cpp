@@ -25,88 +25,26 @@
 #include "constants.h"
 #include "world_builder.h"
 
-namespace {
-
-const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
-        {ObjectRole::MARNIE, NPCType::Marnie},
-        {ObjectRole::PIERRE, NPCType::Pierre},
-        {ObjectRole::CLINT, NPCType::Clint},
-        {ObjectRole::ROBIN, NPCType::Robin},
-};
-// si la granja no tiene un player_spawn puesto desde el editor
-constexpr position_t DEFAULT_FARM_SPAWN{10, 10};
-}  // namespace
-
-GameState::GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
-                     const std::vector<map_t>& maps):
+GameState::GameState(const uint8_t game_speed, const GameConfig& config,
+                     const editor::Catalog& catalog, const std::vector<map_t>& maps):
         time(game_speed),
         dungeon(config.enemies_config.spawn_interval_ticks,
                 config.enemies_config.max_enemies_per_level, std::random_device{}(),
-                findDungeonMaps(maps), catalog),
-        farm(config.animals, findMap("farm", maps), catalog),
-        community_center(config.crops, findMap("community_center", maps), catalog),
-        town(findMap("town", maps), catalog),
+                WorldBuilder::findDungeonMaps(maps), catalog),
+        farm(config.animals, WorldBuilder::findMap("farm", maps), catalog),
+        community_center(config.crops, WorldBuilder::findMap("community_center", maps), catalog),
+        town(WorldBuilder::findMap("town", maps), catalog),
         config(config) {
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
-    Map& first_floor = getMapByName("dungeon1");
-    WorldBuilder::linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
-    WorldBuilder::linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
-    WorldBuilder::linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor,
-                             ObjectRole::LEVEL_ENTRANCE, catalog);
-    WorldBuilder::linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor,
-                             ObjectRole::LEVEL_ENTRANCE, catalog);
-    WorldBuilder::linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map,
-                             ObjectRole::DUNGEON_ENTRANCE, catalog);
-
-    for (size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
-        Map& current = getMapByName("dungeon" + std::to_string(floor));
-        WorldBuilder::linkPortal(current, ObjectRole::TO_FARM, farm_map,
-                                 ObjectRole::DUNGEON_ENTRANCE, catalog);
-        if (floor < Dungeon::LEVEL_COUNT) {
-            Map& next = getMapByName("dungeon" + std::to_string(floor + 1));
-            WorldBuilder::linkPortal(current, ObjectRole::LEVEL_DESCENT, next,
-                                     ObjectRole::LEVEL_ENTRANCE, catalog);
-            WorldBuilder::linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current,
-                                     ObjectRole::LEVEL_DESCENT, catalog);
-        }
-    }
-    farm_spawn = findFarmSpawn(catalog);
-    WorldBuilder builder(houses, npcs_by_map);
-    builder.initializeHouses(farm_map, town_map, *community_center.getMap(), catalog);
-    initializeBundleRooms(catalog, maps);
+    Map& com_center = *community_center.getMap();
+    WorldBuilder builder(houses, npcs_by_map, maps, catalog);
+    builder.linkOverworldPortals(farm_map, town_map, dungeon);
+    farm_spawn = builder.findFarmSpawn(farm_map);
+    builder.initializeHouses(farm_map, town_map, com_center);
+    builder.initializeBundleRooms(com_center, bundle_rooms);
     dungeon.generateMinerals(this->config);
-    buildOverworldAnchors();
-}
-
-void GameState::buildOverworldAnchors() {
-    // recorrido en anchura desde farm y town: lo que se alcanza directo desde una puerta de ellos
-    // queda anclado a esa puerta, y lo que esta mas adentro (habitaciones del community center,
-    // pisos de la mina) hereda el ancla del lugar por el que se llega
-    std::vector<std::string> pending;
-    for (const auto* outside: {farm.getMap(), town.getMap()}) {
-        for (const auto& [door, teleport]: outside->getTeleports()) {
-            const auto& inside = teleport.destination_map;
-            if (inside == "farm" || inside == "town") {
-                continue;
-            }
-            if (overworld_anchors.try_emplace(inside, outside->getName(), door).second) {
-                pending.push_back(inside);
-            }
-        }
-    }
-    for (size_t i = 0; i < pending.size(); ++i) {
-        const auto anchor = overworld_anchors.at(pending[i]);
-        for (const auto& teleport: getMapByName(pending[i]).getTeleports() | std::views::values) {
-            const auto& next = teleport.destination_map;
-            if (next == "farm" || next == "town") {
-                continue;
-            }
-            if (overworld_anchors.try_emplace(next, anchor).second) {
-                pending.push_back(next);
-            }
-        }
-    }
+    overworld_anchors = WorldBuilder::buildOverworldAnchors(farm_map, town_map, allMaps());
 }
 
 std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& player) const {
@@ -120,31 +58,7 @@ std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& 
     return {"farm", farm_spawn};
 }
 
-position_t GameState::findFarmSpawn(const editor::Catalog& catalog) {
-    const Map& farm_map = *farm.getMap();
-    const auto marker = WorldBuilder::findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
-    if (!marker) {
-        throw std::runtime_error("No player spawn was found");
-    }
-    if (farm_map.can_move(*marker)) {
-        return *marker;
-    }
-    // si el marcador quedo sobre algo solido, la primera celda caminable al lado
-    return WorldBuilder::findPortalArrival(farm_map, *marker);
-}
 
-void GameState::initializeBundleRooms(const editor::Catalog& catalog,
-                                      const std::vector<map_t>& maps) {
-    Map& com_center = *community_center.getMap();
-    for (const auto& [name, rol]: role_names) {
-        auto current_room = Map(findMap(name, maps), catalog);
-        WorldBuilder::linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER,
-                                 catalog);
-        WorldBuilder::linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol,
-                                 catalog);
-        bundle_rooms.insert({name, std::move(current_room)});
-    }
-}
 void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
 
 void GameState::updateDungeon() {
@@ -269,26 +183,6 @@ void GameState::giveReward(Player& player, const Reward& reward) {
     }
 }
 
-map_t GameState::findMap(const std::string& target, const std::vector<map_t>& maps) {
-    const auto it =
-            std::ranges::find_if(maps, [&target](const auto& m) { return target == m.name; });
-
-    if (it == maps.end())
-        throw std::invalid_argument("Map not found: " + target);
-
-    return *it;
-}
-
-std::vector<map_t> GameState::findDungeonMaps(const std::vector<map_t>& maps) {
-    std::vector<map_t> dungeon_maps;
-    dungeon_maps.reserve(Dungeon::LEVEL_COUNT);
-
-    for (std::size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
-        dungeon_maps.push_back(findMap("dungeon" + std::to_string(floor), maps));
-    }
-
-    return dungeon_maps;
-}
 
 std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
 
