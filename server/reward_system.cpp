@@ -7,16 +7,17 @@
 #include "utils/id_generator.h"
 
 #include "community_center.h"
+#include "day_manager.h"
 RewardSystem::RewardSystem(CommunityCenter& community_center, Farm& farm,
                            std::unordered_map<std::string, Player>& players,
                            IdGenerator& global_ids, const GameConfig& config,
-                           bool& market_bonus_pending):
+                           DayManager& day_manager):
         community_center(community_center),
         farm(farm),
         players(players),
         global_ids(global_ids),
         config(config),
-        market_bonus_pending(market_bonus_pending) {}
+        day_manager(day_manager) {}
 
 void RewardSystem::donateBundle(Player& player, BundleType bundle) const {
     if (community_center.donate(player, bundle)) {
@@ -45,7 +46,7 @@ void RewardSystem::applyReward(const Reward& reward) const {
     }
 
     if (reward.market_bonus) {
-        market_bonus_pending = true;
+        day_manager.grantMarketBonus();
     }
 }
 

@@ -36,7 +36,7 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config,
                          catalog),
         town(WorldBuilder::findMap(TOWN_MAP_NAME, maps), catalog),
         config(config),
-        reward_system(community_center, farm, players, global_ids, config, market_bonus_pending),
+        reward_system(community_center, farm, players, global_ids, config, day_manager),
         decoration_manager(farm, houses, global_ids) {
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();

@@ -7,6 +7,7 @@
 #include "common/bundles.h"
 
 class CommunityCenter;
+class DayManager;
 class Farm;
 class IdGenerator;
 class Player;
@@ -17,7 +18,7 @@ class RewardSystem {
 public:
     RewardSystem(CommunityCenter& community_center, Farm& farm,
                  std::unordered_map<std::string, Player>& players, IdGenerator& global_ids,
-                 const GameConfig& config, bool& market_bonus_pending);
+                 const GameConfig& config, DayManager& day_manager);
 
     void donateBundle(Player& player, BundleType bundle) const;
     void fillBundle(BundleType bundle) const;
@@ -33,7 +34,7 @@ private:
     std::unordered_map<std::string, Player>& players;
     IdGenerator& global_ids;
     const GameConfig& config;
-    bool& market_bonus_pending;
+    DayManager& day_manager;
 };
 
 #endif

@@ -46,7 +46,6 @@ private:
     Town town;
     std::unordered_map<std::string, Map> bundle_rooms;
     std::unordered_map<std::string, House> houses;
-    bool market_bonus_pending = false;
     const GameConfig& config;
 
     // interior de la casa de cada NPC -> el NPC que vive ahi y donde esta parado
