@@ -11,8 +11,32 @@
 #include "dungeon/dungeon.h"
 #include "entities/player.h"
 
+#include "constants.h"
 #include "house.h"
 #include "json_parser.h"
+
+namespace {
+
+constexpr position_t CARDINAL_OFFSETS[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+constexpr int NPC_FOOTPRINT_CELLS = 1;
+constexpr std::size_t FIRST_DUNGEON_FLOOR = 1;
+constexpr char CABIN_TEMPLATE_PATH[] = "./house_interior.json";
+constexpr char CABIN_TEMPLATE_NAME[] = "interior_map";
+constexpr char HOUSE_MAP_PREFIX[] = "house";
+constexpr char LOCAL_MAP_PATH_PREFIX[] = "./";
+constexpr char MAP_FILE_EXTENSION[] = ".json";
+constexpr char NO_FREE_NPC_CELL[] = "No free cell for the NPC in ";
+constexpr char NO_WALKABLE_ARRIVAL[] = "No walkable arrival next to portal in ";
+constexpr char MISSING_BUILDING_EXIT[] = "Missing exit in ";
+constexpr char MISSING_PORTAL_ARRIVAL[] = "Missing arrival marker for portal from ";
+constexpr char PORTAL_DESTINATION_SEPARATOR[] = " to ";
+constexpr char DUPLICATE_HOUSE[] = "Duplicate house in ";
+constexpr char HOUSE_NAME_SEPARATOR[] = ": ";
+constexpr char MAP_NOT_FOUND[] = "Map not found: ";
+constexpr char NO_PLAYER_SPAWN[] = "No player spawn was found";
+constexpr char UNKNOWN_MAP[] = "Unknown map: ";
+
+std::string dungeonMapName(std::size_t floor) { return DUNGEON_MAP_PREFIX + std::to_string(floor); }
 
 const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::MARNIE, NPCType::Marnie},
@@ -21,17 +45,18 @@ const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::ROBIN, NPCType::Robin},
 };
 
+}  // namespace
+
 WorldBuilder::WorldBuilder(std::unordered_map<std::string, House>& houses,
                            std::unordered_map<std::string, npc_t>& npcs_by_map,
                            const std::vector<map_t>& maps, const editor::Catalog& catalog):
         houses(houses), npcs_by_map(npcs_by_map), maps(maps), catalog(catalog) {}
 
 void WorldBuilder::placeNPC(NPCType type, Map& interior) const {
-    constexpr position_t neighbours[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
     // no lo pongo sobre la puerta ni al lado, asi no tapa la llegada del jugador
     const auto near_teleport = [&](const position_t& pos) {
         return interior.hasTeleportAt(pos) ||
-               std::ranges::any_of(neighbours, [&](const position_t& offset) {
+               std::ranges::any_of(CARDINAL_OFFSETS, [&](const position_t& offset) {
                    return interior.hasTeleportAt(pos + offset);
                });
     };
@@ -47,14 +72,14 @@ void WorldBuilder::placeNPC(NPCType type, Map& interior) const {
         }
     }
     if (candidates.empty()) {
-        throw std::invalid_argument("No free cell for the NPC in " + interior.getName());
+        throw std::invalid_argument(NO_FREE_NPC_CELL + interior.getName());
     }
 
     std::mt19937 rng(std::random_device{}());
     std::uniform_int_distribution<size_t> pick(0, candidates.size() - 1);
     const position_t spot = candidates[pick(rng)];
     // se bloquea la celda para que los jugadores no lo atraviesen
-    interior.block(spot, 1, 1);
+    interior.block(spot, NPC_FOOTPRINT_CELLS, NPC_FOOTPRINT_CELLS);
     npcs_by_map.insert_or_assign(interior.getName(), npc_t{type, spot});
 }
 
@@ -79,14 +104,13 @@ std::optional<position_t> WorldBuilder::findPortalMarker(const Map& map,
  * busca una landing position para un teleport visitando las celdas contiguas.
  */
 position_t WorldBuilder::findPortalArrival(const Map& map, const position_t marker) {
-    constexpr position_t offsets[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
-    for (const auto offset: offsets) {
+    for (const auto offset: CARDINAL_OFFSETS) {
         const auto arrival = marker + offset;
         if (map.can_move(arrival)) {
             return arrival;
         }
     }
-    throw std::invalid_argument("No walkable arrival next to portal in " + map.getName());
+    throw std::invalid_argument(NO_WALKABLE_ARRIVAL + map.getName());
 }
 
 /*
@@ -97,7 +121,7 @@ void WorldBuilder::linkBuildingPortals(Map& exterior, position_t door, Map& inte
                                        ObjectRole exit_role, const editor::Catalog& catalog) {
     const auto exit = findPortalMarker(interior, catalog, exit_role);
     if (!exit) {
-        throw std::invalid_argument("Missing exit in " + interior.getName());
+        throw std::invalid_argument(MISSING_BUILDING_EXIT + interior.getName());
     }
     const auto inside_arrival = findPortalArrival(interior, *exit);
     const auto outside_arrival = findPortalArrival(exterior, door);
@@ -114,8 +138,8 @@ void WorldBuilder::linkPortal(Map& source, ObjectRole source_role, const Map& de
     }
     const auto destination_marker = findPortalMarker(destination, catalog, destination_role);
     if (!destination_marker) {
-        throw std::invalid_argument("Missing arrival marker for portal from " + source.getName() +
-                                    " to " + destination.getName());
+        throw std::invalid_argument(MISSING_PORTAL_ARRIVAL + source.getName() +
+                                    PORTAL_DESTINATION_SEPARATOR + destination.getName());
     }
 
     source.addTeleport(
@@ -133,7 +157,8 @@ void WorldBuilder::linkHouse(Map& exterior, const position_t door, const map_t& 
     const auto& name = interior_map.name;
     auto [house, inserted] = houses.try_emplace(name, interior_map, catalog, decoratable);
     if (!inserted) {
-        throw std::invalid_argument("Duplicate house in " + exterior.getName() + ": " + name);
+        throw std::invalid_argument(DUPLICATE_HOUSE + exterior.getName() + HOUSE_NAME_SEPARATOR +
+                                    name);
     }
 
     linkBuildingPortals(exterior, door, *house->second.getMap(), exit_role, catalog);
@@ -141,7 +166,7 @@ void WorldBuilder::linkHouse(Map& exterior, const position_t door, const map_t& 
 
 void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community_center_map) const {
     const JsonParser parser(catalog);
-    const auto cabin_template = parser.parseMapFile("./house_interior.json", "interior_map");
+    const auto cabin_template = parser.parseMapFile(CABIN_TEMPLATE_PATH, CABIN_TEMPLATE_NAME);
 
     // casas
     int house_counter = 0;
@@ -150,7 +175,7 @@ void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community
         if (definition.role == ObjectRole::CABIN && definition.door_offset) {
             const auto& offset = *definition.door_offset;
             auto cabin_map = cabin_template;
-            cabin_map.name = "house" + std::to_string(++house_counter);
+            cabin_map.name = HOUSE_MAP_PREFIX + std::to_string(++house_counter);
             linkHouse(farm_map, {object.x + offset.x, object.y + offset.y}, cabin_map,
                       ObjectRole::TO_FARM, true);
         }
@@ -163,8 +188,8 @@ void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community
                                        role == ObjectRole::PIERRE || role == ObjectRole::ROBIN)) {
 
             const auto& offset = *definition.door_offset;
-            const auto interior =
-                    parser.parseMapFile("./" + definition.id + ".json", definition.id);
+            const auto interior = parser.parseMapFile(
+                    LOCAL_MAP_PATH_PREFIX + definition.id + MAP_FILE_EXTENSION, definition.id);
 
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
                       ObjectRole::TO_TOWN, false);
@@ -182,7 +207,7 @@ map_t WorldBuilder::findMap(const std::string& target, const std::vector<map_t>&
             std::ranges::find_if(maps, [&target](const auto& m) { return target == m.name; });
 
     if (it == maps.end())
-        throw std::invalid_argument("Map not found: " + target);
+        throw std::invalid_argument(MAP_NOT_FOUND + target);
 
     return *it;
 }
@@ -191,8 +216,8 @@ std::vector<map_t> WorldBuilder::findDungeonMaps(const std::vector<map_t>& maps)
     std::vector<map_t> dungeon_maps;
     dungeon_maps.reserve(Dungeon::LEVEL_COUNT);
 
-    for (std::size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
-        dungeon_maps.push_back(findMap("dungeon" + std::to_string(floor), maps));
+    for (std::size_t floor = FIRST_DUNGEON_FLOOR; floor <= Dungeon::LEVEL_COUNT; ++floor) {
+        dungeon_maps.push_back(findMap(dungeonMapName(floor), maps));
     }
 
     return dungeon_maps;
@@ -213,7 +238,7 @@ void WorldBuilder::initializeBundleRooms(Map& com_center,
 position_t WorldBuilder::findFarmSpawn(const Map& farm_map) const {
     const auto marker = WorldBuilder::findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
     if (!marker) {
-        throw std::runtime_error("No player spawn was found");
+        throw std::runtime_error(NO_PLAYER_SPAWN);
     }
     if (farm_map.can_move(*marker)) {
         return *marker;
@@ -237,7 +262,7 @@ std::unordered_map<std::string, std::pair<std::string, position_t>>
     for (const auto* outside: {&farm_map, &town_map}) {
         for (const auto& [door, teleport]: outside->getTeleports()) {
             const auto& inside = teleport.destination_map;
-            if (inside == "farm" || inside == "town") {
+            if (inside == FARM_MAP_NAME || inside == TOWN_MAP_NAME) {
                 continue;
             }
             if (overworld_anchors.try_emplace(inside, outside->getName(), door).second) {
@@ -249,12 +274,12 @@ std::unordered_map<std::string, std::pair<std::string, position_t>>
         const auto& name = pending[i];
         const auto map = maps_by_name.find(name);
         if (map == maps_by_name.end()) {
-            throw std::invalid_argument("Unknown map: " + name);
+            throw std::invalid_argument(UNKNOWN_MAP + name);
         }
         const auto anchor = overworld_anchors.at(name);
         for (const auto& teleport: map->second->getTeleports() | std::views::values) {
             const auto& next = teleport.destination_map;
-            if (next == "farm" || next == "town") {
+            if (next == FARM_MAP_NAME || next == TOWN_MAP_NAME) {
                 continue;
             }
             if (overworld_anchors.try_emplace(next, anchor).second) {
@@ -265,7 +290,7 @@ std::unordered_map<std::string, std::pair<std::string, position_t>>
     return overworld_anchors;
 }
 void WorldBuilder::linkOverworldPortals(Map& farm_map, Map& town_map, Dungeon& dungeon) const {
-    Map& first_floor = dungeon.getLevelFromName("dungeon1").map;
+    Map& first_floor = dungeon.getLevelFromName(dungeonMapName(FIRST_DUNGEON_FLOOR)).map;
     linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
     linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
     linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
@@ -275,12 +300,12 @@ void WorldBuilder::linkOverworldPortals(Map& farm_map, Map& town_map, Dungeon& d
     linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map, ObjectRole::DUNGEON_ENTRANCE,
                catalog);
 
-    for (size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
-        Map& current = dungeon.getLevelFromName("dungeon" + std::to_string(floor)).map;
+    for (size_t floor = FIRST_DUNGEON_FLOOR; floor <= Dungeon::LEVEL_COUNT; ++floor) {
+        Map& current = dungeon.getLevelFromName(dungeonMapName(floor)).map;
         WorldBuilder::linkPortal(current, ObjectRole::TO_FARM, farm_map,
                                  ObjectRole::DUNGEON_ENTRANCE, catalog);
         if (floor < Dungeon::LEVEL_COUNT) {
-            Map& next = dungeon.getLevelFromName("dungeon" + std::to_string(floor + 1)).map;
+            Map& next = dungeon.getLevelFromName(dungeonMapName(floor + 1)).map;
             WorldBuilder::linkPortal(current, ObjectRole::LEVEL_DESCENT, next,
                                      ObjectRole::LEVEL_ENTRANCE, catalog);
             WorldBuilder::linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current,
