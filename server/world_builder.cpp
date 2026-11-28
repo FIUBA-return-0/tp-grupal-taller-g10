@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <random>
+#include <ranges>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
 #include "common/types_temp.h"
+#include "dungeon/dungeon.h"
 #include "entities/player.h"
 
 #include "house.h"
@@ -18,11 +21,10 @@ const std::unordered_map<ObjectRole, NPCType> NPC_FOR_HOUSE{
         {ObjectRole::ROBIN, NPCType::Robin},
 };
 
-
 WorldBuilder::WorldBuilder(std::unordered_map<std::string, House>& houses,
-                           std::unordered_map<std::string, npc_t>& npcs_by_map):
-        houses(houses), npcs_by_map(npcs_by_map) {}
-
+                           std::unordered_map<std::string, npc_t>& npcs_by_map,
+                           const std::vector<map_t>& maps, const editor::Catalog& catalog):
+        houses(houses), npcs_by_map(npcs_by_map), maps(maps), catalog(catalog) {}
 
 void WorldBuilder::placeNPC(NPCType type, Map& interior) const {
     constexpr position_t neighbours[] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
@@ -88,8 +90,8 @@ position_t WorldBuilder::findPortalArrival(const Map& map, const position_t mark
 }
 
 /*
- * vincula una estructura. Toma un exterior y donde se entra y lo relaciona con un interior y donde
- * se sale. (exterior,pos_entrada) <-> (interior,pos_salida)
+ * vincula una estructura. Toma un exterior y donde se entra y lo relaciona con un interior y
+ * donde se sale. (exterior,pos_entrada) <-> (interior,pos_salida)
  */
 void WorldBuilder::linkBuildingPortals(Map& exterior, position_t door, Map& interior,
                                        ObjectRole exit_role, const editor::Catalog& catalog) {
@@ -126,8 +128,7 @@ void WorldBuilder::linkPortal(Map& source, ObjectRole source_role, const Map& de
  * y un objeto de salida (farm para casas de jugadores y town para casa de npcs)
  */
 void WorldBuilder::linkHouse(Map& exterior, const position_t door, const map_t& interior_map,
-                             const ObjectRole exit_role, const editor::Catalog& catalog,
-                             bool decoratable) const {
+                             const ObjectRole exit_role, bool decoratable) const {
 
     const auto& name = interior_map.name;
     auto [house, inserted] = houses.try_emplace(name, interior_map, catalog, decoratable);
@@ -138,8 +139,7 @@ void WorldBuilder::linkHouse(Map& exterior, const position_t door, const map_t& 
     linkBuildingPortals(exterior, door, *house->second.getMap(), exit_role, catalog);
 }
 
-void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community_center_map,
-                                    const editor::Catalog& catalog) {
+void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community_center_map) const {
     const JsonParser parser(catalog);
     const auto cabin_template = parser.parseMapFile("./house_interior.json", "interior_map");
 
@@ -152,7 +152,7 @@ void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community
             auto cabin_map = cabin_template;
             cabin_map.name = "house" + std::to_string(++house_counter);
             linkHouse(farm_map, {object.x + offset.x, object.y + offset.y}, cabin_map,
-                      ObjectRole::TO_FARM, catalog, true);
+                      ObjectRole::TO_FARM, true);
         }
     }
     // npcs
@@ -167,12 +167,124 @@ void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community
                     parser.parseMapFile("./" + definition.id + ".json", definition.id);
 
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
-                      ObjectRole::TO_TOWN, catalog, false);
+                      ObjectRole::TO_TOWN, false);
             placeNPC(NPC_FOR_HOUSE.at(role), *houses.at(interior.name).getMap());
         } else if (role == ObjectRole::COMMUNITY_CENTER && definition.door_offset) {
             const auto& offset = *definition.door_offset;
             linkBuildingPortals(town_map, {object.x + offset.x, object.y + offset.y},
                                 community_center_map, ObjectRole::TO_TOWN, catalog);
+        }
+    }
+}
+
+map_t WorldBuilder::findMap(const std::string& target, const std::vector<map_t>& maps) {
+    const auto it =
+            std::ranges::find_if(maps, [&target](const auto& m) { return target == m.name; });
+
+    if (it == maps.end())
+        throw std::invalid_argument("Map not found: " + target);
+
+    return *it;
+}
+
+std::vector<map_t> WorldBuilder::findDungeonMaps(const std::vector<map_t>& maps) {
+    std::vector<map_t> dungeon_maps;
+    dungeon_maps.reserve(Dungeon::LEVEL_COUNT);
+
+    for (std::size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
+        dungeon_maps.push_back(findMap("dungeon" + std::to_string(floor), maps));
+    }
+
+    return dungeon_maps;
+}
+
+void WorldBuilder::initializeBundleRooms(Map& com_center,
+                                         std::unordered_map<std::string, Map>& bundle_rooms) const {
+    for (const auto& [name, rol]: role_names) {
+        auto current_room = Map(findMap(name, maps), catalog);
+        WorldBuilder::linkPortal(com_center, rol, current_room, ObjectRole::TO_COMMUNITY_CENTER,
+                                 catalog);
+        WorldBuilder::linkPortal(current_room, ObjectRole::TO_COMMUNITY_CENTER, com_center, rol,
+                                 catalog);
+        bundle_rooms.insert({name, std::move(current_room)});
+    }
+}
+
+position_t WorldBuilder::findFarmSpawn(const Map& farm_map) const {
+    const auto marker = WorldBuilder::findPortalMarker(farm_map, catalog, ObjectRole::PLAYER_SPAWN);
+    if (!marker) {
+        throw std::runtime_error("No player spawn was found");
+    }
+    if (farm_map.can_move(*marker)) {
+        return *marker;
+    }
+    return WorldBuilder::findPortalArrival(farm_map, *marker);
+}
+
+std::unordered_map<std::string, std::pair<std::string, position_t>>
+        WorldBuilder::buildOverworldAnchors(const Map& farm_map, const Map& town_map,
+                                            const std::vector<const Map*>& active_maps) {
+    std::unordered_map<std::string, const Map*> maps_by_name;
+    for (const Map* map: active_maps) {
+        maps_by_name.try_emplace(map->getName(), map);
+    }
+
+    std::unordered_map<std::string, std::pair<std::string, position_t>> overworld_anchors;
+    // recorrido en anchura desde farm y town: lo que se alcanza directo desde una puerta de ellos
+    // queda anclado a esa puerta, y lo que esta mas adentro (habitaciones del community center,
+    // pisos de la mina) hereda el ancla del lugar por el que se llega
+    std::vector<std::string> pending;
+    for (const auto* outside: {&farm_map, &town_map}) {
+        for (const auto& [door, teleport]: outside->getTeleports()) {
+            const auto& inside = teleport.destination_map;
+            if (inside == "farm" || inside == "town") {
+                continue;
+            }
+            if (overworld_anchors.try_emplace(inside, outside->getName(), door).second) {
+                pending.push_back(inside);
+            }
+        }
+    }
+    for (size_t i = 0; i < pending.size(); ++i) {
+        const auto& name = pending[i];
+        const auto map = maps_by_name.find(name);
+        if (map == maps_by_name.end()) {
+            throw std::invalid_argument("Unknown map: " + name);
+        }
+        const auto anchor = overworld_anchors.at(name);
+        for (const auto& teleport: map->second->getTeleports() | std::views::values) {
+            const auto& next = teleport.destination_map;
+            if (next == "farm" || next == "town") {
+                continue;
+            }
+            if (overworld_anchors.try_emplace(next, anchor).second) {
+                pending.push_back(next);
+            }
+        }
+    }
+    return overworld_anchors;
+}
+void WorldBuilder::linkOverworldPortals(Map& farm_map, Map& town_map, Dungeon& dungeon) const {
+    Map& first_floor = dungeon.getLevelFromName("dungeon1").map;
+    linkPortal(farm_map, ObjectRole::TO_TOWN, town_map, ObjectRole::TO_FARM, catalog);
+    linkPortal(town_map, ObjectRole::TO_FARM, farm_map, ObjectRole::TO_TOWN, catalog);
+    linkPortal(farm_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
+               catalog);
+    linkPortal(town_map, ObjectRole::DUNGEON_ENTRANCE, first_floor, ObjectRole::LEVEL_ENTRANCE,
+               catalog);
+    linkPortal(first_floor, ObjectRole::LEVEL_ENTRANCE, farm_map, ObjectRole::DUNGEON_ENTRANCE,
+               catalog);
+
+    for (size_t floor = 1; floor <= Dungeon::LEVEL_COUNT; ++floor) {
+        Map& current = dungeon.getLevelFromName("dungeon" + std::to_string(floor)).map;
+        WorldBuilder::linkPortal(current, ObjectRole::TO_FARM, farm_map,
+                                 ObjectRole::DUNGEON_ENTRANCE, catalog);
+        if (floor < Dungeon::LEVEL_COUNT) {
+            Map& next = dungeon.getLevelFromName("dungeon" + std::to_string(floor + 1)).map;
+            WorldBuilder::linkPortal(current, ObjectRole::LEVEL_DESCENT, next,
+                                     ObjectRole::LEVEL_ENTRANCE, catalog);
+            WorldBuilder::linkPortal(next, ObjectRole::LEVEL_ENTRANCE, current,
+                                     ObjectRole::LEVEL_DESCENT, catalog);
         }
     }
 }
