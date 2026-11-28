@@ -41,6 +41,7 @@
 #include "gift_manager.h"
 #include "map.h"
 #include "market.h"
+#include "movement_system.h"
 #include "party_store.h"
 
 class PartyVisitor;
@@ -58,8 +59,9 @@ private:
     GameState game_state;
     Market market;
     GiftManager gifts;
-    std::unordered_map<std::string, Movement> movements;
-    void stepMovement(const std::string& username, Movement& movement, int64_t current_time);
+    MovementSystem movement;
+    // avisos al cambiar de mapa caminando: salir de la habitacion de un bundle, info del nuevo
+    void onMapChanged(const MapChange& change);
     PartyStore party_store;
     std::string code;
     void saveState();
