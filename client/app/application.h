@@ -49,12 +49,14 @@ private:
     std::unique_ptr<ServerConnector> server_connector;
 
     uint32_t last_ticks;
+    bool shutting_down = false;
 
     void loadPreloadedResources();
     void setGlobalKeyBindings();
     void startNetworkThreads();
     void shutdownNetworkThreads();
     void handleDisconnection();
+    void sendRequest(std::shared_ptr<IParseable> r);
 
 public:
     Application();

@@ -22,7 +22,7 @@ void centerLabel(Label& label, int x, int y) { label.setPosition(x - label.getWi
 
 GiftOfferOverlay::GiftOfferOverlay(TextureManager& textures, TextManager& texts,
                                    SoundManager& sounds, const ItemMap& item_map,
-                                   std::function<bool(bool)> send_answer):
+                                   std::function<void(bool)> send_answer):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         item_map(item_map),
         send_answer(std::move(send_answer)),
@@ -68,10 +68,8 @@ void GiftOfferOverlay::handleStatus(const StatusResponse& status) {
 }
 
 void GiftOfferOverlay::answer(bool accepted) {
-    if (send_answer(accepted))
-        setVisible(false);
-    else
-        error.setVisible(true);
+    send_answer(accepted);
+    setVisible(false);
 }
 
 void GiftOfferOverlay::update(float delta_time) {

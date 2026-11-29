@@ -7,7 +7,12 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
         case ScreenId::CONNECTION_SCREEN:
             return std::make_unique<ConnectionScreen>(ctx);
         case ScreenId::SERVER_CLOSED:
-            return std::make_unique<ServerClosedScreen>(ctx);
+            return std::make_unique<ServerErrorScreen>(
+                    ctx, "Connection lost: could not reach the server.");
+        case ScreenId::QUEUE_CLOSED:
+            return std::make_unique<ServerErrorScreen>(
+                    ctx,
+                    "Connection closed: the server was too busy to keep up with your messages.");
         case ScreenId::LOADING_SCREEN:
             return std::make_unique<LoadingScreen>(ctx);
         case ScreenId::MAIN_MENU:
@@ -34,8 +39,9 @@ void ScreenManager::update() {
     if (!pending_transition)
         return;
 
-    this->actual_screen = create(*pending_transition);
+    const ScreenId target = *pending_transition;
     pending_transition.reset();
+    this->actual_screen = create(target);
 }
 
 Screen& ScreenManager::getActualScreen() { return *(this->actual_screen); }

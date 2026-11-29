@@ -9,5 +9,6 @@ bool GoldCheat::execute(Context& ctx, const std::vector<std::string>& args) {
     if (args.size() != 1 || !parseInt16(args[0], amount))
         return false;
 
-    return ctx.send(std::make_shared<ModifyGoldRequest>(ctx.my_username, amount));
+    ctx.send(std::make_shared<ModifyGoldRequest>(ctx.my_username, amount));
+    return true;
 }

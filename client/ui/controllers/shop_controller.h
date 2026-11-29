@@ -29,7 +29,7 @@ private:
     NPCsMap npc_map;
     const std::string& username;
 
-    std::function<bool(std::shared_ptr<IParseable>)> send_request;
+    std::function<void(std::shared_ptr<IParseable>)> send_request;
     std::function<void()> on_open;
     std::function<void()> on_close;
 
@@ -45,14 +45,14 @@ private:
 
     std::optional<uint8_t> findSlotWith(ItemType item) const;
 
-    bool sendRequest(std::shared_ptr<IParseable> request);
+    void sendRequest(std::shared_ptr<IParseable> request);
 
     void open(NPCType npc);
 
 public:
     ShopController(ShopView& view, const GameState& game_state, const ItemMap& item_map,
                    const std::string& username,
-                   std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                   std::function<void(std::shared_ptr<IParseable>)> send_request,
                    std::function<void()> on_open, std::function<void()> on_close);
 
     void requestInteraction(NPCType npc);

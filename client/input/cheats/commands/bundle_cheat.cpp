@@ -21,5 +21,6 @@ bool BundleCheat::execute(Context& ctx, const std::vector<std::string>& args) {
     if (it == bundles.end())
         return false;
 
-    return ctx.send(std::make_shared<CompleteBundleRequest>(ctx.my_username, it->second));
+    ctx.send(std::make_shared<CompleteBundleRequest>(ctx.my_username, it->second));
+    return true;
 }

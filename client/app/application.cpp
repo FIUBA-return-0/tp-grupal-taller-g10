@@ -3,13 +3,10 @@
 Application::Application():
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
-        ctx(
-                [this](std::shared_ptr<IParseable> r) {
-                    return this->requests->try_push(std::move(r));
-                },
-                [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
-                [this]() { return updateConnectionStatus(); },
-                [this](ScreenId id) { screen_manager.requestTransition(id); }),
+        ctx([this](std::shared_ptr<IParseable> r) { this->sendRequest(r); },
+            [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
+            [this]() { return updateConnectionStatus(); },
+            [this](ScreenId id) { screen_manager.requestTransition(id); }),
         screen_manager(ctx),
         global_keybindings(ctx),
         responses(nullptr),
@@ -52,7 +49,8 @@ void Application::run() {
         auto asResponseHandler = screen_manager.getActualScreen().asResponseHandler();
         if (asResponseHandler) {
             std::shared_ptr<IParseable> response;
-            while (!screen_manager.hasPendingTransition() && responses->try_pop(response)) {
+            while (!screen_manager.hasPendingTransition() && responses &&
+                   responses->try_pop(response)) {
                 const auto parsed_response = dynamic_pointer_cast<const IResponse>(response);
                 asResponseHandler->handleResponse(*parsed_response);
             }
@@ -106,7 +104,7 @@ void Application::connect(const std::string& username, const std::string& hostna
         return;
 
     this->responses = std::make_shared<Queue<std::shared_ptr<IParseable>>>(256);
-    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>(128);
+    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>(256);
 
     server_connector = make_unique<ServerConnector>(hostname, servname);
     server_connector->start();
@@ -143,6 +141,8 @@ ConnectionStatus Application::updateConnectionStatus() {
 }
 
 void Application::startNetworkThreads() {
+    this->shutting_down = false;
+
     receiver = std::make_unique<Receiver>(protocol.value(), responses, nullptr);
     sender = std::make_unique<Sender>(protocol.value(), requests);
 
@@ -151,6 +151,14 @@ void Application::startNetworkThreads() {
 }
 
 void Application::shutdownNetworkThreads() {
+    this->ctx.connection_status = ConnectionStatus::IDLE;
+
+    if (server_connector) {
+        server_connector->stop();
+        server_connector->join();
+        server_connector.reset();
+    }
+
     if (requests) {
         try {
             requests->close();
@@ -179,12 +187,6 @@ void Application::shutdownNetworkThreads() {
     if (sender)
         sender->join();
 
-    if (server_connector) {
-        server_connector->stop();
-        server_connector->join();
-    }
-
-    server_connector.reset();
     receiver.reset();
     sender.reset();
     protocol.reset();
@@ -194,6 +196,19 @@ void Application::shutdownNetworkThreads() {
 
 void Application::handleDisconnection() {
     this->shutdownNetworkThreads();
-    ctx.connection_status = ConnectionStatus::IDLE;
-    ctx.navigate(ScreenId::SERVER_CLOSED);
+    this->ctx.navigate(ScreenId::SERVER_CLOSED);
+}
+
+void Application::sendRequest(std::shared_ptr<IParseable> r) {
+    if (this->shutting_down)
+        return;
+
+    if (!this->requests)
+        return;
+
+    if (!this->requests->try_push(std::move(r))) {
+        this->shutting_down = true;
+        this->shutdownNetworkThreads();
+        this->ctx.navigate(ScreenId::QUEUE_CLOSED);
+    }
 }
