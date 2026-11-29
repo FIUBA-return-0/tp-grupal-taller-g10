@@ -33,13 +33,13 @@ TEST(ProtocolTest, ReadingFromShutdownProtocolFails) {
 
 TEST(ProtocolTest, SendingOnShutdownProtocolFails) {
     Socket listener(PORT);
-    Socket sender(LOCALHOST, PORT);
-    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Socket receiver = listener.accept();
 
     StatusResponse response(CREATE, 0, "");
-    sender.shutdown(SHUT_WR);
+    sender.shutdown();
 
-    EXPECT_THROW(receiver.send(response), std::runtime_error);
+    EXPECT_THROW(sender.send(response), std::runtime_error);
 }
 
 TEST(ProtocolStringTest, ReadsString) {
@@ -234,5 +234,45 @@ TEST(ProtocolRequestTest, ReceivesJoin) {
     EXPECT_EQ(received->party_code, party_code);
 }
 
+TEST(ProtocolMessageTest, SendsPublicMessage) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr std::string speaker = "Facu";
+    constexpr std::string target = "";
+    constexpr std::string content = "Hello world";
+
+    SendMessageRequest msg(speaker, content, target);
+
+    sender.send(msg);
+
+    const auto received = std::dynamic_pointer_cast<SendMessageRequest>(receiver.recv());
+
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->receiver, target);
+    EXPECT_EQ(received->sender, speaker);
+    EXPECT_EQ(received->content, content);
+}
+TEST(ProtocolMessageTest, SendsPrivateMessage) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr std::string speaker = "Facu";
+    constexpr std::string target = "Gero";
+    constexpr std::string content = "Hello Gero";
+
+    SendMessageRequest msg(speaker, content, target);
+
+    sender.send(msg);
+
+    const auto received = std::dynamic_pointer_cast<SendMessageRequest>(receiver.recv());
+
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->receiver, target);
+    EXPECT_EQ(received->sender, speaker);
+    EXPECT_EQ(received->content, content);
+}
 
 }  // namespace
