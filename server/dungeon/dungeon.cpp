@@ -319,6 +319,7 @@ void Dungeon::generateMinerals(const GameConfig& config) {
             const position_t pos = free_positions.back();
             free_positions.pop_back();
             level.mine.placeMineral(type, pos, room, config.minerals.at(type));
+            level.map.block(pos, 1, 1);
         }
     }
 }
@@ -330,10 +331,23 @@ int Dungeon::getLevelIndex(const Map& map) {
 
 std::vector<position_t> Dungeon::getWalkablePositions(const DungeonLevel& level) {
     const auto info = level.map.getMapInfo();
+    const auto& teleports = level.map.getTeleports();
+
+    // para que las menas no bloqueen ningun portal
+    const auto near_teleport = [&teleports](const position_t& pos) {
+        constexpr position_t around[] = {{0, 0}, {0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+        for (const auto& offset: around) {
+            if (teleports.contains(pos + offset)) {
+                return true;
+            }
+        }
+        return false;
+    };
+
     std::vector<position_t> result;
     for (int y = 0; y < info.height; ++y) {
         for (int x = 0; x < info.width; ++x) {
-            if (level.map.can_move({x, y})) {
+            if (level.map.can_move({x, y}) && !near_teleport({x, y})) {
                 result.push_back({x, y});
             }
         }
@@ -349,6 +363,9 @@ void Dungeon::hitMineral(DungeonLevel& level, const Player& player, const positi
                          const std::vector<Player*>& level_players, const GameConfig& config,
                          IdGenerator& global_ids) {
     const MiningResult result = level.mine.hit(player.position, mineral_pos);
+    if (!level.mine.contains(mineral_pos)) {
+        level.map.unblock(mineral_pos, 1, 1);
+    }
     if (result.reward) {
         level.map.dropItem(mineral_pos, dropped_item_t{global_ids.next(), *result.reward});
     }
