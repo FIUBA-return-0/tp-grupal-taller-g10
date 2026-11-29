@@ -54,6 +54,7 @@ public:
     void visit(const BundleInfoResponse& r) override;
     void visit(const LeaveBundleRoomResponse& r) override;
     void visit(const FinishGameResponse& r) override;
+    void visit(const KickResponse&) override;
 };
 
 #endif

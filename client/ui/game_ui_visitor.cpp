@@ -96,6 +96,8 @@ void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
         this->bundle_view_controller->hideAllAndReset();
 }
 
+void GameUIVisitor::visit(const KickResponse&) { return_to_menu(); }
+
 void GameUIVisitor::visit(const FinishGameResponse&) {
     if (this->game_over_controller)
         this->game_over_controller->openOverlay();

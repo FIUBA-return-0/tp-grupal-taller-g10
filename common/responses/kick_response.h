@@ -7,12 +7,10 @@
 #include "response.h"
 
 
-class Protocol;
 class KickResponse: public IResponse, public IParseable {
 public:
     std::vector<char> parse() override;
-    // static std::shared_ptr<KickResponse> fromProtocol(Protocol& protocol);
-    // void accept(ResponseVisitor& visitor) const override;
+    void accept(ResponseVisitor& visitor) const override;
 };
 
 #endif
