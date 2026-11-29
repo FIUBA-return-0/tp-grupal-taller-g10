@@ -7,8 +7,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../render/text_manager.h"
-#include "../../render/text_style.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../resources/fonts/text_style.h"
 #include "../components/ui_component.h"
 
 struct ChatLine {

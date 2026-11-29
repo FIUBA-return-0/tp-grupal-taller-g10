@@ -31,7 +31,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
                 on_town_and_farm_rendered),
         patch_layer(texture_manager, camera, this->game_state.getMapPatches(), catalog),
         crops_layer(texture_manager, camera, game_state.getCrops()),
-        objects_layer(texture_manager, camera, game_state.getObjects(), catalog),
+        objects_layer(texture_manager, camera, game_state.getObjects()),
         minerals_layer(texture_manager, camera, game_state.getMinerals()),
         drops_layer(game_state, texture_manager, camera, this->item_map, world_sounds) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
@@ -102,6 +102,8 @@ void WorldView::update(float delta_time) {
     this->updatePlayerViewsScreenPosition();
     this->updateAnimalViewsScreenPosition();
     this->combat_layer.projectOntoScreen();
+
+    this->world_sounds.keepMusicPlaying();
 }
 
 void WorldView::reconcilePlayerViews() {

@@ -3,10 +3,10 @@
 
 #include <functional>
 
-#include "../../audio/sound_manager.h"
-#include "../../render/sprite_ref.h"
-#include "../../render/texture_id.h"
-#include "../../render/texture_manager.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../resources/graphics/sprite_ref.h"
+#include "../../resources/graphics/texture_id.h"
+#include "../../resources/graphics/texture_manager.h"
 
 #include "ui_component.h"
 

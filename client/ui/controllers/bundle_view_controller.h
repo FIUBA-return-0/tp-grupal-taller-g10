@@ -4,10 +4,10 @@
 #include <memory>
 
 #include "../../../common/bundles.h"
-#include "../../core/game_state.h"
-#include "../../core/models/goals_bundle_model.h"
-#include "../../core/models/items_bundle_model.h"
-#include "../../render/item_map.h"
+#include "../../render/sprite_maps/item_map.h"
+#include "../../state/game_state.h"
+#include "../../state/models/goals_bundle_model.h"
+#include "../../state/models/items_bundle_model.h"
 #include "../components/button.h"
 #include "../focus_manager.h"
 #include "../hud/bundle_view.h"

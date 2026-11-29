@@ -16,7 +16,6 @@ std::shared_ptr<GetCatalogRequest> GetCatalogRequest::fromProtocol(Protocol& pro
 std::vector<char> GetCatalogRequest::parse() {
     auto buff = BufferConstructor(4);
     buff.writeByte(Opcode::GET_CATALOG);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(npc));
     return buff.getBuffer();

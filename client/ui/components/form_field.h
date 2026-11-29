@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "../../render/text_style.h"
+#include "../../resources/fonts/text_style.h"
 
 #include "input_box.h"
 #include "linear_layout.h"

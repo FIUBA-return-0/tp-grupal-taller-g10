@@ -7,15 +7,15 @@
 #include <string>
 #include <utility>
 
-#include "../../core/context.h"
+#include "../../app/context.h"
 #include "../../input/commands/callback_command.h"
 #include "../../input/key_binder.h"
-#include "../../ui/constants.h"
 #include "../components/button.h"
 #include "../components/form_field.h"
 #include "../components/image.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
+#include "../constants.h"
 
 #include "screen.h"
 

@@ -40,7 +40,6 @@ std::vector<char> BundleInfoResponse::parse() {
     auto buff = BufferConstructor(7 + map_name.size() + 5 * bundle.items.size() +
                                   2 * bundle.goals.size());
     buff.writeByte(Opcode::BUNDLE_INFO);
-    buff.writeInt16(static_cast<int16_t>(map_name.size()));
     buff.writeString(map_name);
     buff.writeByte(static_cast<int8_t>(bundle.type));
     buff.writeByte(bundle.completed ? 1 : 0);

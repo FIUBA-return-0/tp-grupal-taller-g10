@@ -14,21 +14,18 @@ std::vector<char> GetMapResponse::parse() {
     auto buff = BufferConstructor(3 + 2 * map.height * map.width);
 
     buff.writeByte(Opcode::GET_MAP);
-    buff.writeInt16(map.name.size());
     buff.writeString(map.name);
     buff.writeByte(map.width);
     buff.writeByte(map.height);
 
     for (const auto& row: map.tiles) {
         for (const auto& cell: row) {
-            buff.writeInt16(cell.id.size());
             buff.writeString(cell.id);
         }
     }
 
     buff.writeInt16(map.objects.size());
     for (const auto& obj: map.objects) {
-        buff.writeInt16(obj.definition_id.size());
         buff.writeString(obj.definition_id);
         buff.writeInt16(obj.x);
         buff.writeInt16(obj.y);

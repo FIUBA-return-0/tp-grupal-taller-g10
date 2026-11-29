@@ -16,7 +16,6 @@ std::shared_ptr<NPCInteractRequest> NPCInteractRequest::fromProtocol(Protocol& p
 std::vector<char> NPCInteractRequest::parse() {
     auto buff = BufferConstructor(4);
     buff.writeByte(Opcode::NPC_INTERACT);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(npc));
     return buff.getBuffer();

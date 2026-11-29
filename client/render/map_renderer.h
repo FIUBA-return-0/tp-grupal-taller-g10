@@ -6,14 +6,14 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../core/models/map_model.h"
-#include "../core/models/permanent_object_model.h"
+#include "../resources/graphics/texture_manager.h"
+#include "../state/models/map_model.h"
+#include "../state/models/permanent_object_model.h"
 #include "../ui/constants.h"
+#include "sprite_maps/objects_map.h"
+#include "sprite_maps/tiles_map.h"
 
-#include "objects_map.h"
 #include "rendered_map.h"
-#include "texture_manager.h"
-#include "tiles_map.h"
 
 class MapRenderer {
 private:

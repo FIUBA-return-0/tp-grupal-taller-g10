@@ -17,7 +17,6 @@ std::vector<char> PartyResponse::parse() {
     BufferConstructor buff(base.size() + 2 + party_code.size());
 
     buff.writeVector(base);
-    buff.writeInt16(static_cast<int16_t>(party_code.size()));
     buff.writeString(party_code);
 
     return buff.getBuffer();

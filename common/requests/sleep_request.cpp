@@ -13,7 +13,6 @@ std::vector<char> SleepRequest::parse() {
     auto buff = BufferConstructor(3 + username.size());
     buff.writeByte(Opcode::SLEEP);
 
-    buff.writeInt16(username.size());
     buff.writeString(username);
 
     return buff.getBuffer();

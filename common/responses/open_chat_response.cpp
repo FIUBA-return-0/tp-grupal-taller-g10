@@ -14,18 +14,14 @@ std::vector<char> OpenChatResponse::parse() {
 
     buff.writeByte(Opcode::OPEN_CHAT);
 
-    buff.writeInt16(username.size());
     buff.writeString(username);
 
     buff.writeInt16(history.size());
 
     for (const auto& [sender, target, content]: history) {
-        buff.writeInt16(sender.size());
         buff.writeString(sender);
-        buff.writeInt16(content.size());
         buff.writeString(content);
-        buff.writeInt16(target.size());  // 0 si es publico
-        buff.writeString(target);
+        buff.writeString(target);  // 0 si es publico
     }
 
     return buff.getBuffer();

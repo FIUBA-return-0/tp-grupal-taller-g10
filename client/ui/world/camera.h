@@ -5,7 +5,7 @@
 #include <cmath>
 #include <cstdint>
 
-#include "../../core/positions.h"
+#include "../../state/positions.h"
 #include "../constants.h"
 
 class Camera {

@@ -14,7 +14,6 @@ void ChestPutRequest::accept(RequestVisitor& visitor) const { visitor.visit(*thi
 std::vector<char> ChestPutRequest::parse() {
     auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::CHEST_PUT);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(slot);
     return buff.getBuffer();

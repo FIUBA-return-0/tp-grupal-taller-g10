@@ -5,9 +5,10 @@
 
 #include <SDL.h>
 
-#include "../core/context.h"
-#include "../input/key_binder.h"
+#include "../app/context.h"
 #include "../ui/screens/screen.h"
+
+#include "key_binder.h"
 
 class EventPumper {
 private:

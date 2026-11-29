@@ -17,7 +17,6 @@ std::vector<char> EmptyCropResponse::parse() {
     buff.writeByte(Opcode::EMPTY_CROP);
     buff.writeInt16(pos.x);
     buff.writeInt16(pos.y);
-    buff.writeInt16(tile.size());
     buff.writeString(tile);
     return buff.getBuffer();
 }

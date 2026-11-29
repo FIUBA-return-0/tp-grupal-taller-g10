@@ -12,7 +12,6 @@ const std::string& QuitPartyRequest::getRequester() const { return username; }
 std::vector<char> QuitPartyRequest::parse() {
     auto buff = BufferConstructor(3);
     buff.writeByte(Opcode::QUIT_PARTY);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     return buff.getBuffer();
 }

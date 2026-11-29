@@ -5,11 +5,11 @@
 #include <utility>
 
 #include "../../network/connection_status.h"
-#include "../../ui/constants.h"
 #include "../components/image.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
-#include "../i_updatable.h"
+#include "../constants.h"
+#include "../interfaces/i_updatable.h"
 
 #include "screen.h"
 
