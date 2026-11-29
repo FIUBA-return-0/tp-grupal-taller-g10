@@ -11,7 +11,6 @@ void SetHPRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this);
 std::vector<char> SetHPRequest::parse() {
     auto buff = BufferConstructor(3);
     buff.writeByte(Opcode::SET_HP);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeInt16(new_hp);
     return buff.getBuffer();

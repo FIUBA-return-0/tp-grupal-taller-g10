@@ -161,7 +161,6 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeInt16(visible_players.size());
 
     for (const auto& player: visible_players) {
-        buff.writeInt16(player.first.size());
         buff.writeString(player.first);
         buff.writeInt16(player.second.x);
         buff.writeInt16(player.second.y);
@@ -170,9 +169,7 @@ std::vector<char> GameStateResponse::parse() {
     buff.writeInt16(players.size());
 
     for (const auto& [username, map, position]: players) {
-        buff.writeInt16(username.size());
         buff.writeString(username);
-        buff.writeInt16(map.size());
         buff.writeString(map);
         buff.writeInt16(position.x);
         buff.writeInt16(position.y);
@@ -252,7 +249,6 @@ std::vector<char> GameStateResponse::parse() {
 
 
     buff.writeByte(static_cast<uint8_t>(dayphase));
-    buff.writeInt16(static_cast<uint16_t>(map_name.size()));
     buff.writeString(map_name);
     buff.writeByte(farm_animals.cows);
     buff.writeByte(farm_animals.chickens);

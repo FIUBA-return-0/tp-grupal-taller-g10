@@ -18,9 +18,7 @@ PartyMessage::PartyMessage(const std::string& username, const std::string& party
 std::vector<char> PartyMessage::parse() {
     auto buff = BufferConstructor(9 + username.size() + party_name.size());
     buff.writeByte(op);
-    buff.writeInt16(username.size());
     buff.writeString(username);
-    buff.writeInt16(party_name.size());
     buff.writeString(party_name);
     buff.writeByte(appearance.shirt);
     buff.writeByte(appearance.pants);

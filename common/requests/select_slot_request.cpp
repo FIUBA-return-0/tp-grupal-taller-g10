@@ -16,7 +16,6 @@ void SelectSlotRequest::accept(RequestVisitor& visitor) const { visitor.visit(*t
 std::vector<char> SelectSlotRequest::parse() {
     auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::SELECT_SLOT);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(slot_index);
 

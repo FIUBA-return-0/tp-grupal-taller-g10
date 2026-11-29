@@ -23,7 +23,6 @@ std::shared_ptr<GiftOfferResponse> GiftOfferResponse::fromProtocol(Protocol& pro
 std::vector<char> GiftOfferResponse::parse() {
     auto buff = BufferConstructor(7 + from.size());
     buff.writeByte(Opcode::GIFT_OFFER);
-    buff.writeInt16(static_cast<int16_t>(from.size()));
     buff.writeString(from);
     buff.writeByte(static_cast<uint8_t>(item.type));
     buff.writeByte(static_cast<uint8_t>(item.category));

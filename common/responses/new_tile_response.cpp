@@ -18,7 +18,6 @@ std::vector<char> NewTileResponse::parse() {
     buffer.writeByte(Opcode::NEW_TILE);
     buffer.writeInt16(pos.x);
     buffer.writeInt16(pos.y);
-    buffer.writeInt16(tile.size());
     buffer.writeString(tile);
     return buffer.getBuffer();
 }

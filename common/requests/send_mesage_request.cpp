@@ -21,15 +21,12 @@ std::shared_ptr<SendMessageRequest> SendMessageRequest::fromProtocol(Protocol& p
 std::vector<char> SendMessageRequest::parse() {
     auto buff = BufferConstructor(5);
     buff.writeByte(Opcode::SEND_MESSAGE);
-    buff.writeInt16(sender.size());
     buff.writeString(sender);
-    buff.writeInt16(content.size());
     buff.writeString(content);
     buff.writeByte(!receiver.empty());
     if (receiver.empty()) {
         return buff.getBuffer();
     }
-    buff.writeInt16(receiver.size());
     buff.writeString(receiver);
     return buff.getBuffer();
 }
