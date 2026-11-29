@@ -8,6 +8,10 @@
 #include <sys/socket.h>
 
 #include "common/libs/socket.h"
+#include "common/requests/create_request.h"
+#include "common/requests/join_request.h"
+#include "common/requests/send_message_request.h"
+#include "common/responses/status_response.h"
 #include "common/utils/buffer_constructor.h"
 #include "common/utils/request_parser.h"
 #include "gtest/gtest.h"
@@ -27,6 +31,17 @@ TEST(ProtocolTest, ReadingFromShutdownProtocolFails) {
     EXPECT_THROW(receiver.readByte(), std::runtime_error);
 }
 
+TEST(ProtocolTest, SendingOnShutdownProtocolFails) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    StatusResponse response(CREATE, 0, "");
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_THROW(receiver.send(response), std::runtime_error);
+}
+
 TEST(ProtocolStringTest, ReadsString) {
     Socket listener(PORT);
     Socket sender(LOCALHOST, PORT);
@@ -43,7 +58,6 @@ TEST(ProtocolStringTest, ReadsString) {
 
     EXPECT_EQ(receiver.readString(), sent);
 }
-
 
 TEST(ProtocolStringTest, ReadsEmptyStringBeforeNextString) {
     Socket listener(PORT);
@@ -177,5 +191,48 @@ TEST(ProtocolInt32Test, ReadsNegative) {
 
     EXPECT_EQ(static_cast<int32_t>(receiver.readUInt32()), number);
 }
+
+TEST(ProtocolRequestTest, ReceivesCreate) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    const std::string party_name = "best_party";
+    const std::string username = "username";
+    constexpr CharacterAppearance appearance{.shirt = 3, .pants = 7, .extra = 12, .hair = 5};
+    const std::string world_name = "world_1";
+    CreateRequest req(party_name, username, appearance, world_name);
+
+    sender.send(req);
+
+    const auto received = std::dynamic_pointer_cast<CreateRequest>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->getUsername(), username);
+    EXPECT_EQ(received->getPartyName(), party_name);
+    EXPECT_EQ(received->getMapId(), world_name);
+
+    const auto& received_appearance = received->getAppearance();
+    EXPECT_EQ(received_appearance.shirt, appearance.shirt);
+    EXPECT_EQ(received_appearance.pants, appearance.pants);
+    EXPECT_EQ(received_appearance.extra, appearance.extra);
+    EXPECT_EQ(received_appearance.hair, appearance.hair);
+}
+
+TEST(ProtocolRequestTest, ReceivesJoin) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    const std::string username = "Facu";
+    const std::string party_code = "AB";
+    JoinRequest request(username, party_code);
+    sender.send(request);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<JoinRequest>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->username, username);
+    EXPECT_EQ(received->party_code, party_code);
+}
+
 
 }  // namespace
