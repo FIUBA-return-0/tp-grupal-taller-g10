@@ -50,7 +50,7 @@ TEST(ProtocolStringTest, ReadsString) {
     Socket sender(LOCALHOST, PORT);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string sent = "Ana";
+    const std::string sent = "Ana";
     BufferConstructor message;
     message.writeString(sent);
     const auto bytes = message.getBuffer();
@@ -199,10 +199,10 @@ TEST(ProtocolRequestTest, ReceivesCreate) {
     Socket listener(PORT);
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
-    constexpr std::string party_name = "best_party";
-    constexpr std::string username = "username";
+    const std::string party_name = "best_party";
+    const std::string username = "username";
     constexpr CharacterAppearance appearance{.shirt = 3, .pants = 7, .extra = 12, .hair = 5};
-    constexpr std::string world_name = "world_1";
+    const std::string world_name = "world_1";
     CreateRequest req(party_name, username, appearance, world_name);
 
     sender.send(req);
@@ -225,8 +225,8 @@ TEST(ProtocolRequestTest, ReceivesJoin) {
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string username = "Facu";
-    constexpr std::string party_code = "AB";
+    const std::string username = "Facu";
+    const std::string party_code = "AB";
     JoinRequest request(username, party_code);
     sender.send(request);
     sender.shutdown();
@@ -266,9 +266,9 @@ TEST(ProtocolMessageTest, SendsPublicMessage) {
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string speaker = "Facu";
-    constexpr std::string target = "";
-    constexpr std::string content = "Hello world";
+    const std::string speaker = "Facu";
+    const std::string target = "";
+    const std::string content = "Hello world";
 
     SendMessageRequest msg(speaker, content, target);
 
@@ -286,9 +286,9 @@ TEST(ProtocolMessageTest, SendsPrivateMessage) {
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string speaker = "Facu";
-    constexpr std::string target = "Gero";
-    constexpr std::string content = "Hello Gero";
+    const std::string speaker = "Facu";
+    const std::string target = "Gero";
+    const std::string content = "Hello Gero";
 
     SendMessageRequest msg(speaker, content, target);
 
