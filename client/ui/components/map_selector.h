@@ -25,6 +25,9 @@ private:
     static constexpr int ROW_GAP = 12;
     static constexpr int LABEL_LEFT_PADDING = 92;
 
+    static constexpr int SCROLLBAR_WIDTH = 8;
+    static constexpr int SCROLLBAR_MIN_THUMB = 20;
+
     TextureManager& textures;
     TextManager& texts;
     SoundManager& sounds;
@@ -40,6 +43,7 @@ private:
 
     void updateLayout();
     void scroll(int delta);
+    void drawScrollbar(SDL2pp::Renderer& renderer) const;
 
 public:
     MapSelector(int x, int y, int width, int height, std::vector<MapOption> options,
