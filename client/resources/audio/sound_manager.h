@@ -1,9 +1,10 @@
 #ifndef SOUND_MANAGER_H
 #define SOUND_MANAGER_H
 
-#include <optional>
+#include <cstddef>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <SDL2pp/Chunk.hh>
 #include <SDL2pp/Exception.hh>
@@ -20,7 +21,11 @@ private:
     SDL2pp::Mixer& mixer;
     std::unordered_map<SoundID, SDL2pp::Chunk> chunks;
     std::unordered_map<MusicID, SDL2pp::Music> musics;
-    std::optional<MusicID> current_music;
+
+    std::vector<MusicID> playlist;
+    size_t playlist_index = 0;
+
+    void startTrack(MusicID id);
 
 public:
     explicit SoundManager(SDL2pp::Mixer& mixer);
@@ -31,7 +36,11 @@ public:
     void playAtVolume(SoundID id, float volume);
     void loadAllPreloaded();
 
-    void playMusic(MusicID id, int volume);
+    void playPlaylist(const std::vector<MusicID>& tracks, int volume);
+
+    void playNextTrack();
+
+    bool isMusicPlaying() const;
 };
 
 #endif

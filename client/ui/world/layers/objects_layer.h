@@ -20,13 +20,11 @@ private:
     TextureManager& texture_manager;
     Camera& camera;
     const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& objects;
-    [[maybe_unused]] const editor::Catalog& catalog;
     const ItemMap item_map;
 
 public:
     ObjectsLayer(TextureManager& texture_manager, Camera& camera,
-                 const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& objects,
-                 const editor::Catalog& catalog);
+                 const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& objects);
 
     void draw(SDL2pp::Renderer& renderer) override;
 };

@@ -1,9 +1,8 @@
 #include "objects_layer.h"
 
 ObjectsLayer::ObjectsLayer(TextureManager& texture_manager, Camera& camera,
-                           const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& objects,
-                           const editor::Catalog& catalog):
-        texture_manager(texture_manager), camera(camera), objects(objects), catalog(catalog) {}
+                           const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& objects):
+        texture_manager(texture_manager), camera(camera), objects(objects) {}
 
 void ObjectsLayer::draw(SDL2pp::Renderer& renderer) {
     for (const auto& [pos, object]: this->objects) {

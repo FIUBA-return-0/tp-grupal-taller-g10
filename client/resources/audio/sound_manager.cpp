@@ -26,19 +26,31 @@ void SoundManager::playAtVolume(SoundID id, float volume) {
     } catch (const SDL2pp::Exception&) {}
 }
 
-void SoundManager::playMusic(MusicID id, int volume) {
+void SoundManager::playPlaylist(const std::vector<MusicID>& tracks, int volume) {
     mixer.SetMusicVolume(volume);
 
-    if (current_music == id)
+    if (tracks.empty() || tracks == playlist)
         return;
 
+    playlist = tracks;
+    playlist_index = 0;
+    startTrack(playlist.at(playlist_index));
+}
+
+void SoundManager::playNextTrack() {
+    playlist_index = (playlist_index + 1) % playlist.size();
+    startTrack(playlist.at(playlist_index));
+}
+
+bool SoundManager::isMusicPlaying() const { return mixer.IsMusicPlaying(); }
+
+void SoundManager::startTrack(MusicID id) {
     auto it = musics.find(id);
     if (it == musics.end())
         return;
 
     try {
-        mixer.PlayMusic(it->second, -1);
-        current_music = id;
+        mixer.PlayMusic(it->second, 1);
     } catch (const SDL2pp::Exception&) {}
 }
 

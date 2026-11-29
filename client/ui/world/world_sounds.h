@@ -45,6 +45,8 @@ public:
     // pone la musica del mapa actual
     void playMapMusic();
 
+    void keepMusicPlaying();
+
     // un jugador (propio u otro) hizo una accion en source
     void playerActed(ActionType action, WorldAssetPosition source);
 
