@@ -58,7 +58,9 @@ GameScreen::GameScreen(Context& ctx):
                        this->ctx.send(std::make_shared<GiftAnswerRequest>(this->ctx.my_username,
                                                                           accepted));
                    }),
-        response_ui_visitor(waiting_quit_response, gift_offer, [this] { returnToMainMenu(); }),
+        response_ui_visitor(
+                waiting_quit_response, gift_offer, [this] { returnToMainMenu(); },
+                [this] { this->ctx.navigate(ScreenId::PARTY_KICKED); }),
         keybinder(this->ctx),
         movement_input_handler([this](int8_t diff_x, int8_t diff_y) {
             this->ctx.send(std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));

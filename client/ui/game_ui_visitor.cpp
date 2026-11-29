@@ -10,10 +10,12 @@
 #include "overlays/gift_offer_overlay.h"
 
 GameUIVisitor::GameUIVisitor(bool& waiting_quit_response, GiftOfferOverlay& gift_offer,
-                             std::function<void()> return_to_menu):
+                             std::function<void()> return_to_menu,
+                             std::function<void()> on_kicked_from_party):
         waiting_quit_response(waiting_quit_response),
         gift_offer(gift_offer),
-        return_to_menu(std::move(return_to_menu)) {}
+        return_to_menu(std::move(return_to_menu)),
+        on_kicked_from_party(std::move(on_kicked_from_party)) {}
 
 void GameUIVisitor::setChatController(ChatController& controller) { chat_controller = &controller; }
 
@@ -96,7 +98,7 @@ void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
         this->bundle_view_controller->hideAllAndReset();
 }
 
-void GameUIVisitor::visit(const KickResponse&) { return_to_menu(); }
+void GameUIVisitor::visit(const KickResponse&) { this->on_kicked_from_party(); }
 
 void GameUIVisitor::visit(const FinishGameResponse&) {
     if (this->game_over_controller)

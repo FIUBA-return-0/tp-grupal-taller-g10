@@ -17,7 +17,7 @@
 
 class ServerErrorScreen: public Screen {
 public:
-    ServerErrorScreen(Context& ctx, const std::string& error_msg);
+    ServerErrorScreen(Context& ctx, const std::string& error_msg, bool connection_closed);
 };
 
 #endif

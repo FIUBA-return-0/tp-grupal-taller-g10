@@ -49,6 +49,7 @@
 #include "../world/world_view.h"
 
 #include "screen.h"
+#include "screen_id.h"
 
 class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:

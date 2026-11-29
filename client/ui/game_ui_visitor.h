@@ -32,10 +32,11 @@ private:
     bool& waiting_quit_response;
     GiftOfferOverlay& gift_offer;
     std::function<void()> return_to_menu;
+    std::function<void()> on_kicked_from_party;
 
 public:
     GameUIVisitor(bool& waiting_quit_response, GiftOfferOverlay& gift_offer,
-                  std::function<void()> return_to_menu);
+                  std::function<void()> return_to_menu, std::function<void()> on_kicked_from_party);
 
     void setChatController(ChatController& controller);
     void setShopController(ShopController& controller);

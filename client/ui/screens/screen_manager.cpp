@@ -8,11 +8,15 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
             return std::make_unique<ConnectionScreen>(ctx);
         case ScreenId::SERVER_CLOSED:
             return std::make_unique<ServerErrorScreen>(
-                    ctx, "Connection lost: could not reach the server.");
+                    ctx, "Connection lost: could not reach the server.", true);
         case ScreenId::QUEUE_CLOSED:
             return std::make_unique<ServerErrorScreen>(
                     ctx,
-                    "Connection closed: the server was too busy to keep up with your messages.");
+                    "Connection closed: the server was too busy to keep up with your messages.",
+                    true);
+        case ScreenId::PARTY_KICKED:
+            return std::make_unique<ServerErrorScreen>(
+                    ctx, "Kicked from the game: your message queue was full.", false);
         case ScreenId::LOADING_SCREEN:
             return std::make_unique<LoadingScreen>(ctx);
         case ScreenId::MAIN_MENU:
