@@ -108,9 +108,9 @@ add_custom_command(TARGET server POST_BUILD
 if (WITH_SDL)
     find_package(SDL2pp REQUIRED)
     add_executable(client ${CLIENT_FILES}
-            client/render/objects_map.h
-            client/ui/world/minerals_layer.cpp
-            client/ui/world/minerals_layer.h
+            client/render/sprite_maps/objects_map.h
+            client/ui/world/layers/minerals_layer.cpp
+            client/ui/world/layers/minerals_layer.h
             client/ui/hud/shop_sell_row.cpp
             client/ui/hud/shop_sell_row.h
             client/ui/controllers/chest_controller.cpp
@@ -121,13 +121,13 @@ if (WITH_SDL)
             client/ui/components/map_selector.h
             client/render/frame_animator.cpp
             client/render/frame_animator.h
-            client/ui/world/entity_view.cpp
-            client/ui/world/entity_view.h
+            client/ui/world/entities/entity_view.cpp
+            client/ui/world/entities/entity_view.h
             client/ui/world/world_sounds.cpp
             client/ui/world/world_sounds.h
-            client/audio/music_id.h
-            client/audio/music_catalog.h
-            client/core/events/combat_events.h)
+            client/resources/audio/music_id.h
+            client/resources/audio/music_catalog.h
+            client/state/events/combat_events.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
 

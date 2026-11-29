@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "../../render/texture_id.h"
+#include "../../resources/graphics/texture_id.h"
 
 namespace {
 const SDL2pp::Color HEALTH_COLOR{204, 55, 55, 255};

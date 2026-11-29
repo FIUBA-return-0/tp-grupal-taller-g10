@@ -5,12 +5,12 @@
 #include <utility>
 #include <vector>
 
-#include "../../core/context.h"
+#include "../../app/context.h"
 #include "../../input/i_event_handler.h"
 #include "../components/panel.h"
-#include "../i_renderable.h"
-#include "../i_response_handler.h"
-#include "../i_updatable.h"
+#include "../interfaces/i_renderable.h"
+#include "../interfaces/i_response_handler.h"
+#include "../interfaces/i_updatable.h"
 
 class Screen: public IEventHandler, public IRenderable {
 private:

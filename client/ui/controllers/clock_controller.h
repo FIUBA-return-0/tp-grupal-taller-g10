@@ -1,7 +1,7 @@
 #ifndef CLOCK_CONTROLLER_H
 #define CLOCK_CONTROLLER_H
 
-#include "../../core/game_state.h"
+#include "../../state/game_state.h"
 #include "../hud/clock_view.h"
 
 class ClockController {

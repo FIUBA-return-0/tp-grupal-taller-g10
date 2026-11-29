@@ -7,11 +7,11 @@
 #include "../../../common/action_type.h"
 #include "../../../common/animal_type.h"
 #include "../../../common/enemy_type.h"
-#include "../../audio/music_id.h"
-#include "../../audio/sound_id.h"
-#include "../../audio/sound_manager.h"
-#include "../../core/game_state.h"
-#include "../../core/positions.h"
+#include "../../resources/audio/music_id.h"
+#include "../../resources/audio/sound_id.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../state/game_state.h"
+#include "../../state/positions.h"
 #include "../constants.h"
 
 class WorldSounds {

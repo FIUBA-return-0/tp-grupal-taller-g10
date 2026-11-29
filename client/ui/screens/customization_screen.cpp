@@ -4,11 +4,11 @@
 #include <variant>
 #include <vector>
 
-#include "../../render/text_style.h"
-#include "../../ui/constants.h"
+#include "../../resources/fonts/text_style.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/panel.h"
+#include "../constants.h"
 #include "common/requests/available_map_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"

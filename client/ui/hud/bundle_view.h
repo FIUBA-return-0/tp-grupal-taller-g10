@@ -6,16 +6,16 @@
 #include <memory>
 #include <utility>
 
-#include "../../audio/sound_manager.h"
-#include "../../render/text_manager.h"
-#include "../../render/texture_manager.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../resources/graphics/texture_manager.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/linear_layout.h"
 #include "../components/panel.h"
 #include "../components/ui_component.h"
 #include "../constants.h"
-#include "../i_focusable.h"
+#include "../interfaces/i_focusable.h"
 
 namespace BundleViewConstants {
 constexpr uint16_t WIDTH = 900;
