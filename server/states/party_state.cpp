@@ -23,9 +23,6 @@ bool PartyState::isStillInParty() const {
 }
 
 std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) {
-    if (!isStillInParty()) {
-        return std::make_unique<LobbyState>(game_monitor, sender_queue);
-    }
     if (auto sleep = std::dynamic_pointer_cast<SleepRequest>(req);
         sleep && sleep->username != username)
         return nullptr;

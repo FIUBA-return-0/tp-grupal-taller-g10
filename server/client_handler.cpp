@@ -5,13 +5,14 @@
 #include <utility>
 
 #include "states/lobby_state.h"
+#include "states/party_state.h"
 
 #include "constants.h"
 
 
 ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         protocol(std::move(peer_protocol)),
-        // game_monitor(monitor),
+        game_monitor(monitor),
         sender_queue(std::make_shared<SenderQueue>(SENDER_BOUND)),
         receiver(std::make_unique<Receiver>(
                 protocol, nullptr,
@@ -44,6 +45,10 @@ void ClientHandler::hardKill() {
 
 void ClientHandler::handle(std::shared_ptr<IRequest> req) {
     try {
+        if (const auto* party_state = dynamic_cast<const PartyState*>(state.get());
+            party_state && !party_state->isStillInParty()) {
+            state = std::make_unique<LobbyState>(game_monitor, sender_queue);
+        }
         if (auto next_state = state->handleRequest(std::move(req))) {
             state = std::move(next_state);
         }
