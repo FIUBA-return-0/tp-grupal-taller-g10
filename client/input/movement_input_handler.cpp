@@ -1,6 +1,6 @@
 #include "movement_input_handler.h"
 
-MovementInputHandler::MovementInputHandler(std::function<bool(int8_t, int8_t)> send):
+MovementInputHandler::MovementInputHandler(std::function<void(int8_t, int8_t)> send):
         up(0), down(0), left(0), right(0), last_dx(0), last_dy(0), send(std::move(send)) {}
 
 bool MovementInputHandler::handleEvent(const SDL_Event& event) {
@@ -35,10 +35,9 @@ void MovementInputHandler::sendIfChanged() {
     if (dx == last_dx && dy == last_dy)
         return;
 
-    if (send(dx, dy)) {
-        last_dx = dx;
-        last_dy = dy;
-    }
+    send(dx, dy);
+    last_dx = dx;
+    last_dy = dy;
 }
 
 void MovementInputHandler::stop() {

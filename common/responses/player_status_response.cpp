@@ -51,7 +51,6 @@ std::vector<char> PlayerStatusResponse::parse() {
     auto buff = BufferConstructor(15 + username.size() + 4 * hotbar.size());
 
     buff.writeByte(Opcode::PLAYER_STATUS);
-    buff.writeInt16(username.size());
     buff.writeString(username);
 
     buff.writeInt16(hp);

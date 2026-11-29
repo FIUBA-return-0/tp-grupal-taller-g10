@@ -20,17 +20,24 @@ public:
 
     [[nodiscard]] bool contains(const std::string& username) const;
     [[nodiscard]] bool empty() const;
+    [[nodiscard]] size_t size() const;
     [[nodiscard]] std::vector<std::string> names() const;
+    [[nodiscard]] std::shared_ptr<SenderQueue> queueOf(const std::string& username) const;
 
-    void send(const std::string& username, const std::shared_ptr<IParseable>& msg) const;
-    void sendIfConnected(const std::string& username, const std::shared_ptr<IParseable>& msg) const;
-    bool push(const std::string& username, const std::shared_ptr<IParseable>& msg) const;
-    void broadcast(const std::shared_ptr<IParseable>& msg) const;
+    void send(const std::string& username, const std::shared_ptr<IParseable>& msg);
+    void sendIfConnected(const std::string& username, const std::shared_ptr<IParseable>& msg);
+    bool push(const std::string& username, const std::shared_ptr<IParseable>& msg);
+    void broadcast(const std::shared_ptr<IParseable>& msg);
 
-    static bool push(SenderQueue& queue, const std::shared_ptr<IParseable>& msg);
+    // jugadores a los que no se les pudo mandar algo (cola llena o cerrada) desde la ultima llamada
+    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> takeFailed();
 
 private:
     std::unordered_map<std::string, std::shared_ptr<SenderQueue>> queues;
+    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> failed;
+
+    bool push(const std::string& username, const std::shared_ptr<SenderQueue>& queue,
+              const std::shared_ptr<IParseable>& msg);
 };
 
 #endif

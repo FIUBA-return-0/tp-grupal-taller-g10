@@ -14,6 +14,7 @@
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
+#include "common/responses/kick_response.h"
 #include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
@@ -78,6 +79,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return GiftOfferResponse::fromProtocol(protocol);
         case Opcode::LEAVE_BUNDLE_ROOM:
             return LeaveBundleRoomResponse::fromProtocol(protocol);
+        case KICK:
+            return std::make_shared<KickResponse>();
         case FINISH_GAME:
             return FinishGameResponse::fromProtocol(protocol);
         case BUNDLE_INFO:

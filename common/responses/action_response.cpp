@@ -19,7 +19,6 @@ std::shared_ptr<ActionResponse> ActionResponse::fromProtocol(Protocol& protocol)
 std::vector<char> ActionResponse::parse() {
     auto buff = BufferConstructor(8);
     buff.writeByte(Opcode::ACTION_RESULT);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(action));
     buff.writeInt16(pos.x);

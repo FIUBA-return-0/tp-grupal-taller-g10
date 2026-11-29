@@ -4,8 +4,7 @@
 #include <functional>
 
 #include "../input/i_event_handler.h"
-
-#include "i_focusable.h"
+#include "interfaces/i_focusable.h"
 
 class FocusManager: public IEventHandler {
     IFocusable* current_focused = nullptr;

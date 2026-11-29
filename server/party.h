@@ -55,6 +55,7 @@ private:
     std::unique_ptr<ActionParser> action_parser;
     PlayerConnections connections;
     std::shared_ptr<RecvQueue> recv_queue;
+    std::vector<std::shared_ptr<SenderQueue>> pending_kick_notices;
     GameConfig configuration;
     editor::Catalog catalog;
     GameState game_state;
@@ -79,6 +80,9 @@ private:
 
     void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
     std::shared_ptr<SenderQueue> disconnect(const std::string& username);
+    // echa a los jugadores a los que no se les pudo mandar algo y les avisa con un KickResponse
+    void kickFailedConnections();
+    void processPendingKicks();
     void processRequests();
     void sendStateToAll();
     void endOfTick();
@@ -96,6 +100,8 @@ public:
             const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
             const std::string& party_name,
             const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    // cuantos jugadores estan conectados ahora, sin contar a username (por si se reconecta)
+    size_t connectedPlayersExcept(const std::string& username);
     void sendMaps(const std::string& player);
     // si el jugador esta en una habitacion del community center le manda el progreso de su bundle
     void sendBundleInfo(const std::string& username);
@@ -103,10 +109,11 @@ public:
     void refreshBundleInfo();
     void move(const MoveRequest& move_req);
     void selectSlot(const SelectSlotRequest& request);
+    bool hasConnection(const std::string& username, const std::shared_ptr<SenderQueue>& queue);
     void quitParty(const QuitPartyRequest& request);
     void sendFarmSnapshot(const std::string& username);
     void sendMessage(const SendMessageRequest& message);
-    void getChatHistory(const std::string& username) const;
+    void getChatHistory(const std::string& username);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void sellItem(const SellItemRequest& request);

@@ -19,12 +19,9 @@ std::shared_ptr<ReceiveMessageResponse> ReceiveMessageResponse::fromProtocol(Pro
 std::vector<char> ReceiveMessageResponse::parse() {
     auto buff = BufferConstructor(5);
     buff.writeByte(Opcode::RECEIVE_MESSAGE);
-    buff.writeInt16(sender.size());
     buff.writeString(sender);
-    buff.writeInt16(content.size());
     buff.writeString(content);
-    buff.writeInt16(receiver.size());  // 0 si es publico
-    buff.writeString(receiver);
+    buff.writeString(receiver);  // 0 si es publico
     return buff.getBuffer();
 }
 

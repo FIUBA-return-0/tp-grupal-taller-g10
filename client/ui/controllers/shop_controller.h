@@ -15,9 +15,9 @@
 #include "../../../common/responses/npc_interact_response.h"
 #include "../../../common/responses/status_response.h"
 #include "../../../common/types_temp.h"
-#include "../../core/game_state.h"
-#include "../../render/item_map.h"
-#include "../../render/npcs_map.h"
+#include "../../render/sprite_maps/item_map.h"
+#include "../../render/sprite_maps/npcs_map.h"
+#include "../../state/game_state.h"
 #include "../hud/shop_item_data.h"
 #include "../hud/shop_view.h"
 
@@ -29,7 +29,7 @@ private:
     NPCsMap npc_map;
     const std::string& username;
 
-    std::function<bool(std::shared_ptr<IParseable>)> send_request;
+    std::function<void(std::shared_ptr<IParseable>)> send_request;
     std::function<void()> on_open;
     std::function<void()> on_close;
 
@@ -45,14 +45,14 @@ private:
 
     std::optional<uint8_t> findSlotWith(ItemType item) const;
 
-    bool sendRequest(std::shared_ptr<IParseable> request);
+    void sendRequest(std::shared_ptr<IParseable> request);
 
     void open(NPCType npc);
 
 public:
     ShopController(ShopView& view, const GameState& game_state, const ItemMap& item_map,
                    const std::string& username,
-                   std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                   std::function<void(std::shared_ptr<IParseable>)> send_request,
                    std::function<void()> on_open, std::function<void()> on_close);
 
     void requestInteraction(NPCType npc);

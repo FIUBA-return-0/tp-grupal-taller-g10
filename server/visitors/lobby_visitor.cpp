@@ -39,9 +39,9 @@ void LobbyVisitor::visit(const AvailableMapRequest& request) {
 
 void LobbyVisitor::visit(const CreateRequest& request) {
     try {
-        party_queue = game_monitor.create_party(request.getUsername(), request.getPartyName(),
-                                                sender_queue, request.getAppearance(),
-                                                request.getMapId());
+        party_membership = game_monitor.create_party(request.getUsername(), request.getPartyName(),
+                                                     sender_queue, request.getAppearance(),
+                                                     request.getMapId());
         username = request.getUsername();
     } catch (const std::exception& e) {
         sender_queue->push(std::make_shared<StatusResponse>(CREATE, 1, e.what()));
@@ -50,12 +50,12 @@ void LobbyVisitor::visit(const CreateRequest& request) {
 
 void LobbyVisitor::visit(const JoinRequest& request) {
     try {
-        std::shared_ptr<RecvQueue> queue;
+        PartyMembership membership;
         const JoinStatus status =
-                game_monitor.join(request.username, request.party_code, sender_queue, queue);
+                game_monitor.join(request.username, request.party_code, sender_queue, membership);
 
         if (status == JoinStatus::ALREADY_JOINED) {
-            party_queue = std::move(queue);
+            party_membership = std::move(membership);
             username = request.username;
         } else if (status == JoinStatus::NOT_JOINED) {
             pending_username = request.username;
@@ -71,8 +71,8 @@ void LobbyVisitor::visit(const CustomizeCharacterRequest& request) {
         if (pending_code.empty()) {
             throw std::invalid_argument("join the party first");
         }
-        party_queue = game_monitor.customize_player(pending_username, pending_code, sender_queue,
-                                                    request.getAppearance());
+        party_membership = game_monitor.customize_player(pending_username, pending_code,
+                                                         sender_queue, request.getAppearance());
         username = pending_username;
         pending_username.clear();
         pending_code.clear();
@@ -102,7 +102,7 @@ void LobbyVisitor::visit(const OpenChatRequest&) {
     throw std::runtime_error("cannot fullfill request  ");
 }
 
-std::shared_ptr<RecvQueue> LobbyVisitor::getParty() { return std::move(party_queue); }
+PartyMembership LobbyVisitor::getPartyMembership() { return std::move(party_membership); }
 
 void LobbyVisitor::visit(const GetCatalogRequest& request) {
     throw std::runtime_error("cannot fullfill request for " + request.username);

@@ -1,7 +1,7 @@
 #ifndef PASS_DAY_CONTROLLER_H
 #define PASS_DAY_CONTROLLER_H
 
-#include "../../core/game_state.h"
+#include "../../state/game_state.h"
 #include "../focus_manager.h"
 #include "../overlays/pass_day_overlay.h"
 

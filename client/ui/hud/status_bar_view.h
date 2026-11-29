@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "../../render/texture_manager.h"
+#include "../../resources/graphics/texture_manager.h"
 #include "../components/image.h"
 #include "../components/ui_component.h"
 

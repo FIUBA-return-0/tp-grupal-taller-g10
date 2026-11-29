@@ -12,12 +12,12 @@ private:
     int8_t up, down, left, right;
     int8_t last_dx, last_dy;
 
-    std::function<bool(int8_t, int8_t)> send;
+    std::function<void(int8_t, int8_t)> send;
 
     void sendIfChanged();
 
 public:
-    explicit MovementInputHandler(std::function<bool(int8_t, int8_t)> send);
+    explicit MovementInputHandler(std::function<void(int8_t, int8_t)> send);
     bool handleEvent(const SDL_Event& event) override;
     void stop();
 };

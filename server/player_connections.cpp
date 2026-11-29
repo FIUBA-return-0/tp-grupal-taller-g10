@@ -2,6 +2,7 @@
 
 #include <ranges>
 #include <stdexcept>
+#include <utility>
 
 bool PlayerConnections::add(const std::string& username,
                             const std::shared_ptr<SenderQueue>& queue) {
@@ -24,44 +25,55 @@ bool PlayerConnections::contains(const std::string& username) const {
 
 bool PlayerConnections::empty() const { return queues.empty(); }
 
+size_t PlayerConnections::size() const { return queues.size(); }
+
 std::vector<std::string> PlayerConnections::names() const {
     const auto keys = queues | std::views::keys;
     return {keys.begin(), keys.end()};
 }
 
-void PlayerConnections::send(const std::string& username,
-                             const std::shared_ptr<IParseable>& msg) const {
+std::shared_ptr<SenderQueue> PlayerConnections::queueOf(const std::string& username) const {
+    const auto it = queues.find(username);
+    return it == queues.end() ? nullptr : it->second;
+}
+
+void PlayerConnections::send(const std::string& username, const std::shared_ptr<IParseable>& msg) {
     const auto it = queues.find(username);
     if (it == queues.end()) {
         throw std::invalid_argument("Player not found");
     }
-    push(*it->second, msg);
+    push(username, it->second, msg);
 }
 
 void PlayerConnections::sendIfConnected(const std::string& username,
-                                        const std::shared_ptr<IParseable>& msg) const {
+                                        const std::shared_ptr<IParseable>& msg) {
     if (contains(username)) {
         send(username, msg);
     }
 }
 
-bool PlayerConnections::push(const std::string& username,
-                             const std::shared_ptr<IParseable>& msg) const {
+bool PlayerConnections::push(const std::string& username, const std::shared_ptr<IParseable>& msg) {
     const auto it = queues.find(username);
-    return it != queues.end() && push(*it->second, msg);
+    return it != queues.end() && push(username, it->second, msg);
 }
 
-void PlayerConnections::broadcast(const std::shared_ptr<IParseable>& msg) const {
-    for (const auto& queue: queues | std::views::values) {
-        push(*queue, msg);
+void PlayerConnections::broadcast(const std::shared_ptr<IParseable>& msg) {
+    for (const auto& [username, queue]: queues) {
+        push(username, queue, msg);
     }
 }
 
-bool PlayerConnections::push(SenderQueue& queue, const std::shared_ptr<IParseable>& msg) {
+std::unordered_map<std::string, std::shared_ptr<SenderQueue>> PlayerConnections::takeFailed() {
+    return std::exchange(failed, {});
+}
+
+bool PlayerConnections::push(const std::string& username, const std::shared_ptr<SenderQueue>& queue,
+                             const std::shared_ptr<IParseable>& msg) {
     try {
-        queue.push(msg);
-        return true;
-    } catch (const ClosedQueue&) {
-        return false;
-    }
+        if (queue->try_push(msg)) {
+            return true;
+        }
+    } catch (const ClosedQueue&) {}
+    failed.insert_or_assign(username, queue);
+    return false;
 }

@@ -6,6 +6,8 @@
 
 const int SHUT_RDWR = 2;
 inline constexpr int PLAYER_REACH = 2;
+inline constexpr int SENDER_BOUND = 128;
+inline constexpr int RECEIVER_BOUND = 256;
 
 inline constexpr char FARM_MAP_NAME[] = "farm";
 inline constexpr char TOWN_MAP_NAME[] = "town";

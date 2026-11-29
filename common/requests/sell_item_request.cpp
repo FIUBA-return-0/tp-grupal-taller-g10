@@ -21,7 +21,6 @@ std::shared_ptr<SellItemRequest> SellItemRequest::fromProtocol(Protocol& proto) 
 std::vector<char> SellItemRequest::parse() {
     auto buff = BufferConstructor(7 + username.size());
     buff.writeByte(Opcode::SELL_ITEM);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(npc));
     buff.writeByte(slot);

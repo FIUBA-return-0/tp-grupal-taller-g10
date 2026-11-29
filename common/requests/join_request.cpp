@@ -14,9 +14,7 @@ void JoinRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); 
 std::vector<char> JoinRequest::parse() {
     auto buff = BufferConstructor(5 + username.size() + party_code.size());
     buff.writeByte(Opcode::JOIN);
-    buff.writeInt16(username.size());
     buff.writeString(username);
-    buff.writeInt16(party_code.size());
     buff.writeString(party_code);
     return buff.getBuffer();
 }

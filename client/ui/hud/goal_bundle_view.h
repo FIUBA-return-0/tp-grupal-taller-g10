@@ -7,9 +7,9 @@
 #include <utility>
 #include <vector>
 
-#include "../../audio/sound_manager.h"
-#include "../../core/models/bundle_goal_model.h"
-#include "../../core/models/goals_bundle_model.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../state/models/bundle_goal_model.h"
+#include "../../state/models/goals_bundle_model.h"
 #include "../components/label.h"
 
 #include "bundle_view.h"

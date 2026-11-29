@@ -22,6 +22,7 @@ class GiftOfferResponse;
 class BundleInfoResponse;
 class LeaveBundleRoomResponse;
 class FinishGameResponse;
+class KickResponse;
 
 class ResponseVisitor {
 public:
@@ -45,6 +46,7 @@ public:
     virtual void visit(const LeaveBundleRoomResponse&) {}
     virtual void visit(const AvailableMapResponse&) {}
     virtual void visit(const FinishGameResponse&) {}
+    virtual void visit(const KickResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
 

@@ -6,14 +6,14 @@
 
 #include "../../../common/responses/gift_offer_response.h"
 #include "../../../common/responses/status_response.h"
-#include "../../render/item_map.h"
+#include "../../render/sprite_maps/item_map.h"
 #include "../components/button.h"
 #include "../components/label.h"
 
 class GiftOfferOverlay: public UIComponent {
 private:
     const ItemMap& item_map;
-    std::function<bool(bool)> send_answer;
+    std::function<void(bool)> send_answer;
     std::string sender;
     Label title;
     Label item;
@@ -29,7 +29,7 @@ private:
 
 public:
     GiftOfferOverlay(TextureManager& textures, TextManager& texts, SoundManager& sounds,
-                     const ItemMap& item_map, std::function<bool(bool)> send_answer);
+                     const ItemMap& item_map, std::function<void(bool)> send_answer);
 
     void show(const GiftOfferResponse& offer);
     void handleStatus(const StatusResponse& status);

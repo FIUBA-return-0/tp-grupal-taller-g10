@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "client/core/context.h"
+#include "client/app/context.h"
 
 class CheatCommand {
 protected:

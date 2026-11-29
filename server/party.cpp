@@ -1,5 +1,6 @@
 #include "party.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <string>
@@ -16,6 +17,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
+#include "common/responses/kick_response.h"
 #include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/new_tile_response.h"
 #include "common/responses/open_chat_response.h"
@@ -153,10 +155,19 @@ std::shared_ptr<RecvQueue> Party::connect(
     if (inserted && !game_state.addPlayer(username)) {
         game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
     }
+
     sendMaps(username);
     sendFarmSnapshot(username);
     sendBundleInfo(username);
     return recv_queue;
+}
+
+size_t Party::connectedPlayersExcept(const std::string& username) {
+    std::lock_guard<std::mutex> guard(mtx);
+    if (closed) {
+        return 0;
+    }
+    return connections.size() - (connections.contains(username) ? 1 : 0);
 }
 
 void Party::sendBundleInfo(const std::string& username) {
@@ -208,12 +219,23 @@ void Party::selectSlot(const SelectSlotRequest& request) {
     player.selected_slot = request.getSlotIndex();
 }
 
+
+bool Party::hasConnection(const std::string& username, const std::shared_ptr<SenderQueue>& queue) {
+    std::lock_guard<std::mutex> guard(mtx);
+    return !closed && connections.queueOf(username) == queue;
+}
+
 void Party::quitParty(const QuitPartyRequest& request) {
-    if (const auto queue = disconnect(request.username)) {
-        PlayerConnections::push(*queue,
-                                std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
-                                                                 "Successfully left the party!"));
+    const auto queue = disconnect(request.username);
+    if (!queue) {
+        return;
     }
+    try {
+        if (!queue->try_push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
+                                                              "Successfully left the party!"))) {
+            pending_kick_notices.push_back(queue);
+        }
+    } catch (const ClosedQueue&) {}
 }
 
 std::shared_ptr<SenderQueue> Party::disconnect(const std::string& username) {
@@ -251,9 +273,9 @@ void Party::sendMessage(const SendMessageRequest& message) {
     }
 }
 
-void Party::getChatHistory(const std::string& username) const {
-    connections.send(username, std::make_shared<OpenChatResponse>(
-                                       username, chat_history.getHistoryFor(username)));
+void Party::getChatHistory(const std::string& username) {
+    connections.sendIfConnected(username, std::make_shared<OpenChatResponse>(
+                                                  username, chat_history.getHistoryFor(username)));
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
@@ -326,14 +348,35 @@ void Party::donate(const DonateRequest& request) {
 }
 
 
+void Party::kickFailedConnections() {
+    for (const auto& [username, queue]: connections.takeFailed()) {
+        if (connections.queueOf(username) == queue) {
+            disconnect(username);
+            pending_kick_notices.push_back(queue);
+        }
+    }
+}
+
+void Party::processPendingKicks() {
+    std::erase_if(pending_kick_notices, [](const auto& queue) {
+        try {
+            return queue->try_push(std::make_shared<KickResponse>());
+        } catch (const ClosedQueue&) {
+            return true;
+        }
+    });
+}
+
 void Party::run() {
     auto t1 = now();
     int64_t tick = 0;
     while (should_keep_running()) {
         {
             std::lock_guard<std::mutex> guard(mtx);
+            kickFailedConnections();
+            processPendingKicks();
             processRequests();
-            if (connections.empty()) {
+            if (connections.empty() && pending_kick_notices.empty()) {
                 closed = true;
                 break;
             }
@@ -364,9 +407,8 @@ void Party::processRequests() {
 void Party::sendStateToAll() {
     for (const auto& username: connections.names()) {
         const auto status = game_state.getPlayer(username).getCurrentStatus();
-        if (!connections.push(username, game_state.getGameState(username)) ||
-            !connections.push(username, status)) {
-            disconnect(username);
+        if (connections.push(username, game_state.getGameState(username))) {
+            connections.push(username, status);
         }
     }
 }
