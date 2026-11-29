@@ -3,8 +3,8 @@
 
 #include <string>
 
-#include "../../core/game_state.h"
-#include "../../core/models/player_model.h"
+#include "../../state/game_state.h"
+#include "../../state/models/player_model.h"
 #include "../hud/status_bar_view.h"
 
 class StatusBarController {

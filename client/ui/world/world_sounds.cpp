@@ -13,7 +13,15 @@ void WorldSounds::playMapMusic() {
 
     const bool in_dungeon = map_name.has_value() && map_name->starts_with("dungeon");
 
-    sound_manager.playMusic(in_dungeon ? MusicID::DUNGEON : MusicID::FARM, MUSIC_VOLUME);
+    sound_manager.playPlaylist(
+            in_dungeon ? std::vector{MusicID::DUNGEON, MusicID::DUNGEON_2, MusicID::DUNGEON_3} :
+                         std::vector{MusicID::FARM, MusicID::FARM_2, MusicID::FARM_3},
+            MUSIC_VOLUME);
+}
+
+void WorldSounds::keepMusicPlaying() {
+    if (!sound_manager.isMusicPlaying())
+        sound_manager.playNextTrack();
 }
 
 float WorldSounds::volumeFor(WorldAssetPosition source) const {

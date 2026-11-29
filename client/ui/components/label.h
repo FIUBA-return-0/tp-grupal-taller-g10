@@ -4,8 +4,8 @@
 #include <string>
 #include <utility>
 
-#include "../../render/text_manager.h"
-#include "../../render/text_style.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../resources/fonts/text_style.h"
 #include "../dimention.h"
 
 #include "ui_component.h"

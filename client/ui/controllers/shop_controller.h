@@ -15,9 +15,9 @@
 #include "../../../common/responses/npc_interact_response.h"
 #include "../../../common/responses/status_response.h"
 #include "../../../common/types_temp.h"
-#include "../../core/game_state.h"
-#include "../../render/item_map.h"
-#include "../../render/npcs_map.h"
+#include "../../render/sprite_maps/item_map.h"
+#include "../../render/sprite_maps/npcs_map.h"
+#include "../../state/game_state.h"
 #include "../hud/shop_item_data.h"
 #include "../hud/shop_view.h"
 

@@ -9,8 +9,8 @@
 
 #include <SDL.h>
 
-#include "../core/context.h"
-#include "../ui/i_focusable.h"
+#include "../app/context.h"
+#include "../ui/interfaces/i_focusable.h"
 
 #include "command.h"
 #include "i_event_handler.h"

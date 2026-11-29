@@ -1,7 +1,7 @@
 #ifndef GAME_OVER_CONTROLLER_H
 #define GAME_OVER_CONTROLLER_H
 
-#include "../../core/game_state.h"
+#include "../../state/game_state.h"
 #include "../focus_manager.h"
 #include "../overlays/game_over_overlay.h"
 

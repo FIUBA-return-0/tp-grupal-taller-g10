@@ -7,10 +7,10 @@
 #include <utility>
 #include <vector>
 
-#include "../../audio/sound_manager.h"
-#include "../../core/models/bundle_item_model.h"
-#include "../../core/models/items_bundle_model.h"
-#include "../../render/item_map.h"
+#include "../../render/sprite_maps/item_map.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../state/models/bundle_item_model.h"
+#include "../../state/models/items_bundle_model.h"
 #include "../components/label.h"
 
 #include "bundle_view.h"

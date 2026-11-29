@@ -7,7 +7,7 @@
 #include <memory>
 
 #include "../../network/inventory_dto.h"
-#include "../../render/item_map.h"
+#include "../../render/sprite_maps/item_map.h"
 #include "../components/ui_component.h"
 
 #include "inventory_slot.h"

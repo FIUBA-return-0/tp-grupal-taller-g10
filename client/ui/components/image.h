@@ -3,9 +3,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../render/sprite_ref.h"
-#include "../../render/texture_id.h"
-#include "../../render/texture_manager.h"
+#include "../../resources/graphics/sprite_ref.h"
+#include "../../resources/graphics/texture_id.h"
+#include "../../resources/graphics/texture_manager.h"
 
 #include "ui_component.h"
 

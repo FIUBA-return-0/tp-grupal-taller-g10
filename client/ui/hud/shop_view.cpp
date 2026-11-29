@@ -4,7 +4,7 @@
 #include <string>
 #include <utility>
 
-#include "../../render/npcs_map.h"
+#include "../../render/sprite_maps/npcs_map.h"
 
 namespace {
 constexpr int WIDTH = 1616;

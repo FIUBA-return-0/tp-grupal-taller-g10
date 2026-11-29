@@ -7,8 +7,8 @@
 #include <string>
 #include <utility>
 
-#include "../../render/text_manager.h"
-#include "../../render/texture_manager.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../resources/graphics/texture_manager.h"
 
 #include "ui_component.h"
 
