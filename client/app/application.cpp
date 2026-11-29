@@ -29,7 +29,7 @@ void Application::setStartScreen(ScreenId screen_id) {
 }
 
 void Application::run() {
-    const uint8_t TARGET_FPS = 120;
+    const uint8_t TARGET_FPS = 60;
     const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
 
     while (ctx.should_keep_running) {
