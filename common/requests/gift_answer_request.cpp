@@ -15,7 +15,6 @@ void GiftAnswerRequest::accept(RequestVisitor& visitor) const { visitor.visit(*t
 std::vector<char> GiftAnswerRequest::parse() {
     auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::GIFT_ANSWER);
-    buff.writeInt16(static_cast<int16_t>(username.size()));
     buff.writeString(username);
     buff.writeByte(accepted ? 1 : 0);
     return buff.getBuffer();

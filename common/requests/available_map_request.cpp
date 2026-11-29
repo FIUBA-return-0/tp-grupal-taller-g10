@@ -14,7 +14,6 @@ void AvailableMapRequest::accept(RequestVisitor& visitor) const { visitor.visit(
 std::vector<char> AvailableMapRequest::parse() {
     auto buff = BufferConstructor(2);
     buff.writeByte(Opcode::AVAILABLE_MAPS);
-    buff.writeInt16(username.size());
     buff.writeString(username);
 
     return buff.getBuffer();

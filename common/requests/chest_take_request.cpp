@@ -14,7 +14,6 @@ void ChestTakeRequest::accept(RequestVisitor& visitor) const { visitor.visit(*th
 std::vector<char> ChestTakeRequest::parse() {
     auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::CHEST_TAKE);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(index);
     return buff.getBuffer();

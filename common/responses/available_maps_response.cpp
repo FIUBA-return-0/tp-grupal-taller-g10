@@ -14,12 +14,10 @@ AvailableMapResponse::AvailableMapResponse(std::string username,
 std::vector<char> AvailableMapResponse::parse() {
     auto buff = BufferConstructor(1 + available_maps.size());
     buff.writeByte(Opcode::AVAILABLE_MAPS);
-    buff.writeInt16(username.size());
     buff.writeString(username);
 
     buff.writeInt16(available_maps.size());
     for (const auto& map: available_maps) {
-        buff.writeInt16(map.size());
         buff.writeString(map);
     }
 

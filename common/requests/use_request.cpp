@@ -14,7 +14,6 @@ void UseRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
 std::vector<char> UseRequest::parse() {
     auto buff = BufferConstructor(8 + username.size());
     buff.writeByte(Opcode::USE);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeInt16(pos.x);
     buff.writeInt16(pos.y);

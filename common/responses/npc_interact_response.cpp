@@ -22,8 +22,7 @@ std::vector<char> NPCInteractResponse::parse() {
     buffer.writeByte(Opcode::NPC_INTERACT);
     buffer.writeByte(static_cast<uint8_t>(npc));
     buffer.writeInt16(commands.size());
-    for (const auto& command: commands) {
-        buffer.writeInt16(command.size());
+    for (auto& command: commands) {
         buffer.writeString(command);
     }
     return buffer.getBuffer();

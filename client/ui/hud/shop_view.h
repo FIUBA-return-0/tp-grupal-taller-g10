@@ -7,12 +7,12 @@
 #include <unordered_set>
 #include <vector>
 
-#include "../../audio/sound_manager.h"
+#include "../../resources/audio/sound_manager.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
-#include "../i_focusable.h"
+#include "../interfaces/i_focusable.h"
 
 #include "shop_item_data.h"
 #include "shop_item_row.h"

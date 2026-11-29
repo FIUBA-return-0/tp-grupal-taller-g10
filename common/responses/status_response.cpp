@@ -7,7 +7,6 @@ std::vector<char> StatusResponse::parse() {
     auto buff = BufferConstructor(2);
     buff.writeByte(op);
     buff.writeByte(status);
-    buff.writeInt16(message.size());
     buff.writeString(message);
     return buff.getBuffer();
 }

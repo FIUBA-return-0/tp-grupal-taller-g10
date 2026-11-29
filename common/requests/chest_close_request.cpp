@@ -13,7 +13,6 @@ void ChestCloseRequest::accept(RequestVisitor& visitor) const { visitor.visit(*t
 std::vector<char> ChestCloseRequest::parse() {
     auto buff = BufferConstructor(3 + username.size());
     buff.writeByte(Opcode::CHEST_CLOSE);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     return buff.getBuffer();
 }

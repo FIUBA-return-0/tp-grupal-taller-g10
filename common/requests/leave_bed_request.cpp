@@ -13,7 +13,6 @@ std::vector<char> LeaveBedRequest::parse() {
     auto buff = BufferConstructor(3 + username.size());
     buff.writeByte(Opcode::LEAVE_BED);
 
-    buff.writeInt16(username.size());
     buff.writeString(username);
 
     return buff.getBuffer();

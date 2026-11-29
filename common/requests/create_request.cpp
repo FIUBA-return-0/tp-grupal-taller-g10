@@ -19,7 +19,6 @@ std::vector<char> CreateRequest::parse() {
     BufferConstructor buff(base.size() + 2 + map_id.size());
 
     buff.writeVector(base);
-    buff.writeInt16(static_cast<int16_t>(map_id.size()));
     buff.writeString(map_id);
 
     return buff.getBuffer();

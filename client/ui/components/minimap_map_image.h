@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-#include "../../core/models/player_model.h"
-#include "../../render/text_manager.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../state/models/player_model.h"
 
 #include "image.h"
 

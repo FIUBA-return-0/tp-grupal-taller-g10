@@ -159,6 +159,14 @@ std::shared_ptr<RecvQueue> Party::connect(
     return recv_queue;
 }
 
+size_t Party::connectedPlayersExcept(const std::string& username) {
+    std::lock_guard<std::mutex> guard(mtx);
+    if (closed) {
+        return 0;
+    }
+    return senders.size() - (senders.contains(username) ? 1 : 0);
+}
+
 void Party::sendBundleInfo(const std::string& username) {
     const auto& map_name = game_state.getPlayer(username).getMap()->getName();
     if (const auto bundle = game_state.bundleInfoFor(map_name)) {

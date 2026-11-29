@@ -1,0 +1,380 @@
+#include "common/protocol.h"
+
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include <sys/socket.h>
+
+#include "common/libs/liberror.h"
+#include "common/libs/socket.h"
+#include "common/requests/create_request.h"
+#include "common/requests/join_request.h"
+#include "common/requests/send_message_request.h"
+#include "common/responses/available_maps_response.h"
+#include "common/responses/status_response.h"
+#include "common/utils/buffer_constructor.h"
+#include "common/utils/request_parser.h"
+#include "common/utils/response_parser.h"
+#include "gtest/gtest.h"
+
+inline constexpr char PORT[] = "8080";
+inline constexpr char LOCALHOST[] = "127.0.0.1";
+inline const std::vector<std::string> strings = {"facu", "berni", "gero", ""};
+
+namespace {
+TEST(ProtocolTest, ReadingFromShutdownProtocolFails) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    sender.shutdown(SHUT_WR);
+
+
+    EXPECT_THROW(receiver.readByte(), std::runtime_error);
+}
+
+TEST(ProtocolTest, SendingOnShutdownProtocolFails) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Socket receiver = listener.accept();
+
+    StatusResponse response(CREATE, 0, "");
+    sender.shutdown();
+
+    EXPECT_THROW(sender.send(response), std::runtime_error);
+}
+
+TEST(ProtocolStringTest, ReadsString) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr std::string sent = "Ana";
+    BufferConstructor message;
+    message.writeString(sent);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readString(), sent);
+}
+
+TEST(ProtocolStringTest, ReadsEmptyStringBeforeNextString) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    BufferConstructor message;
+    message.writeString("");
+    message.writeString("Ana");
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readString(), "");
+    EXPECT_EQ(receiver.readString(), "Ana");
+}
+
+TEST(ProtocolStringTest, ReadsCollection) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    for (const auto& string: strings) {
+        message.writeString(string);
+    }
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    for (const auto& string: strings) {
+        EXPECT_EQ(receiver.readString(), string);
+    }
+}
+
+TEST(ProtocolInt8Test, ReadsPositive) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    constexpr int8_t number = 124;
+    message.writeByte(number);
+
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readByte(), number);
+}
+
+TEST(ProtocolInt8Test, ReadsNegative) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    constexpr int8_t number = -29;
+    message.writeByte(number);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readByte(), number);
+}
+
+TEST(ProtocolInt16Test, ReadsPositive) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    constexpr int16_t number = 12345;
+    message.writeInt16(number);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readInt16(), number);
+}
+
+TEST(ProtocolInt16Test, ReadsNegative) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    constexpr int16_t number = -12345;
+    message.writeInt16(number);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readInt16(), number);
+}
+
+TEST(ProtocolInt32Test, ReadsPositive) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    constexpr int32_t number = 123456789;
+    message.writeUInt32(static_cast<uint32_t>(number));
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(static_cast<int32_t>(receiver.readUInt32()), number);
+}
+
+TEST(ProtocolInt32Test, ReadsNegative) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    constexpr int32_t number = -123456789;
+    message.writeUInt32(static_cast<uint32_t>(number));
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(static_cast<int32_t>(receiver.readUInt32()), number);
+}
+
+TEST(ProtocolRequestTest, ReceivesCreate) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    constexpr std::string party_name = "best_party";
+    constexpr std::string username = "username";
+    constexpr CharacterAppearance appearance{.shirt = 3, .pants = 7, .extra = 12, .hair = 5};
+    constexpr std::string world_name = "world_1";
+    CreateRequest req(party_name, username, appearance, world_name);
+
+    sender.send(req);
+
+    const auto received = std::dynamic_pointer_cast<CreateRequest>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->getUsername(), username);
+    EXPECT_EQ(received->getPartyName(), party_name);
+    EXPECT_EQ(received->getMapId(), world_name);
+
+    const auto& [shirt, pants, extra, hair] = received->getAppearance();
+    EXPECT_EQ(shirt, appearance.shirt);
+    EXPECT_EQ(pants, appearance.pants);
+    EXPECT_EQ(extra, appearance.extra);
+    EXPECT_EQ(hair, appearance.hair);
+}
+
+TEST(ProtocolRequestTest, ReceivesJoin) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr std::string username = "Facu";
+    constexpr std::string party_code = "AB";
+    JoinRequest request(username, party_code);
+    sender.send(request);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<JoinRequest>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->username, username);
+    EXPECT_EQ(received->party_code, party_code);
+}
+
+TEST(ProtocolRequestTest, ReceivesTwoRequestsInOrder) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    SendMessageRequest chat("Facu", "Hello Gero", "Gero");
+    JoinRequest join("Ana", "AB");
+
+    sender.send(chat);
+    sender.send(join);
+    sender.shutdown();
+
+    const auto received_chat = std::dynamic_pointer_cast<SendMessageRequest>(receiver.recv());
+    ASSERT_NE(received_chat, nullptr);
+    EXPECT_EQ(received_chat->sender, "Facu");
+    EXPECT_EQ(received_chat->content, "Hello Gero");
+    EXPECT_EQ(received_chat->receiver, "Gero");
+
+    const auto received_join = std::dynamic_pointer_cast<JoinRequest>(receiver.recv());
+    ASSERT_NE(received_join, nullptr);
+    EXPECT_EQ(received_join->username, "Ana");
+    EXPECT_EQ(received_join->party_code, "AB");
+}
+
+TEST(ProtocolMessageTest, SendsPublicMessage) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr std::string speaker = "Facu";
+    constexpr std::string target = "";
+    constexpr std::string content = "Hello world";
+
+    SendMessageRequest msg(speaker, content, target);
+
+    sender.send(msg);
+
+    const auto received = std::dynamic_pointer_cast<SendMessageRequest>(receiver.recv());
+
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->receiver, target);
+    EXPECT_EQ(received->sender, speaker);
+    EXPECT_EQ(received->content, content);
+}
+TEST(ProtocolMessageTest, SendsPrivateMessage) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr std::string speaker = "Facu";
+    constexpr std::string target = "Gero";
+    constexpr std::string content = "Hello Gero";
+
+    SendMessageRequest msg(speaker, content, target);
+
+    sender.send(msg);
+
+    const auto received = std::dynamic_pointer_cast<SendMessageRequest>(receiver.recv());
+
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->receiver, target);
+    EXPECT_EQ(received->sender, speaker);
+    EXPECT_EQ(received->content, content);
+}
+
+
+TEST(ProtocolResponseTest, ReceivesStatus) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), ResponseParser::fromProtocol);
+    Protocol receiver(listener.accept(), ResponseParser::fromProtocol);
+
+    StatusResponse response(CREATE, 1, "Partida creada");
+    sender.send(response);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<StatusResponse>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->getOpcode(), CREATE);
+    EXPECT_EQ(received->getStatus(), 1);
+    EXPECT_EQ(received->getMessage(), "Partida creada");
+}
+
+TEST(ProtocolResponseTest, ReceivesEmptyMapList) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), ResponseParser::fromProtocol);
+    Protocol receiver(listener.accept(), ResponseParser::fromProtocol);
+
+    AvailableMapResponse response("Ana", {});
+    sender.send(response);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<AvailableMapResponse>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->username, "Ana");
+    EXPECT_TRUE(received->available_maps.empty());
+}
+
+TEST(ProtocolResponseTest, ReceivesMapsInOrder) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), ResponseParser::fromProtocol);
+    Protocol receiver(listener.accept(), ResponseParser::fromProtocol);
+
+    const std::vector<std::string> maps{"world_2", "world_1"};
+    AvailableMapResponse response("Ana", maps);
+    sender.send(response);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<AvailableMapResponse>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->username, "Ana");
+    EXPECT_EQ(received->available_maps, maps);
+}
+
+TEST(ProtocolRequestTest, RejectsUnknownOpcode) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    constexpr uint8_t unknown_opcode = 255;
+    ASSERT_EQ(sender.sendall(&unknown_opcode, sizeof(unknown_opcode)), 1);
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_THROW(receiver.recv(), std::invalid_argument);
+}
+
+TEST(ProtocolRequestTest, RejectsTruncatedJoin) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    JoinRequest request("Ana", "AB");
+    auto bytes = request.parse();
+    // Quitamos el último byte del código de partida sin modificar su largo.
+    bytes.pop_back();
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_THROW(receiver.recv(), LibError);
+}
+
+}  // namespace

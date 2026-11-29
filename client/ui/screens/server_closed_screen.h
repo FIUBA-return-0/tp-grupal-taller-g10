@@ -6,12 +6,12 @@
 #include <string>
 #include <utility>
 
-#include "../../core/context.h"
-#include "../../ui/constants.h"
+#include "../../app/context.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
+#include "../constants.h"
 
 #include "screen.h"
 

@@ -6,7 +6,7 @@
 
 #include "../../../common/responses/gift_offer_response.h"
 #include "../../../common/responses/status_response.h"
-#include "../../render/item_map.h"
+#include "../../render/sprite_maps/item_map.h"
 #include "../components/button.h"
 #include "../components/label.h"
 
