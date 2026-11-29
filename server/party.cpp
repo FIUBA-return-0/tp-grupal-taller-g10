@@ -1,5 +1,6 @@
 #include "party.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -28,6 +29,7 @@
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
+#include "common/responses/kick_response.h"
 #include "common/responses/leave_bundle_room_response.h"
 #include "common/responses/move_response.h"
 #include "common/responses/new_tile_response.h"
@@ -149,8 +151,11 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
         throw std::invalid_argument("Player not found");
     }
     try {
-        q->second->push(msg);
-    } catch (const ClosedQueue&) {}
+        if (!q->second->try_push(msg))
+            to_kick.insert_or_assign(username, q->second);
+    } catch (const ClosedQueue&) {
+        to_kick.insert_or_assign(username, q->second);
+    }
 }
 
 std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string& map_id) {
@@ -360,18 +365,27 @@ void Party::sendMessage(const SendMessageRequest& message) {
     } catch (...) {}
 }
 
-void Party::getChatHistory(const std::string& username) const {
-    const auto q = senders.find(username);
+void Party::kickForFullQueue(const std::string& username) {
+    pending_kick_notices.push_back(senders.at(username));
+    removePlayer(username);
+}
 
+void Party::getChatHistory(const std::string& username) {
+    const auto q = senders.find(username);
     if (q == senders.end()) {
-        throw std::invalid_argument("Player Not Found");
+        return;
     }
 
     auto history = chat_history.getHistoryFor(username);
+    const auto response = std::make_shared<OpenChatResponse>(username, std::move(history));
 
-    const auto history_res = std::make_shared<OpenChatResponse>(username, std::move(history));
-
-    q->second->push(history_res);
+    try {
+        if (!q->second->try_push(response)) {
+            kickForFullQueue(username);
+        }
+    } catch (const ClosedQueue&) {
+        removePlayer(username);
+    }
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
@@ -666,6 +680,16 @@ void Party::mineOre(const std::string& username, const position_t& pos) {
 
 Party::~Party() = default;
 
+void Party::processPendingKicks() {
+    std::erase_if(pending_kick_notices, [](const auto& queue) {
+        try {
+            return queue->try_push(std::make_shared<KickResponse>());
+        } catch (const ClosedQueue&) {
+            return true;
+        }
+    });
+}
+
 // todo poner el trycatch
 void Party::run() {
     auto t1 = now();
@@ -673,6 +697,18 @@ void Party::run() {
     while (should_keep_running()) {
         {
             std::lock_guard<std::mutex> guard(mtx);
+
+            auto kick = std::move(to_kick);
+            to_kick.clear();
+
+            for (const auto& [username, queue]: kick) {
+                const auto it = senders.find(username);
+                if (it != senders.end() && it->second == queue) {
+                    kickForFullQueue(username);
+                }
+            }
+
+            processPendingKicks();
 
             std::shared_ptr<IParseable> msg;
             while (recv_queue->try_pop(msg)) {
@@ -685,7 +721,7 @@ void Party::run() {
                 }
             }
 
-            if (senders.empty()) {
+            if (senders.empty() && pending_kick_notices.empty()) {
                 closed = true;
                 break;
             }
@@ -701,16 +737,13 @@ void Party::run() {
 
                 auto player_status = game_state.getPlayer(username).getCurrentStatus();
                 const auto current_state = game_state.getGameState(username);
-                bool queued = false;
                 try {
-                    queued = current->second->try_push(current_state) &&
-                             current->second->try_push(player_status);
+                    if (!current->second->try_push(current_state) ||
+                        !current->second->try_push(player_status)) {
+                        to_kick.insert_or_assign(username, current->second);
+                    }
                 } catch (const ClosedQueue&) {
-                    queued = false;
-                }
-
-                if (!queued) {
-                    removePlayer(username);
+                    to_kick.insert_or_assign(username, current->second);
                 }
             }
 

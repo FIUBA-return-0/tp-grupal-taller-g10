@@ -52,6 +52,9 @@ private:
     std::unique_ptr<ActionParser> action_parser;
     std::unordered_map<std::string, std::shared_ptr<SenderQueue>> senders;
     std::shared_ptr<RecvQueue> recv_queue;
+    std::vector<std::shared_ptr<SenderQueue>> pending_kick_notices;
+    std::unordered_map<std::string, std::shared_ptr<SenderQueue>> to_kick;
+    void kickForFullQueue(const std::string& username);
     // bool is_collective(uint8_t opcode);
     GameConfig configuration;
     editor::Catalog catalog;
@@ -113,7 +116,7 @@ public:
     void quitParty(const QuitPartyRequest& request);
     void sendFarmSnapshot(const std::string& username);
     void sendMessage(const SendMessageRequest& message);
-    void getChatHistory(const std::string& username) const;
+    void getChatHistory(const std::string& username);
     void interactWithNPC(const NPCInteractRequest& request);
     void getNPCCatalog(const GetCatalogRequest& request);
     void sellItem(const SellItemRequest& request);
@@ -145,6 +148,7 @@ public:
 
     void stop() override;
     ~Party() override;
+    void processPendingKicks();
     void run() override;
     void goToBed(const std::string& username);
     void offerGift(const std::string& username, const position_t& pos);
@@ -163,9 +167,7 @@ public:
     template <typename Response>
     void broadcast(const std::shared_ptr<Response>& res) {
         for (auto& [username, sender_queue]: senders) {
-            try {
-                sender_queue->push(res);
-            } catch (const ClosedQueue&) {}
+            sendToPlayer(res, username);
         }
     }
 };
