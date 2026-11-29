@@ -105,8 +105,8 @@ void Application::connect(const std::string& username, const std::string& hostna
         ctx.connection_status == ConnectionStatus::CONNECTING)
         return;
 
-    this->responses = std::make_shared<Queue<std::shared_ptr<IParseable>>>();
-    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>();
+    this->responses = std::make_shared<Queue<std::shared_ptr<IParseable>>>(256);
+    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>(128);
 
     server_connector = make_unique<ServerConnector>(hostname, servname);
     server_connector->start();
