@@ -155,6 +155,6 @@ if (BUILD_TESTING)
     target_link_libraries(taller_tests PRIVATE tp_common GTest::gtest_main)
     target_compile_options(taller_tests PRIVATE ${WARNINGS})
 
-    add_test(NAME protocol COMMAND taller_tests)
-    set_tests_properties(protocol PROPERTIES TIMEOUT 10)
+    include(GoogleTest)
+    gtest_discover_tests(taller_tests PROPERTIES TIMEOUT 10 RESOURCE_LOCK protocol_port)
 endif ()
