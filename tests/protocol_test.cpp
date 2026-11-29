@@ -1,0 +1,181 @@
+#include "common/protocol.h"
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <sys/socket.h>
+
+#include "common/libs/socket.h"
+#include "common/utils/buffer_constructor.h"
+#include "common/utils/request_parser.h"
+#include "gtest/gtest.h"
+
+inline constexpr char PORT[] = "8080";
+inline constexpr char LOCALHOST[] = "127.0.0.1";
+inline const std::vector<std::string> strings = {"facu", "berni", "gero", ""};
+
+namespace {
+TEST(ProtocolTest, ReadingFromShutdownProtocolFails) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    sender.shutdown(SHUT_WR);
+
+
+    EXPECT_THROW(receiver.readByte(), std::runtime_error);
+}
+
+TEST(ProtocolStringTest, ReadsString) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    const std::string sent = "Ana";
+    BufferConstructor message;
+    message.writeString(sent);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readString(), sent);
+}
+
+
+TEST(ProtocolStringTest, ReadsEmptyStringBeforeNextString) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+
+    BufferConstructor message;
+    message.writeString("");
+    message.writeString("Ana");
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readString(), "");
+    EXPECT_EQ(receiver.readString(), "Ana");
+}
+
+TEST(ProtocolStringTest, ReadsCollection) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    for (const auto& string: strings) {
+        message.writeString(string);
+    }
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    for (const auto& string: strings) {
+        EXPECT_EQ(receiver.readString(), string);
+    }
+}
+
+TEST(ProtocolInt8Test, ReadsPositive) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    int8_t number = 124;
+    message.writeByte(number);
+
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readByte(), number);
+}
+
+TEST(ProtocolInt8Test, ReadsNegative) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    int8_t number = -29;
+    message.writeByte(number);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readByte(), number);
+}
+
+TEST(ProtocolInt16Test, ReadsPositive) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    const int16_t number = 12345;
+    message.writeInt16(number);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readInt16(), number);
+}
+
+TEST(ProtocolInt16Test, ReadsNegative) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    const int16_t number = -12345;
+    message.writeInt16(number);
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(receiver.readInt16(), number);
+}
+
+TEST(ProtocolInt32Test, ReadsPositive) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    const int32_t number = 123456789;
+    message.writeUInt32(static_cast<uint32_t>(number));
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(static_cast<int32_t>(receiver.readUInt32()), number);
+}
+
+TEST(ProtocolInt32Test, ReadsNegative) {
+    Socket listener(PORT);
+    Socket sender(LOCALHOST, PORT);
+    Protocol receiver(listener.accept(), RequestParser::fromProtocol);
+    BufferConstructor message;
+
+    const int32_t number = -123456789;
+    message.writeUInt32(static_cast<uint32_t>(number));
+    const auto bytes = message.getBuffer();
+
+    ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
+    sender.shutdown(SHUT_WR);
+
+    EXPECT_EQ(static_cast<int32_t>(receiver.readUInt32()), number);
+}
+
+}  // namespace

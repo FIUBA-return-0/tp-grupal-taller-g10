@@ -139,3 +139,22 @@ if (WITH_SDL)
 else ()
     message(STATUS "Saltando la compilación del cliente (SDL desactivado)")
 endif ()
+
+include(CTest)
+if (BUILD_TESTING)
+    find_package(GTest CONFIG QUIET)
+    if (NOT TARGET GTest::gtest_main)
+        include(FetchContent)
+        FetchContent_Declare(googletest
+                URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip
+                DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+        FetchContent_MakeAvailable(googletest)
+    endif ()
+
+    add_executable(taller_tests tests/protocol_test.cpp)
+    target_link_libraries(taller_tests PRIVATE tp_common GTest::gtest_main)
+    target_compile_options(taller_tests PRIVATE ${WARNINGS})
+
+    add_test(NAME protocol COMMAND taller_tests)
+    set_tests_properties(protocol PROPERTIES TIMEOUT 10)
+endif ()
