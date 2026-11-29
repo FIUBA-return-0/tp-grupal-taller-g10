@@ -172,22 +172,6 @@ std::shared_ptr<RecvQueue> Party::connect(
     if (closed) {
         return nullptr;
     }
-
-    const auto mine = appearances.find(username);
-    for (const auto& [name, queue]: senders) {
-        if (name == username) {
-            continue;
-        }
-        if (const auto other = appearances.find(name); other != appearances.end()) {
-            user_queue->push(std::make_shared<PartyResponse>(name, party_name, Opcode::NEW_PLAYER,
-                                                             other->second, code));
-        }
-        if (mine != appearances.end()) {
-            queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
-                                                        mine->second, code));
-        }
-    }
-
     const auto [it, inserted] = senders.insert_or_assign(username, user_queue);
     if (inserted) {
         const bool restored = game_state.addPlayer(username);
@@ -196,6 +180,25 @@ std::shared_ptr<RecvQueue> Party::connect(
             game_state.getPlayer(username).fillHotbar(configuration.initial_kit);
         }
     }
+
+    const auto mine = appearances.find(username);
+    for (const auto& [name, queue]: senders) {
+        if (name == username) {
+            continue;
+        }
+        if (const auto other = appearances.find(name); other != appearances.end()) {
+            sendToPlayer(std::make_shared<PartyResponse>(name, party_name, Opcode::NEW_PLAYER,
+                                                         other->second, code),
+                         username);
+        }
+        if (mine != appearances.end()) {
+            sendToPlayer(std::make_shared<PartyResponse>(username, party_name, NEW_PLAYER,
+                                                         mine->second, code),
+                         name);
+        }
+    }
+
+
     sendMaps(username);
     sendFarmSnapshot(username);
     sendBundleInfo(username);
@@ -313,10 +316,16 @@ void Party::quitParty(const QuitPartyRequest& request) {
     const auto user_queue = it->second;
     removePlayer(request.username);
 
+    const auto response =
+            std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0, "Successfully left the party!");
+
     try {
-        user_queue->push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
-                                                          "Successfully left the party!"));
-    } catch (const ClosedQueue&) {}
+        if (!user_queue->try_push(response)) {
+            pending_kick_notices.emplace_back(user_queue);
+        }
+    } catch (const ClosedQueue&) {
+        // La conexión ya se cerró.
+    }
 }
 
 void Party::sendFarmSnapshot(const std::string& username) {
@@ -335,30 +344,25 @@ void Party::sendMessage(const SendMessageRequest& message) {
     const auto res = std::make_shared<ReceiveMessageResponse>(sender, message.content, receiver);
 
     try {
-        // publico -> le llega a todos los conectados
         if (receiver.empty()) {
-            for (const auto& p_queue: senders | std::views::values) {
-                p_queue->push(res);
-            }
+            broadcast(res);
             chat_history.logMessage({sender, receiver, message.content});
             return;
         }
 
-        // privado -> solo le llega al destinatario si esta conectado
-        const auto sender_it = senders.find(sender);
-        const auto receiver_it = senders.find(receiver);
-
-        if (receiver_it == senders.end()) {
-            if (sender_it != senders.end())
-                sender_it->second->push(std::make_shared<ReceiveMessageResponse>(
-                        "", receiver + " is not connected"));
+        if (!senders.contains(receiver)) {
+            if (senders.contains(sender)) {
+                sendToPlayer(std::make_shared<ReceiveMessageResponse>(
+                                     "", receiver + " is not connected"),
+                             sender);
+            }
             return;
         }
 
-        receiver_it->second->push(res);
+        sendToPlayer(res, receiver);
 
-        if (sender_it != senders.end() && receiver != sender)
-            sender_it->second->push(res);
+        if (senders.contains(sender) && receiver != sender)
+            sendToPlayer(res, sender);
 
         chat_history.logMessage({sender, receiver, message.content});
 
@@ -379,13 +383,7 @@ void Party::getChatHistory(const std::string& username) {
     auto history = chat_history.getHistoryFor(username);
     const auto response = std::make_shared<OpenChatResponse>(username, std::move(history));
 
-    try {
-        if (!q->second->try_push(response)) {
-            kickForFullQueue(username);
-        }
-    } catch (const ClosedQueue&) {
-        removePlayer(username);
-    }
+    sendToPlayer(response, username);
 }
 
 void Party::interactWithNPC(const NPCInteractRequest& request) {
@@ -398,11 +396,8 @@ void Party::interactWithNPC(const NPCInteractRequest& request) {
     }
     std::set commands = npc_it->second.onClick();
 
-    auto it = senders.find(request.username);
     auto res = std::make_shared<NPCInteractResponse>(npc_it->second.getType(), commands);
-    try {
-        it->second->push(res);
-    } catch (const ClosedQueue&) {}
+    sendToPlayer(res, request.username);
 }
 
 
@@ -417,10 +412,7 @@ void Party::getNPCCatalog(const GetCatalogRequest& request) {
     auto npc_catalog = npc_it->second.getCatalog();
     const auto catalog_res =
             std::make_shared<GetCatalogResponse>(npc_it->second.getType(), npc_catalog);
-    auto it = senders.find(request.username);
-    try {
-        it->second->push(catalog_res);
-    } catch (const ClosedQueue&) {}
+    sendToPlayer(catalog_res, request.username);
 }
 
 void Party::sellItem(const SellItemRequest& request) {
