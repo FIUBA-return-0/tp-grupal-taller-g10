@@ -15,8 +15,9 @@ Application::Application():
         server_connector(nullptr) {
     ctx.should_keep_running = true;
 
-    loadPreloadedResources();
-    setGlobalKeyBindings();
+    this->loadPreloadedResources();
+    this->loadSettings();
+    this->setGlobalKeyBindings();
 
     last_ticks = SDL_GetTicks();
 }
@@ -72,7 +73,44 @@ void Application::run() {
         }
     }
 
+    this->saveSettings();
     this->shutdownNetworkThreads();
+}
+
+void Application::saveSettings() {
+    if (this->settings_path == "")
+        return;
+
+    const auto& volumes = this->ctx.sounds.getVolumes();
+    const bool full_screen = this->window.isFullScreen();
+
+    std::ofstream f(this->settings_path);
+    f << int(volumes.max_sound_effects_volume) << "\n"
+      << int(volumes.music_volume) << "\n"
+      << full_screen << "\n";
+}
+
+void Application::loadSettings() {
+    char* p = SDL_GetPrefPath("grupo_10", "stardew_valley");
+
+    if (!p) {
+        this->settings_path = "client_settings_persistance";
+    } else {
+        this->settings_path = std::string(p) + "client_settings_persistance";
+    }
+    SDL_free(p);
+
+    int effects_volume;
+    int music_volume;
+    bool full_screen;
+
+    std::ifstream f(this->settings_path);
+    if (!(f >> effects_volume >> music_volume >> full_screen))
+        return;
+    this->ctx.sounds.setMusicVolume(music_volume);
+    this->ctx.sounds.setEffectsVolume(effects_volume);
+
+    this->window.setFullScreen(full_screen);
 }
 
 void Application::loadPreloadedResources() {
@@ -85,6 +123,7 @@ void Application::loadPreloadedResources() {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }
 
+    ctx.texts.loadFont(FontID::TITLE, "assets/fonts/stardew_valley.otf", 50);
     ctx.texts.loadFont(FontID::BODY, "assets/fonts/stardew_valley.otf", 46);
     ctx.texts.loadFont(FontID::SLOT, "assets/fonts/stardew_valley.otf", 26);
     ctx.texts.loadFont(FontID::HUD, "assets/fonts/stardew_valley.otf", 40);

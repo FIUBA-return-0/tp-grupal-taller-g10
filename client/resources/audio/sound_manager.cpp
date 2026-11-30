@@ -1,8 +1,11 @@
 #include "sound_manager.h"
 
-SoundManager::SoundManager(SDL2pp::Mixer& mixer): mixer(mixer) {}
+SoundManager::SoundManager(SDL2pp::Mixer& mixer): mixer(mixer), current_setting({100, 70}) {}
 
-void SoundManager::loadSound(SoundID id, const std::string& path) { chunks.try_emplace(id, path); }
+void SoundManager::loadSound(SoundID id, const std::string& path) {
+    auto [it, inserted] = chunks.try_emplace(id, path);
+    it->second.SetVolume(current_setting.max_sound_effects_volume);
+}
 
 void SoundManager::play(SoundID id, int loops) {
     auto it = chunks.find(id);
@@ -26,8 +29,8 @@ void SoundManager::playAtVolume(SoundID id, float volume) {
     } catch (const SDL2pp::Exception&) {}
 }
 
-void SoundManager::playPlaylist(const std::vector<MusicID>& tracks, int volume) {
-    mixer.SetMusicVolume(volume);
+void SoundManager::playPlaylist(const std::vector<MusicID>& tracks) {
+    mixer.SetMusicVolume(current_setting.music_volume);
 
     if (tracks.empty() || tracks == playlist)
         return;
@@ -63,3 +66,22 @@ void SoundManager::loadAllPreloaded() {
         musics.try_emplace(m.id, m.path);
     }
 }
+
+uint8_t SoundManager::setMusicVolume(int percent) {
+    current_setting.music_volume = std::clamp(percent, 0, 100);
+    mixer.SetMusicVolume(toMixerVolume(current_setting.music_volume));
+
+    return this->current_setting.music_volume;
+}
+
+uint8_t SoundManager::setEffectsVolume(int percent) {
+    current_setting.max_sound_effects_volume = std::clamp(percent, 0, 100);
+    const int v = toMixerVolume(current_setting.max_sound_effects_volume);
+    for (auto& [id, chunk]: chunks) chunk.SetVolume(v);
+
+    return this->current_setting.max_sound_effects_volume;
+}
+
+SettedVolumes SoundManager::getVolumes() const { return current_setting; }
+
+int SoundManager::toMixerVolume(int percent) { return percent * MIX_MAX_VOLUME / 100; }

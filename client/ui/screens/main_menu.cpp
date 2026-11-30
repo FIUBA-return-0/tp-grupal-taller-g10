@@ -31,7 +31,7 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
     this->addPanel(std::move(panel));
 
-    this->ctx.sounds.playPlaylist({MusicID::MAIN_MENU}, 100);
+    this->ctx.sounds.playPlaylist({MusicID::MAIN_MENU});
 }
 
 void MainMenu::exitGame() { ctx.should_keep_running = false; }
