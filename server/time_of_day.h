@@ -1,6 +1,5 @@
 #ifndef TIME_OF_DAY_H
 #define TIME_OF_DAY_H
-#define LIMIT 1400
 #include <cstdint>
 #include <tuple>
 #include <unordered_map>

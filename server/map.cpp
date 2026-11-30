@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "server/messages.h"
+
 #include "constants.h"
 
 // cppcheck-suppress-begin useStlAlgorithm
@@ -15,12 +17,12 @@ Map::Map(const map_t& map_reference, const editor::Catalog& catalog):
         height(map_reference.height),
         m_reference(map_reference) {
     if (map_reference.tiles.size() != static_cast<size_t>(height))
-        throw std::invalid_argument("Map height does not match terrain");
+        throw std::invalid_argument(MAP_HEIGHT_MISMATCH);
 
     for (int y = 0; y < height; ++y) {
         const auto& row = map_reference.tiles[y];
         if (row.size() != static_cast<size_t>(width))
-            throw std::invalid_argument("Map width does not match terrain");
+            throw std::invalid_argument(MAP_WIDTH_MISMATCH);
         for (int x = 0; x < width; ++x) {
             const auto& tile = catalog.getTile(row[x].id);
             if (tile.walkable)
@@ -35,7 +37,7 @@ Map::Map(const map_t& map_reference, const editor::Catalog& catalog):
         const int x = obj.x;
         const int y = obj.y;
         if (x < 0 || y < 0 || x > width - obj_def.width || y > height - obj_def.height)
-            throw std::invalid_argument("Object outside map: " + obj.definition_id);
+            throw std::invalid_argument(OBJECT_OUTSIDE_MAP + obj.definition_id);
         if (obj_def.solid) {
 
             for (int i = x; i < x + obj_def.width; ++i) {
@@ -118,7 +120,7 @@ position_t Map::move_player(Player& player, const int offset_x, const int offset
 
 void Map::fertilize(const position_t& pos) {
     if (!can_fertilize(pos)) {
-        throw std::invalid_argument("can't fertilize here");
+        throw std::invalid_argument(CANNOT_FERTILIZE_HERE);
     }
     fertilized_cells.insert(pos);
     setTile(pos, FERTILIZED_EARTH_TILE);
@@ -126,21 +128,21 @@ void Map::fertilize(const position_t& pos) {
 
 void Map::plant(const position_t& pos) {
     if (!can_plant(pos)) {
-        throw std::invalid_argument("can't plant here");
+        throw std::invalid_argument(CANNOT_PLANT_HERE);
     }
     planted_cells.insert(pos);
 }
 
 void Map::harvest(const position_t& pos) {
     if (!inBound(pos) || !fertilized_cells.contains(pos))
-        throw std::invalid_argument("can't harvest here");
+        throw std::invalid_argument(CANNOT_HARVEST_HERE);
     planted_cells.erase(pos);
     setTile(pos, FERTILIZED_EARTH_TILE);  // el mismo tile que mandás por NewTileResponse
 }
 
 void Map::setTile(const position_t& pos, const TileId& id) {
     if (!inBound(pos))
-        throw std::out_of_range("Tile position outside map");
+        throw std::out_of_range(TILE_OUTSIDE_MAP);
     m_reference.tiles[pos.y][pos.x].id = id;
 }
 const std::unordered_map<position_t, std::vector<dropped_item_t>>& Map::getDroppedItems() const {
@@ -179,8 +181,8 @@ void Map::restoreFertilized(const std::vector<position_t>& positions) {
         if (can_fertilize(pos)) {
             fertilize(pos);
         } else if (!fertilized_cells.contains(pos)) {
-            throw std::runtime_error("Cannot restore fertilized tile at (" + std::to_string(pos.x) +
-                                     ", " + std::to_string(pos.y) + ")");
+            throw std::runtime_error(CANNOT_RESTORE_FERTILIZED + std::to_string(pos.x) + ", " +
+                                     std::to_string(pos.y) + ")");
         }
     }
 }
@@ -203,7 +205,7 @@ void Map::addTeleport(position_t pos, const Teleport& teleport) {
     //     throw std::invalid_argument("Portal must be on a walkable cell in " + getName());
     // }
     if (!teleports.try_emplace(pos, teleport).second) {
-        throw std::invalid_argument("Duplicate portal cell in " + getName());
+        throw std::invalid_argument(DUPLICATE_PORTAL + getName());
     }
 }
 

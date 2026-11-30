@@ -5,6 +5,15 @@
 #include <unordered_set>
 
 #include "../../utils/enemy_factory.h"
+#include "server/dungeon/dungeon.h"
+#include "server/messages.h"
+
+namespace {
+constexpr int MIN_ORCS_PER_GROUP = 3;
+constexpr int MAX_ORCS_PER_GROUP = 6;
+constexpr std::size_t VAMPIRES_PER_PAIR = 2;
+constexpr std::size_t FIRST_LEVEL = 1;
+}  // namespace
 
 int EnemySpawner::randomBetween(int min, int max) {
     return std::uniform_int_distribution<int>(min, max)(random);
@@ -22,7 +31,8 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnOrc(const GameConfig& con
                                                            const std::vector<position_t>& positions,
                                                            IdGenerator& global_ids) {
     const auto group_id = global_ids.next();
-    const auto amount = static_cast<std::size_t>(randomBetween(3, 6));
+    const auto amount =
+            static_cast<std::size_t>(randomBetween(MIN_ORCS_PER_GROUP, MAX_ORCS_PER_GROUP));
 
     if (positions.size() < amount)
         return {};
@@ -39,7 +49,7 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnOrc(const GameConfig& con
 std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnVampires(
         const GameConfig& config, const std::vector<position_t>& positions,
         IdGenerator& global_ids) {
-    if (positions.size() < 2)
+    if (positions.size() < VAMPIRES_PER_PAIR)
         return {};
 
     auto pair = EnemyFactory::createVampirePair(config, positions[0], global_ids);
@@ -71,8 +81,8 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         const std::vector<std::shared_ptr<Enemy>>& enemies, size_t max_enemies, size_t level_index,
         IdGenerator& global_ids) {
 
-    if (level_index > 10 || level_index < 1)
-        throw std::out_of_range("level index must be between 1 and 10");
+    if (level_index > Dungeon::LEVEL_COUNT || level_index < FIRST_LEVEL)
+        throw std::out_of_range(INVALID_LEVEL_INDEX);
 
     const auto& enemy_types = config.enemies_config.enemies;
     if (enemy_types.empty() || enemies.size() >= max_enemies || free_positions.empty())
@@ -100,10 +110,10 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
         case EnemyType::vampire:
             return spawnVampires(config, free_positions, global_ids);
         case EnemyType::skull:
-            if (level_index != 10)
+            if (level_index != Dungeon::LEVEL_COUNT)
                 return {};
             return spawnSkull(config, free_positions, enemies, global_ids.next());
         default:
-            throw std::invalid_argument("unknown enemy type");
+            throw std::invalid_argument(UNKNOWN_ENEMY_TYPE);
     }
 }

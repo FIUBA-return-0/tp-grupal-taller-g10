@@ -5,6 +5,8 @@
 #include <iterator>
 #include <stdexcept>
 
+#include "server/messages.h"
+
 #include "constants.h"
 
 bool PlacedDecoration::covers(const position_t& pos) const {
@@ -24,12 +26,12 @@ void Decorations::place(Map& map, const DecorationConfig& config, const position
             const position_t cell{origin.x + dx, origin.y + dy};
             // can_move descarta paredes, objetos del mapa y muebles solidos
             if (!map.can_move(cell))
-                throw std::invalid_argument("no space for decoration");
+                throw std::invalid_argument(NO_SPACE_FOR_DECORATION);
             // los muebles no solidos (alfombras) no bloquean el mapa, se chequean aparte
             if (hasAt(cell))
-                throw std::invalid_argument("there is already a decoration there");
+                throw std::invalid_argument(DECORATION_ALREADY_THERE);
             if (std::ranges::find(occupied, cell) != occupied.end())
-                throw std::invalid_argument("something is in the way");
+                throw std::invalid_argument(SOMETHING_IN_THE_WAY);
         }
     }
 
@@ -43,11 +45,11 @@ void Decorations::place(Map& map, const DecorationConfig& config, const position
 ItemType Decorations::remove(Map& map, const position_t& pos) {
     const auto it = findAt(pos);
     if (it == placed.end())
-        throw std::invalid_argument("no decoration there");
+        throw std::invalid_argument(NO_DECORATION_THERE);
 
     if (it->config.type == ItemType::CHEST) {
         if (!chests.at(it->id).isEmpty())
-            throw std::invalid_argument("chest is not empty");
+            throw std::invalid_argument(CHEST_NOT_EMPTY);
         chests.erase(it->id);
     }
 
@@ -61,11 +63,11 @@ ItemType Decorations::remove(Map& map, const position_t& pos) {
 void Decorations::ensureRemovable(const position_t& pos, const std::string& username) const {
     const auto it = findAt(pos);
     if (it == placed.end())
-        throw std::invalid_argument("no decoration there");
+        throw std::invalid_argument(NO_DECORATION_THERE);
     if (it->owner && *it->owner != username)
-        throw std::invalid_argument("this decoration belongs to another player");
+        throw std::invalid_argument(DECORATION_OF_ANOTHER_PLAYER);
     if (it->config.type == ItemType::CHEST && !chests.at(it->id).isEmpty())
-        throw std::invalid_argument("chest is not empty");
+        throw std::invalid_argument(CHEST_NOT_EMPTY);
 }
 
 bool Decorations::isNextToBedOf(const std::string& username, const position_t& pos) const {
@@ -85,7 +87,7 @@ bool Decorations::hasAt(const position_t& pos) const { return findAt(pos) != pla
 ItemType Decorations::typeAt(const position_t& pos) const {
     const auto it = findAt(pos);
     if (it == placed.end())
-        throw std::invalid_argument("no decoration there");
+        throw std::invalid_argument(NO_DECORATION_THERE);
     return it->config.type;
 }
 
@@ -104,7 +106,7 @@ bool Decorations::hasTypeAt(const position_t& pos, ItemType type) const {
 Chest& Decorations::chestAt(const position_t& pos) {
     const auto it = findAt(pos);
     if (it == placed.end() || it->config.type != ItemType::CHEST)
-        throw std::invalid_argument("no chest there");
+        throw std::invalid_argument(NO_CHEST_THERE);
     return chests.at(it->id);
 }
 
@@ -131,14 +133,15 @@ void Decorations::restore(Map& map, const std::map<ItemType, DecorationConfig>& 
     for (const auto& deco: saved) {
         const auto cfg = configs.find(deco.type);
         if (cfg == configs.end()) {
-            std::cerr << "Mueble descartado: tipo " << int(deco.type) << " sin config" << std::endl;
+            std::cerr << DECORATION_DISCARDED_TYPE << int(deco.type) << DECORATION_WITHOUT_CONFIG
+                      << std::endl;
             continue;
         }
         const uint32_t id = ids.next();
         try {
             place(map, cfg->second, deco.origin, id, {}, deco.owner);
         } catch (const std::invalid_argument& e) {
-            std::cerr << "Mueble descartado en (" << deco.origin.x << ", " << deco.origin.y
+            std::cerr << DECORATION_DISCARDED_AT << deco.origin.x << ", " << deco.origin.y
                       << "): " << e.what() << std::endl;
             continue;
         }

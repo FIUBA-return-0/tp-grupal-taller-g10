@@ -7,8 +7,6 @@
 #include "../../common/configuration_structs.h"
 #include "../../common/types_temp.h"
 
-// DAMAGED: todavia aguanta golpes; COLLECTED: se termino de picar y da el mineral;
-// BROKEN: se termino de picar pero se rompio y no da nada
 enum class HitOutcome { DAMAGED, COLLECTED, BROKEN };
 
 class Mineral {

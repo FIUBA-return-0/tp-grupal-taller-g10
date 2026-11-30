@@ -23,20 +23,21 @@
 #include "common/requests/set_energy_request.h"
 #include "common/requests/set_hp_request.h"
 #include "common/requests/use_request.h"
+#include "server/messages.h"
 
 
 PartyVisitor::PartyVisitor(Party& party): party(party) {}
 
 void PartyVisitor::visit(const CreateRequest& request) {
-    throw std::runtime_error("cannto fullfill request for " + request.getPartyName());
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.getPartyName());
 }
 
 void PartyVisitor::visit(const JoinRequest& request) {
-    throw std::runtime_error("cannto fullfill request for " + request.username);
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.username);
 }
 
 void PartyVisitor::visit(const AvailableMapRequest& request) {
-    throw std::runtime_error("cannto fullfill request for " + request.username);
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.username);
 }
 
 void PartyVisitor::visit(const SelectSlotRequest& request) {
@@ -90,7 +91,7 @@ void PartyVisitor::visit(const DonateRequest& request) {
 }
 
 void PartyVisitor::visit(const CustomizeCharacterRequest& request) {
-    throw std::runtime_error("cannto fullfill request for " + request.getUsername());
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.getUsername());
 }
 
 void PartyVisitor::visit(const CompleteBundleRequest& request) {

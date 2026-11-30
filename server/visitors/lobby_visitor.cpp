@@ -6,6 +6,7 @@
 
 #include "../../common/join_status.h"
 #include "../game_monitor.h"
+#include "common/join_status.h"
 #include "common/queues_types.h"
 #include "common/requests/available_map_request.h"
 #include "common/requests/buy_item_request.h"
@@ -22,6 +23,8 @@
 #include "common/requests/sell_item_request.h"
 #include "common/responses/available_maps_response.h"
 #include "common/responses/status_response.h"
+#include "server/constants.h"
+#include "server/messages.h"
 
 LobbyVisitor::LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue):
         game_monitor(game_monitor), sender_queue(std::move(sender_queue)) {}
@@ -44,7 +47,7 @@ void LobbyVisitor::visit(const CreateRequest& request) {
                                                      request.getMapId());
         username = request.getUsername();
     } catch (const std::exception& e) {
-        sender_queue->push(std::make_shared<StatusResponse>(CREATE, 1, e.what()));
+        sender_queue->push(std::make_shared<StatusResponse>(CREATE, STATUS_ERROR, e.what()));
     }
 }
 
@@ -62,14 +65,15 @@ void LobbyVisitor::visit(const JoinRequest& request) {
             pending_code = request.party_code;
         }
     } catch (const std::exception& e) {
-        sender_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, e.what()));
+        sender_queue->push(std::make_shared<StatusResponse>(
+                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::NOT_FOUND), e.what()));
     }
 }
 
 void LobbyVisitor::visit(const CustomizeCharacterRequest& request) {
     try {
         if (pending_code.empty()) {
-            throw std::invalid_argument("join the party first");
+            throw std::invalid_argument(JOIN_PARTY_FIRST);
         }
         party_membership = game_monitor.customize_player(pending_username, pending_code,
                                                          sender_queue, request.getAppearance());
@@ -77,50 +81,46 @@ void LobbyVisitor::visit(const CustomizeCharacterRequest& request) {
         pending_username.clear();
         pending_code.clear();
     } catch (const std::exception& e) {
-        sender_queue->push(
-                std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, 1, e.what()));
+        sender_queue->push(std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER,
+                                                            STATUS_ERROR, e.what()));
     }
 }
 
 void LobbyVisitor::visit(const MoveRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + request.getUsername());
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.getUsername());
 }
 
 void LobbyVisitor::visit(const SendMessageRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + request.sender);
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.sender);
 }
 
 void LobbyVisitor::visit(const NPCInteractRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + request.username);
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.username);
 }
 
 void LobbyVisitor::visit(const SelectSlotRequest&) {
-    throw std::runtime_error("cannot fullfill SelectSlot request");
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST);
 }
 
 void LobbyVisitor::visit(const OpenChatRequest&) {
-    throw std::runtime_error("cannot fullfill request  ");
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST);
 }
 
 PartyMembership LobbyVisitor::getPartyMembership() { return std::move(party_membership); }
 
 void LobbyVisitor::visit(const GetCatalogRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + request.username);
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.username);
 }
 
 void LobbyVisitor::visit(const BuyItemRequest& request) {
-    throw std::runtime_error("cannot fullfill request for " + request.username);
+    throw std::runtime_error(CANNOT_FULFILL_REQUEST_FOR + request.username);
 }
 
-void LobbyVisitor::visit(const QuitPartyRequest&) {
-    throw std::runtime_error("you are not in a party.");
-}
+void LobbyVisitor::visit(const QuitPartyRequest&) { throw std::runtime_error(NOT_IN_PARTY); }
 
-void LobbyVisitor::visit(const SellItemRequest&) {
-    throw std::runtime_error("nothing to sell here");
-}
+void LobbyVisitor::visit(const SellItemRequest&) { throw std::runtime_error(NOTHING_TO_SELL); }
 
-void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error("nothing to use here"); }
+void LobbyVisitor::visit(const UseRequest&) { throw std::runtime_error(NOTHING_TO_USE); }
 
 void LobbyVisitor::visit(const CompleteBundleRequest&) {}
 void LobbyVisitor::visit(const CompleteAllBundlesRequest&) {}

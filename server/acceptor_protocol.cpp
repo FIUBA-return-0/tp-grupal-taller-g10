@@ -7,6 +7,7 @@
 #include "common/libs/liberror.h"
 #include "common/protocol.h"
 #include "common/utils/request_parser.h"
+#include "server/messages.h"
 #include "utils/server_printer.h"
 
 #include "constants.h"

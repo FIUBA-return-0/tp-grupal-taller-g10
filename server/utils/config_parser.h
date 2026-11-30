@@ -37,7 +37,7 @@ private:
     NPCType parseNPCType(const std::string& s) const;
     ItemType parseType(const std::string& name) const;
     ItemCategory parseCategory(const std::string& s) const;
-    std::array<float, 5> parseQualityMultipliers() const;
+    std::array<float, QUALITY_LEVELS> parseQualityMultipliers() const;
     std::map<ItemType, CropConfig> parseCrops() const;
     CropConfig parseCrop(const std::string& id) const;
     item_t parseCropProduct(const std::string& path, ItemCategory category) const;

@@ -18,6 +18,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
 #include "entities/animals/cow.h"
+#include "server/messages.h"
 #include "utils/configuration.h"
 
 #include "action_resolver.h"
@@ -94,7 +95,7 @@ bool GameState::hasPlayer(const std::string& username) const { return players.co
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
     if (it == players.end()) {
-        throw std::invalid_argument("player not found");
+        throw std::invalid_argument(PLAYER_NOT_FOUND);
     }
     return it->second;
 }
@@ -230,7 +231,7 @@ Map& GameState::getMapByName(const std::string& name) {
     if (const auto it = bundle_rooms.find(name); it != bundle_rooms.end()) {
         return it->second;
     }
-    throw std::invalid_argument("Unknown map: " + name);
+    throw std::invalid_argument(UNKNOWN_MAP + name);
 }
 
 position_t GameState::move(const MoveRequest& movereq) {
@@ -277,11 +278,11 @@ ItemType GameState::plant(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const item_t* selected = player.getSelected();
     if (!selected || selected->category != ItemCategory::Seed) {
-        throw std::invalid_argument("selected slot does not hold a seed");
+        throw std::invalid_argument(SLOT_NOT_SEED);
     }
     const ItemType seed = selected->type;
     if (!config.crops.contains(seed)) {
-        throw std::invalid_argument("not a seed");
+        throw std::invalid_argument(NOT_A_SEED);
     }
 
     farm.plant(pos, Crop(seed, config.crops, config.quality_multipliers));
@@ -355,11 +356,13 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const auto& map_name = player.getMap()->getName();
     const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
-    const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
+    const uint16_t dmg = player.isBadlyHurt() ?
+                                 std::max<uint16_t>(1, weapon_dmg / Player::HURT_DAMAGE_DIVISOR) :
+                                 weapon_dmg;
     const auto& level = dungeon.getLevelFromName(map_name);
     HitResult hit_result = Dungeon::damageEnemy(level, pos, dmg);
     if (!hit_result.hit) {
-        throw std::invalid_argument("no enemy at that tile");
+        throw std::invalid_argument(NO_ENEMY_THERE);
     }
     const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
     // mate un orco
@@ -382,11 +385,11 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const item_t* held = player.getSelected();
     if (!held || held->type != ItemType::PICKAXE) {
-        throw std::invalid_argument("selected slot does not hold a pickaxe");
+        throw std::invalid_argument(SLOT_NOT_PICKAXE);
     }
     const auto& current_map_name = player.getMap()->getName();
     if (!current_map_name.starts_with(DUNGEON_MAP_PREFIX)) {
-        throw std::invalid_argument("can only mine in the dungeon");
+        throw std::invalid_argument(CAN_ONLY_MINE_IN_DUNGEON);
     }
     auto& level = dungeon.getLevelFromName(current_map_name);
     std::vector<Player*> level_players;
@@ -437,7 +440,7 @@ Chest& GameState::openChest(const std::string& username, const position_t& pos) 
 Chest& GameState::getOpenChest(const std::string& username) {
     const auto player = players.find(username);
     if (player == players.end()) {
-        throw std::invalid_argument("no open chest");
+        throw std::invalid_argument(NO_OPEN_CHEST);
     }
     return decoration_manager.getOpenChest(player->second);
 }

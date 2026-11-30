@@ -12,6 +12,7 @@
 #include "common/queues_types.h"
 #include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
+#include "server/messages.h"
 #include "utils/configuration.h"
 #include "utils/persistence_parser.h"
 
@@ -36,7 +37,7 @@ PartyMembership GameMonitor::create_party(const std::string& username,
                                           const std::string& map_id) {
     const auto available_maps = getAvailableMaps();
     if (std::ranges::find(available_maps, map_id) == available_maps.end()) {
-        throw std::invalid_argument("Unknown map: " + map_id);
+        throw std::invalid_argument(UNKNOWN_MAP + map_id);
     }
     auto recv_queue = std::make_shared<RecvQueue>(RECEIVER_BOUND);
     std::lock_guard<std::mutex> guard(lock);
@@ -44,13 +45,13 @@ PartyMembership GameMonitor::create_party(const std::string& username,
     std::string new_code;
     for (size_t n = existing_codes.size() + 1;
          new_code.empty() || existing_codes.contains(new_code); ++n) {
-        new_code = "P" + std::to_string(n);
+        new_code = PARTY_CODE_PREFIX + std::to_string(n);
     }
     if (parties.contains(new_code)) {
-        throw std::invalid_argument("could not create the party");
+        throw std::invalid_argument(COULD_NOT_CREATE_PARTY);
     }
 
-    player_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, 0, "Succesfully created!"));
+    player_queue->push(std::make_shared<StatusResponse>(Opcode::CREATE, STATUS_OK, PARTY_CREATED));
     player_queue->push(std::make_shared<PartyResponse>(username, party_name, Opcode::NEW_PLAYER,
                                                        appearance, new_code));
 
@@ -71,24 +72,27 @@ JoinStatus GameMonitor::join(const std::string& username, const std::string& cod
                              PartyMembership& membership) {
     std::lock_guard<std::mutex> guard(lock);
     if (!existing_codes.contains(code)) {
-        player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "party not found"));
+        player_queue->push(std::make_shared<StatusResponse>(
+                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::NOT_FOUND), PARTY_NOT_FOUND));
         return JoinStatus::NOT_FOUND;
     }
 
     if (isFull(code, username)) {
         player_queue->push(std::make_shared<StatusResponse>(
-                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), "the party is full"));
+                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), PARTY_FULL));
         return JoinStatus::FULL;
     }
 
     const auto players = persistence.parsePlayers(code);
     const auto player = players.find(username);
     if (player == players.end()) {
-        player_queue->push(
-                std::make_shared<StatusResponse>(Opcode::JOIN, 2, "customize character"));
+        player_queue->push(std::make_shared<StatusResponse>(
+                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::NOT_JOINED),
+                CUSTOMIZE_YOUR_CHARACTER));
         return JoinStatus::NOT_JOINED;
     }
-    player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 1, "joined"));
+    player_queue->push(std::make_shared<StatusResponse>(
+            Opcode::JOIN, static_cast<uint8_t>(JoinStatus::ALREADY_JOINED), JOINED));
     membership = enter_party(username, code, player_queue, player->second);
     return JoinStatus::ALREADY_JOINED;
 }
@@ -98,20 +102,20 @@ PartyMembership GameMonitor::customize_player(const std::string& username, const
                                               const CharacterAppearance& appearance) {
     std::lock_guard<std::mutex> guard(lock);
     if (!existing_codes.contains(code)) {
-        throw std::invalid_argument("party not found");
+        throw std::invalid_argument(PARTY_NOT_FOUND);
     }
     const auto players = persistence.parsePlayers(code);
     if (players.contains(username)) {
-        throw std::invalid_argument("you already joined this party");
+        throw std::invalid_argument(ALREADY_JOINED_PARTY);
     }
     // se vuelve a chequear: entre el JOIN y la personalizacion pudo haber entrado otro
     if (isFull(code, username)) {
-        throw std::invalid_argument("the party is full");
+        throw std::invalid_argument(PARTY_FULL);
     }
 
     persistence.registerPlayer(username, code, appearance);
-    player_queue->push(std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, 0,
-                                                        "Succesfully joined!"));
+    player_queue->push(
+            std::make_shared<StatusResponse>(Opcode::CUSTOMIZE_CHARACTER, STATUS_OK, PARTY_JOINED));
     return enter_party(username, code, player_queue, appearance);
 }
 
@@ -125,7 +129,7 @@ std::vector<std::string> GameMonitor::getAvailableMaps() {
     const std::filesystem::path base = AVAILABLE_MAPS_DIR;
     std::vector<std::string> res;
     for (const auto& entry: std::filesystem::directory_iterator(base)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".json")
+        if (entry.is_regular_file() && entry.path().extension() == MAP_FILE_EXTENSION)
             res.push_back(entry.path().stem().string());
     }
     return res;

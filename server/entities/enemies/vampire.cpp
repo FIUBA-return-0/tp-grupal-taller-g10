@@ -1,5 +1,10 @@
 #include "vampire.h"
 
+namespace {
+// enloquecido, la hembra se mueve el doble de rapido y el macho pega el doble
+constexpr int CRAZY_MULTIPLIER = 2;
+}  // namespace
+
 Vampire::Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
                  bool female, uint16_t revive_radius, uint32_t id):
         Enemy(EnemyType::vampire, stats, behavior, spawn, id),
@@ -23,11 +28,11 @@ void Vampire::becomeCrazy() {
         return;
     is_crazy = true;
     if (is_female) {
-        behavior.ticks_per_move /= 2;
+        behavior.ticks_per_move /= CRAZY_MULTIPLIER;
         if (behavior.ticks_per_move == 0)
             behavior.ticks_per_move = 1;
     } else {
-        damage *= 2;
+        damage *= CRAZY_MULTIPLIER;
     }
 }
 

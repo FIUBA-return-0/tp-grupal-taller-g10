@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "../../../common/configuration_structs.h"
+#include "server/messages.h"
 
 NPCAttributes::NPCAttributes(std::string name, const std::vector<item_t>& products,
                              const std::set<std::string>& commands, uint16_t daily_items):
@@ -20,7 +21,7 @@ NPCAttributes NPCAttributes::attributesOf(NPCType type, const std::map<NPCType, 
     const auto it = npcs.find(type);
 
     if (it == npcs.end()) {
-        throw std::invalid_argument("NPC no encontrado en la configuracion");
+        throw std::invalid_argument(NPC_NOT_IN_CONFIG);
     }
 
     const NPCConfig& config = it->second;

@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "server/messages.h"
+
 PersistenceParser::PersistenceParser(std::string path):
         path(std::move(path)), tbl(loadTable(this->path)) {}
 
@@ -15,7 +17,7 @@ toml::table PersistenceParser::loadTable(const std::string& path) {
     try {
         return toml::parse_file(path);
     } catch (const toml::parse_error& e) {
-        throw std::runtime_error("corrupt " + path + ": " + std::string(e.description()));
+        throw std::runtime_error(CORRUPT_FILE + path + ": " + std::string(e.description()));
     }
 }
 
@@ -77,7 +79,7 @@ void PersistenceParser::registerPlayer(const std::string& username, const std::s
                                        const CharacterAppearance& appearance) {
     auto* party = tbl["parties"][code].as_table();
     if (!party) {
-        throw std::invalid_argument("party not registered: " + code);
+        throw std::invalid_argument(PARTY_NOT_REGISTERED + code);
     }
     if (!(*party)["players"].is_table()) {
         party->insert_or_assign("players", toml::table{});
@@ -96,7 +98,7 @@ void PersistenceParser::registerPlayer(const std::string& username, const std::s
 void PersistenceParser::save() const {
     std::ofstream out(path, std::ios::trunc);
     if (!out) {
-        throw std::runtime_error("could not write " + path);
+        throw std::runtime_error(COULD_NOT_WRITE + path);
     }
     out << tbl;
 }

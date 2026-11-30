@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "server/messages.h"
+
 bool PlayerConnections::add(const std::string& username,
                             const std::shared_ptr<SenderQueue>& queue) {
     return queues.insert_or_assign(username, queue).second;
@@ -40,7 +42,7 @@ std::shared_ptr<SenderQueue> PlayerConnections::queueOf(const std::string& usern
 void PlayerConnections::send(const std::string& username, const std::shared_ptr<IParseable>& msg) {
     const auto it = queues.find(username);
     if (it == queues.end()) {
-        throw std::invalid_argument("Player not found");
+        throw std::invalid_argument(PLAYER_NOT_FOUND);
     }
     push(username, it->second, msg);
 }

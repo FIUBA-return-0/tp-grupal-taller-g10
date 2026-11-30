@@ -3,6 +3,8 @@
 
 #include <stdexcept>
 
+#include "server/messages.h"
+
 Cow::Cow(const AnimalConfig& attributes): Animal(attributes), ready(false) {}
 
 std::optional<item_t> Cow::availableMilk() const {
@@ -20,7 +22,7 @@ std::optional<item_t> Cow::availableMilk() const {
 
 void Cow::collectMilk() {
     if (!ready) {
-        throw std::runtime_error("Cow has no milk available");
+        throw std::runtime_error(NO_MILK_AVAILABLE);
     }
 
     days_since_produced = 0;

@@ -5,8 +5,20 @@
 #include <random>
 #include <stdexcept>
 
+#include "server/messages.h"
+
+namespace {
+constexpr uint8_t HALF_GROWTH_DIVISOR = 2;
+// la calidad es el promedio de cuidado, tiempo y suerte
+constexpr float QUALITY_FACTORS = 3;
+constexpr float PERFECT_THRESHOLD = 0.9f;
+constexpr float INCREDIBLE_THRESHOLD = 0.8f;
+constexpr float EXCELLENT_THRESHOLD = 0.7f;
+constexpr float GOOD_THRESHOLD = 0.6f;
+}  // namespace
+
 Crop::Crop(ItemType type, const std::map<ItemType, CropConfig>& crops,
-           const std::array<float, 5>& multipliers):
+           const std::array<float, QUALITY_LEVELS>& multipliers):
         crop_attributes(CropAttributes::attributesOfCrop(type, crops)),
         harvest_attributes(HarvestAttributes::attributesOfHarvest(type, crops)) {
     crop_attributes.luck_factor = randomLuck();
@@ -43,7 +55,7 @@ bool Crop::isReady() const {
 }
 
 bool Crop::isHalfGrown() const {
-    return crop_attributes.days_planted == crop_attributes.days_to_harvest / 2;
+    return crop_attributes.days_planted == crop_attributes.days_to_harvest / HALF_GROWTH_DIVISOR;
 }
 
 bool Crop::justBecameReady() const {
@@ -63,11 +75,11 @@ const CropAttributes& Crop::getAttributes() const { return crop_attributes; }
 
 Harvest Crop::harvest() const {
     if (!isReady()) {
-        throw std::logic_error("crop is not ready to harvest");
+        throw std::logic_error(CROP_NOT_READY);
     }
     const float quality_factor = (crop_attributes.care_factor + crop_attributes.time_factor +
                                   crop_attributes.luck_factor) /
-                                 3;
+                                 QUALITY_FACTORS;
     const ItemQuality quality = parseQuality(quality_factor);
     const float multiplier = quality_multipliers.at(quality);
     const auto price =
@@ -77,16 +89,16 @@ Harvest Crop::harvest() const {
 }
 
 ItemQuality Crop::parseQuality(float quality_factor) {
-    if (quality_factor >= 0.9f) {
+    if (quality_factor >= PERFECT_THRESHOLD) {
         return ItemQuality::PERFECT;
     }
-    if (quality_factor >= 0.8f) {
+    if (quality_factor >= INCREDIBLE_THRESHOLD) {
         return ItemQuality::INCREDIBLE;
     }
-    if (quality_factor >= 0.7f) {
+    if (quality_factor >= EXCELLENT_THRESHOLD) {
         return ItemQuality::EXCELLENT;
     }
-    if (quality_factor >= 0.6f) {
+    if (quality_factor >= GOOD_THRESHOLD) {
         return ItemQuality::GOOD;
     }
     return ItemQuality::BASE;

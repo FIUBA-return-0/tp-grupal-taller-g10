@@ -5,6 +5,8 @@
 #include "common/responses/get_catalog_response.h"
 #include "common/responses/npc_interact_response.h"
 #include "common/responses/status_response.h"
+#include "server/constants.h"
+#include "server/messages.h"
 
 Market::Market(GameState& game_state, const std::map<NPCType, NPCConfig>& configuration):
         game_state(game_state) {
@@ -39,7 +41,7 @@ void Market::advanceDay() {
 const NonPlayableCharacter& Market::findNPC(NPCType type) const {
     const auto it = npcs.find(type);
     if (it == npcs.end()) {
-        throw std::invalid_argument("This NPC does not exist");
+        throw std::invalid_argument(NPC_NOT_FOUND);
     }
     return it->second;
 }
@@ -58,9 +60,9 @@ template <typename Request>
 std::shared_ptr<IParseable> Market::itemTransaction(const Request& request, Opcode opcode) {
     try {
         process(request);
-        return std::make_shared<StatusResponse>(opcode, 0, "Successful transaction!");
+        return std::make_shared<StatusResponse>(opcode, STATUS_OK, TRANSACTION_SUCCESSFUL);
     } catch (const std::exception& e) {
-        return std::make_shared<StatusResponse>(opcode, 1, e.what());
+        return std::make_shared<StatusResponse>(opcode, STATUS_ERROR, e.what());
     }
 }
 
@@ -91,13 +93,13 @@ void Market::process(const BuyItemRequest& request) const {
 
 void Market::process(const SellItemRequest& request) {
     if (request.amount == 0) {
-        throw std::invalid_argument("Invalid amount");
+        throw std::invalid_argument(INVALID_AMOUNT);
     }
 
     const auto& npc = npcs.at(request.npc);
 
     if (!npc.buyProduct(request.item)) {
-        throw std::invalid_argument("NPC doesn't buy this item");
+        throw std::invalid_argument(NPC_DOES_NOT_BUY_ITEM);
     }
 
     const auto& item = npc.getCatalog().at(request.item);
@@ -115,12 +117,12 @@ void Market::sellAnimal(const SellItemRequest& request) {
 
     const uint32_t price =
             static_cast<uint32_t>(npc.getCatalog().at(request.item).buy_price.value()) *
-            request.amount * game_state.days().sellPercent() / 100;
+            request.amount * game_state.days().sellPercent() / PERCENT_SCALE;
 
     const uint32_t balance = player.getGold() + price;
 
     if (balance > UINT16_MAX) {
-        throw std::overflow_error("Gold limit exceeded");
+        throw std::overflow_error(GOLD_LIMIT_EXCEEDED);
     }
 
     game_state.removeAnimals(request.item, request.amount);
@@ -134,20 +136,21 @@ void Market::sellInventoryItem(const SellItemRequest& request) {
 
     if (!item || item->type != request.item || !item->quantity ||
         *item->quantity < request.amount) {
-        throw std::invalid_argument("Invalid item or amount");
+        throw std::invalid_argument(INVALID_ITEM_OR_AMOUNT);
     }
 
     const uint32_t unit_price = (item->category == ItemCategory::Crop && item->buy_price) ?
                                         *item->buy_price :
                                         npc.getCatalog().at(request.item).buy_price.value_or(0);
     if (unit_price == 0) {
-        throw std::invalid_argument("NPC doesn't pay for this item");
+        throw std::invalid_argument(NPC_DOES_NOT_PAY_ITEM);
     }
 
-    const uint32_t price = unit_price * request.amount * game_state.days().sellPercent() / 100;
+    const uint32_t price =
+            unit_price * request.amount * game_state.days().sellPercent() / PERCENT_SCALE;
     const uint32_t balance = player.getGold() + price;
     if (balance > UINT16_MAX) {
-        throw std::overflow_error("Gold limit exceeded");
+        throw std::overflow_error(GOLD_LIMIT_EXCEEDED);
     }
 
     player.sellFrom(request.slot, request.item, request.amount);

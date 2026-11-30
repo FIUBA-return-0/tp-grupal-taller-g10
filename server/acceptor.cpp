@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "common/libs/liberror.h"
+#include "server/messages.h"
 #include "utils/server_printer.h"
 
 #include "constants.h"

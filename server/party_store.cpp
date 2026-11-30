@@ -5,12 +5,15 @@
 #include <filesystem>
 #include <fstream>
 #include <utility>
+
+#include "server/constants.h"
+#include "server/messages.h"
 PartyStore::PartyStore(const std::string& code, const std::string& dir):
         TOMLParser(preparePath(code, dir)) {}
 
 std::string PartyStore::preparePath(const std::string& code, const std::string& dir) {
     std::filesystem::create_directories(dir);
-    const std::string file = dir + "/" + code + ".toml";
+    const std::string file = dir + "/" + code + PARTY_FILE_EXTENSION;
     if (!std::filesystem::exists(file)) {
         std::ofstream(file).close();
     }
@@ -110,7 +113,7 @@ BundlesData PartyStore::loadBundles() const {
             flag("bundles.enemies.killed_four_orcs_from_same_group");
     b.enemies.killed_vampire_pair = flag("bundles.enemies.killed_vampire_pair");
     b.enemies.killed_consecutive_skeletons = flag("bundles.enemies.killed_consecutive_skeletons");
-    b.enemies.survived_skull_room = flag("budnles.enemies.survived_skull_room");
+    b.enemies.survived_skull_room = flag("bundles.enemies.survived_skull_room");
     return b;
 }
 
@@ -315,7 +318,7 @@ void PartyStore::save(const PartyData& data) {
 
     std::ofstream out(path, std::ios::trunc);
     if (!out) {
-        throw std::runtime_error("could not write " + path);
+        throw std::runtime_error(COULD_NOT_WRITE + path);
     }
     out << root;
     tbl = std::move(root);

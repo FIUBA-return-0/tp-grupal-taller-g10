@@ -22,6 +22,9 @@ class Player {
 public:
     static constexpr int BADLY_HURT_PERCENT = 20;
     static constexpr int EXHAUSTED_PERCENT = 10;
+    static constexpr int HURT_DAMAGE_DIVISOR = 2;
+    static constexpr int UNRESTED_RECOVERY_DIVISOR = 2;
+    static constexpr int INITIAL_GOLD_MAX = 100;
 
     Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map,
            position_t spawn_pos);

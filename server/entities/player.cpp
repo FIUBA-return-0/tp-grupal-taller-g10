@@ -11,6 +11,7 @@
 #include "common/responses/player_status_response.h"
 #include "server/constants.h"
 #include "server/map.h"
+#include "server/messages.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map,
                const position_t spawn_pos):
@@ -21,7 +22,7 @@ Player::Player(const std::string& username, const PlayerConfig& player_config, M
         current_hp(player_config.default_hp),
         status(PlayerState::ALIVE),
         hotbar(std::array<item_t, INVENTORY_SLOTS>()),
-        gold(std::rand() % 101),
+        gold(std::rand() % (INITIAL_GOLD_MAX + 1)),
         config(player_config) {}
 
 const std::string& Player::getUsername() const { return username; }
@@ -82,8 +83,10 @@ void Player::takeDamage(uint16_t amount) {
 
 void Player::recoverForNewDay() {
     const bool rested = status == PlayerState::ASLEEP || status == PlayerState::IN_BED;
-    const int hp = rested ? config.default_hp : std::max(1, config.default_hp / 2);
-    const int energy = rested ? config.default_energy : std::max(1, config.default_energy / 2);
+    const int hp =
+            rested ? config.default_hp : std::max(1, config.default_hp / UNRESTED_RECOVERY_DIVISOR);
+    const int energy = rested ? config.default_energy :
+                                std::max(1, config.default_energy / UNRESTED_RECOVERY_DIVISOR);
     current_hp = static_cast<uint16_t>(hp);
     current_energy = static_cast<uint16_t>(energy);
     status = PlayerState::ALIVE;
@@ -119,11 +122,11 @@ bool Player::isInBed() const { return status == PlayerState::IN_BED; }
 bool Player::isSleeping() const { return status == PlayerState::ASLEEP; }
 
 bool Player::isBadlyHurt() const {
-    return current_hp * 100 <= config.default_hp * BADLY_HURT_PERCENT;
+    return current_hp * PERCENT_SCALE <= config.default_hp * BADLY_HURT_PERCENT;
 }
 
 bool Player::isExhausted() const {
-    return current_energy * 100 <= config.default_energy * EXHAUSTED_PERCENT;
+    return current_energy * PERCENT_SCALE <= config.default_energy * EXHAUSTED_PERCENT;
 }
 
 bool Player::canStep() {
@@ -160,7 +163,7 @@ item_t* Player::getSelected() { return getSlot(selected_slot); }
 
 void Player::addItem(const item_t& item) {
     if (getSelected()) {
-        throw std::invalid_argument("can't pick up an item");
+        throw std::invalid_argument(CANNOT_PICK_UP);
     }
     hotbar.at(selected_slot) = item;
 }
@@ -183,7 +186,7 @@ void Player::give(const item_t& item) {
         target = std::ranges::find_if(hotbar, [](const item_t& slot) { return isEmpty(slot); });
     }
     if (target == hotbar.end()) {
-        throw std::invalid_argument("hotbar is full");
+        throw std::invalid_argument(HOTBAR_FULL);
     }
     store(*target, item);
 }
@@ -214,7 +217,7 @@ item_t* Player::getSlot(const uint8_t slot) {
 void Player::sellFrom(const uint8_t slot, const ItemType type, const uint8_t amount) {
     const item_t* item = getSlot(slot);
     if (!item || item->type != type) {
-        throw std::invalid_argument("Slot doesn't match requested item");
+        throw std::invalid_argument(SLOT_ITEM_MISMATCH);
     }
     removeFrom(slot, amount);
 }
@@ -286,7 +289,7 @@ bool Player::canStack(const item_t& slot, const item_t& item) {
 
 void Player::validateQuantity(const item_t& item) {
     if (!item.quantity.has_value() || *item.quantity == 0 || *item.quantity > MAX_STACK) {
-        throw std::invalid_argument("invalid item quantity");
+        throw std::invalid_argument(INVALID_ITEM_QUANTITY);
     }
 }
 
@@ -318,7 +321,7 @@ item_t* Player::findSlotFor(const item_t& item) {
 void Player::removeFrom(const uint8_t slot, const uint8_t amount) {
     item_t* item = getSlot(slot);
     if (!item || amount == 0 || *item->quantity < amount) {
-        throw std::invalid_argument("Not enough items");
+        throw std::invalid_argument(NOT_ENOUGH_ITEMS);
     }
     decrease(*item, amount);
 }
@@ -336,8 +339,8 @@ uint8_t Player::getSelectedSlot() const { return selected_slot; }
 
 // cppcheck-suppress unusedPrivateFunction
 void Player::selectSlot(const uint8_t slot) {
-    if (slot >= 9) {
-        throw std::invalid_argument("can only select slots 0-8");
+    if (slot >= INVENTORY_SLOTS) {
+        throw std::invalid_argument(INVALID_SLOT_SELECTION);
     }
     selected_slot = slot;
 }

@@ -11,14 +11,15 @@
 #include "../entities/enemies/skull.h"
 #include "../entities/enemies/vampire.h"
 #include "server/entities/enemies/skeleton.h"
+#include "server/messages.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
                  const std::vector<map_t>& maps, const editor::Catalog& catalog):
         spawner(seed), rng(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
     if (maps.size() != LEVEL_COUNT)
-        throw std::invalid_argument("constructor did not receive enough levels");
+        throw std::invalid_argument(NOT_ENOUGH_LEVELS);
     if (interval == 0 || max_enemies == 0)
-        throw std::invalid_argument("spawn interval and enemy limit must be positive");
+        throw std::invalid_argument(INVALID_SPAWN_SETTINGS);
     levels.reserve(LEVEL_COUNT);
     for (size_t i = 0; i < maps.size(); ++i) {
         levels.emplace_back(maps[i], catalog, i + 1);
@@ -100,7 +101,7 @@ DungeonLevel& Dungeon::getLevelFromName(const std::string& name) {
     const auto it = std::ranges::find_if(
             levels, [&name](const auto& l) { return l.map.getMapInfo().name == name; });
     if (it == levels.end()) {
-        throw std::invalid_argument("dungeon level not found: " + name);
+        throw std::invalid_argument(DUNGEON_LEVEL_NOT_FOUND + name);
     }
     return *it;
 }
