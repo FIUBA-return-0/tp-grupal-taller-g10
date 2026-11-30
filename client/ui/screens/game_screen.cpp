@@ -10,6 +10,7 @@
 #include "../../../common/requests/gift_answer_request.h"
 #include "../../../common/requests/leave_bed_request.h"
 #include "../../../common/requests/quit_party_request.h"
+#include "../../../common/requests/send_message_request.h"
 #include "../../input/cheats/commands/all_bundles_cheat.h"
 #include "../../input/cheats/commands/bundle_cheat.h"
 #include "../../input/cheats/commands/energy_cheat.h"
@@ -45,6 +46,9 @@ constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
 constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
 
 constexpr uint8_t VOLUMES_STEP = 10;
+
+constexpr const char* SLEEP_MESSAGE = "I'm going to sleep, can you go to sleep too?";
+constexpr const char* FAINTED_MESSAGE = "I passed out!";
 }  // namespace
 
 GameScreen::GameScreen(Context& ctx):
@@ -91,11 +95,19 @@ GameScreen::GameScreen(Context& ctx):
         clock_controller(game_state, clock_view),
         pass_day_overlay(
                 0, 0, ctx.textures, ctx.sounds, ctx.texts,
-                [this] { this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username)); },
+                [this] {
+                    this->ctx.send(std::make_shared<SleepRequest>(this->ctx.my_username));
+                    this->ctx.send(std::make_shared<SendMessageRequest>(this->ctx.my_username,
+                                                                        SLEEP_MESSAGE, ""));
+                },
                 [this] {
                     this->ctx.send(std::make_shared<LeaveBedRequest>(this->ctx.my_username));
                 }),
-        pass_day_controller(game_state, pass_day_overlay, focus_manager),
+        pass_day_controller(game_state, pass_day_overlay, focus_manager,
+                            [this] {
+                                this->ctx.send(std::make_shared<SendMessageRequest>(
+                                        this->ctx.my_username, FAINTED_MESSAGE, ""));
+                            }),
         view_bundle_button(
                 UIConstants::SCREEN_WIDTH / 2 - 250 / 2, UIConstants::SCREEN_HEIGHT - 88 - 20 - 100,
                 250, 100, ctx.textures, TextureID::BUTTON_REPAIR,

@@ -37,6 +37,21 @@ SettingsMenu::SettingsMenu(
     this->main_panel = std::make_unique<Panel>(0, 0, SettingsMenuConstants::WIDTH,
                                                SettingsMenuConstants::HEIGHT);
 
+    auto close_button_container_panel = std::make_unique<LinearLayout>(
+            0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT, Axis::COLUMN,
+            GapMode::EVENLY);
+
+    auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
+            0, 0, SettingsMenuConstants::CONTAINER_WIDTH + 150,
+            SettingsMenuConstants::CONTAINER_HEIGHT + 150, Axis::COLUMN, GapMode::FIXED, 0,
+            Alignment::START, Alignment::END);
+
+    auto_center_close_button_panel->addComponent(std::make_unique<Button>(
+            0, 0, 50, 50, textures, TextureID::BUTTON_CANCEL, [this] { this->close_menu(); },
+            sounds));
+    close_button_container_panel->addComponent(std::move(auto_center_close_button_panel));
+    main_panel->addComponent(std::move(close_button_container_panel));
+
     // background
     auto center_background = std::make_unique<LinearLayout>(0, 0, SettingsMenuConstants::WIDTH,
                                                             SettingsMenuConstants::HEIGHT,

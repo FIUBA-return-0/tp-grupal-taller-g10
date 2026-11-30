@@ -140,6 +140,12 @@ void WorldView::reconcilePlayerViews() {
 
         if (username == this->my_username)
             view.setEquippedTool(this->game_state.getEquippedTool());
+
+        if (model.state == PlayerState::FAINTED) {
+            view.faint();
+        } else {
+            view.getUp();
+        }
     }
     std::vector<std::string> to_remove;
 
