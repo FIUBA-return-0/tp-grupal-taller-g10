@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/inventory_rules.h"
 #include "../../../common/requests/donate_request.h"
 #include "../../../common/requests/move_request.h"
 #include "../../../common/requests/select_slot_request.h"
@@ -129,6 +130,8 @@ private:
     void closePauseMenu();
 
     void openSettings();  // TODO
+
+    bool handleMouseWheel(const SDL_MouseWheelEvent& wheel);
 
 public:
     explicit GameScreen(Context& ctx);
