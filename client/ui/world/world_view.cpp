@@ -177,8 +177,19 @@ void WorldView::playPlayerActions() {
 }
 
 void WorldView::reconcileDayCyclePhase() {
-    // TODO snap al primero
-    this->day_cycle_layer.setPhase(game_state.getDayPhase());
+    const auto phase = game_state.getDayPhase();
+
+    if (!phase_initialized) {
+        day_cycle_layer.snapTo(phase);
+        phase_initialized = true;
+        return;
+    }
+
+    day_cycle_layer.setPhase(phase);
+
+    if (game_state.getDayProgress() < 0.005) {
+        day_cycle_layer.snapTo(DayPhase::NIGHT);
+    }
 }
 
 bool WorldView::handleUseEvent(const SDL_Event& event) {
