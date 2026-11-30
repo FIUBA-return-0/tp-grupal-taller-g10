@@ -218,16 +218,8 @@ void CustomizationScreen::draw(SDL2pp::Renderer& renderer) {
 IResponseHandler* CustomizationScreen::asResponseHandler() { return this; }
 
 void CustomizationScreen::requestAvailableMaps() {
-    try {
-        waiting_maps_response = ctx.send(std::make_shared<AvailableMapRequest>(ctx.my_username));
-
-        if (!waiting_maps_response) {
-            error_label->setText("Could not request maps.");
-        }
-    } catch (const ClosedQueue&) {
-        waiting_maps_response = false;
-        error_label->setText("Connection closed.");
-    }
+    ctx.send(std::make_shared<AvailableMapRequest>(ctx.my_username));
+    this->waiting_maps_response = true;
 }
 
 void CustomizationScreen::handleResponse(const IResponse& response) {
@@ -342,15 +334,7 @@ void CustomizationScreen::acceptCustomization() {
         request = std::make_shared<CustomizeCharacterRequest>(appearance);
     }
 
-    try {
-        if (!ctx.send(std::move(request))) {
-            error_label->setText("Could not send. Try again.");
-            return;
-        }
-    } catch (const ClosedQueue&) {
-        error_label->setText("Connection closed.");
-        return;
-    }
+    ctx.send(std::move(request));
 
     entry_accepted = false;
     waiting_response = true;

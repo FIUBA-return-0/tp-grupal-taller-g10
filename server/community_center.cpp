@@ -443,10 +443,6 @@ bool CommunityCenter::fill(const BundleType bundle) {
     changed = true;
     return true;
 }
-void CommunityCenter::dropItem(const position_t pos, const dropped_item_t& item) {
-    map.dropItem(pos, item);
-}
-
 const map_t& CommunityCenter::getMapInfo() const { return map.getMapInfo(); }
 
 void CommunityCenter::getState(FullState& full_state) const { map.getState(full_state); }
@@ -465,8 +461,6 @@ std::vector<Reward> CommunityCenter::fillAllBundles() {
     return rewards;
 }
 
-const std::unordered_map<position_t, std::vector<dropped_item_t>>& CommunityCenter::getDrops()
-        const {
-    return map.getDroppedItems();
-}
 Map* CommunityCenter::getMap() { return &map; }
+
+const Map* CommunityCenter::getMap() const { return &map; }

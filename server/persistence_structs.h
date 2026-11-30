@@ -13,6 +13,8 @@
 #include "common/npc_type.h"
 #include "common/types_temp.h"
 
+#include "constants.h"
+
 struct PlayerData {
     std::string name;
     position_t position;
@@ -20,7 +22,7 @@ struct PlayerData {
     std::array<item_t, INVENTORY_SLOTS> hotbar;
     uint16_t hp;
     uint16_t energy;
-    std::string map_name = "farm";
+    std::string map_name = FARM_MAP_NAME;
 };
 
 struct CropData {
@@ -59,6 +61,13 @@ struct HouseData {
     std::vector<DecorationData> decorations;  // cada mueble guarda su dueno
 };
 
+struct FarmData {
+    std::vector<CropData> crops;
+    std::vector<AnimalData> animals;
+    std::vector<position_t> fertilized;
+    std::vector<DecorationData> decorations;
+};
+
 struct NPCData {
     NPCType type;
     uint32_t daily_offset;  // rotacion del catalogo diario (Robin)
@@ -69,12 +78,9 @@ struct PartyData {
     bool market_bonus_active = false;
     bool market_bonus_pending = false;
     std::vector<PlayerData> players;
-    std::vector<CropData> crops;
-    std::vector<AnimalData> animals;
-    std::vector<position_t> fertilized;
+    FarmData farm;
     std::vector<DropData> drops;
     std::vector<NPCData> npcs;
-    std::vector<DecorationData> farm_decorations;
     std::vector<HouseData> houses;
     BundlesData bundles{};
 };

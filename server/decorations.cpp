@@ -96,9 +96,9 @@ void Decorations::getState(FullState& full_state) const {
     }
 }
 
-bool Decorations::hasChestAt(const position_t& pos) const {
+bool Decorations::hasTypeAt(const position_t& pos, ItemType type) const {
     const auto it = findAt(pos);
-    return it != placed.end() && it->config.type == ItemType::CHEST;
+    return it != placed.end() && it->config.type == type;
 }
 
 Chest& Decorations::chestAt(const position_t& pos) {

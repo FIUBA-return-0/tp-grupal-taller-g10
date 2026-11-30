@@ -14,7 +14,7 @@ class ChestController {
 private:
     ChestView& view;
     const std::string& username;
-    std::function<bool(std::shared_ptr<IParseable>)> send_request;
+    std::function<void(std::shared_ptr<IParseable>)> send_request;
     std::function<void()> on_open;
     std::function<void()> on_close;
 
@@ -22,7 +22,7 @@ private:
 
 public:
     ChestController(ChestView& view, const std::string& username,
-                    std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                    std::function<void(std::shared_ptr<IParseable>)> send_request,
                     std::function<void()> on_open, std::function<void()> on_close);
 
     void handleContent(const ChestContentResponse& response);

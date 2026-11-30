@@ -19,7 +19,7 @@ protected:
     static CharacterAppearance readAppearance(Protocol& protocol);
 
 public:
-    PartyMessage(const std::string& username, const std::string& party_name, Opcode op,
+    PartyMessage(std::string username, std::string party_name, Opcode op,
                  const CharacterAppearance& appearance);
     const std::string& getUsername() const;
     const std::string& getPartyName() const;

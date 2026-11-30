@@ -9,5 +9,6 @@ bool EnergyCheat::execute(Context& ctx, const std::vector<std::string>& args) {
     if (args.size() != 1 || !parseInt16(args[0], energy) || energy < 0)
         return false;
 
-    return ctx.send(std::make_shared<SetEnergyRequest>(ctx.my_username, energy));
+    ctx.send(std::make_shared<SetEnergyRequest>(ctx.my_username, energy));
+    return true;
 }

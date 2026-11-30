@@ -8,7 +8,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
                      TextManager& text_manager, SoundManager& sound_manager,
                      const editor::Catalog& catalog, const ItemMap& item_map,
                      std::function<void(NPCType)> on_npc_interact,
-                     std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
+                     std::function<void(std::shared_ptr<IParseable>)> send_map_interact,
                      std::function<void()> on_map_change,
                      std::function<void()> on_town_and_farm_rendered):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
@@ -186,11 +186,10 @@ bool WorldView::handleUseEvent(const SDL_Event& event) {
     WorldPosition pos = this->camera.fromScreenToWorldPosition(
             {static_cast<int16_t>(event.button.x), static_cast<int16_t>(event.button.y)});
 
-    const bool sent = this->send_map_interact(std::make_shared<UseRequest>(
+    this->send_map_interact(std::make_shared<UseRequest>(
             this->my_username, position_t{static_cast<int>(pos.x), static_cast<int>(pos.y)},
             click_button));
-    if (sent)
-        this->tool_cooldown = TOOL_COOLDOWN;
+    this->tool_cooldown = TOOL_COOLDOWN;
 
     return true;
 }

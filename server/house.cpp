@@ -24,33 +24,9 @@ position_t House::move(Player& player, int16_t dx, int16_t dy) {
 
 void House::dropItem(const position_t& pos, const dropped_item_t& item) { map.dropItem(pos, item); }
 
-void House::placeDecoration(const DecorationConfig& config, const position_t& pos,
-                            const uint32_t id, const std::vector<position_t>& occupied,
-                            const std::string& owner) {
-    decorations.place(map, config, pos, id, occupied, owner);
-}
+Map& House::decoratedMap() { return map; }
 
-void House::ensureRemovable(const position_t& pos, const std::string& username) const {
-    decorations.ensureRemovable(pos, username);
-}
-
-bool House::isNextToBedOf(const std::string& username, const position_t& pos) const {
-    return decorations.isNextToBedOf(username, pos);
-}
-
-std::optional<position_t> House::spotNextToBedOf(const std::string& username) const {
-    return decorations.spotNextToBedOf(username, map);
-}
-
-ItemType House::removeDecoration(const position_t& pos) { return decorations.remove(map, pos); }
-
-bool House::hasDecoration(const position_t& pos) const { return decorations.hasAt(pos); }
-
-ItemType House::decorationAt(const position_t& pos) const { return decorations.typeAt(pos); }
-
-bool House::hasChest(const position_t& pos) const { return decorations.hasChestAt(pos); }
-
-Chest& House::chestAt(const position_t& pos) { return decorations.chestAt(pos); }
+const Map& House::decoratedMap() const { return map; }
 
 HouseData House::data() const { return {map.getMapInfo().name, decorations.data()}; }
 

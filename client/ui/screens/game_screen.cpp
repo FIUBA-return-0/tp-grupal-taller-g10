@@ -55,18 +55,15 @@ GameScreen::GameScreen(Context& ctx):
         response_visitor(game_state),
         gift_offer(ctx.textures, ctx.texts, ctx.sounds, ctx.item_map,
                    [this](bool accepted) {
-                       try {
-                           return this->ctx.send(std::make_shared<GiftAnswerRequest>(
-                                   this->ctx.my_username, accepted));
-                       } catch (const ClosedQueue&) {
-                           return false;
-                       }
+                       this->ctx.send(std::make_shared<GiftAnswerRequest>(this->ctx.my_username,
+                                                                          accepted));
                    }),
-        response_ui_visitor(waiting_quit_response, gift_offer, [this] { returnToMainMenu(); }),
+        response_ui_visitor(
+                waiting_quit_response, gift_offer, [this] { returnToMainMenu(); },
+                [this] { this->ctx.navigate(ScreenId::PARTY_KICKED); }),
         keybinder(this->ctx),
         movement_input_handler([this](int8_t diff_x, int8_t diff_y) {
-            return this->ctx.send(
-                    std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
+            this->ctx.send(std::make_shared<MoveRequest>(this->ctx.my_username, diff_x, diff_y));
         }),
         cheat_binder(this->ctx),
         focus_manager(&keybinder, &keybinder, [this] { this->movement_input_handler.stop(); }),
@@ -74,7 +71,7 @@ GameScreen::GameScreen(Context& ctx):
                 ctx.my_username, ctx.my_appearance, game_state, this->ctx.textures, this->ctx.texts,
                 this->ctx.sounds, this->catalog, ctx.item_map,
                 [this](NPCType npc) { this->interactWithNPC(npc); },
-                [this](std::shared_ptr<IParseable> req) { return this->ctx.send(req); }, [] {},
+                [this](std::shared_ptr<IParseable> req) { this->ctx.send(req); }, [] {},
                 [this] {
                     this->minimap_overlay.tryCreateMinimap(this->game_state.getMinimapPlayers());
                 }),
@@ -392,19 +389,8 @@ void GameScreen::quitParty() {
     if (waiting_quit_response)
         return;
 
-    try {
-        if (!ctx.send(std::make_shared<QuitPartyRequest>(ctx.my_username))) {
-            // TODO alert?
-            //  quit_message.setText("Could not leave. Try again.");
-            return;
-        }
-    } catch (const ClosedQueue&) {
-        // quit_message.setText("Connection closed.");
-        return;
-    }
-
+    ctx.send(std::make_shared<QuitPartyRequest>(ctx.my_username));
     waiting_quit_response = true;
-    // quit_message.setText("Leaving party...");
 }
 
 void GameScreen::returnToMainMenu() {

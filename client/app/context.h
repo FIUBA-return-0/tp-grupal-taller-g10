@@ -30,12 +30,12 @@ public:
     CharacterAppearance my_appearance{};
     ConnectionStatus connection_status;
 
-    std::function<bool(std::shared_ptr<IParseable>)> send;  // no bloqueante
+    std::function<void(std::shared_ptr<IParseable>)> send;  // no bloqueante
     std::function<void(const std::string&, const std::string&, const std::string&)> connect;
     std::function<ConnectionStatus()> updateConnectionStatus;
     std::function<void(ScreenId)> navigate;
 
-    Context(std::function<bool(std::shared_ptr<IParseable>)> send,
+    Context(std::function<void(std::shared_ptr<IParseable>)> send,
             std::function<void(const std::string&, const std::string&, const std::string&)> connect,
             std::function<ConnectionStatus()> updateConnectionStatus,
             std::function<void(ScreenId)> navigate):

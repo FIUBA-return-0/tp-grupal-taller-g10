@@ -13,6 +13,7 @@
 #include "common/requests/join_request.h"
 #include "common/requests/send_message_request.h"
 #include "common/responses/available_maps_response.h"
+#include "common/responses/farm_update_response.h"
 #include "common/responses/status_response.h"
 #include "common/utils/buffer_constructor.h"
 #include "common/utils/request_parser.h"
@@ -50,7 +51,7 @@ TEST(ProtocolStringTest, ReadsString) {
     Socket sender(LOCALHOST, PORT);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string sent = "Ana";
+    const std::string sent = "Ana";
     BufferConstructor message;
     message.writeString(sent);
     const auto bytes = message.getBuffer();
@@ -199,10 +200,10 @@ TEST(ProtocolRequestTest, ReceivesCreate) {
     Socket listener(PORT);
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
-    constexpr std::string party_name = "best_party";
-    constexpr std::string username = "username";
+    const std::string party_name = "best_party";
+    const std::string username = "username";
     constexpr CharacterAppearance appearance{.shirt = 3, .pants = 7, .extra = 12, .hair = 5};
-    constexpr std::string world_name = "world_1";
+    const std::string world_name = "world_1";
     CreateRequest req(party_name, username, appearance, world_name);
 
     sender.send(req);
@@ -225,8 +226,8 @@ TEST(ProtocolRequestTest, ReceivesJoin) {
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string username = "Facu";
-    constexpr std::string party_code = "AB";
+    const std::string username = "Facu";
+    const std::string party_code = "AB";
     JoinRequest request(username, party_code);
     sender.send(request);
     sender.shutdown();
@@ -266,9 +267,9 @@ TEST(ProtocolMessageTest, SendsPublicMessage) {
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string speaker = "Facu";
-    constexpr std::string target = "";
-    constexpr std::string content = "Hello world";
+    const std::string speaker = "Facu";
+    const std::string target = "";
+    const std::string content = "Hello world";
 
     SendMessageRequest msg(speaker, content, target);
 
@@ -286,9 +287,9 @@ TEST(ProtocolMessageTest, SendsPrivateMessage) {
     Protocol sender(Socket(LOCALHOST, PORT), RequestParser::fromProtocol);
     Protocol receiver(listener.accept(), RequestParser::fromProtocol);
 
-    constexpr std::string speaker = "Facu";
-    constexpr std::string target = "Gero";
-    constexpr std::string content = "Hello Gero";
+    const std::string speaker = "Facu";
+    const std::string target = "Gero";
+    const std::string content = "Hello Gero";
 
     SendMessageRequest msg(speaker, content, target);
 
@@ -348,6 +349,29 @@ TEST(ProtocolResponseTest, ReceivesMapsInOrder) {
     ASSERT_NE(received, nullptr);
     EXPECT_EQ(received->username, "Ana");
     EXPECT_EQ(received->available_maps, maps);
+}
+
+TEST(ProtocolResponseTest, ReceivesFarmUpdate) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), ResponseParser::fromProtocol);
+    Protocol receiver(listener.accept(), ResponseParser::fromProtocol);
+
+    FarmUpdateResponse response({{{3, -4}, "fertilized_earth"}, {{10, 20}, "watered_earth"}},
+                                {{{3, -4}, ItemType::POTATO_SEEDS, 2}});
+    sender.send(response);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<FarmUpdateResponse>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    ASSERT_EQ(received->tiles.size(), 2u);
+    EXPECT_EQ(received->tiles[0].pos.x, 3);
+    EXPECT_EQ(received->tiles[0].pos.y, -4);
+    EXPECT_EQ(received->tiles[0].tile, "fertilized_earth");
+    EXPECT_EQ(received->tiles[1].tile, "watered_earth");
+    ASSERT_EQ(received->crops.size(), 1u);
+    EXPECT_EQ(received->crops[0].pos.x, 3);
+    EXPECT_EQ(received->crops[0].seed, ItemType::POTATO_SEEDS);
+    EXPECT_EQ(received->crops[0].stage, 2);
 }
 
 TEST(ProtocolRequestTest, RejectsUnknownOpcode) {
