@@ -11,14 +11,15 @@
 #include "../entities/enemies/skull.h"
 #include "../entities/enemies/vampire.h"
 #include "server/entities/enemies/skeleton.h"
+#include "server/messages.h"
 
 Dungeon::Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed,
                  const std::vector<map_t>& maps, const editor::Catalog& catalog):
         spawner(seed), rng(seed), spawn_interval(interval), max_enemies_per_level(max_enemies) {
     if (maps.size() != LEVEL_COUNT)
-        throw std::invalid_argument("constructor did not receive enough levels");
+        throw std::invalid_argument(NOT_ENOUGH_LEVELS);
     if (interval == 0 || max_enemies == 0)
-        throw std::invalid_argument("spawn interval and enemy limit must be positive");
+        throw std::invalid_argument(INVALID_SPAWN_SETTINGS);
     levels.reserve(LEVEL_COUNT);
     for (size_t i = 0; i < maps.size(); ++i) {
         levels.emplace_back(maps[i], catalog, i + 1);
@@ -55,7 +56,6 @@ void Dungeon::updateLevel(DungeonLevel& level, const std::vector<Player*>& playe
         return enemy->getType() == EnemyType::orc && enemy->isDead();
     });
 
-    // primero los proyectiles: la llama recien disparada arranca a moverse el tick siguiente
     updateProjectiles(level, level_players);
     updateEnemies(level, level_players, global_ids);
 
@@ -100,7 +100,7 @@ DungeonLevel& Dungeon::getLevelFromName(const std::string& name) {
     const auto it = std::ranges::find_if(
             levels, [&name](const auto& l) { return l.map.getMapInfo().name == name; });
     if (it == levels.end()) {
-        throw std::invalid_argument("dungeon level not found: " + name);
+        throw std::invalid_argument(DUNGEON_LEVEL_NOT_FOUND + name);
     }
     return *it;
 }
@@ -204,7 +204,6 @@ void Dungeon::executeEnemyAttack(DungeonLevel& level, IdGenerator& global_ids,
 void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                             IdGenerator& global_ids) {
     for (auto& enemy: level.enemies) {
-        // el atauqe anterior pudo haber desmayado a un jugador
         std::vector<Player*> targets;
         std::vector<position_t> positions;
         for (auto* player: players) {
@@ -219,7 +218,6 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
         EnemyActionType done = kind;
 
         if (kind == EnemyActionType::ATTACK) {
-            // la skull no pega directo, dispara una llama hacia donde esta el jugador
             executeEnemyAttack(level, global_ids, enemy, *targets.at(target_idx));
         } else if (kind == EnemyActionType::MOVE &&
                    !canEnemyMoveTo(level, *enemy, enemy->getPosition(), players)) {
@@ -228,7 +226,7 @@ void Dungeon::updateEnemies(DungeonLevel& level, const std::vector<Player*>& pla
         }
         enemy->setLastAction(done);
     }
-    // limpio los vampiros si ambos estan muertos
+
     std::erase_if(level.enemies, [](const auto& enemy) {
         auto vampire = std::dynamic_pointer_cast<Vampire>(enemy);
         return vampire && vampire->isPermanentlyDead();
@@ -257,12 +255,11 @@ void Dungeon::updateProjectiles(DungeonLevel& level, const std::vector<Player*>&
             continue;
 
         const auto& pos = projectile.getPosition();
-        if (!map.inBound(pos) || !map.can_move(pos)) {  // choco contra pared o salio del mapa
+        if (!map.inBound(pos) || !map.can_move(pos)) {
             projectile.destroy();
             continue;
         }
 
-        // se chequea todos los ticks, no solo cuando avanza, por si el jugador se mete en la llama
         const auto hit = std::ranges::find_if(players, [&](const auto* player) {
             return player->getState() == PlayerState::ALIVE && player->position == pos;
         });
@@ -336,7 +333,6 @@ std::vector<position_t> Dungeon::getWalkablePositions(const DungeonLevel& level)
     const auto info = level.map.getMapInfo();
     const auto& teleports = level.map.getTeleports();
 
-    // para que las menas no bloqueen ningun portal
     const auto near_teleport = [&teleports](const position_t& pos) {
         constexpr position_t around[] = {{0, 0}, {0, 1}, {1, 0}, {0, -1}, {-1, 0}};
         for (const auto& offset: around) {

@@ -11,6 +11,7 @@
 #include "common/types_temp.h"
 #include "dungeon/dungeon.h"
 #include "entities/player.h"
+#include "server/messages.h"
 
 #include "constants.h"
 #include "house.h"
@@ -25,17 +26,6 @@ constexpr char CABIN_TEMPLATE_PATH[] = "./house_interior.json";
 constexpr char CABIN_TEMPLATE_NAME[] = "interior_map";
 constexpr char HOUSE_MAP_PREFIX[] = "house";
 constexpr char LOCAL_MAP_PATH_PREFIX[] = "./";
-constexpr char MAP_FILE_EXTENSION[] = ".json";
-constexpr char NO_FREE_NPC_CELL[] = "No free cell for the NPC in ";
-constexpr char NO_WALKABLE_ARRIVAL[] = "No walkable arrival next to portal in ";
-constexpr char MISSING_BUILDING_EXIT[] = "Missing exit in ";
-constexpr char MISSING_PORTAL_ARRIVAL[] = "Missing arrival marker for portal from ";
-constexpr char PORTAL_DESTINATION_SEPARATOR[] = " to ";
-constexpr char DUPLICATE_HOUSE[] = "Duplicate house in ";
-constexpr char HOUSE_NAME_SEPARATOR[] = ": ";
-constexpr char MAP_NOT_FOUND[] = "Map not found: ";
-constexpr char NO_PLAYER_SPAWN[] = "No player spawn was found";
-constexpr char UNKNOWN_MAP[] = "Unknown map: ";
 
 std::string dungeonMapName(std::size_t floor) { return DUNGEON_MAP_PREFIX + std::to_string(floor); }
 

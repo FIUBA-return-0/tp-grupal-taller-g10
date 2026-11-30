@@ -12,7 +12,7 @@ class Projectile {
     position_t position;
     int dx;
     int dy;
-    int total;  // largo de la recta origen -> objetivo (chebyshev)
+    int total;
     int step = 0;
     int max_range;
     uint16_t damage;
@@ -20,21 +20,19 @@ class Projectile {
     uint16_t step_timer;
     bool active = true;
 
-    position_t positionAt(int k) const;
+    [[nodiscard]] position_t positionAt(int k) const;
 
 public:
     Projectile(uint32_t id, FlameType flame, const position_t& origin, const position_t& target,
                uint16_t damage, uint16_t ticks_per_step, int max_range);
-
-    // avanza una celda cada ticks_per_step ticks
     void update();
     void destroy();
 
-    bool isActive() const;
-    uint32_t getId() const;
-    const position_t& getPosition() const;
-    uint16_t getDamage() const;
-    FlameType getFlame() const;
+    [[nodiscard]] bool isActive() const;
+    [[nodiscard]] uint32_t getId() const;
+    [[nodiscard]] const position_t& getPosition() const;
+    [[nodiscard]] uint16_t getDamage() const;
+    [[nodiscard]] FlameType getFlame() const;
 };
 
 #endif

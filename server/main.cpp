@@ -1,15 +1,16 @@
 #include <iostream>
 
 #include "../common/libs/socket.h"
+#include "server/messages.h"
 
 #include "acceptor_protocol.h"
 #include "server.h"
 
-enum { PROGRAM, PORT };
+enum { PROGRAM, PORT, MODE, EXPECTED_ARGS };
 
 int main(int argc, char* argv[]) {
-    if (argc != 3) {
-        std::cerr << "Too few arguments\n";
+    if (argc != EXPECTED_ARGS) {
+        std::cerr << WRONG_ARGUMENTS;
         return EXIT_FAILURE;
     }
 

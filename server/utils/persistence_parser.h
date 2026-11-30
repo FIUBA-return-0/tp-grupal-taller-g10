@@ -7,21 +7,21 @@
 
 #include <toml++/toml.hpp>
 
+#include "../messages.h"
 #include "common/character_appearance.h"
 #include "common/paths.h"
+#include "server/constants.h"
 
 class PersistenceParser {
 public:
-    explicit PersistenceParser(std::string path = paths::data("persistence.toml"));
+    explicit PersistenceParser(std::string path = paths::data(PERSISTENCE_FILE));
 
-    std::unordered_map<std::string, std::string> parseExistingParties() const;
+    [[nodiscard]] std::unordered_map<std::string, std::string> parseExistingParties() const;
 
-    std::unordered_map<std::string, CharacterAppearance> parsePlayers(
+    [[nodiscard]] std::unordered_map<std::string, CharacterAppearance> parsePlayers(
             const std::string& code) const;
 
-    // id del mundo (maps/available/<id>.json) con el que se creo la partida; nullopt para
-    // partidas guardadas antes de que se registrara
-    std::optional<std::string> parseMapId(const std::string& code) const;
+    [[nodiscard]] std::optional<std::string> parseMapId(const std::string& code) const;
 
     void registerParty(const std::string& code, const std::string& party_name,
                        const std::string& map_id);

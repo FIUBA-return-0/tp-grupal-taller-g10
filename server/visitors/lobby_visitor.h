@@ -28,7 +28,7 @@ public:
     LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue);
     void visit(const AvailableMapRequest& request) override;
     PartyMembership getPartyMembership();
-    const std::string& getUsername() const { return username; }
+    [[nodiscard]] const std::string& getUsername() const { return username; }
     void visit(const CreateRequest& request) override;
     void visit(const JoinRequest& request) override;
     void visit(const MoveRequest& request) override;

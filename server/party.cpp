@@ -24,6 +24,7 @@
 #include "common/responses/player_status_response.h"
 #include "common/responses/receive_message_response.h"
 #include "common/responses/status_response.h"
+#include "server/messages.h"
 #include "utils/configuration.h"
 #include "visitors/party_visitor.h"
 
@@ -72,12 +73,11 @@ void Party::saveState() {
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
-    const int64_t rest = FRAME_DURATION_US - (t2 - t1);  // el tiempo que deberia descamsar
+    const int64_t rest = FRAME_DURATION_US - (t2 - t1);
 
-    if (rest < 0) {  // si no tengo que descansar ( me tomo mas tiempo de lo que ocupa un frame )
-        const int64_t over = -rest;                            // lo que me pase  5
-        const int64_t lost = over - over % FRAME_DURATION_US;  // tmb es lo que me pase pero es util
-                                                               // si me pase mas de unframe
+    if (rest < 0) {
+        const int64_t over = -rest;
+        const int64_t lost = over - over % FRAME_DURATION_US;
         t1 += lost;
         tick += lost / FRAME_DURATION_US;  // cuantosticks ocuparon ese tiempo que me pase.
     } else {
@@ -122,7 +122,7 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
 
 std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string& map_id) {
     return JsonParser(catalog)
-            .parseWorld(paths::data(AVAILABLE_MAPS_DIR) + "/" + map_id + ".json")
+            .parseWorld(paths::data(AVAILABLE_MAPS_DIR) + "/" + map_id + MAP_FILE_EXTENSION)
             .scenarios;
 }
 
@@ -216,7 +216,7 @@ void Party::onMapChanged(const MapChange& change) {
 
 void Party::selectSlot(const SelectSlotRequest& request) {
     if (request.getSlotIndex() >= INVENTORY_SLOTS) {
-        throw std::invalid_argument("slot out of range");
+        throw std::invalid_argument(SLOT_OUT_OF_RANGE);
     }
     auto& player = game_state.getPlayer(request.getUsername());
     player.selected_slot = request.getSlotIndex();
@@ -234,8 +234,8 @@ void Party::quitParty(const QuitPartyRequest& request) {
         return;
     }
     try {
-        if (!queue->try_push(std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, 0,
-                                                              "Successfully left the party!"))) {
+        if (!queue->try_push(
+                    std::make_shared<StatusResponse>(Opcode::QUIT_PARTY, STATUS_OK, PARTY_LEFT))) {
             pending_kick_notices.push_back(queue);
         }
     } catch (const ClosedQueue&) {}
@@ -276,8 +276,8 @@ void Party::sendMessage(const SendMessageRequest& message) {
     const std::string& sender = message.sender;
     const std::string& receiver = message.receiver;
     if (!receiver.empty() && !connections.contains(receiver)) {
-        connections.sendIfConnected(sender, std::make_shared<ReceiveMessageResponse>(
-                                                    "", receiver + " is not connected"));
+        connections.sendIfConnected(
+                sender, std::make_shared<ReceiveMessageResponse>("", receiver + NOT_CONNECTED));
         return;
     }
     const auto res = std::make_shared<ReceiveMessageResponse>(sender, message.content, receiver);
@@ -352,11 +352,11 @@ void Party::fillBundles() {
 void Party::donate(const DonateRequest& request) {
     try {
         game_state.donateBundle(request.username, request.bundle);
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 0, "Donation received!"),
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, STATUS_OK, DONATION_RECEIVED),
                      request.username);
         announceIfFinished();
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, 1, e.what()),
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::DONATE, STATUS_ERROR, e.what()),
                      request.username);
     }
 }
@@ -404,14 +404,14 @@ void Party::run() {
     }
 }
 
-void Party::processRequests() {
+void Party::processRequests() const {
     std::shared_ptr<IParseable> msg;
     while (recv_queue->try_pop(msg)) {
         if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
             try {
                 req->accept(*party_visitor);
             } catch (const std::exception& e) {
-                std::cerr << "Error procesando request: " << e.what() << std::endl;
+                std::cerr << REQUEST_PROCESSING_ERROR << e.what() << std::endl;
             }
         }
     }
@@ -454,7 +454,7 @@ void Party::putInChest(const ChestPutRequest& request) {
         chest.putItem(game_state.getPlayer(request.username), request.slot);
         sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_PUT, 1, e.what()),
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_PUT, STATUS_ERROR, e.what()),
                      request.username);
     }
 }
@@ -465,7 +465,7 @@ void Party::takeFromChest(const ChestTakeRequest& request) {
         chest.getItem(game_state.getPlayer(request.username), request.index);
         sendToPlayer(std::make_shared<ChestContentResponse>(chest.getItems()), request.username);
     } catch (const std::exception& e) {
-        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_TAKE, 1, e.what()),
+        sendToPlayer(std::make_shared<StatusResponse>(Opcode::CHEST_TAKE, STATUS_ERROR, e.what()),
                      request.username);
     }
 }
@@ -486,9 +486,9 @@ void Party::offerGift(const std::string& username, const position_t& pos) {
     try {
         const auto [receiver, item] = gifts.offer(username, pos);
         sendToPlayer(std::make_shared<GiftOfferResponse>(username, item), receiver);
-        sendGiftNotices({{username, 0, "Gift offered to " + receiver}});
+        sendGiftNotices({{username, STATUS_OK, GIFT_OFFERED_TO + receiver}});
     } catch (const std::invalid_argument& e) {
-        sendGiftNotices({{username, 1, e.what()}});
+        sendGiftNotices({{username, STATUS_ERROR, e.what()}});
         throw;
     }
 }

@@ -7,7 +7,18 @@
 #include <stdexcept>
 #include <utility>
 
+#include "server/messages.h"
+
 namespace {
+constexpr uint8_t COAL_REQUIRED = 10;
+constexpr uint8_t LAPIS_LAZULI_REQUIRED = 7;
+constexpr uint8_t SILVER_REQUIRED = 5;
+constexpr uint8_t GOLD_REQUIRED = 3;
+constexpr uint8_t MILK_REQUIRED = 5;
+constexpr uint8_t EGGS_REQUIRED = 10;
+constexpr uint8_t ORCS_PER_GROUP_REQUIRED = 4;
+constexpr uint8_t COWS_REWARD = 1;
+constexpr uint8_t CHICKENS_REWARD = 2;
 constexpr uint8_t CROPS_REQUIRED = 3;
 constexpr uint16_t MONEY_REQUIRED = 10000;
 constexpr uint8_t SEEDS_PER_CROP = 5;
@@ -38,17 +49,16 @@ CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops, co
         needed_animal_products{ItemType::MILK, ItemType::EGG},
         map(map, catalog) {
     seed_reward.reserve(crops.size());
-    std::transform(crops.begin(), crops.end(), std::back_inserter(seed_reward),
-                   [](const auto& entry) {
-                       item_t seed{};
-                       seed.type = entry.first;
-                       seed.category = ItemCategory::Seed;
-                       seed.quality = ItemQuality::BASE;
-                       seed.quantity = SEEDS_PER_CROP;
-                       seed.buy_price = 0;
-                       seed.sell_price = entry.second.seed_price;
-                       return seed;
-                   });
+    std::ranges::transform(crops, std::back_inserter(seed_reward), [](const auto& entry) {
+        item_t seed{};
+        seed.type = entry.first;
+        seed.category = ItemCategory::Seed;
+        seed.quality = ItemQuality::BASE;
+        seed.quantity = SEEDS_PER_CROP;
+        seed.buy_price = 0;
+        seed.sell_price = entry.second.seed_price;
+        return seed;
+    });
 }
 
 void CommunityCenter::donateItem(Player& player, const ItemType type,
@@ -109,13 +119,13 @@ uint8_t* CommunityCenter::animalProductCounterFor(const ItemType type) {
 uint8_t CommunityCenter::metalsRequired(const ItemType type) {
     switch (type) {
         case ItemType::COAL:
-            return 10;
+            return COAL_REQUIRED;
         case ItemType::LAPIS_LAZULI:
-            return 7;
+            return LAPIS_LAZULI_REQUIRED;
         case ItemType::SILVER:
-            return 5;
+            return SILVER_REQUIRED;
         case ItemType::GOLD:
-            return 3;
+            return GOLD_REQUIRED;
         default:
             return 0;
     }
@@ -124,9 +134,9 @@ uint8_t CommunityCenter::metalsRequired(const ItemType type) {
 uint8_t CommunityCenter::animalProductsRequired(const ItemType type) {
     switch (type) {
         case ItemType::MILK:
-            return 5;
+            return MILK_REQUIRED;
         case ItemType::EGG:
-            return 10;
+            return EGGS_REQUIRED;
         default:
             return 0;
     }
@@ -234,7 +244,7 @@ void CommunityCenter::logOrcKill(const uint32_t& group) {
         return;
 
     enemy_bundle.orc_kills_by_group[group] += 1;
-    if (enemy_bundle.orc_kills_by_group[group] == 4) {
+    if (enemy_bundle.orc_kills_by_group[group] == ORCS_PER_GROUP_REQUIRED) {
         enemy_bundle.killed_four_orcs_from_same_group = true;
         changed = true;
     }
@@ -269,7 +279,7 @@ Reward CommunityCenter::collect_metals_bundle() {
 
 Reward CommunityCenter::collect_animal_products_bundle() {
     Reward reward;
-    reward.animals = {{ItemType::COW, 1}, {ItemType::CHICKEN, 2}};
+    reward.animals = {{ItemType::COW, COWS_REWARD}, {ItemType::CHICKEN, CHICKENS_REWARD}};
     return reward;
 }
 
@@ -295,10 +305,10 @@ uint32_t CommunityCenter::donatedAmount(const BundleType bundle) const {
 
 bool CommunityCenter::donate(Player& player, const BundleType bundle) {
     if (isCompleted(bundle)) {
-        throw std::invalid_argument("This bundle is already completed");
+        throw std::invalid_argument(BUNDLE_ALREADY_COMPLETED);
     }
     if (bundle == BundleType::ENEMY) {
-        throw std::invalid_argument("The combat bundle is completed by fighting, not donating");
+        throw std::invalid_argument(COMBAT_BUNDLE_NOT_DONATABLE);
     }
     const uint32_t before = donatedAmount(bundle);
     bool completed = false;
@@ -319,7 +329,7 @@ bool CommunityCenter::donate(Player& player, const BundleType bundle) {
             break;
     }
     if (donatedAmount(bundle) == before) {
-        throw std::invalid_argument("You have nothing to donate to this bundle");
+        throw std::invalid_argument(NOTHING_TO_DONATE);
     }
     changed = true;
     return completed;
@@ -345,7 +355,7 @@ const std::string& CommunityCenter::roomFor(const BundleType bundle) {
     const auto it =
             std::ranges::find(BUNDLE_ROOMS, bundle, &std::pair<BundleType, std::string>::first);
     if (it == BUNDLE_ROOMS.end()) {
-        throw std::invalid_argument("Bundle without room");
+        throw std::invalid_argument(BUNDLE_WITHOUT_ROOM);
     }
     return it->second;
 }

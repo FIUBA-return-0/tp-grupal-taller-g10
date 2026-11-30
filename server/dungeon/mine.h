@@ -21,11 +21,9 @@ class Mine {
 public:
     Mine();
 
-    // El generador de salas decide dónde aparece cada mineral.
-    // La sala debe ser >= 5 para poder colocar oro.
     void placeMineral(ItemType type, const position_t& position, unsigned room,
                       const MineralConfig& config);
-    // un golpe de pico al mineral; si se termina de picar (roto o recolectado) desaparece
+
     MiningResult hit(const position_t& player_position, const position_t& mineral_position);
     std::vector<std::pair<position_t, ItemType>> info() const;
     bool contains(const position_t& position) const;

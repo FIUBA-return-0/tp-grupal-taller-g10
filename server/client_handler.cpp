@@ -16,9 +16,8 @@ ClientHandler::ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor):
         sender_queue(std::make_shared<SenderQueue>(SENDER_BOUND)),
         receiver(std::make_unique<Receiver>(
                 protocol, nullptr,
-                [this](std::shared_ptr<IParseable> msg) {
-                    auto req = std::dynamic_pointer_cast<IRequest>(msg);
-                    if (req) {
+                [this](const std::shared_ptr<IParseable>& msg) {
+                    if (auto req = std::dynamic_pointer_cast<IRequest>(msg)) {
                         handle(std::move(req));
                     }
                 },
@@ -38,9 +37,7 @@ void ClientHandler::hardKill() {
     close_sender_queue();
     try {
         protocol.shutdown();
-    } catch (const std::exception&) {
-        // ya estaba cerrado, no importa
-    }
+    } catch (const std::exception&) {}
 }
 
 void ClientHandler::handle(std::shared_ptr<IRequest> req) {
@@ -57,16 +54,14 @@ void ClientHandler::handle(std::shared_ptr<IRequest> req) {
 
 bool ClientHandler::is_alive() const { return receiver->is_alive(); }
 
-void ClientHandler::join() {
+void ClientHandler::join() const {
     receiver->join();
     close_sender_queue();
     sender->join();
 }
 
-void ClientHandler::close_sender_queue() {
+void ClientHandler::close_sender_queue() const {
     try {
         sender_queue->close();
-    } catch (const std::runtime_error&) {
-        // ya estaba cerrada
-    }
+    } catch (const std::runtime_error&) {}
 }

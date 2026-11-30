@@ -5,24 +5,33 @@
 
 #include "common/types_temp.h"
 
+namespace {
+// ticks de juego que avanza el reloj por frame segun la velocidad del dia
+constexpr uint8_t SLOW_DAY_SPEED = 1;
+constexpr uint8_t MEDIUM_DAY_SPEED = 2;
+constexpr uint8_t FAST_DAY_SPEED = 6;
+constexpr uint8_t EVENING_START_HOUR = 18;
+constexpr uint8_t NIGHT_START_HOUR = 20;
+}  // namespace
+
 TimeOfDay::TimeOfDay(const uint8_t day_speed): speed(day_speed) {}
 
 uint8_t TimeOfDay::speedFor(const DayVelocity velocity) {
     switch (velocity) {
         case DayVelocity::slow:
-            return 1;
+            return SLOW_DAY_SPEED;
         case DayVelocity::medium:
-            return 2;
+            return MEDIUM_DAY_SPEED;
         case DayVelocity::fast:
-            return 6;
+            return FAST_DAY_SPEED;
     }
-    return 2;
+    return MEDIUM_DAY_SPEED;
 }
 
 bool TimeOfDay::updateTick() {
     const auto previous_day = day;
 
-    total_ticks += speed;  // suma siempre el valor que le mande ( que va a depender del toml )
+    total_ticks += speed;
     recalculate();
 
     return day != previous_day;
@@ -55,10 +64,10 @@ void TimeOfDay::recalculate() {
 daytime_t TimeOfDay::getCurrentTime() const { return daytime_t{day, hour, minute}; }
 
 DayPhase TimeOfDay::getDayPhase() const {
-    if (hour >= 6 && hour < 18) {
+    if (hour >= DayCycle::START_HOUR && hour < EVENING_START_HOUR) {
         return DayPhase::DAY;
     }
-    if (hour >= 18 && hour < 20) {
+    if (hour >= EVENING_START_HOUR && hour < NIGHT_START_HOUR) {
         return DayPhase::EVENING;
     }
     return DayPhase::NIGHT;

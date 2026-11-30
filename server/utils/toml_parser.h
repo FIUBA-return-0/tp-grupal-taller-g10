@@ -9,6 +9,8 @@
 
 #include <toml++/toml.hpp>
 
+#include "server/messages.h"
+
 class TOMLParser {
 public:
     explicit TOMLParser(const std::string& path);
@@ -21,8 +23,7 @@ protected:
     T require(const std::string& path) const {
         auto value = tbl.at_path(path).template value<T>();
         if (!value) {
-            throw std::runtime_error("Falta '" + path + "' o tiene un tipo inválido en " +
-                                     this->path);
+            throw std::runtime_error(TOML_MISSING + path + TOML_INVALID_TYPE_IN + this->path);
         }
         return *value;
     }
@@ -31,7 +32,7 @@ protected:
     T requireInRange(const std::string& path, T min_excl, T max_excl) const {
         const T value = require<T>(path);
         if (value <= min_excl || value >= max_excl) {
-            throw std::runtime_error("'" + path + "' fuera de rango en " + this->path);
+            throw std::runtime_error("'" + path + TOML_OUT_OF_RANGE_IN + this->path);
         }
         return value;
     }
@@ -40,8 +41,8 @@ protected:
     T requireKey(const std::string& table_path, const std::string& key) const {
         auto value = tbl.at_path(table_path)[key].template value<T>();
         if (!value) {
-            throw std::runtime_error("Falta '" + key + "' en '" + table_path +
-                                     "' o tiene un tipo inválido en " + this->path);
+            throw std::runtime_error(TOML_MISSING + key + TOML_IN_TABLE + table_path +
+                                     TOML_INVALID_TYPE_IN + this->path);
         }
         return *value;
     }
@@ -58,7 +59,7 @@ protected:
     std::vector<T> parseArray(const std::string& path) const {
         const auto* arr = tbl.at_path(path).as_array();
         if (!arr) {
-            throw std::runtime_error("Falta '" + path + "' o no es un array en " + this->path);
+            throw std::runtime_error(TOML_MISSING + path + TOML_NOT_ARRAY_IN + this->path);
         }
 
         std::vector<T> result;
@@ -66,7 +67,7 @@ protected:
         for (const auto& node: *arr) {
             auto v = node.template value<T>();
             if (!v) {
-                throw std::runtime_error("'" + path + "' contiene un elemento de tipo inválido");
+                throw std::runtime_error("'" + path + TOML_INVALID_ELEMENT);
             }
             result.push_back(*v);
         }
@@ -77,7 +78,7 @@ protected:
     std::unordered_map<std::string, T> parseMap(const std::string& path) const {
         const auto* table = tbl.at_path(path).as_table();
         if (!table) {
-            throw std::runtime_error("Falta '" + path + "' o no es una tabla en " + this->path);
+            throw std::runtime_error(TOML_MISSING + path + TOML_NOT_TABLE_IN + this->path);
         }
 
         std::unordered_map<std::string, T> result;
@@ -85,7 +86,7 @@ protected:
             const auto value = node.value<T>();
             if (!value) {
                 throw std::runtime_error("'" + path + "." + std::string(key.str()) +
-                                         "' tiene un tipo inválido");
+                                         TOML_INVALID_TYPE);
             }
             result.emplace(std::string(key.str()), *value);
         }
@@ -102,8 +103,8 @@ protected:
         return it->second;
     }
 
-    std::vector<std::string> parseStringArray(const std::string& path) const;
-    std::optional<int> optionalInt(const std::string& path) const;
+    [[nodiscard]] std::vector<std::string> parseStringArray(const std::string& path) const;
+    [[nodiscard]] std::optional<int> optionalInt(const std::string& path) const;
 };
 
 #endif

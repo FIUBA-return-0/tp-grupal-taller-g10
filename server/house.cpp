@@ -13,7 +13,7 @@ const Map* House::getMap() const { return &map; }
 
 const map_t& House::getMapInfo() const { return map.getMapInfo(); }
 
-void House::getState(FullState& state) {
+void House::getState(FullState& state) const {
     map.getState(state);
     decorations.getState(state);
 }

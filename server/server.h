@@ -10,7 +10,6 @@ class Server {
 private:
     GameMonitor monitor;
     AcceptorProtocol protocol;
-    ServerReader reader;
 
 public:
     Server(const Server& other) = delete;

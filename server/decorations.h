@@ -13,23 +13,22 @@
 #include "utils/id_generator.h"
 
 #include "chest.h"
-#include "map.h"
 #include "persistence_structs.h"
 
 struct PlacedDecoration {
     uint32_t id;
     DecorationConfig config;
-    position_t origin;  // esquina superior izquierda
+    position_t origin;
     std::optional<std::string> owner;
 
-    bool covers(const position_t& pos) const;
+    [[nodiscard]] bool covers(const position_t& pos) const;
 };
 
 class Decorations {
     std::vector<PlacedDecoration> placed;
-    std::unordered_map<uint32_t, Chest> chests;  // id del mueble -> contenido del cofre
+    std::unordered_map<uint32_t, Chest> chests;
 
-    std::vector<PlacedDecoration>::const_iterator findAt(const position_t& pos) const;
+    [[nodiscard]] std::vector<PlacedDecoration>::const_iterator findAt(const position_t& pos) const;
 
 public:
     void place(Map& map, const DecorationConfig& config, const position_t& origin, uint32_t id,
@@ -38,16 +37,17 @@ public:
     void ensureRemovable(const position_t& pos, const std::string& username) const;
     ItemType remove(Map& map, const position_t& pos);
 
-    bool hasAt(const position_t& pos) const;
-    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
-    // primera celda libre alrededor de la cama del jugador, si tiene una colocada
-    std::optional<position_t> spotNextToBedOf(const std::string& username, const Map& map) const;
-    ItemType typeAt(const position_t& pos) const;
+    [[nodiscard]] bool hasAt(const position_t& pos) const;
+    [[nodiscard]] bool isNextToBedOf(const std::string& username, const position_t& pos) const;
+
+    [[nodiscard]] std::optional<position_t> spotNextToBedOf(const std::string& username,
+                                                            const Map& map) const;
+    [[nodiscard]] ItemType typeAt(const position_t& pos) const;
     Chest& chestAt(const position_t& pos);
     void getState(FullState& full_state) const;
-    bool hasTypeAt(const position_t& pos, ItemType type) const;
+    [[nodiscard]] bool hasTypeAt(const position_t& pos, ItemType type) const;
 
-    std::vector<DecorationData> data() const;
+    [[nodiscard]] std::vector<DecorationData> data() const;
     // vuelve a colocar los muebles guardados con ids nuevos; los que ya no entran se descartan
     void restore(Map& map, const std::map<ItemType, DecorationConfig>& configs,
                  const std::vector<DecorationData>& saved, IdGenerator& ids);

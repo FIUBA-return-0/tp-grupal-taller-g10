@@ -24,9 +24,9 @@ public:
 
     DayChanges update();
 
-    std::shared_ptr<StatusResponse> goToBed(const std::string& username);
-    std::shared_ptr<StatusResponse> leaveBed(const std::string& username);
-    std::shared_ptr<StatusResponse> sleep(const std::string& username);
+    [[nodiscard]] std::shared_ptr<StatusResponse> goToBed(const std::string& username) const;
+    [[nodiscard]] std::shared_ptr<StatusResponse> leaveBed(const std::string& username) const;
+    [[nodiscard]] std::shared_ptr<StatusResponse> sleep(const std::string& username) const;
 
     void grantMarketBonus();
     [[nodiscard]] uint8_t buyPercent() const;
@@ -49,7 +49,7 @@ private:
     DayChanges startNewDay();
     [[nodiscard]] bool allPlayersSleeping() const;
     // a la mañana todos amanecen en la granja, al lado de su cama si tienen una colocada
-    void wakeUp(Player& player);
+    void wakeUp(Player& player) const;
     void wakeUp(const std::string& username, PlayerData& saved) const;
     // mapa y celda donde amanece; nullopt si se queda donde esta
     [[nodiscard]] std::optional<std::pair<std::string, position_t>> wakeUpSpot(

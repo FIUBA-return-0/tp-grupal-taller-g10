@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 #include "common/furniture.h"
+#include "server/messages.h"
 
 #include "game_state.h"
 
@@ -52,7 +53,7 @@ void GameStateSerializer::restoreDrops(GameState& game_state, const std::vector<
             game_state.getMapByName(drop.map).dropItem(drop.pos,
                                                        {game_state.global_ids.next(), drop.item});
         } catch (const std::invalid_argument&) {
-            std::cerr << "Drop descartado: el mapa '" << drop.map << "' no existe" << std::endl;
+            std::cerr << DROP_DISCARDED_PREFIX << drop.map << DROP_MAP_NOT_FOUND << std::endl;
         }
     }
 }

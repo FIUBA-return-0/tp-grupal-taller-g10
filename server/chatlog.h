@@ -14,7 +14,7 @@ public:
     Chatlog& operator=(const Chatlog&) = delete;
     Chatlog() = default;
 
-    std::vector<message_t> getHistoryFor(const std::string& username) const;
+    [[nodiscard]] std::vector<message_t> getHistoryFor(const std::string& username) const;
     void logMessage(const message_t& message);
     std::vector<std::string> send(const message_t& message,
                                   const std::vector<std::string>& connected);

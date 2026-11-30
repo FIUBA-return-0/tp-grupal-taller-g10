@@ -5,9 +5,11 @@
 #include <ranges>
 #include <stdexcept>
 
-Chest::Chest(): items{}, first_available_cell() {}
+#include "server/messages.h"
 
-bool Chest::isCellOccupied(const uint8_t index) {
+Chest::Chest(): items{} {}
+
+bool Chest::isCellOccupied(const uint8_t index) const {
     return index < items.size() && items[index].quantity.has_value() && *items[index].quantity > 0;
 }
 
@@ -21,7 +23,7 @@ void Chest::updateFirstAvailable() {
     }
 }
 
-bool Chest::isFull() { return first_available_cell >= items.size(); }
+bool Chest::isFull() const { return first_available_cell >= items.size(); }
 
 item_t* Chest::findStackable(const item_t& item) {
     for (uint8_t i = 0; i < items.size(); ++i) {
@@ -34,14 +36,14 @@ item_t* Chest::findStackable(const item_t& item) {
 
 item_t Chest::getItem(Player& player, const uint8_t index) {
     if (!isCellOccupied(index)) {
-        throw std::invalid_argument("empty chest slot");
+        throw std::invalid_argument(EMPTY_CHEST_SLOT);
     }
 
     item_t one = items[index];
     one.quantity = 1;
 
     if (player.receive(one) == 0) {
-        throw std::invalid_argument("hotbar is full");
+        throw std::invalid_argument(HOTBAR_FULL);
     }
 
     *items[index].quantity -= 1;
@@ -55,7 +57,7 @@ item_t Chest::getItem(Player& player, const uint8_t index) {
 void Chest::putItem(Player& player, const uint8_t slot) {
     const item_t* from = player.getSlot(slot);
     if (!from) {
-        throw std::invalid_argument("empty hotbar slot");
+        throw std::invalid_argument(EMPTY_HOTBAR_SLOT);
     }
 
     item_t one = *from;
@@ -63,7 +65,7 @@ void Chest::putItem(Player& player, const uint8_t slot) {
 
     item_t* target = findStackable(one);
     if (!target && isFull()) {
-        throw std::invalid_argument("chest is full");
+        throw std::invalid_argument(CHEST_FULL);
     }
 
     player.consumeItem(slot);
@@ -86,7 +88,7 @@ const std::array<item_t, CHEST_SLOTS>& Chest::getItems() const { return items; }
 
 void Chest::restoreItem(const uint8_t index, const item_t& item) {
     if (index >= items.size()) {
-        throw std::invalid_argument("chest slot out of range");
+        throw std::invalid_argument(CHEST_SLOT_OUT_OF_RANGE);
     }
     items[index] = item;
     updateFirstAvailable();
