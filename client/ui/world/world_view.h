@@ -76,6 +76,8 @@ private:
 
     bool& nametag_setting;
 
+    bool phase_initialized = false;
+
     void reconcilePlayerViews();
     void playPlayerActions();
     void updatePlayerViewsScreenPosition();
