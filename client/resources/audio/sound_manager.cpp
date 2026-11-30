@@ -1,8 +1,12 @@
 #include "sound_manager.h"
 
+#include "common/paths.h"
+
 SoundManager::SoundManager(SDL2pp::Mixer& mixer): mixer(mixer) {}
 
-void SoundManager::loadSound(SoundID id, const std::string& path) { chunks.try_emplace(id, path); }
+void SoundManager::loadSound(SoundID id, const std::string& path) {
+    chunks.try_emplace(id, paths::data(path));
+}
 
 void SoundManager::play(SoundID id, int loops) {
     auto it = chunks.find(id);
@@ -60,6 +64,6 @@ void SoundManager::loadAllPreloaded() {
     }
 
     for (const auto& m: MUSIC_CATALOG) {
-        musics.try_emplace(m.id, m.path);
+        musics.try_emplace(m.id, paths::data(m.path));
     }
 }

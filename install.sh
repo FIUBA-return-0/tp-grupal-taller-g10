@@ -16,9 +16,8 @@ if [[ ! -t 0 && -z "${STARDEW_IN_TERMINAL:-}" ]] && command -v gnome-terminal >/
 fi
 
 NAME="stardew-g10"
-SERVER_DEFAULT_PORT="8080"
+SERVER_DEFAULT_PORT="25565"
 SDL2PP_VERSION="0.18.1"
-# el mismo compilador que usa el grupo (Ubuntu 24.04 trae g++ 13 por defecto)
 CXX_COMPILER="g++-14"
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,7 +27,6 @@ JOBS="$(nproc)"
 BIN_DIR="$HOME/.local/bin"
 APPLICATIONS_DIR="$HOME/.local/share/applications"
 DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
-LIB_DIR="$HOME/.local/lib/$NAME"
 DATA_DIR="$HOME/.local/share/$NAME"
 CONFIG_DIR="$HOME/.config/$NAME"
 
@@ -100,13 +98,14 @@ install_sdl2pp() {
 build() {
     info "Compilando server, cliente y tests"
     cmake -S "$SRC_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DWARNINGS_AS_ERRORS=OFF \
-        -DBUILD_TESTING=ON -DCMAKE_CXX_COMPILER="$CXX_COMPILER"
+        -DBUILD_TESTING=ON -DCMAKE_CXX_COMPILER="$CXX_COMPILER" \
+        -DSTARDEW_DATA_ROOT="$DATA_DIR" -DSTARDEW_CONFIG_ROOT="$CONFIG_DIR"
     cmake --build "$BUILD_DIR" -j "$JOBS"
 
     if [[ $WITH_EDITOR -eq 1 ]]; then
         info "Compilando el editor"
         cmake -S "$SRC_DIR/editor" -B "$BUILD_DIR/editor" -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_CXX_COMPILER="$CXX_COMPILER"
+            -DCMAKE_CXX_COMPILER="$CXX_COMPILER" -DSTARDEW_DATA_ROOT="$DATA_DIR"
         cmake --build "$BUILD_DIR/editor" --target taller_editor -j "$JOBS"
     fi
 }
@@ -114,36 +113,6 @@ build() {
 run_tests() {
     info "Corriendo tests unitarios"
     ctest --test-dir "$BUILD_DIR" --output-on-failure || fail "fallaron los tests, no se instala"
-}
-
-# el binario real va en LIB_DIR y en BIN_DIR queda un lanzador que entra a la carpeta de datos,
-# porque los programas buscan sus archivos relativos al directorio actual
-write_launcher() {
-    local launcher="$BIN_DIR/$1" workdir="$2" binary="$3"
-    cat >"$launcher" <<EOF
-#!/bin/sh
-cd "$workdir" || exit 1
-exec "$binary" "\$@"
-EOF
-    chmod 755 "$launcher"
-}
-
-# sin argumentos (doble click) levanta en el puerto por defecto y no cierra la ventana al terminar
-write_server_launcher() {
-    local launcher="$BIN_DIR/$NAME-server"
-    cat >"$launcher" <<EOF
-#!/bin/sh
-cd "$DATA_DIR/server" || exit 1
-if [ \$# -gt 0 ]; then
-    exec "$LIB_DIR/server" "\$@"
-fi
-echo "Server escuchando en el puerto $SERVER_DEFAULT_PORT. Escribi q y Enter para cerrarlo."
-"$LIB_DIR/server" $SERVER_DEFAULT_PORT -
-echo
-printf "Server cerrado. Presiona Enter para salir."
-read -r _
-EOF
-    chmod 755 "$launcher"
 }
 
 # acceso directo en el menu de aplicaciones y en el escritorio
@@ -178,10 +147,10 @@ install_config() {
 
 install_files() {
     info "Instalando en $BIN_DIR, $DATA_DIR y $CONFIG_DIR"
-    mkdir -p "$BIN_DIR" "$LIB_DIR" "$CONFIG_DIR"
+    mkdir -p "$BIN_DIR" "$CONFIG_DIR"
 
-    install -m 755 "$BUILD_DIR/server" "$LIB_DIR/server"
-    install -m 755 "$BUILD_DIR/client" "$LIB_DIR/client"
+    install -m 755 "$BUILD_DIR/server" "$BIN_DIR/$NAME-server"
+    install -m 755 "$BUILD_DIR/client" "$BIN_DIR/$NAME-client"
 
     install_config "$SRC_DIR/server/config.toml"
 
@@ -192,7 +161,7 @@ install_files() {
     # las partidas guardadas no se pisan al reinstalar
     [[ -f "$server_dir/persistence.toml" ]] ||
         install -m 644 "$SRC_DIR/server/persistence.toml" "$server_dir/persistence.toml"
-    ln -sfn "$CONFIG_DIR/config.toml" "$server_dir/config.toml"
+    rm -f "$server_dir/config.toml"
 
     local client_dir="$DATA_DIR/client"
     rm -rf "$client_dir/assets"
@@ -201,18 +170,18 @@ install_files() {
 
     install -m 644 "$SRC_DIR/client/assets/ui/logos/logo_big.png" "$DATA_DIR/icon.png"
 
-    write_server_launcher
-    write_launcher "$NAME-client" "$client_dir" "$LIB_DIR/client"
-    write_desktop_entry server "Stardew G10 Server" "$BIN_DIR/$NAME-server" true
+    local server_command="echo 'Server en el puerto $SERVER_DEFAULT_PORT. Escribi q y Enter para cerrarlo.';"
+    server_command+=" '$BIN_DIR/$NAME-server' $SERVER_DEFAULT_PORT -;"
+    server_command+=" echo; read -r -p 'Server cerrado. Presiona Enter para salir.' _"
+    write_desktop_entry server "Stardew G10 Server" "bash -c \"$server_command\"" true
     write_desktop_entry client "Stardew G10 Client" "$BIN_DIR/$NAME-client" false
 
     if [[ $WITH_EDITOR -eq 1 ]]; then
-        install -m 755 "$BUILD_DIR/editor/taller_editor" "$LIB_DIR/editor"
+        install -m 755 "$BUILD_DIR/editor/taller_editor" "$BIN_DIR/$NAME-editor"
         local editor_dir="$DATA_DIR/editor"
         rm -rf "$editor_dir/assets"
         mkdir -p "$editor_dir"
         cp -r "$SRC_DIR/editor/assets" "$editor_dir/assets"
-        write_launcher "$NAME-editor" "$editor_dir" "$LIB_DIR/editor"
         write_desktop_entry editor "Stardew G10 Editor" "$BIN_DIR/$NAME-editor" false
     fi
 }
@@ -223,7 +192,7 @@ uninstall() {
         rm -f "$BIN_DIR/$NAME-$id" "$APPLICATIONS_DIR/$NAME-$id.desktop" \
             "$DESKTOP_DIR/$NAME-$id.desktop"
     done
-    rm -rf "$LIB_DIR" "$DATA_DIR/client" "$DATA_DIR/editor" "$DATA_DIR/icon.png"
+    rm -rf "$HOME/.local/lib/$NAME" "$DATA_DIR/client" "$DATA_DIR/editor" "$DATA_DIR/icon.png"
     if [[ -d "$DATA_DIR/server" ]]; then
         find "$DATA_DIR/server" -mindepth 1 -maxdepth 1 \
             ! -name parties ! -name persistence.toml -exec rm -rf {} +
