@@ -14,6 +14,7 @@
 #include "common/requests/send_message_request.h"
 #include "common/responses/available_maps_response.h"
 #include "common/responses/farm_update_response.h"
+#include "common/responses/game_state_response.h"
 #include "common/responses/status_response.h"
 #include "common/utils/buffer_constructor.h"
 #include "common/utils/request_parser.h"
@@ -372,6 +373,45 @@ TEST(ProtocolResponseTest, ReceivesFarmUpdate) {
     EXPECT_EQ(received->crops[0].pos.x, 3);
     EXPECT_EQ(received->crops[0].seed, ItemType::POTATO_SEEDS);
     EXPECT_EQ(received->crops[0].stage, 2);
+}
+
+TEST(ProtocolResponseTest, ReceivesGameState) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), ResponseParser::fromProtocol);
+    Protocol receiver(listener.accept(), ResponseParser::fromProtocol);
+
+    FullState state{};
+    state.time_of_day = {12, 18, 40};
+    state.dayphase = DayPhase::EVENING;
+    state.map_name = "farm";
+    state.visible_players.emplace("Ana", position_t{7, 13});
+    state.players.emplace_back("Ana", "farm", position_t{7, 13});
+    state.players.emplace_back("Gero", "town", position_t{21, 9});
+    state.animals.push_back({AnimalType::chicken, {4, 8}, 23, true});
+    state.farm_animals = {2, 3};
+
+    GameStateResponse response(state);
+    sender.send(response);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<GameStateResponse>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    EXPECT_EQ(received->time.day, state.time_of_day.day);
+    EXPECT_EQ(received->time.hour, state.time_of_day.hour);
+    EXPECT_EQ(received->time.minute, state.time_of_day.minute);
+    EXPECT_EQ(received->dayphase, state.dayphase);
+    EXPECT_EQ(received->map_name, state.map_name);
+    EXPECT_EQ(received->visible_players, state.visible_players);
+    EXPECT_EQ(received->players, state.players);
+    EXPECT_EQ(received->farm_animals.cows, state.farm_animals.cows);
+    EXPECT_EQ(received->farm_animals.chickens, state.farm_animals.chickens);
+
+    ASSERT_EQ(received->animals.size(), 1u);
+    const auto& animal = received->animals.front();
+    EXPECT_EQ(animal.type, state.animals.front().type);
+    EXPECT_EQ(animal.pos, state.animals.front().pos);
+    EXPECT_EQ(animal.id, state.animals.front().id);
+    EXPECT_EQ(animal.ready, state.animals.front().ready);
 }
 
 TEST(ProtocolRequestTest, RejectsUnknownOpcode) {
