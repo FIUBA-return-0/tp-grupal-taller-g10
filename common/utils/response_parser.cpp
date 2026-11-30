@@ -9,6 +9,7 @@
 #include "common/responses/chest_content_response.h"
 #include "common/responses/crop_change_response.h"
 #include "common/responses/empty_crop_response.h"
+#include "common/responses/farm_update_response.h"
 #include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_catalog_response.h"
@@ -69,6 +70,8 @@ std::shared_ptr<IParseable> ResponseParser::fromProtocol(const uint8_t opcode, P
             return NPCInteractResponse::fromProtocol(protocol);
         case CROP_CHANGE:
             return CropChangeResponse::fromProtocol(protocol);
+        case FARM_UPDATE:
+            return FarmUpdateResponse::fromProtocol(protocol);
         case ACTION_RESULT:
             return ActionResponse::fromProtocol(protocol);
         case EMPTY_CROP:

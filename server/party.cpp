@@ -12,14 +12,12 @@
 #include "common/requests/use_request.h"
 #include "common/responses/bundle_info_response.h"
 #include "common/responses/chest_content_response.h"
-#include "common/responses/crop_change_response.h"
 #include "common/responses/finish_game_response.h"
 #include "common/responses/game_state_response.h"
 #include "common/responses/get_map_response.h"
 #include "common/responses/gift_offer_response.h"
 #include "common/responses/kick_response.h"
 #include "common/responses/leave_bundle_room_response.h"
-#include "common/responses/new_tile_response.h"
 #include "common/responses/open_chat_response.h"
 #include "common/responses/party_response.h"
 #include "common/responses/player_status_response.h"
@@ -97,11 +95,15 @@ bool Party::canAct(const std::string& username) {
 }
 
 void Party::broadcastDayChanges(const DayChanges& changes) {
+    std::vector<TileChange> tiles;
+    tiles.reserve(changes.dried.size());
     for (const auto& pos: changes.dried) {
-        connections.broadcast(std::make_shared<NewTileResponse>(pos, FERTILIZED_EARTH_TILE));
+        tiles.push_back({pos, FERTILIZED_EARTH_TILE});
     }
-    for (const auto& g: changes.grown) {
-        connections.broadcast(std::make_shared<CropChangeResponse>(g.pos, g.seed, g.stage));
+    const auto update =
+            std::make_shared<FarmUpdateResponse>(std::move(tiles), toCropStates(changes.grown));
+    if (!update->empty()) {
+        connections.broadcast(update);
     }
 }
 
@@ -249,13 +251,24 @@ std::shared_ptr<SenderQueue> Party::disconnect(const std::string& username) {
 }
 
 void Party::sendFarmSnapshot(const std::string& username) {
+    std::vector<TileChange> tiles;
     for (const auto& [pos, tile]: game_state.getSoilState()) {
-        sendToPlayer(std::make_shared<NewTileResponse>(pos, tile), username);
+        tiles.push_back({pos, tile});
     }
-    for (const auto& crop: game_state.getCropsInfo()) {
-        sendToPlayer(std::make_shared<CropChangeResponse>(crop.pos, crop.seed, crop.stage),
-                     username);
+    const auto snapshot = std::make_shared<FarmUpdateResponse>(
+            std::move(tiles), toCropStates(game_state.getCropsInfo()));
+    if (!snapshot->empty()) {
+        sendToPlayer(snapshot, username);
     }
+}
+
+std::vector<CropState> Party::toCropStates(const std::vector<CropGrowth>& crops) {
+    std::vector<CropState> states;
+    states.reserve(crops.size());
+    for (const auto& [pos, seed, stage]: crops) {
+        states.push_back({pos, seed, stage});
+    }
+    return states;
 }
 
 void Party::sendMessage(const SendMessageRequest& message) {

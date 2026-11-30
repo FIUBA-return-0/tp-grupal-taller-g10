@@ -32,6 +32,7 @@
 #include "common/requests/set_energy_request.h"
 #include "common/requests/set_hp_request.h"
 #include "common/responses/action_response.h"
+#include "common/responses/farm_update_response.h"
 #include "common/types_temp.h"
 #include "farm/crop.h"
 
@@ -75,6 +76,7 @@ private:
     bool closed = false;
 
     void broadcastDayChanges(const DayChanges& changes);
+    static std::vector<CropState> toCropStates(const std::vector<CropGrowth>& crops);
     void announceIfFinished();
     bool finish_announced = false;
 

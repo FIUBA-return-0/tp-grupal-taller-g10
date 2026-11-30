@@ -40,6 +40,15 @@ void GameStateVisitor::visit(const CropChangeResponse& res) {
     this->game_state.putUpdateCrop(res.pos, res.seed, res.state);
 }
 
+void GameStateVisitor::visit(const FarmUpdateResponse& res) {
+    for (const auto& [pos, tile]: res.tiles) {
+        this->game_state.patchTile(pos, tile);
+    }
+    for (const auto& [pos, seed, stage]: res.crops) {
+        this->game_state.putUpdateCrop(pos, seed, stage);
+    }
+}
+
 void GameStateVisitor::visit(const EmptyCropResponse& res) {
     this->game_state.removeCrop(res.pos);
     this->game_state.patchTile(res.pos, res.tile);

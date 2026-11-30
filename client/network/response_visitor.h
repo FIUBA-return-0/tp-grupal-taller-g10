@@ -15,6 +15,7 @@ class NPCInteractResponse;
 class PartyResponse;
 class NewTileResponse;
 class CropChangeResponse;
+class FarmUpdateResponse;
 class ActionResponse;
 class EmptyCropResponse;
 class ChestContentResponse;
@@ -38,6 +39,7 @@ public:
     virtual void visit(const PartyResponse&) {}
     virtual void visit(const NewTileResponse&) {}
     virtual void visit(const CropChangeResponse&) {}
+    virtual void visit(const FarmUpdateResponse&) {}
     virtual void visit(const ActionResponse&) {}
     virtual void visit(const EmptyCropResponse&) {}
     virtual void visit(const ChestContentResponse&) {}

@@ -49,7 +49,8 @@ enum Opcode {
     GIFT_ANSWER,
     LEAVE_BUNDLE_ROOM,
     AVAILABLE_MAPS,
-    KICK
+    KICK,
+    FARM_UPDATE
 };
 
 #endif
