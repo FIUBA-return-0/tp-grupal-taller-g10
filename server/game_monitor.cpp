@@ -21,8 +21,8 @@
 #include "party_store.h"
 
 namespace {
-// mundo para retomar partidas guardadas antes de que se registrara cual se eligio al crearlas
-const char DEFAULT_MAP_ID[] = "demo";
+
+constexpr char DEFAULT_MAP_ID[] = "demo";
 }  // namespace
 
 GameMonitor::GameMonitor(): existing_codes(persistence.parseExistingParties()) {
@@ -120,7 +120,7 @@ PartyMembership GameMonitor::customize_player(const std::string& username, const
     return enter_party(username, code, player_queue, appearance);
 }
 
-bool GameMonitor::isFull(const std::string& code, const std::string& username) {
+bool GameMonitor::isFull(const std::string& code, const std::string& username) const {
     const auto& party = parties.at(code);
     return party && party->connectedPlayersExcept(username) >=
                             Configuration::getInstance()->getGameConfig().max_players;
@@ -165,7 +165,7 @@ PartyMembership GameMonitor::enter_party(const std::string& username, const std:
 
 void GameMonitor::shutdown() {
     std::lock_guard<std::mutex> guard(lock);
-    for (auto& [code, party]: parties) {
+    for (auto& party: parties | std::views::values) {
         if (party) {
             party->stop();
             party->join();

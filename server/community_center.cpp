@@ -28,9 +28,7 @@ constexpr std::array<BundleType, 5> ALL_BUNDLES{BundleType::CROPS, BundleType::M
                                                 BundleType::ANIMAL_PRODUCTS, BundleType::MONEY,
                                                 BundleType::ENEMY};
 
-// TODO(habitaciones): reemplazar por los nombres reales de los mapas de cada habitacion cuando
-// existan. Mientras tanto ningun mapa se llama asi y nunca se manda el BundleInfoResponse
-const std::array<std::pair<BundleType, std::string>, ALL_BUNDLES.size()> BUNDLE_ROOMS{{
+const std::array<std::pair<BundleType, std::string>, 5> BUNDLE_ROOMS{{
         {BundleType::CROPS, "farm_bundle"},
         {BundleType::METALS, "mine_bundle"},
         {BundleType::ANIMAL_PRODUCTS, "animals_bundle"},
@@ -51,17 +49,16 @@ CommunityCenter::CommunityCenter(const std::map<ItemType, CropConfig>& crops, co
         needed_animal_products{ItemType::MILK, ItemType::EGG},
         map(map, catalog) {
     seed_reward.reserve(crops.size());
-    std::transform(crops.begin(), crops.end(), std::back_inserter(seed_reward),
-                   [](const auto& entry) {
-                       item_t seed{};
-                       seed.type = entry.first;
-                       seed.category = ItemCategory::Seed;
-                       seed.quality = ItemQuality::BASE;
-                       seed.quantity = SEEDS_PER_CROP;
-                       seed.buy_price = 0;
-                       seed.sell_price = entry.second.seed_price;
-                       return seed;
-                   });
+    std::ranges::transform(crops, std::back_inserter(seed_reward), [](const auto& entry) {
+        item_t seed{};
+        seed.type = entry.first;
+        seed.category = ItemCategory::Seed;
+        seed.quality = ItemQuality::BASE;
+        seed.quantity = SEEDS_PER_CROP;
+        seed.buy_price = 0;
+        seed.sell_price = entry.second.seed_price;
+        return seed;
+    });
 }
 
 void CommunityCenter::donateItem(Player& player, const ItemType type,

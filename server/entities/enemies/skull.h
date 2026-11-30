@@ -6,7 +6,7 @@
 #include "enemy.h"
 
 struct FlameStats {
-    uint16_t ticks_per_step;  // velocidad de la llama azul
+    uint16_t ticks_per_step;
     int range;
 };
 

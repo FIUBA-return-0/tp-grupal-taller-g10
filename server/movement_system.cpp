@@ -35,7 +35,7 @@ std::vector<MapChange> MovementSystem::update(const int64_t now) {
 void MovementSystem::remove(const std::string& username) { movements.erase(username); }
 
 std::optional<MapChange> MovementSystem::step(const std::string& username, Movement& movement,
-                                              const int64_t now) {
+                                              const int64_t now) const {
     if (movement.direction == position_t{0, 0}) {
         return std::nullopt;
     }

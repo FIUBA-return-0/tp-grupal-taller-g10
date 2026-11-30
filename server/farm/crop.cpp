@@ -17,7 +17,7 @@ constexpr float EXCELLENT_THRESHOLD = 0.7f;
 constexpr float GOOD_THRESHOLD = 0.6f;
 }  // namespace
 
-Crop::Crop(ItemType type, const std::map<ItemType, CropConfig>& crops,
+Crop::Crop(const ItemType type, const std::map<ItemType, CropConfig>& crops,
            const std::array<float, QUALITY_LEVELS>& multipliers):
         crop_attributes(CropAttributes::attributesOfCrop(type, crops)),
         harvest_attributes(HarvestAttributes::attributesOfHarvest(type, crops)) {

@@ -16,7 +16,6 @@
 
 namespace {
 constexpr uint8_t HALF_GROWTH_DIVISOR = 2;
-// el loop corre a 60 ticks por segundo: cada animal espera entre 1 y 3 segundos entre pasos
 constexpr uint16_t ANIMAL_MIN_MOVE_TICKS = 60;
 constexpr uint16_t ANIMAL_MAX_MOVE_TICKS = 180;
 constexpr std::array<position_t, 4> ANIMAL_STEPS{{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}};

@@ -14,13 +14,14 @@ public:
     ActionResolver& operator=(const ActionResolver&) = delete;
     explicit ActionResolver(GameState& game_state): game_state(game_state) {}
 
-    ActionType resolve(const std::string& username, const position_t& pos, ClickButton button);
+    [[nodiscard]] ActionType resolve(const std::string& username, const position_t& pos,
+                                     ClickButton button) const;
 
 private:
     GameState& game_state;
 
-    ActionType resolveLeftClick(const std::string& map_name, const position_t& pos,
-                                ItemType held_type) const;
+    [[nodiscard]] ActionType resolveLeftClick(const std::string& map_name, const position_t& pos,
+                                              ItemType held_type) const;
     ActionType resolveRightClick(const std::string& map_name, const position_t& pos,
                                  const item_t* held) const;
 };

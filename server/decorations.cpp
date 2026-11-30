@@ -8,6 +8,7 @@
 #include "server/messages.h"
 
 #include "constants.h"
+#include "map.h"
 
 bool PlacedDecoration::covers(const position_t& pos) const {
     return pos.x >= origin.x && pos.x < origin.x + config.width && pos.y >= origin.y &&
@@ -24,10 +25,9 @@ void Decorations::place(Map& map, const DecorationConfig& config, const position
     for (int dx = 0; dx < config.width; ++dx) {
         for (int dy = 0; dy < config.height; ++dy) {
             const position_t cell{origin.x + dx, origin.y + dy};
-            // can_move descarta paredes, objetos del mapa y muebles solidos
+
             if (!map.can_move(cell))
                 throw std::invalid_argument(NO_SPACE_FOR_DECORATION);
-            // los muebles no solidos (alfombras) no bloquean el mapa, se chequean aparte
             if (hasAt(cell))
                 throw std::invalid_argument(DECORATION_ALREADY_THERE);
             if (std::ranges::find(occupied, cell) != occupied.end())
@@ -130,23 +130,19 @@ std::vector<DecorationData> Decorations::data() const {
 
 void Decorations::restore(Map& map, const std::map<ItemType, DecorationConfig>& configs,
                           const std::vector<DecorationData>& saved, IdGenerator& ids) {
-    for (const auto& deco: saved) {
-        const auto cfg = configs.find(deco.type);
+    for (const auto& [type, origin, owner, chest_items]: saved) {
+        const auto cfg = configs.find(type);
         if (cfg == configs.end()) {
-            std::cerr << DECORATION_DISCARDED_TYPE << int(deco.type) << DECORATION_WITHOUT_CONFIG
-                      << std::endl;
             continue;
         }
         const uint32_t id = ids.next();
         try {
-            place(map, cfg->second, deco.origin, id, {}, deco.owner);
+            place(map, cfg->second, origin, id, {}, owner);
         } catch (const std::invalid_argument& e) {
-            std::cerr << DECORATION_DISCARDED_AT << deco.origin.x << ", " << deco.origin.y
-                      << "): " << e.what() << std::endl;
             continue;
         }
         if (const auto chest = chests.find(id); chest != chests.end()) {
-            for (const auto& [index, item]: deco.chest_items) {
+            for (const auto& [index, item]: chest_items) {
                 chest->second.restoreItem(index, item);
             }
         }

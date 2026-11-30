@@ -12,7 +12,7 @@ ActionParser::ActionParser(Party& party, GameState& game_state):
         party(party), game_state(game_state) {}
 
 std::shared_ptr<IParseable> ActionParser::dispatch(const ActionType action,
-                                                   const UseRequest& request) {
+                                                   const UseRequest& request) const {
     const auto& username = request.username;
     const auto& pos = request.pos;
     switch (action) {

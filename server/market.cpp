@@ -1,5 +1,6 @@
 #include "market.h"
 
+#include <ranges>
 #include <stdexcept>
 
 #include "common/responses/get_catalog_response.h"
@@ -10,7 +11,7 @@
 
 Market::Market(GameState& game_state, const std::map<NPCType, NPCConfig>& configuration):
         game_state(game_state) {
-    for (const auto& [type, config]: configuration) {
+    for (const auto& type: configuration | std::views::keys) {
         npcs.try_emplace(type, type, configuration);
     }
 }
@@ -33,7 +34,7 @@ std::vector<NPCData> Market::getData() const {
 }
 
 void Market::advanceDay() {
-    for (auto& [type, npc]: npcs) {
+    for (auto& npc: npcs | std::views::values) {
         npc.advanceDay();
     }
 }
@@ -91,7 +92,7 @@ void Market::process(const BuyItemRequest& request) const {
     player.setGold(static_cast<uint16_t>(balance));
 }
 
-void Market::process(const SellItemRequest& request) {
+void Market::process(const SellItemRequest& request) const {
     if (request.amount == 0) {
         throw std::invalid_argument(INVALID_AMOUNT);
     }
@@ -111,7 +112,7 @@ void Market::process(const SellItemRequest& request) {
     }
 }
 
-void Market::sellAnimal(const SellItemRequest& request) {
+void Market::sellAnimal(const SellItemRequest& request) const {
     auto& player = game_state.getPlayer(request.username);
     const auto& npc = npcs.at(request.npc);
 
@@ -129,7 +130,7 @@ void Market::sellAnimal(const SellItemRequest& request) {
     player.setGold(static_cast<uint16_t>(balance));
 }
 
-void Market::sellInventoryItem(const SellItemRequest& request) {
+void Market::sellInventoryItem(const SellItemRequest& request) const {
     auto& player = game_state.getPlayer(request.username);
     const auto& npc = npcs.at(request.npc);
     const item_t* item = player.getSlot(request.slot);

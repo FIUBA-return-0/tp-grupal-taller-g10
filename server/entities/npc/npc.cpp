@@ -7,7 +7,8 @@
 #include "server/constants.h"
 #include "server/messages.h"
 
-NonPlayableCharacter::NonPlayableCharacter(NPCType type, const std::map<NPCType, NPCConfig>& npcs):
+NonPlayableCharacter::NonPlayableCharacter(const NPCType type,
+                                           const std::map<NPCType, NPCConfig>& npcs):
         type(type), attributes(NPCAttributes::attributesOf(type, npcs)), daily_offset(0) {
 
     updateCatalog();
@@ -21,8 +22,8 @@ const std::unordered_map<ItemType, item_t>& NonPlayableCharacter::getCatalog() c
     return active_catalog.getItems();
 }
 
-int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance, uint8_t amount,
-                                      uint8_t price_percent) const {
+int NonPlayableCharacter::sellProduct(const ItemType& product, const uint16_t balance,
+                                      const uint8_t amount, const uint8_t price_percent) const {
 
     if (!hasCommand(NPC_SELL_COMMAND)) {
         throw std::runtime_error(attributes.name + DOES_NOT_SELL_ITEMS);

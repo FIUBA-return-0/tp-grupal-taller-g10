@@ -2,9 +2,6 @@
 #define REQUEST_VISITOR_H
 #include <memory>
 
-#include "../../common/types_temp.h"
-#include "common/queues_types.h"
-
 
 class AvailableMapRequest;
 class SleepRequest;

@@ -83,7 +83,7 @@ map_t JsonParser::parseScenario(const std::string& name, const json& dict) const
         res.tiles.push_back(std::move(aux));
     }
 
-    // objetos
+
     const auto& objects = dict.at("objects");
     if (!objects.is_array())
         throw std::invalid_argument(OBJECTS_NOT_ARRAY);

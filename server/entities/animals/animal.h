@@ -16,9 +16,9 @@ public:
     virtual std::optional<item_t> dailyProduct() { return std::nullopt; }
     virtual void update() = 0;
 
-    ItemType getType() const;
-    uint8_t getDaysSinceProduced() const;
-    virtual bool productReady() const;
+    [[nodiscard]] ItemType getType() const;
+    [[nodiscard]] uint8_t getDaysSinceProduced() const;
+    [[nodiscard]] virtual bool productReady() const;
     virtual void restoreState(uint8_t days, bool ready);
 
     bool tickMovement();

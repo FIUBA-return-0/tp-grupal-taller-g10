@@ -12,14 +12,13 @@
 class Configuration {
 public:
     static Configuration* getInstance();
-    const GameConfig& getGameConfig() const;
+    [[nodiscard]] const GameConfig& getGameConfig() const;
 
     Configuration(const Configuration&) = delete;
     Configuration& operator=(const Configuration&) = delete;
 
 private:
     Configuration();
-    /* TODO cambiar uso para que solo lo use la partida */
     std::string config_file;
     ConfigParser parser;
     const GameConfig game_config;

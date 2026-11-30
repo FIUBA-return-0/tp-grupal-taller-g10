@@ -24,7 +24,7 @@ public:
     void onDeath() override;
     void becomeCrazy();
     EnemyAction update(const std::vector<position_t>& targets) override;
-    bool isPermanentlyDead() const;
+    [[nodiscard]] bool isPermanentlyDead() const;
 };
 
 #endif

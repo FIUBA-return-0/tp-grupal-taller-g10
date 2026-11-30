@@ -161,10 +161,10 @@ std::vector<char> GameStateResponse::parse() {
 
     buff.writeInt16(visible_players.size());
 
-    for (const auto& player: visible_players) {
-        buff.writeString(player.first);
-        buff.writeInt16(player.second.x);
-        buff.writeInt16(player.second.y);
+    for (const auto& [user, player]: visible_players) {
+        buff.writeString(user);
+        buff.writeInt16(player.x);
+        buff.writeInt16(player.y);
     }
 
     buff.writeInt16(players.size());

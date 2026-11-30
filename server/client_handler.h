@@ -20,13 +20,13 @@ private:
     std::unique_ptr<Sender> sender;
 
     std::unique_ptr<State> state;
-    void close_sender_queue();
+    void close_sender_queue() const;
 
 public:
     ClientHandler(Protocol&& peer_protocol, GameMonitor& monitor);
     void launch() const;
-    bool is_alive() const;
-    void join();
+    [[nodiscard]] bool is_alive() const;
+    void join() const;
     void hardKill();
     void handle(std::shared_ptr<IRequest> req);
 

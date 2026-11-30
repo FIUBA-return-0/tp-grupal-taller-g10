@@ -20,7 +20,8 @@ public:
     ActionParser& operator=(const ActionParser&) = delete;
     ActionParser(Party& party, GameState& game_state);
 
-    std::shared_ptr<IParseable> dispatch(ActionType action, const UseRequest& request);
+    [[nodiscard]] std::shared_ptr<IParseable> dispatch(ActionType action,
+                                                       const UseRequest& request) const;
 };
 
 #endif

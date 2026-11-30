@@ -1,5 +1,6 @@
 #include "sell_item_request.h"
 
+#include "common/item_type.h"
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 

@@ -25,9 +25,7 @@ constexpr int MAX_ANIMALS_PER_FARM = 100;
 
 ConfigParser::ConfigParser(const std::string& path): TOMLParser(path) {}
 
-// TODO: Eliminar los que llaman parseEnum
-
-DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
+DayVelocity ConfigParser::parseDayVelocity(const std::string& s) {
     static const std::unordered_map<std::string, DayVelocity> names = {
             {"slow", DayVelocity::slow},
             {"medium", DayVelocity::medium},
@@ -36,7 +34,7 @@ DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     return parseEnum(s, names, "day_velocity");
 }
 
-EnemyType ConfigParser::parseEnemy(const std::string& s) const {
+EnemyType ConfigParser::parseEnemy(const std::string& s) {
     static const std::unordered_map<std::string, EnemyType> names = {
             {"skeleton", EnemyType::skeleton},
             {"orc", EnemyType::orc},
@@ -46,7 +44,7 @@ EnemyType ConfigParser::parseEnemy(const std::string& s) const {
     return parseEnum(s, names, "enemigo");
 }
 
-NPCType ConfigParser::parseNPCType(const std::string& s) const {
+NPCType ConfigParser::parseNPCType(const std::string& s) {
     static const std::unordered_map<std::string, NPCType> names = {
             {"marnie", NPCType::Marnie},
             {"pierre", NPCType::Pierre},
@@ -56,7 +54,7 @@ NPCType ConfigParser::parseNPCType(const std::string& s) const {
     return parseEnum(s, names, "NPC");
 }
 
-ItemCategory ConfigParser::parseCategory(const std::string& s) const {
+ItemCategory ConfigParser::parseCategory(const std::string& s) {
     static const std::unordered_map<std::string, ItemCategory> names = {
             {"Animal", ItemCategory::Animal},   {"Seed", ItemCategory::Seed},
             {"Crop", ItemCategory::Crop},       {"AnimalProducts", ItemCategory::AnimalProducts},
@@ -66,7 +64,7 @@ ItemCategory ConfigParser::parseCategory(const std::string& s) const {
     return parseEnum(s, names, "categoría");
 }
 
-ItemType ConfigParser::parseType(const std::string& s) const {
+ItemType ConfigParser::parseType(const std::string& s) {
     static const std::unordered_map<std::string, ItemType> names = {
             {"cow", ItemType::COW},
             {"chicken", ItemType::CHICKEN},
@@ -143,7 +141,7 @@ PlayerConfig ConfigParser::parsePlayerConfig() const {
 }
 
 EnemiesConfig ConfigParser::parseEnemiesConfig() const {
-    const std::string base = "global_config.enemies.";
+    constexpr std::string base = "global_config.enemies.";
     static const std::unordered_map<std::string, CombatType> combat_types = {
             {"melee", CombatType::MELEE},
             {"ranged", CombatType::RANGED},
@@ -241,9 +239,9 @@ NPCConfig ConfigParser::parseNPC(const std::string& id) const {
 
     std::vector<item_t> items;
     items.reserve(products.size());
-    std::transform(
-            products.begin(), products.end(), std::back_inserter(items),
-            [&](const std::string& product) { return parseItem(base + ".catalog." + product); });
+    std::ranges::transform(products, std::back_inserter(items), [&](const std::string& product) {
+        return parseItem(base + ".catalog." + product);
+    });
 
     NPCConfig cfg{require<std::string>(base + ".name"),
                   std::set<std::string>(commands.begin(), commands.end()), std::move(items)};
@@ -343,7 +341,7 @@ std::map<ItemType, AnimalConfig> ConfigParser::parseAnimals() const {
 AnimalConfig ConfigParser::parseAnimal(const std::string& id) const {
     const std::string base = "global_config.animals." + id;
 
-    AnimalConfig animal;
+    AnimalConfig animal{};
     animal.animal_type = parseType(require<std::string>(base + ".type"));
     animal.product_type = parseType(require<std::string>(base + ".product"));
     animal.price = require<uint16_t>(base + ".price");
@@ -364,10 +362,10 @@ item_t ConfigParser::parseAnimalProduct(const std::string& path, ItemCategory ca
     if (category == ItemCategory::Animal) {
         item.type = animal.animal_type;
         item.buy_price = animal.buyback_price;
-        item.sell_price = animal.price;  // el jugador paga esto
+        item.sell_price = animal.price;
     } else {
         item.type = animal.product_type;
-        item.buy_price = animal.product_price;  // el NPC paga esto
+        item.buy_price = animal.product_price;
         item.sell_price = 0;
     }
     return item;

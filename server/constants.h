@@ -4,7 +4,7 @@
 
 #include "common/types_temp.h"
 
-const int SHUT_RDWR = 2;
+constexpr int SHUT_RDWR = 2;
 inline constexpr int PLAYER_REACH = 2;
 inline constexpr int SENDER_BOUND = 128;
 inline constexpr int RECEIVER_BOUND = 256;
@@ -46,6 +46,5 @@ inline constexpr uint8_t CROP_STAGE_READY = 2;
 inline constexpr uint8_t BASE_PRICE_PERCENT = 100;
 inline constexpr uint8_t MARKET_BONUS_BUY_PERCENT = 50;
 inline constexpr uint8_t MARKET_BONUS_SELL_PERCENT = 200;
-
 
 #endif

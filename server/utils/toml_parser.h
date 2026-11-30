@@ -98,13 +98,13 @@ protected:
                        const std::string& what) {
         auto it = table.find(s);
         if (it == table.end()) {
-            throw std::runtime_error(what + TOML_INVALID_VALUE + s + "'");
+            throw std::runtime_error(what + " inválido en config.toml: '" + s + "'");
         }
         return it->second;
     }
 
-    std::vector<std::string> parseStringArray(const std::string& path) const;
-    std::optional<int> optionalInt(const std::string& path) const;
+    [[nodiscard]] std::vector<std::string> parseStringArray(const std::string& path) const;
+    [[nodiscard]] std::optional<int> optionalInt(const std::string& path) const;
 };
 
 #endif

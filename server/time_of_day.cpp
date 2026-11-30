@@ -31,7 +31,7 @@ uint8_t TimeOfDay::speedFor(const DayVelocity velocity) {
 bool TimeOfDay::updateTick() {
     const auto previous_day = day;
 
-    total_ticks += speed;  // suma siempre el valor que le mande ( que va a depender del toml )
+    total_ticks += speed;
     recalculate();
 
     return day != previous_day;

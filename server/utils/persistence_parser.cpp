@@ -88,10 +88,10 @@ void PersistenceParser::registerPlayer(const std::string& username, const std::s
     if (joined->contains(username)) {
         return;
     }
-    joined->insert_or_assign(username, toml::table{{"shirt", int(appearance.shirt)},
-                                                   {"pants", int(appearance.pants)},
-                                                   {"extra", int(appearance.extra)},
-                                                   {"hair", int(appearance.hair)}});
+    joined->insert_or_assign(username, toml::table{{"shirt", static_cast<int>(appearance.shirt)},
+                                                   {"pants", static_cast<int>(appearance.pants)},
+                                                   {"extra", static_cast<int>(appearance.extra)},
+                                                   {"hair", static_cast<int>(appearance.hair)}});
     save();
 }
 

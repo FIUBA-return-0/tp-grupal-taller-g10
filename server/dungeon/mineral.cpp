@@ -6,8 +6,8 @@
 #include "server/constants.h"
 #include "server/messages.h"
 
-Mineral::Mineral(ItemType type, MineralConfig config):
-        type(type), config(std::move(config)), hits_remaining(this->config.hits_to_break) {
+Mineral::Mineral(const ItemType type, const MineralConfig config):
+        type(type), config(config), hits_remaining(this->config.hits_to_break) {
 
     if (this->config.hits_to_break == 0 || this->config.break_chance > PERCENT_SCALE ||
         this->config.orc_horde_chance > PERCENT_SCALE) {

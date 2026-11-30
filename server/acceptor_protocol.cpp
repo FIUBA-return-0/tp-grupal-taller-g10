@@ -16,7 +16,7 @@ AcceptorProtocol::AcceptorProtocol(Socket&& socket): acceptor(std::move(socket))
 
 Protocol AcceptorProtocol::accept_client() {
     Socket peer = acceptor.accept();
-    return Protocol(std::move(peer), RequestParser::fromProtocol);
+    return {std::move(peer), RequestParser::fromProtocol};
 }
 
 void AcceptorProtocol::stop_accepting() {
