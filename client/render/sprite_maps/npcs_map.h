@@ -1,7 +1,7 @@
 #ifndef NPCS_MAP_H
 #define NPCS_MAP_H
 
-#include "../../../server/entities/npc/npc_attributes.h"
+#include "../../../common/npc_type.h"
 #include "../../resources/graphics/sprite_ref.h"
 
 class NPCsMap {
