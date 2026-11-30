@@ -92,7 +92,7 @@ su manejo al visitor que le corresponda. Los unicos mensajes que son handleados 
 referidos a crear y unirse a una partida, solicitar los mapas y modificar la apariencia de nuestro personaje. El resto
 son handleadas por PartyState.
 
-Asi, un flujo de conectar a una partida y enviar un mensaje se verían de la siguiente manera:
+Asi, un flujo de conectar a una partida y enviar un mensaje se verían de la siguiente manera
 
 ```mermaid
 sequenceDiagram
