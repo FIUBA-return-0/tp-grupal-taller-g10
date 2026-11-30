@@ -3,6 +3,11 @@
 #include <algorithm>
 #include <utility>
 
+namespace DayStart {
+// si el dia recien arranca (menos del 0.5%), el cielo arranca de noche y se aclara de a poco
+constexpr float THRESHOLD = 0.005f;
+}  // namespace DayStart
+
 WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appearance,
                      GameState& game_state, TextureManager& texture_manager,
                      TextManager& text_manager, SoundManager& sound_manager,
@@ -193,7 +198,7 @@ void WorldView::reconcileDayCyclePhase() {
 
     day_cycle_layer.setPhase(phase);
 
-    if (game_state.getDayProgress() < 0.005) {
+    if (game_state.getDayProgress() < DayStart::THRESHOLD) {
         day_cycle_layer.snapTo(DayPhase::NIGHT);
     }
 }

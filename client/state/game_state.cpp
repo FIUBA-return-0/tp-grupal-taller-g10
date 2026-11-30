@@ -1,42 +1,44 @@
 #include "game_state.h"
 
-namespace {
-constexpr uint16_t INITIAL_DAY = 1;
-constexpr uint8_t INITIAL_HOUR = 6;
-constexpr uint8_t INITIAL_MINUTE = 0;
-};  // namespace
-
+namespace InitialTime {
+constexpr uint16_t DAY = 1;
+constexpr uint8_t HOUR = 6;
+constexpr uint8_t MINUTE = 0;
+}  // namespace InitialTime
 
 GameState::GameState():
         own_player_model({0, 0}),
         selected_slot(0),
-        game_time{INITIAL_DAY, INITIAL_HOUR, INITIAL_MINUTE},
+        game_time{InitialTime::DAY, InitialTime::HOUR, InitialTime::MINUTE},
         day_phase(DayPhase::DAY) {}
 
+// helpers
+
+WorldPosition GameState::toTile(const position_t& position) {
+    return WorldPosition{static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)};
+}
+
+GameState::TileKey GameState::toKey(const position_t& position) {
+    const WorldPosition tile = toTile(position);
+    return {tile.x, tile.y};
+}
+
+// estado que manda el servidor en cada snapshot
 
 void GameState::reconcilePlayersModels(
         const std::unordered_map<std::string, std::tuple<position_t, PlayerState>>& net_players) {
     for (const auto& [username, data]: net_players) {
         const auto& [position, state] = data;
-        const WorldPosition tile{static_cast<uint16_t>(position.x),
-                                 static_cast<uint16_t>(position.y)};
+        const WorldPosition tile = toTile(position);
 
-        this->players_models.try_emplace(username, PlayerModel(username, tile));
-
-        this->players_models.at(username).position = tile;
-        this->players_models.at(username).state = state;
+        PlayerModel& player =
+                this->players_models.try_emplace(username, PlayerModel(username, tile))
+                        .first->second;
+        player.position = tile;
+        player.state = state;
     }
 
-    std::vector<std::string> to_remove;
-
-    for (const auto& [username, model]: players_models) {
-        if (!net_players.contains(username))
-            to_remove.push_back(username);
-    }
-
-    for (const auto& username: to_remove) {
-        players_models.erase(username);
-    }
+    eraseMissing(this->players_models, net_players);
 }
 
 void GameState::reconcileMinimapPlayers(
@@ -44,89 +46,68 @@ void GameState::reconcileMinimapPlayers(
     this->minimap_players.clear();
     this->minimap_players.reserve(net_players.size());
 
-    for (const auto& [username, mapa, position]: net_players) {
-        const WorldPosition tile{static_cast<uint16_t>(position.x),
-                                 static_cast<uint16_t>(position.y)};
-
-        this->minimap_players.emplace_back(mapa, username, tile);
+    for (const auto& [username, map_name, position]: net_players) {
+        this->minimap_players.emplace_back(map_name, username, toTile(position));
     }
 }
 
 void GameState::reconcileNPCModels(const std::vector<npc_t>& net_npcs) {
     std::unordered_set<NPCType> incoming;
+
     for (const auto& net_npc: net_npcs) {
-        const WorldPosition tile{static_cast<uint16_t>(net_npc.pos.x),
-                                 static_cast<uint16_t>(net_npc.pos.y)};
-        this->npcs.try_emplace(net_npc.type, NPCModel(net_npc.type, tile));
-        this->npcs.at(net_npc.type).position = tile;
+        const WorldPosition tile = toTile(net_npc.pos);
+        this->npcs.try_emplace(net_npc.type, NPCModel(net_npc.type, tile)).first->second.position =
+                tile;
         incoming.insert(net_npc.type);
     }
-    std::erase_if(this->npcs, [&](const auto& entry) { return !incoming.contains(entry.first); });
+
+    eraseMissing(this->npcs, incoming);
 }
 
 void GameState::reconcileEnemyModels(const std::vector<std::shared_ptr<enemy_t>>& net_enemies) {
-    std::unordered_set<uint32_t> incoming_ids;
-    incoming_ids.reserve(net_enemies.size());
+    std::unordered_set<uint32_t> incoming;
+    incoming.reserve(net_enemies.size());
 
     for (const auto& net_enemy: net_enemies) {
-        const WorldPosition tile{static_cast<uint16_t>(net_enemy->pos.x),
-                                 static_cast<uint16_t>(net_enemy->pos.y)};
+        const WorldPosition tile = toTile(net_enemy->pos);
 
         auto [it, is_new] = this->enemies.try_emplace(
                 net_enemy->id,
                 EnemyModel(net_enemy->id, net_enemy->type, tile, net_enemy->hp, net_enemy->max_hp));
         EnemyModel& enemy = it->second;
 
+        // antes de pisar el modelo se compara la vida vieja con la nueva
         this->detectEnemyEvents(enemy, *net_enemy, is_new);
 
         enemy.position = tile;
         enemy.hp = net_enemy->hp;
         enemy.max_hp = net_enemy->max_hp;
 
-        incoming_ids.insert(net_enemy->id);
+        incoming.insert(net_enemy->id);
     }
 
-    std::vector<uint32_t> to_remove;
-
-    for (const auto& [id, model]: enemies) {
-        if (!incoming_ids.contains(id))
-            to_remove.push_back(id);
-    }
-
-    for (const auto& id: to_remove) {
-        enemies.erase(id);
-    }
+    eraseMissing(this->enemies, incoming);
 }
 
 void GameState::reconcileAnimalModels(const std::vector<animal_t>& net_animals) {
-    std::unordered_set<uint32_t> incoming_ids;
-    incoming_ids.reserve(net_animals.size());
+    std::unordered_set<uint32_t> incoming;
+    incoming.reserve(net_animals.size());
 
     for (const auto& net_animal: net_animals) {
-        const WorldPosition tile{static_cast<uint16_t>(net_animal.pos.x),
-                                 static_cast<uint16_t>(net_animal.pos.y)};
-        auto& animal = this->animals
-                               .try_emplace(net_animal.id, net_animal.id, net_animal.type, tile,
-                                            net_animal.ready)
-                               .first->second;
+        const WorldPosition tile = toTile(net_animal.pos);
 
+        AnimalModel& animal = this->animals
+                                      .try_emplace(net_animal.id, net_animal.id, net_animal.type,
+                                                   tile, net_animal.ready)
+                                      .first->second;
         animal.type = net_animal.type;
         animal.position = tile;
         animal.ready = net_animal.ready;
 
-        incoming_ids.insert(net_animal.id);
+        incoming.insert(net_animal.id);
     }
 
-    std::vector<uint32_t> to_remove;
-
-    for (const auto& [id, model]: this->animals) {
-        if (!incoming_ids.contains(id))
-            to_remove.push_back(id);
-    }
-
-    for (const auto& id: to_remove) {
-        this->animals.erase(id);
-    }
+    eraseMissing(this->animals, incoming);
 }
 
 void GameState::reconcileDrops(const std::vector<std::pair<position_t, dropped_item_t>>& net_drops,
@@ -135,37 +116,30 @@ void GameState::reconcileDrops(const std::vector<std::pair<position_t, dropped_i
     const bool same_map = (drops_map == map_name);
     drops_map = map_name;
 
-    // en cada tick el server manda la lista completa de drops en el mapa, lo que llega se agrega y
-    // lo que no, se borra (alguien lo pickeo)
-
-    std::unordered_set<uint32_t> incoming_ids;
-    incoming_ids.reserve(net_drops.size());
+    // en cada tick el server manda la lista completa de drops del mapa: lo que llega se agrega y
+    // lo que no, se borra (alguien lo levanto)
+    std::unordered_set<uint32_t> incoming;
+    incoming.reserve(net_drops.size());
 
     for (const auto& [position, drop]: net_drops) {
         if (!drop.item.quantity.has_value())
             continue;
 
-        const WorldPosition tile{static_cast<uint16_t>(position.x),
-                                 static_cast<uint16_t>(position.y)};
-
-        this->drops.insert_or_assign(drop.id,
-                                     DropItemModel{drop.id, tile, drop.item.type, drop.item.quality,
-                                                   *drop.item.quantity});
-        incoming_ids.insert(drop.id);
+        this->drops.insert_or_assign(
+                drop.id, DropItemModel{drop.id, toTile(position), drop.item.type, drop.item.quality,
+                                       *drop.item.quantity});
+        incoming.insert(drop.id);
     }
 
-    std::vector<uint32_t> to_remove;
+    std::erase_if(this->drops, [&](const auto& entry) {
+        const auto& [id, drop] = entry;
+        if (incoming.contains(id))
+            return false;
 
-    for (const auto& [id, model]: this->drops) {
-        if (!incoming_ids.contains(id))
-            to_remove.push_back(id);
-    }
-
-    for (const auto& id: to_remove) {
         if (same_map)
-            this->picked_up_drops.push_back(this->drops.at(id).position);
-        this->drops.erase(id);
-    }
+            this->picked_up_drops.push_back(drop.position);
+        return true;
+    });
 }
 
 void GameState::reconcileProjectiles(const std::vector<projectile_t>& net_projectiles) {
@@ -176,53 +150,35 @@ void GameState::reconcileProjectiles(const std::vector<projectile_t>& net_projec
 }
 
 void GameState::reconcilePlacedObjects(const std::vector<decoration_t>& net_objects) {
-    std::set<std::pair<uint16_t, uint16_t>> incoming_pos;
+    std::set<TileKey> incoming;
 
     for (const auto& net_object: net_objects) {
-        const WorldPosition tile{static_cast<uint16_t>(net_object.pos.x),
-                                 static_cast<uint16_t>(net_object.pos.y)};
-
-        std::pair<uint16_t, uint16_t> key = {net_object.pos.x, net_object.pos.y};
-        this->objects.insert_or_assign(key, ObjectModel(net_object.id, net_object.type, tile,
-                                                        net_object.width, net_object.height));
-
-        incoming_pos.insert(key);
+        const TileKey key = toKey(net_object.pos);
+        this->objects.insert_or_assign(
+                key, ObjectModel(net_object.id, net_object.type, toTile(net_object.pos),
+                                 net_object.width, net_object.height));
+        incoming.insert(key);
     }
 
-    std::vector<std::pair<uint16_t, uint16_t>> to_remove;
-
-    for (const auto& [pos, model]: this->objects) {
-        if (!incoming_pos.contains(pos))
-            to_remove.push_back(pos);
-    }
-
-    for (const auto& pos: to_remove) {
-        this->objects.erase(pos);
-    }
+    eraseMissing(this->objects, incoming);
 }
 
-void GameState::reconcileCurrentMap(const std::string& map_name) {
-    if (current_map == map_name)
-        return;
+void GameState::reconcileCurrentMap(const std::string& map_name) { this->current_map = map_name; }
 
-    this->current_map = map_name;
-}
-
+// actualizaciones puntuales
 
 void GameState::updateOnePlayer(const std::string& username, position_t position) {
     auto it = this->players_models.find(username);
-
     if (it == this->players_models.end())
         return;
 
-    const WorldPosition tile{static_cast<uint16_t>(position.x), static_cast<uint16_t>(position.y)};
-    it->second.position = tile;
+    it->second.position = toTile(position);
 }
 
 void GameState::updateOwnPlayerStatus(const uint16_t health, const uint16_t max_health,
                                       const uint16_t energy, const uint16_t max_energy,
                                       const uint16_t gold, const PlayerState state) {
-
+    // antes de pisar el modelo: compara la vida vieja con la nueva
     this->detectOwnPlayerEvents(health, state);
 
     this->own_player_model.health = health;
@@ -253,7 +209,7 @@ void GameState::setDayPhase(DayPhase phase) { this->day_phase = phase; }
 
 void GameState::setPlayerAppearance(const std::string& username,
                                     const CharacterAppearance& appearance) {
-    this->players_appearence.insert_or_assign(username, appearance);
+    this->players_appearance.insert_or_assign(username, appearance);
 }
 
 void GameState::addMap(const map_t& map) {
@@ -267,11 +223,9 @@ void GameState::addMap(const map_t& map) {
         std::transform(row.begin(), row.end(), out.begin(), [](const TileCell& c) { return c.id; });
     }
 
-    model.objects = std::vector<PermanentObjectModel>(0);
     for (const auto& net_object: map.objects) {
-        auto tile = WorldPosition{static_cast<uint16_t>(net_object.x),
-                                  static_cast<uint16_t>(net_object.y)};
-
+        const WorldPosition tile{static_cast<uint16_t>(net_object.x),
+                                 static_cast<uint16_t>(net_object.y)};
         model.objects.push_back(PermanentObjectModel{net_object.definition_id, tile});
     }
 
@@ -279,27 +233,24 @@ void GameState::addMap(const map_t& map) {
 }
 
 void GameState::patchTile(position_t pos, TileId tile_id) {
-    const WorldPosition tile{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)};
-    this->map_patches.insert_or_assign({tile.x, tile.y}, PatchModel{tile, tile_id});
+    this->map_patches.insert_or_assign(toKey(pos), PatchModel{toTile(pos), tile_id});
 }
 
 void GameState::putUpdateCrop(position_t pos, ItemType crop_type, uint8_t stage) {
-    const WorldPosition tile{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)};
-    this->crops.insert_or_assign({tile.x, tile.y}, CropModel{tile, crop_type, stage});
+    this->crops.insert_or_assign(toKey(pos), CropModel{toTile(pos), crop_type, stage});
 }
 
-void GameState::removeCrop(position_t pos) {
-    const WorldPosition tile{static_cast<uint16_t>(pos.x), static_cast<uint16_t>(pos.y)};
-    this->crops.erase({tile.x, tile.y});
-}
+void GameState::removeCrop(position_t pos) { this->crops.erase(toKey(pos)); }
+
+// eventos: se encolan al detectarlos y la vista los saca con consume una sola vez
 
 void GameState::pushPlayerAction(const std::string& username, ActionType action,
                                  position_t target) {
-    const WorldPosition tile{static_cast<uint16_t>(target.x), static_cast<uint16_t>(target.y)};
-    this->pending_actions.push_back(PlayerActionEvent{username, action, tile});
+    this->pending_actions.push_back(PlayerActionEvent{username, action, toTile(target)});
 }
 
 void GameState::detectOwnPlayerEvents(uint16_t new_health, PlayerState new_state) {
+    // el desmayo no se avisa aca: WorldView lo toma del estado de cada jugador
     const bool is_fainted = new_state == PlayerState::FAINTED;
 
     if (!is_fainted && new_health < this->own_player_model.health)
@@ -323,30 +274,24 @@ void GameState::detectEnemyEvents(const EnemyModel& before, const enemy_t& now, 
         this->enemy_events.push_back({id, EnemyEventType::ATTACKED});
 }
 
+// std::exchange devuelve la lista con lo que habia y la deja vacia
 std::vector<PlayerActionEvent> GameState::consumePlayerActions() {
-    std::vector<PlayerActionEvent> actions;
-    actions.swap(this->pending_actions);
-    return actions;
+    return std::exchange(this->pending_actions, {});
 }
 
 std::vector<WorldPosition> GameState::consumePickedUpDrops() {
-    std::vector<WorldPosition> picked;
-    picked.swap(this->picked_up_drops);
-    return picked;
+    return std::exchange(this->picked_up_drops, {});
 }
 
 std::vector<OwnPlayerEvent> GameState::consumeOwnPlayerEvents() {
-    std::vector<OwnPlayerEvent> events;
-    events.swap(this->own_player_events);
-    return events;
+    return std::exchange(this->own_player_events, {});
 }
 
 std::vector<EnemyEvent> GameState::consumeEnemyEvents() {
-    std::vector<EnemyEvent> events;
-    events.swap(this->enemy_events);
-    return events;
+    return std::exchange(this->enemy_events, {});
 }
 
+// getters
 
 const OwnPlayerModel& GameState::getOwnPlayerModel() const { return this->own_player_model; }
 
@@ -359,13 +304,11 @@ uint8_t GameState::getSelectedSlot() const { return this->selected_slot; }
 std::optional<ItemType> GameState::getEquippedTool() const {
     const item_t& item_selected = this->hotbar[selected_slot];
 
-    if (item_selected.category != ItemCategory::Tool) {
+    if (item_selected.category != ItemCategory::Tool)
         return std::nullopt;
-    }
 
     return item_selected.type;
 }
-
 
 const std::unordered_map<std::string, PlayerModel>& GameState::getPlayersModels() const {
     return this->players_models;
@@ -376,12 +319,11 @@ const std::vector<MinimapPlayerModel>& GameState::getMinimapPlayers() const {
 }
 
 CharacterAppearance GameState::getPlayerAppearance(const std::string& username) const {
-    const auto it = this->players_appearence.find(username);
-    if (it == this->players_appearence.end())
+    const auto it = this->players_appearance.find(username);
+    if (it == this->players_appearance.end())
         return CharacterAppearance{};  // skin default
     return it->second;
 }
-
 
 const std::unordered_map<NPCType, NPCModel>& GameState::getNPCModels() const { return this->npcs; }
 
@@ -412,33 +354,26 @@ const std::unordered_map<uint32_t, projectile_t>& GameState::getProjectiles() co
     return this->projectiles;
 }
 
-
 const std::optional<std::string>& GameState::getCurrentMapName() const { return this->current_map; }
 
 const MapModel* GameState::getCurrentMap() const {
     if (!current_map.has_value())
         return nullptr;
 
+    // si el mapa todavia no llego del servidor, devuelve nullptr en vez de tirar una excepcion
     const auto it = this->maps.find(*current_map);
     return it != this->maps.end() ? &it->second : nullptr;
 }
 
-std::unordered_map<std::string, MapModel> GameState::getMaps() const { return this->maps; }
+const std::unordered_map<std::string, MapModel>& GameState::getMaps() const { return this->maps; }
 
-const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& GameState::getObjects() const {
-    return this->objects;
-}
+const GameState::TileMap<ObjectModel>& GameState::getObjects() const { return this->objects; }
 
 const std::vector<mineral_t>& GameState::getMinerals() const { return this->minerals; }
 
-const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& GameState::getMapPatches() const {
-    return this->map_patches;
-}
+const GameState::TileMap<PatchModel>& GameState::getMapPatches() const { return this->map_patches; }
 
-const std::map<std::pair<uint16_t, uint16_t>, CropModel>& GameState::getCrops() const {
-    return this->crops;
-}
-
+const GameState::TileMap<CropModel>& GameState::getCrops() const { return this->crops; }
 
 const daytime_t& GameState::getTime() const { return this->game_time; }
 

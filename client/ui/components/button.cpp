@@ -2,6 +2,14 @@
 
 #include <utility>
 
+#include "../constants.h"
+
+namespace ButtonStyle {
+// al pasar el mouse el boton se oscurece un poco (255 = color original)
+constexpr uint8_t HOVER_TINT = 200;
+constexpr uint8_t NO_TINT = 255;
+}  // namespace ButtonStyle
+
 Button::Button(int x, int y, int width, int height, TextureManager& sprites, TextureID texture_id,
                std::function<void()> on_click, SoundManager& sound_manager, SoundID sound_click):
         Button(x, y, width, height, sprites, SpriteRef::solid(texture_id), std::move(on_click),
@@ -24,18 +32,19 @@ void Button::draw(SDL2pp::Renderer& renderer) {
     SDL2pp::Texture& texture = source.getTexture();
 
     if (is_hovered) {
-        texture.SetColorMod(200, 200, 200);
+        texture.SetColorMod(ButtonStyle::HOVER_TINT, ButtonStyle::HOVER_TINT,
+                            ButtonStyle::HOVER_TINT);
     }
 
     SDL2pp::Rect dst(x, y, width, height);
     renderer.Copy(texture, sprite.source(source), dst);
 
     if (!enabled) {
-        renderer.SetDrawColor(26, 13, 5, 153);
+        renderer.SetDrawColor(UIColors::MENU_BACKDROP);
         renderer.FillRect(dst);
     }
 
-    texture.SetColorMod(255, 255, 255);
+    texture.SetColorMod(ButtonStyle::NO_TINT, ButtonStyle::NO_TINT, ButtonStyle::NO_TINT);
 }
 
 bool Button::handleEvent(const SDL_Event& event) {

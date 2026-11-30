@@ -17,19 +17,10 @@ std::unique_ptr<Panel> GoalBundleView::create_list_item(const BundleGoalModel& g
     const auto& style = goal.completed ? BundleViewConstants::COMPLETED_STYLE :
                                          BundleViewConstants::NOT_READY_STYLE;
 
-    const auto tickbox_tex =
-            goal.completed ? TextureID::TICK_BOX_PENCIL_TRUE : TextureID::TICK_BOX_PENCIL_FALSE;
-
-
-    auto panel = std::make_unique<Panel>(
-            0, 0, BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X, 55);
+    auto panel = makeRowWithTickbox(texture_manager, goal.completed);
 
     panel->addComponent(std::make_unique<Label>(0, 0, this->get_explanation(goal.goal_type), style,
                                                 text_manager));
-
-    panel->addComponent(std::make_unique<Image>(
-            BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X - 50 - 10, 0, 50, 50,
-            tickbox_tex, texture_manager));
     return panel;
 }
 

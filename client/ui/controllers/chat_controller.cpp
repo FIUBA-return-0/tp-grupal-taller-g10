@@ -5,14 +5,14 @@
 #include "../../../common/requests/open_chat_request.h"
 #include "../../../common/requests/send_message_request.h"
 
-namespace {
+namespace ChatRules {
 constexpr std::size_t MAX_HISTORY = 100;
 constexpr char PRIVATE_PREFIX = '@';
 constexpr char CHEATS_PREFIX = '/';
 
 constexpr const char* SERVER_NAME = "Server";
 constexpr const char* INVALID_COMMAND = "Invalid command";
-}  // namespace
+}  // namespace ChatRules
 
 ChatController::ChatController(ChatView& view, const std::string& username,
                                std::function<void(std::shared_ptr<IParseable>)> send_request,
@@ -56,12 +56,12 @@ bool ChatController::sendMessage(const std::string& text) {
         return false;
 
     // cheats
-    if (text[0] == CHEATS_PREFIX)
+    if (text[0] == ChatRules::CHEATS_PREFIX)
         return sendCommand(text);
 
 
     // chat publico
-    if (text[0] != PRIVATE_PREFIX) {
+    if (text[0] != ChatRules::PRIVATE_PREFIX) {
         sendRequest(text, "");
         return true;
     }
@@ -85,7 +85,7 @@ ChatEntry ChatController::toChatEntry(const std::string& sender, const std::stri
                                       const std::string& content) {
     // aviso del server
     if (sender.empty())
-        return ChatEntry{SERVER_NAME, content, ChatMessageKind::SYSTEM};
+        return ChatEntry{ChatRules::SERVER_NAME, content, ChatMessageKind::SYSTEM};
 
     // publico
     if (receiver.empty())
@@ -98,7 +98,7 @@ ChatEntry ChatController::toChatEntry(const std::string& sender, const std::stri
 void ChatController::addChatEntry(ChatEntry entry) {
     history.push_back(std::move(entry));
 
-    if (history.size() > MAX_HISTORY)
+    if (history.size() > ChatRules::MAX_HISTORY)
         history.erase(history.begin());
 
     view.setMessages(history);
@@ -113,7 +113,7 @@ void ChatController::handleHistory(const OpenChatResponse& response) {
     }
 
     // sacamos los mensajes mas viejos
-    while (history.size() > MAX_HISTORY) {
+    while (history.size() > ChatRules::MAX_HISTORY) {
         history.erase(history.begin());
     }
 
@@ -129,12 +129,12 @@ void ChatController::handleMessage(const ReceiveMessageResponse& response) {
 
 bool ChatController::sendCommand(const std::string& text) {
     if (!on_command(text)) {
-        showSystemMessage(INVALID_COMMAND);
+        showSystemMessage(ChatRules::INVALID_COMMAND);
         return false;
     }
     return true;
 }
 
 void ChatController::showSystemMessage(const std::string& message) {
-    addChatEntry(ChatEntry{SERVER_NAME, message, ChatMessageKind::SYSTEM});
+    addChatEntry(ChatEntry{ChatRules::SERVER_NAME, message, ChatMessageKind::SYSTEM});
 }

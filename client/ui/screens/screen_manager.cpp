@@ -33,7 +33,7 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
         case ScreenId::GAME_SCREEN:
             return std::make_unique<GameScreen>(ctx);
     }
-    throw std::runtime_error("ScreenId desconocido");
+    throw std::runtime_error("Unknown ScreenId");
 }
 
 void ScreenManager::requestTransition(ScreenId target_screen) {

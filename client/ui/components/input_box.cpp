@@ -1,11 +1,11 @@
 #include "input_box.h"
 
-namespace {
+namespace InputBoxStyle {
 constexpr int MIN_VISIBLE_WIDTH = 0;
 constexpr int PADDING = 18;
 constexpr int CURSOR_WIDTH = 2;
 constexpr uint32_t CURSOR_BLINK_MS = 500;
-}  // namespace
+}  // namespace InputBoxStyle
 
 InputBox::InputBox(int x, int y, int width, int height, std::size_t max_length,
                    TextureManager& textures, TextureID frame_id, TextManager& texts,
@@ -141,7 +141,8 @@ int InputBox::drawText(SDL2pp::Renderer& renderer) {
 
     SDL2pp::Texture& texture = *rendered_text;
 
-    const int available_width = std::max(MIN_VISIBLE_WIDTH, width - 2 * PADDING);
+    const int available_width =
+            std::max(InputBoxStyle::MIN_VISIBLE_WIDTH, width - 2 * InputBoxStyle::PADDING);
 
     const int visible_width = std::min(texture.GetWidth(), available_width);
 
@@ -153,19 +154,20 @@ int InputBox::drawText(SDL2pp::Renderer& renderer) {
     renderer.Copy(
             texture,
             SDL2pp::Rect(texture.GetWidth() - visible_width, 0, visible_width, texture.GetHeight()),
-            SDL2pp::Rect(x + PADDING, text_y, visible_width, texture.GetHeight()));
+            SDL2pp::Rect(x + InputBoxStyle::PADDING, text_y, visible_width, texture.GetHeight()));
 
     return visible_width;
 }
 
 void InputBox::drawCursor(SDL2pp::Renderer& renderer, int text_width) {
-    const bool cursor_visible = (SDL_GetTicks() / CURSOR_BLINK_MS) % 2 == 0;
+    const bool cursor_visible = (SDL_GetTicks() / InputBoxStyle::CURSOR_BLINK_MS) % 2 == 0;
 
     if (!focused || !cursor_visible)
         return;
 
     renderer.SetDrawColor(style.color.r, style.color.g, style.color.b, style.color.a);
 
-    renderer.FillRect(SDL2pp::Rect(x + PADDING + text_width, y + PADDING, CURSOR_WIDTH,
-                                   std::max(0, height - 2 * PADDING)));
+    renderer.FillRect(SDL2pp::Rect(x + InputBoxStyle::PADDING + text_width,
+                                   y + InputBoxStyle::PADDING, InputBoxStyle::CURSOR_WIDTH,
+                                   std::max(0, height - 2 * InputBoxStyle::PADDING)));
 }

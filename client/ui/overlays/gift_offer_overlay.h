@@ -26,6 +26,7 @@ private:
     Button reject_button;
 
     void answer(bool accepted);
+    static void centerLabel(Label& label, int x, int y);
 
 public:
     GiftOfferOverlay(TextureManager& textures, TextManager& texts, SoundManager& sounds,

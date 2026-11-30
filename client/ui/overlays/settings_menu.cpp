@@ -1,11 +1,16 @@
 #include "settings_menu.h"
 
+#include "../constants.h"
+
 namespace SettingsMenuConstants {
 constexpr int WIDTH = UIConstants::SCREEN_WIDTH;
 constexpr int HEIGHT = UIConstants::SCREEN_HEIGHT;
 
 constexpr int CONTAINER_WIDTH = 900;
 constexpr int CONTAINER_HEIGHT = 700;
+constexpr int TITLE_GAP = 50;             // espacio entre el titulo y las opciones
+constexpr int CLOSE_BUTTON_SIZE = 50;
+constexpr int CLOSE_BUTTON_MARGIN = 150;  // el boton de cerrar va arriba a la derecha del cartel
 
 constexpr int BUTTONS_WIDTH = 50;
 constexpr int BUTTONS_HEIGHT = 50;
@@ -42,13 +47,15 @@ SettingsMenu::SettingsMenu(
             GapMode::EVENLY);
 
     auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
-            0, 0, SettingsMenuConstants::CONTAINER_WIDTH + 150,
-            SettingsMenuConstants::CONTAINER_HEIGHT + 150, Axis::COLUMN, GapMode::FIXED, 0,
-            Alignment::START, Alignment::END);
+            0, 0,
+            SettingsMenuConstants::CONTAINER_WIDTH + SettingsMenuConstants::CLOSE_BUTTON_MARGIN,
+            SettingsMenuConstants::CONTAINER_HEIGHT + SettingsMenuConstants::CLOSE_BUTTON_MARGIN,
+            Axis::COLUMN, GapMode::FIXED, 0, Alignment::START, Alignment::END);
 
     auto_center_close_button_panel->addComponent(std::make_unique<Button>(
-            0, 0, 50, 50, textures, TextureID::BUTTON_CANCEL, [this] { this->close_menu(); },
-            sounds));
+            0, 0, SettingsMenuConstants::CLOSE_BUTTON_SIZE,
+            SettingsMenuConstants::CLOSE_BUTTON_SIZE, textures, TextureID::BUTTON_CANCEL,
+            [this] { this->close_menu(); }, sounds));
     close_button_container_panel->addComponent(std::move(auto_center_close_button_panel));
     main_panel->addComponent(std::move(close_button_container_panel));
 
@@ -73,15 +80,16 @@ SettingsMenu::SettingsMenu(
             Axis::COLUMN, GapMode::FIXED, 0);
 
     // title
-    const TextStyle title_text_style = {FontID::TITLE, SDL2pp::Color(0, 0, 0, 255)};
+    const TextStyle title_text_style = {FontID::TITLE, UIColors::BLACK};
     components_container->addComponent(
             std::make_unique<Label>(0, 0, "SETTINGS", title_text_style, texts));
 
     // vertical gap
-    components_container->addComponent(std::make_unique<Panel>(0, 0, 0, 50));
+    components_container->addComponent(
+            std::make_unique<Panel>(0, 0, 0, SettingsMenuConstants::TITLE_GAP));
 
     // effects row
-    const TextStyle inner_text_style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
+    const TextStyle inner_text_style = {FontID::BODY, UIColors::BLACK};
     components_container->addComponent(
             std::make_unique<Label>(0, 0, "Sound effects volume", inner_text_style, texts));
 
@@ -177,7 +185,7 @@ SettingsMenu::SettingsMenu(
 
 void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     if (this->isVisible()) {
-        renderer.SetDrawColor(26, 13, 5, 153);
+        renderer.SetDrawColor(UIColors::MENU_BACKDROP);
         renderer.FillRect(
                 SDL2pp::Rect(0, 0, SettingsMenuConstants::WIDTH, SettingsMenuConstants::HEIGHT));
         this->main_panel->draw(renderer);

@@ -2,13 +2,13 @@
 
 #include <utility>
 
-namespace {
+namespace ChestLayout {
 constexpr int COLUMNS = 10;
 constexpr int GRID_X = 80;
 constexpr int BORDER = 18;
 constexpr int CELL_STEP_X = 72;
 constexpr int CELL_STEP_Y = 60;
-}  // namespace
+}  // namespace ChestLayout
 
 ChestView::ChestView(int x, int y, TextureManager& textures, const ItemMap& item_map,
                      InventoryHotbar& hotbar, std::function<void(uint8_t)> on_slot_click,
@@ -29,10 +29,11 @@ void ChestView::updateChildrenPositions(int x, int y) {
     background.setPosition(x, y);
 
     for (std::size_t i = 0; i < CHEST_SLOTS; ++i) {
-        const int column = static_cast<int>(i) % COLUMNS;
-        const int row = static_cast<int>(i) / COLUMNS;
-        slots[i]->setPosition(x + GRID_X + BORDER + column * CELL_STEP_X,
-                              y + BORDER + row * CELL_STEP_Y);
+        const int column = static_cast<int>(i) % ChestLayout::COLUMNS;
+        const int row = static_cast<int>(i) / ChestLayout::COLUMNS;
+        slots[i]->setPosition(
+                x + ChestLayout::GRID_X + ChestLayout::BORDER + column * ChestLayout::CELL_STEP_X,
+                y + ChestLayout::BORDER + row * ChestLayout::CELL_STEP_Y);
     }
 }
 

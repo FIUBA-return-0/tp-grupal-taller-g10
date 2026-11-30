@@ -24,26 +24,27 @@ void ItemBundleView::updateFromModel(const ItemsBundleModel& model) {
         this->auto_center_content_panel_p->addComponent(this->create_list_item(item));
     }
 
-    this->auto_center_content_panel_p->addComponent(std::make_unique<Panel>(0, 0, 0, 10));
+    // espacio entre la lista y el boton
+    this->auto_center_content_panel_p->addComponent(
+            std::make_unique<Panel>(0, 0, 0, BundleViewConstants::DONATE_SPACING));
 
     this->auto_center_content_panel_p->addComponent(std::make_unique<Button>(
-            0, 0, 250, 100, texture_manager, TextureID::BUTTON_DONATE,
+            0, 0, BundleViewConstants::DONATE_BUTTON_WIDTH,
+            BundleViewConstants::DONATE_BUTTON_HEIGHT, texture_manager, TextureID::BUTTON_DONATE,
             [this, type = model.type] { this->on_donate(type); }, sound_manager));
 }
 
 std::unique_ptr<Panel> ItemBundleView::create_list_item(const BundleItemModel& item) {
-    const auto& style = item.current == item.required ? BundleViewConstants::COMPLETED_STYLE :
-                                                        BundleViewConstants::NOT_READY_STYLE;
+    const bool completed = item.current == item.required;
+    const auto& style =
+            completed ? BundleViewConstants::COMPLETED_STYLE : BundleViewConstants::NOT_READY_STYLE;
 
-    const auto tickbox_tex = item.current == item.required ? TextureID::TICK_BOX_PENCIL_TRUE :
-                                                             TextureID::TICK_BOX_PENCIL_FALSE;
+    auto panel = makeRowWithTickbox(texture_manager, completed);
 
-
-    auto panel = std::make_unique<Panel>(
-            0, 0, BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X, 55);
-
-    auto gapped_panel = std::make_unique<LinearLayout>(0, 0, 350, 50, Axis::ROW, GapMode::FIXED, 10,
-                                                       Alignment::START, Alignment::CENTER);
+    auto gapped_panel = std::make_unique<LinearLayout>(
+            0, 0, BundleViewConstants::ROW_CONTENT_WIDTH, BundleViewConstants::ROW_CONTENT_HEIGHT,
+            Axis::ROW, GapMode::FIXED, BundleViewConstants::ROW_GAP, Alignment::START,
+            Alignment::CENTER);
 
     std::string name = item_map.getName(item.item_type);
 
@@ -58,17 +59,15 @@ std::unique_ptr<Panel> ItemBundleView::create_list_item(const BundleItemModel& i
 
     auto ref = item_map.getSprite(item.item_type);
     if (ref.has_value())
-        gapped_panel->addComponent(
-                std::make_unique<Image>(0, 0, 50, 50, ref.value(), texture_manager));
+        gapped_panel->addComponent(std::make_unique<Image>(0, 0, BundleViewConstants::ICON_SIZE,
+                                                           BundleViewConstants::ICON_SIZE,
+                                                           ref.value(), texture_manager));
     else if (item.item_type == ItemType::NONE)
-        gapped_panel->addComponent(
-                std::make_unique<Image>(0, 0, 50, 50, TextureID::COIN, texture_manager));
+        gapped_panel->addComponent(std::make_unique<Image>(0, 0, BundleViewConstants::ICON_SIZE,
+                                                           BundleViewConstants::ICON_SIZE,
+                                                           TextureID::COIN, texture_manager));
 
     gapped_panel->addComponent(std::move(label));
-
-    panel->addComponent(std::make_unique<Image>(
-            BundleViewConstants::WIDTH - BundleViewConstants::PADDING_X - 50 - 10, 0, 50, 50,
-            tickbox_tex, texture_manager));
 
     panel->addComponent(std::move(gapped_panel));
 

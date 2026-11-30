@@ -1,5 +1,12 @@
 #include "pass_day_overlay.h"
 
+#include "../constants.h"
+
+namespace PassDayLayout {
+constexpr int GAP = 30;  // entre el texto y el boton
+constexpr int OK_BUTTON_SIZE = 96;
+}  // namespace PassDayLayout
+
 namespace PassDayOverlayTexts {
 inline const std::string SKIP_DAY_TEXT = "Skip day? (ESC to get up)";
 inline const std::string SKIP_DAY_OKED_TEXT = "Waiting for everyone to sleep...";
@@ -15,10 +22,9 @@ PassDayOverlay::PassDayOverlay(int x, int y, TextureManager& textures, SoundMana
     this->setVisible(false);
 
     auto auto_center_buttons_layout = std::make_unique<LinearLayout>(
-            0, 0, this->width, this->height, Axis::COLUMN, GapMode::FIXED, 30);
+            0, 0, this->width, this->height, Axis::COLUMN, GapMode::FIXED, PassDayLayout::GAP);
 
-    TextStyle label_style = {FontID::BODY, SDL2pp::Color(255, 255, 255, 255)};
-
+    TextStyle label_style = {FontID::BODY, UIColors::WHITE};
 
     auto info_label =
             std::make_unique<Label>(0, 0, PassDayOverlayTexts::SKIP_DAY_TEXT, label_style, texts);
@@ -26,7 +32,8 @@ PassDayOverlay::PassDayOverlay(int x, int y, TextureManager& textures, SoundMana
     auto_center_buttons_layout->addComponent(std::move(info_label));
 
     auto ok_button = std::make_unique<Button>(
-            0, 0, 96, 96, textures, TextureID::BUTTON_OK,
+            0, 0, PassDayLayout::OK_BUTTON_SIZE, PassDayLayout::OK_BUTTON_SIZE, textures,
+            TextureID::BUTTON_OK,
             [this] {
                 this->can_cancel = false;
                 this->disableButton();
@@ -43,7 +50,7 @@ PassDayOverlay::PassDayOverlay(int x, int y, TextureManager& textures, SoundMana
 
 void PassDayOverlay::draw(SDL2pp::Renderer& renderer) {
     if (this->isVisible()) {
-        renderer.SetDrawColor(25, 25, 25, 200);
+        renderer.SetDrawColor(UIColors::NOTICE_BACKDROP);
         renderer.FillRect(SDL2pp::Rect(0, 0, this->width, this->height));
         this->components_container->draw(renderer);
     }

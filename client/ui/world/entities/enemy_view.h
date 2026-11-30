@@ -15,9 +15,11 @@
 
 class EnemyView: public EntityView {
 private:
+    static constexpr std::size_t ACTION_COUNT = 5;
+
     struct SpriteProfile {
         TextureID texture;
-        std::array<int, 5> frames_per_action;  // IDLE, WALK, ATTACK, HURT, DEATH
+        std::array<int, ACTION_COUNT> frames_per_action;  // IDLE, WALK, ATTACK, HURT, DEATH
     };
 
     static constexpr float LOOP_FRAME_TIME = 0.1f;
