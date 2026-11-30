@@ -17,6 +17,9 @@ std::unique_ptr<Screen> ScreenManager::create(ScreenId id) {
         case ScreenId::PARTY_KICKED:
             return std::make_unique<ServerErrorScreen>(
                     ctx, "Kicked from the game: your message queue was full.", false);
+        case ScreenId::PARTY_FULL:
+            return std::make_unique<ServerErrorScreen>(
+                    ctx, "Couldn't join: the game is already full.", false);
         case ScreenId::LOADING_SCREEN:
             return std::make_unique<LoadingScreen>(ctx);
         case ScreenId::MAIN_MENU:
