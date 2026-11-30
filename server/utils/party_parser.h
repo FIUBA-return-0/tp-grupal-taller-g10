@@ -18,7 +18,7 @@ struct SavedPlayer {
 class PartyParser: public TOMLParser {
 public:
     explicit PartyParser(const std::string& path);
-    std::vector<SavedPlayer> parseJoinedPlayers() const;
+    [[nodiscard]] std::vector<SavedPlayer> parseJoinedPlayers() const;
 };
 
 #endif

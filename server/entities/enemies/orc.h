@@ -13,7 +13,7 @@ public:
         uint32_t id, uint32_t group_id);
     std::vector<item_t> takeDrops(const EnemiesConfig& config) override;
     void onDeath() override{};
-    uint32_t getGroupId() const;
+    [[nodiscard]] uint32_t getGroupId() const;
 };
 
 

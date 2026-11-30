@@ -3,11 +3,11 @@
 #include <algorithm>
 #include <cstdlib>
 
-int dist(const position_t& a, const position_t& b) {
+int Enemy::dist(const position_t& a, const position_t& b) {
     return std::max(std::abs(a.x - b.x), std::abs(a.y - b.y));
 }
 
-int sign(int v) { return (v > 0) - (v < 0); }
+int Enemy::sign(int v) { return (v > 0) - (v < 0); }
 
 Enemy::Enemy(const EnemyType type, const EnemyStats& stats, const EnemyBehavior& behavior,
              const position_t& spawn, uint32_t id):
@@ -20,7 +20,6 @@ Enemy::Enemy(const EnemyType type, const EnemyStats& stats, const EnemyBehavior&
         prev_position(spawn),
         id(id) {}
 
-// en un tick un enemigo puede hacer una sola de tres: moverse,atacar o quedarse tieso
 EnemyAction Enemy::update(const std::vector<position_t>& targets) {
     if (isDead())
         return {};

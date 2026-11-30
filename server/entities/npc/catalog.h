@@ -12,16 +12,16 @@ public:
     void add(const item_t& item);
     void clear();
 
-    bool sells(const ItemType& name) const;
-    bool buys(const ItemType& name) const;
+    [[nodiscard]] bool sells(const ItemType& name) const;
+    [[nodiscard]] bool buys(const ItemType& name) const;
 
-    int sellPriceOf(const ItemType& name) const;
-    int buyPriceOf(const ItemType& name) const;
+    [[nodiscard]] int sellPriceOf(const ItemType& name) const;
+    [[nodiscard]] int buyPriceOf(const ItemType& name) const;
 
-    const std::unordered_map<ItemType, item_t>& getItems() const;
+    [[nodiscard]] const std::unordered_map<ItemType, item_t>& getItems() const;
 
 private:
-    const item_t* find(const ItemType& name) const;
+    [[nodiscard]] const item_t* find(const ItemType& name) const;
     std::unordered_map<ItemType, item_t> items;
 };
 

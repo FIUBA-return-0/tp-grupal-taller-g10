@@ -52,9 +52,8 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnSkull(
         const GameConfig& config, const std::vector<position_t>& positions,
         const std::vector<std::shared_ptr<Enemy>>& enemies, uint32_t id) {
 
-    const bool already_exists = std::any_of(enemies.begin(), enemies.end(), [](const auto& enemy) {
-        return enemy->getType() == EnemyType::skull;
-    });
+    const bool already_exists = std::ranges::any_of(
+            enemies, [](const auto& enemy) { return enemy->getType() == EnemyType::skull; });
 
     if (already_exists || positions.empty())
         return {};
@@ -63,7 +62,7 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawnSkull(
     return {EnemyFactory::createSkull(config, positions[0], flame, id)};
 }
 
-EnemySpawner::EnemySpawner(std::uint32_t seed): random(seed) {}
+EnemySpawner::EnemySpawner(const std::uint32_t seed): random(seed) {}
 
 
 std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
@@ -83,7 +82,6 @@ std::vector<std::shared_ptr<Enemy>> EnemySpawner::spawn(
     free_positions.assign(unique_positions.begin(), unique_positions.end());
     std::shuffle(free_positions.begin(), free_positions.end(), random);
 
-    // cuantos enemigos puedo generar
     const auto available_slots = max_enemies - enemies.size();
     if (free_positions.size() > available_slots)
         free_positions.resize(available_slots);

@@ -9,7 +9,6 @@
 
 #include "common/types_temp.h"
 #include "dungeon/dungeon.h"
-#include "entities/player.h"
 
 #include "constants.h"
 #include "house.h"

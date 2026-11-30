@@ -25,28 +25,28 @@ public:
     GameConfig parseGameConfig() const;
 
 private:
-    DayVelocity parseDayVelocity(const std::string& s) const;
-    std::array<item_t, INVENTORY_SLOTS> parseInitialKit() const;
-    item_t parseKitItem(const std::string& name) const;
-    PlayerConfig parsePlayerConfig() const;
-    EnemiesConfig parseEnemiesConfig() const;
-    EnemyType parseEnemy(const std::string& s) const;
-    std::map<NPCType, NPCConfig> parseNPCs() const;
-    NPCConfig parseNPC(const std::string& id) const;
-    item_t parseItem(const std::string& path) const;
-    NPCType parseNPCType(const std::string& s) const;
-    ItemType parseType(const std::string& name) const;
-    ItemCategory parseCategory(const std::string& s) const;
-    std::array<float, 5> parseQualityMultipliers() const;
-    std::map<ItemType, CropConfig> parseCrops() const;
-    CropConfig parseCrop(const std::string& id) const;
-    item_t parseCropProduct(const std::string& path, ItemCategory category) const;
-    std::map<ItemType, AnimalConfig> parseAnimals() const;
-    AnimalConfig parseAnimal(const std::string& id) const;
-    item_t parseAnimalProduct(const std::string& path, ItemCategory category) const;
-    std::map<ItemType, MineralConfig> parseMinerals() const;
-    MineralConfig parseMineral(const std::string& id) const;
-    item_t parseMineralProduct(const std::string& path) const;
+    static DayVelocity parseDayVelocity(const std::string& s);
+    [[nodiscard]] std::array<item_t, INVENTORY_SLOTS> parseInitialKit() const;
+    [[nodiscard]] item_t parseKitItem(const std::string& name) const;
+    [[nodiscard]] PlayerConfig parsePlayerConfig() const;
+    [[nodiscard]] EnemiesConfig parseEnemiesConfig() const;
+    static EnemyType parseEnemy(const std::string& s);
+    [[nodiscard]] std::map<NPCType, NPCConfig> parseNPCs() const;
+    [[nodiscard]] NPCConfig parseNPC(const std::string& id) const;
+    [[nodiscard]] item_t parseItem(const std::string& path) const;
+    static NPCType parseNPCType(const std::string& s);
+    static ItemType parseType(const std::string& name);
+    static ItemCategory parseCategory(const std::string& s);
+    [[nodiscard]] std::array<float, 5> parseQualityMultipliers() const;
+    [[nodiscard]] std::map<ItemType, CropConfig> parseCrops() const;
+    [[nodiscard]] CropConfig parseCrop(const std::string& id) const;
+    [[nodiscard]] item_t parseCropProduct(const std::string& path, ItemCategory category) const;
+    [[nodiscard]] std::map<ItemType, AnimalConfig> parseAnimals() const;
+    [[nodiscard]] AnimalConfig parseAnimal(const std::string& id) const;
+    [[nodiscard]] item_t parseAnimalProduct(const std::string& path, ItemCategory category) const;
+    [[nodiscard]] std::map<ItemType, MineralConfig> parseMinerals() const;
+    [[nodiscard]] MineralConfig parseMineral(const std::string& id) const;
+    [[nodiscard]] item_t parseMineralProduct(const std::string& path) const;
 };
 
 #endif

@@ -11,8 +11,6 @@
 #include "../../../common/enemy_type.h"
 #include "../../../common/types_temp.h"
 
-int dist(const position_t& a, const position_t& b);
-
 struct EnemyAction {  // que hago y contraquien
     EnemyActionType kind = EnemyActionType::NONE;
     size_t target_idx = 0;
@@ -68,12 +66,16 @@ public:
     uint16_t getDamage() const;
     CombatType getCombatType() const;
     uint32_t getId() const;
-    item_t makeMineralDrop(ItemType t, uint8_t amount);
+    static item_t makeMineralDrop(ItemType t, uint8_t amount);
     virtual std::vector<item_t> takeDrops(const EnemiesConfig& config);
 
 protected:
+    static int dist(const position_t& a, const position_t& b);
     std::optional<size_t> findNearestTarget(const std::vector<position_t>& targets) const;
     bool stepTowards(const position_t& target);
+
+private:
+    static int sign(int v);
 };
 
 #endif

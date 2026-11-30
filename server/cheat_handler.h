@@ -20,17 +20,19 @@ public:
     CheatHandler& operator=(const CheatHandler&) = delete;
     explicit CheatHandler(GameState& game_state);
 
-    std::shared_ptr<StatusResponse> modifyGold(const ModifyGoldRequest& request);
-    std::shared_ptr<StatusResponse> setHP(const SetHPRequest& request);
-    std::shared_ptr<StatusResponse> setEnergy(const SetEnergyRequest& request);
-    void fillBundle(const CompleteBundleRequest& request);
-    void fillBundles();
+    [[nodiscard]] std::shared_ptr<StatusResponse> modifyGold(
+            const ModifyGoldRequest& request) const;
+    [[nodiscard]] std::shared_ptr<StatusResponse> setHP(const SetHPRequest& request) const;
+    [[nodiscard]] std::shared_ptr<StatusResponse> setEnergy(const SetEnergyRequest& request) const;
+    void fillBundle(const CompleteBundleRequest& request) const;
+    void fillBundles() const;
 
 private:
     GameState& game_state;
 
-    std::shared_ptr<StatusResponse> setValue(const std::string& username, int16_t new_value,
-                                             Opcode value_name);
+    [[nodiscard]] std::shared_ptr<StatusResponse> setValue(const std::string& username,
+                                                           int16_t new_value,
+                                                           Opcode value_name) const;
 };
 
 #endif

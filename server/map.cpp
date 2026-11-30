@@ -185,8 +185,6 @@ void Map::restoreFertilized(const std::vector<position_t>& positions) {
     }
 }
 void Map::getState(FullState& full_state) const {
-    // TODO: blocked_positions no se incluye en FullState ni en GameStateResponse;
-    // definir su envio al cliente al integrar los datos de colision del mapa.
     for (auto& [pos, drops]: getDroppedItems()) {
         for (const auto& drop: drops) {
             full_state.drops.emplace_back(pos, drop);
@@ -199,9 +197,6 @@ const std::string& Map::getName() const { return m_reference.name; }
 const std::unordered_map<position_t, Teleport>& Map::getTeleports() const { return teleports; }
 
 void Map::addTeleport(position_t pos, const Teleport& teleport) {
-    // if (!can_move(pos)) {
-    //     throw std::invalid_argument("Portal must be on a walkable cell in " + getName());
-    // }
     if (!teleports.try_emplace(pos, teleport).second) {
         throw std::invalid_argument("Duplicate portal cell in " + getName());
     }

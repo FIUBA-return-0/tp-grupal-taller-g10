@@ -37,12 +37,12 @@ public:
     bool donate_animal_products_bundle(Player& player);
     bool donate_money_bundle(Player& player);
 
-    bool isCompleted(BundleType bundle) const;
-    bool allCompleted() const;
+    [[nodiscard]] bool isCompleted(BundleType bundle) const;
+    [[nodiscard]] bool allCompleted() const;
     // true si algun bundle cambio desde la ultima llamada (para reenviarle el progreso al cliente)
     bool consumeChanges();
 
-    Reward collect_crops_bundle() const;
+    [[nodiscard]] Reward collect_crops_bundle() const;
     void logOrcKill(const uint32_t& value);
     void killedVampirePair();
     void logSkeletonKill(int level);
@@ -52,24 +52,25 @@ public:
     static Reward collect_money_bundle();
     static Reward collect_enemy_bundle();
 
-    Reward collect(BundleType bundle) const;
-    // tira invalid_argument si el bundle ya esta completo o el jugador no tenia nada para donar;
-    // devuelve true si con esta donacion se completo
+    [[nodiscard]] Reward collect(BundleType bundle) const;
+    /* tira invalid_argument si el bundle ya esta completo o el jugador no tenia nada para donar;
+     devuelve true si con esta donacion se completo
+     */
     bool donate(Player& player, BundleType bundle);
-    BundlesData data() const;
+    [[nodiscard]] BundlesData data() const;
     // habitacion del community center en la que se dona cada bundle
     static const std::string& roomFor(BundleType bundle);
     // bundle de la habitacion con ese nombre de mapa; nullopt si no es una habitacion
     static std::optional<BundleType> bundleForRoom(const std::string& map_name);
     // lo que se necesita y lo que ya se dono de cada item del bundle, para mandarle al cliente
-    BundleInfo info(BundleType bundle) const;
+    [[nodiscard]] BundleInfo info(BundleType bundle) const;
     void restore(const BundlesData& saved_data);
     std::vector<Reward> fillAllBundles();
     bool fill(BundleType bundle);
 
     Map* getMap();
-    const Map* getMap() const;
-    const map_t& getMapInfo() const;
+    [[nodiscard]] const Map* getMap() const;
+    [[nodiscard]] const map_t& getMapInfo() const;
     void getState(FullState& full_state) const;
     position_t move(Player& player, int16_t offset_x, int16_t offset_y);
 
@@ -84,7 +85,7 @@ private:
     uint8_t* animalProductCounterFor(ItemType type);
     static uint8_t metalsRequired(ItemType type);
     // suma de lo donado a todos los items del bundle, para saber si una donacion saco algo
-    uint32_t donatedAmount(BundleType bundle) const;
+    [[nodiscard]] uint32_t donatedAmount(BundleType bundle) const;
     static uint8_t animalProductsRequired(ItemType type);
 
     CropsBundle crops_bundle;

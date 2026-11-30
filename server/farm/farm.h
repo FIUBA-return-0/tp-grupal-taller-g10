@@ -30,8 +30,8 @@ private:
     uint8_t chickens_amount = 0;
     Map map;
     uint8_t& animalCount(ItemType type);
-    std::shared_ptr<Animal> createAnimal(ItemType type) const;
-    bool isFreeForAnimal(const position_t& pos) const;
+    [[nodiscard]] std::shared_ptr<Animal> createAnimal(ItemType type) const;
+    [[nodiscard]] bool isFreeForAnimal(const position_t& pos) const;
     uint16_t randomMoveCooldown();
     void moveAnimal(const position_t& from, const position_t& to);
     void restoreCrop(const position_t& pos, Crop crop);
@@ -39,8 +39,8 @@ private:
 
 protected:
     Map& decoratedMap() override;
-    const Map& decoratedMap() const override;
-    std::vector<position_t> occupiedByOthers() const override;
+    [[nodiscard]] const Map& decoratedMap() const override;
+    [[nodiscard]] std::vector<position_t> occupiedByOthers() const override;
 
 public:
     Farm(const Farm&) = delete;
@@ -49,35 +49,33 @@ public:
                   const editor::Catalog& catalog);
 
     Map* getMap();
-    const Map* getMap() const;
-    const map_t& getMapInfo() const;
+    [[nodiscard]] const Map* getMap() const;
+    [[nodiscard]] const map_t& getMapInfo() const;
     void fertilize(const position_t& pos);
     void plant(const position_t& pos, Crop crop);
     void water(const position_t& pos);
-    Harvest harvestAt(const position_t& pos) const;
+    [[nodiscard]] Harvest harvestAt(const position_t& pos) const;
     void finishHarvest(const position_t& pos);
     DayChanges updateDay();
-    // un tick de movimiento: cada animal da un paso aleatorio cuando se le vence la espera
     void updateAnimals();
-    item_t getMilk(const position_t& position) const;
+    [[nodiscard]] item_t getMilk(const position_t& position) const;
     void collectMilk(const position_t& position);
     void addAnimals(ItemType type, uint8_t amount);
     void removeAnimals(ItemType type, uint8_t amount);
-    std::shared_ptr<Animal> getAnimal(const position_t& position) const;
-    std::vector<animal_t> getAnimalsInfo() const;
-    FarmAnimalCounts getAnimalCounts() const;
-    bool hasCrop(const position_t& pos) const;
-    bool hasAnimal(const position_t& pos) const;
-    bool hasMilkableCow(const position_t& pos) const;
-    // snapshot para la persistencia: cultivos, animales, tierra fertilizada y muebles
-    FarmData data() const;
+    [[nodiscard]] std::shared_ptr<Animal> getAnimal(const position_t& position) const;
+    [[nodiscard]] std::vector<animal_t> getAnimalsInfo() const;
+    [[nodiscard]] FarmAnimalCounts getAnimalCounts() const;
+    [[nodiscard]] bool hasCrop(const position_t& pos) const;
+    [[nodiscard]] bool hasAnimal(const position_t& pos) const;
+    [[nodiscard]] bool hasMilkableCow(const position_t& pos) const;
+    [[nodiscard]] FarmData data() const;
     void restore(const FarmData& saved, const GameConfig& config, IdGenerator& ids);
-    std::vector<CropGrowth> getCropsInfo() const;
-    std::vector<std::pair<position_t, TileId>> soilState() const;
+    [[nodiscard]] std::vector<CropGrowth> getCropsInfo() const;
+    [[nodiscard]] std::vector<std::pair<position_t, TileId>> soilState() const;
     void getState(FullState& full_state) const;
     position_t move(Player& player, int16_t x, int16_t y);
-    bool can_fertilize(position_t pos) const;
-    bool can_plant(position_t pos) const;
+    [[nodiscard]] bool can_fertilize(position_t pos) const;
+    [[nodiscard]] bool can_plant(position_t pos) const;
     void dropItem(const position_t& position, const dropped_item_t& item);
     std::unordered_map<position_t, animal_id> animal_ids;
     animal_id next_animal_id = 0;

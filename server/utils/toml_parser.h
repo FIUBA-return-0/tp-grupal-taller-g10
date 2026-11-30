@@ -18,14 +18,7 @@ protected:
     toml::table tbl;
 
     template <typename T>
-    T require(const std::string& path) const {
-        auto value = tbl.at_path(path).template value<T>();
-        if (!value) {
-            throw std::runtime_error("Falta '" + path + "' o tiene un tipo inválido en " +
-                                     this->path);
-        }
-        return *value;
-    }
+    T require(const std::string& path) const;
 
     template <typename T>
     T requireInRange(const std::string& path, T min_excl, T max_excl) const {
@@ -102,8 +95,16 @@ protected:
         return it->second;
     }
 
-    std::vector<std::string> parseStringArray(const std::string& path) const;
-    std::optional<int> optionalInt(const std::string& path) const;
+    [[nodiscard]] std::vector<std::string> parseStringArray(const std::string& path) const;
+    [[nodiscard]] std::optional<int> optionalInt(const std::string& path) const;
 };
+template <typename T>
+T TOMLParser::require(const std::string& path) const {
+    auto value = tbl.at_path(path).template value<T>();
+    if (!value) {
+        throw std::runtime_error("Falta '" + path + "' o tiene un tipo inválido en " + this->path);
+    }
+    return *value;
+}
 
 #endif

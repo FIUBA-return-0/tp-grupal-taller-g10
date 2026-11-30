@@ -74,7 +74,7 @@ std::optional<std::pair<std::string, position_t>> DayManager::wakeUpSpot(
     return std::nullopt;
 }
 
-void DayManager::wakeUp(Player& player) {
+void DayManager::wakeUp(Player& player) const {
     if (const auto spot = wakeUpSpot(player.getUsername(), player.getMap()->getName()))
         player.changeMap(&game_state.getMapByName(spot->first), spot->second);
 }
@@ -86,7 +86,7 @@ void DayManager::wakeUp(const std::string& username, PlayerData& saved) const {
     }
 }
 
-std::shared_ptr<StatusResponse> DayManager::goToBed(const std::string& username) {
+std::shared_ptr<StatusResponse> DayManager::goToBed(const std::string& username) const {
     auto& player = game_state.getPlayer(username);
     if (player.getState() != PlayerState::ALIVE) {
         return std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 1, "Cannot go to bed right now");
@@ -99,7 +99,7 @@ std::shared_ptr<StatusResponse> DayManager::goToBed(const std::string& username)
     return std::make_shared<StatusResponse>(Opcode::GO_TO_BED, 0, "");
 }
 
-std::shared_ptr<StatusResponse> DayManager::leaveBed(const std::string& username) {
+std::shared_ptr<StatusResponse> DayManager::leaveBed(const std::string& username) const {
     auto& player = game_state.getPlayer(username);
     if (!player.isInBed()) {
         return std::make_shared<StatusResponse>(Opcode::LEAVE_BED, 1, "You are not in bed");
@@ -108,7 +108,7 @@ std::shared_ptr<StatusResponse> DayManager::leaveBed(const std::string& username
     return std::make_shared<StatusResponse>(Opcode::LEAVE_BED, 0, "");
 }
 
-std::shared_ptr<StatusResponse> DayManager::sleep(const std::string& username) {
+std::shared_ptr<StatusResponse> DayManager::sleep(const std::string& username) const {
     auto& player = game_state.getPlayer(username);
     if (!player.isInBed()) {
         return std::make_shared<StatusResponse>(Opcode::SLEEP, 1, "Can only sleep in bed");

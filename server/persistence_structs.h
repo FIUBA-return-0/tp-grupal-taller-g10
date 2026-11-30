@@ -70,7 +70,7 @@ struct FarmData {
 
 struct NPCData {
     NPCType type;
-    uint32_t daily_offset;  // rotacion del catalogo diario (Robin)
+    uint32_t daily_offset;
 };
 
 struct PartyData {

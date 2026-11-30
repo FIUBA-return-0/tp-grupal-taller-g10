@@ -23,18 +23,18 @@ bool PartyState::isStillInParty() const {
 }
 
 std::unique_ptr<State> PartyState::handleRequest(std::shared_ptr<IRequest> req) {
-    if (auto sleep = std::dynamic_pointer_cast<SleepRequest>(req);
+    if (const auto sleep = std::dynamic_pointer_cast<SleepRequest>(req);
         sleep && sleep->username != username)
         return nullptr;
-    if (auto leave = std::dynamic_pointer_cast<LeaveBedRequest>(req);
+    if (const auto leave = std::dynamic_pointer_cast<LeaveBedRequest>(req);
         leave && leave->username != username)
         return nullptr;
-    // solo el propio receptor puede aceptar o rechazar su regalo
-    if (auto answer = std::dynamic_pointer_cast<GiftAnswerRequest>(req);
+
+    if (const auto answer = std::dynamic_pointer_cast<GiftAnswerRequest>(req);
         answer && answer->username != username)
         return nullptr;
 
-    if (auto msg = std::dynamic_pointer_cast<IParseable>(req))
+    if (const auto msg = std::dynamic_pointer_cast<IParseable>(req))
         membership.recv_queue->push(msg);
     if (std::dynamic_pointer_cast<QuitPartyRequest>(req)) {
         return std::make_unique<LobbyState>(game_monitor, sender_queue);

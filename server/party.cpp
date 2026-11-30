@@ -71,12 +71,11 @@ void Party::saveState() {
 
 void Party::sleep_and_calc_next_it(int64_t& t1, int64_t& tick) {
     const int64_t t2 = now();
-    const int64_t rest = FRAME_DURATION_US - (t2 - t1);  // el tiempo que deberia descamsar
+    const int64_t rest = FRAME_DURATION_US - (t2 - t1);
 
-    if (rest < 0) {  // si no tengo que descansar ( me tomo mas tiempo de lo que ocupa un frame )
-        const int64_t over = -rest;                            // lo que me pase  5
-        const int64_t lost = over - over % FRAME_DURATION_US;  // tmb es lo que me pase pero es util
-                                                               // si me pase mas de unframe
+    if (rest < 0) {
+        const int64_t over = -rest;
+        const int64_t lost = over - over % FRAME_DURATION_US;
         t1 += lost;
         tick += lost / FRAME_DURATION_US;  // cuantosticks ocuparon ese tiempo que me pase.
     } else {
@@ -403,7 +402,7 @@ void Party::run() {
     }
 }
 
-void Party::processRequests() {
+void Party::processRequests() const {
     std::shared_ptr<IParseable> msg;
     while (recv_queue->try_pop(msg)) {
         if (const auto req = std::dynamic_pointer_cast<IRequest>(msg)) {

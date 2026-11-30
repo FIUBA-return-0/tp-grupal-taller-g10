@@ -9,17 +9,12 @@
 #include "common/queues_types.h"
 #include "common/requests/available_map_request.h"
 #include "common/requests/buy_item_request.h"
-#include "common/requests/complete_all_bundles_request.h"
-#include "common/requests/complete_bundle_request.h"
 #include "common/requests/create_request.h"
 #include "common/requests/customize_character_request.h"
 #include "common/requests/get_catalog_request.h"
 #include "common/requests/join_request.h"
-#include "common/requests/modify_gold_request.h"
 #include "common/requests/move_request.h"
 #include "common/requests/npc_interact_request.h"
-#include "common/requests/open_chat_request.h"
-#include "common/requests/sell_item_request.h"
 #include "common/responses/available_maps_response.h"
 #include "common/responses/status_response.h"
 
@@ -32,9 +27,7 @@ void LobbyVisitor::visit(const AvailableMapRequest& request) {
 
         sender_queue->push(std::make_shared<AvailableMapResponse>(request.username,
                                                                   std::move(available_maps)));
-    } catch (const std::exception&) {
-        // no se si es necesario pq en todo caso le devuelvo un coso vacio.
-    }
+    } catch (const std::exception&) {}
 }
 
 void LobbyVisitor::visit(const CreateRequest& request) {

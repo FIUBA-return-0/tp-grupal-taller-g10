@@ -30,7 +30,7 @@ private:
     static toml::table bundlesToTable(const BundlesData& b);
     static toml::array decorationsToArray(const std::vector<DecorationData>& decorations);
     static std::vector<DecorationData> decorationsFromArray(const toml::array* array);
-    BundlesData loadBundles() const;
+    [[nodiscard]] BundlesData loadBundles() const;
 
     // ida y vuelta de cada struct del snapshot; save() y load() solo los juntan por seccion
     static toml::table playerToTable(const PlayerData& p);

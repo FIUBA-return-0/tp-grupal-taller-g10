@@ -40,25 +40,11 @@ void Player::setValue(const uint16_t new_value, const Opcode value_name) {
         setState(PlayerState::FAINTED);
 }
 
-// void Player::setHP(uint16_t new_hp) {
-//     current_hp = new_hp;
-//     if (current_hp == 0) {
-//         setState(PlayerState::FAINTED);
-//     }
-// }
-//
-// void Player::setEnergy(uint16_t new_energy) {
-//     current_energy = new_energy;
-//     if (current_energy == 0) {
-//         setState(PlayerState::FAINTED);
-//     }
-// }
 
 void Player::updateEnergy(const int diff) {
-    const int updated = int(current_energy) + diff;
-    // gastar solo recorta en 0: si un cheat la puso por encima del maximo, se mantiene
-    // recuperar no pasa del maximo, pero tampoco baja a quien ya estaba por encima
-    const int top = std::max(int(current_energy), int(config.default_energy));
+    const int updated = static_cast<int>(current_energy) + diff;
+    const int top =
+            std::max(static_cast<int>(current_energy), static_cast<int>(config.default_energy));
     current_energy =
             static_cast<uint16_t>(diff < 0 ? std::max(0, updated) : std::min(updated, top));
     if (current_energy == 0) {
@@ -66,7 +52,7 @@ void Player::updateEnergy(const int diff) {
     }
 }
 
-void Player::takeDamage(uint16_t amount) {
+void Player::takeDamage(const uint16_t amount) {
     if (status == PlayerState::FAINTED || amount == 0) {
         return;
     }
@@ -253,19 +239,18 @@ PlayerData Player::data() const {
     data.hp = current_hp;
     data.energy = current_energy;
     data.position = position;
-    // el mapa en el que estaba, para que al volver aparezca ahi y no en la granja
     data.map_name = current_map->getName();
     data.hotbar = hotbar;
 
     return data;
 }
 
-void Player::restoreState(const PlayerData& saved_data) {
-    position = saved_data.position;
-    gold = saved_data.gold;
-    current_hp = saved_data.hp;
-    current_energy = saved_data.energy;
-    hotbar = saved_data.hotbar;
+void Player::restoreState(const PlayerData& data) {
+    position = data.position;
+    gold = data.gold;
+    current_hp = data.hp;
+    current_energy = data.energy;
+    hotbar = data.hotbar;
 
     setState(PlayerState::ALIVE);
 
@@ -331,10 +316,8 @@ void Player::decrease(item_t& slot, const uint8_t amount) {
 }
 
 
-// cppcheck-suppress unusedPrivateFunction
 uint8_t Player::getSelectedSlot() const { return selected_slot; }
 
-// cppcheck-suppress unusedPrivateFunction
 void Player::selectSlot(const uint8_t slot) {
     if (slot >= 9) {
         throw std::invalid_argument("can only select slots 0-8");

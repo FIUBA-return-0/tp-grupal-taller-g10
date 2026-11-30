@@ -1,7 +1,7 @@
 #include "vampire.h"
 
 Vampire::Vampire(const EnemyStats& stats, const EnemyBehavior& behavior, const position_t& spawn,
-                 bool female, uint16_t revive_radius, uint32_t id):
+                 const bool female, const uint16_t revive_radius, uint32_t id):
         Enemy(EnemyType::vampire, stats, behavior, spawn, id),
         is_female(female),
         normal_damage(stats.damage),
@@ -37,7 +37,7 @@ void Vampire::calmDown() {
     behavior.ticks_per_move = normal_move_ticks;
 }
 
-void Vampire::tryRespawnOnNearbyDamage(position_t hit_pos) {
+void Vampire::tryRespawnOnNearbyDamage(const position_t hit_pos) {
     if (!isDead() || dist(hit_pos, position) > revive_radius)
         return;
 

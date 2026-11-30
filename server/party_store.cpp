@@ -29,15 +29,15 @@ position_t PartyStore::positionFromTable(const toml::table* t) {
 }
 
 toml::table PartyStore::itemToTable(const item_t& item) {
-    toml::table t{{"type", int(item.type)},
-                  {"category", int(item.category)},
-                  {"quality", int(item.quality)},
-                  {"quantity", int(item.quantity.value_or(0))}};
+    toml::table t{{"type", static_cast<int>(item.type)},
+                  {"category", static_cast<int>(item.category)},
+                  {"quality", static_cast<int>(item.quality)},
+                  {"quantity", static_cast<int>(item.quantity.value_or(0))}};
     if (item.buy_price) {
-        t.insert("buy_price", int(*item.buy_price));
+        t.insert("buy_price", static_cast<int>(*item.buy_price));
     }
     if (item.sell_price) {
-        t.insert("sell_price", int(*item.sell_price));
+        t.insert("sell_price", static_cast<int>(*item.sell_price));
     }
     return t;
 }
@@ -59,21 +59,22 @@ item_t PartyStore::itemFromTable(const toml::table& t) {
 
 toml::table PartyStore::bundlesToTable(const BundlesData& b) {
     return toml::table{
-            {"crops", toml::table{{"strawberries", int(b.crops.strawberries_amount)},
-                                  {"green_onions", int(b.crops.green_onions_amount)},
-                                  {"potatoes", int(b.crops.potatoes_amount)},
-                                  {"pumpkins", int(b.crops.pumpkins_amount)},
+            {"crops", toml::table{{"strawberries", static_cast<int>(b.crops.strawberries_amount)},
+                                  {"green_onions", static_cast<int>(b.crops.green_onions_amount)},
+                                  {"potatoes", static_cast<int>(b.crops.potatoes_amount)},
+                                  {"pumpkins", static_cast<int>(b.crops.pumpkins_amount)},
                                   {"completed", b.crops.completed}}},
-            {"metals", toml::table{{"coal", int(b.metals.coal_amount)},
-                                   {"lapis_lazuli", int(b.metals.lapis_lazuli_amount)},
-                                   {"silver", int(b.metals.silver_amount)},
-                                   {"gold", int(b.metals.gold_amount)},
+            {"metals", toml::table{{"coal", static_cast<int>(b.metals.coal_amount)},
+                                   {"lapis_lazuli", static_cast<int>(b.metals.lapis_lazuli_amount)},
+                                   {"silver", static_cast<int>(b.metals.silver_amount)},
+                                   {"gold", static_cast<int>(b.metals.gold_amount)},
                                    {"completed", b.metals.completed}}},
-            {"animal_products", toml::table{{"milk", int(b.animal_products.milk_amount)},
-                                            {"eggs", int(b.animal_products.eggs_amount)},
-                                            {"completed", b.animal_products.completed}}},
-            {"money",
-             toml::table{{"gold", int(b.money.gold_amount)}, {"completed", b.money.completed}}},
+            {"animal_products",
+             toml::table{{"milk", static_cast<int>(b.animal_products.milk_amount)},
+                         {"eggs", static_cast<int>(b.animal_products.eggs_amount)},
+                         {"completed", b.animal_products.completed}}},
+            {"money", toml::table{{"gold", static_cast<int>(b.money.gold_amount)},
+                                  {"completed", b.money.completed}}},
             {"enemies",
              toml::table{{"killed_four_orcs_from_same_group",
                           b.enemies.killed_four_orcs_from_same_group},
@@ -87,23 +88,23 @@ BundlesData PartyStore::loadBundles() const {
     const auto flag = [&](const std::string& p) { return optionalValue<bool>(p).value_or(false); };
 
     BundlesData b{};
-    b.crops.strawberries_amount = num("bundles.crops.strawberries");
-    b.crops.green_onions_amount = num("bundles.crops.green_onions");
-    b.crops.potatoes_amount = num("bundles.crops.potatoes");
-    b.crops.pumpkins_amount = num("bundles.crops.pumpkins");
+    b.crops.strawberries_amount = static_cast<uint8_t>(num("bundles.crops.strawberries"));
+    b.crops.green_onions_amount = static_cast<uint8_t>(num("bundles.crops.green_onions"));
+    b.crops.potatoes_amount = static_cast<uint8_t>(num("bundles.crops.potatoes"));
+    b.crops.pumpkins_amount = static_cast<uint8_t>(num("bundles.crops.pumpkins"));
     b.crops.completed = flag("bundles.crops.completed");
 
-    b.metals.coal_amount = num("bundles.metals.coal");
-    b.metals.lapis_lazuli_amount = num("bundles.metals.lapis_lazuli");
-    b.metals.silver_amount = num("bundles.metals.silver");
-    b.metals.gold_amount = num("bundles.metals.gold");
+    b.metals.coal_amount = static_cast<uint8_t>(num("bundles.metals.coal"));
+    b.metals.lapis_lazuli_amount = static_cast<uint8_t>(num("bundles.metals.lapis_lazuli"));
+    b.metals.silver_amount = static_cast<uint8_t>(num("bundles.metals.silver"));
+    b.metals.gold_amount = static_cast<uint8_t>(num("bundles.metals.gold"));
     b.metals.completed = flag("bundles.metals.completed");
 
-    b.animal_products.milk_amount = num("bundles.animal_products.milk");
-    b.animal_products.eggs_amount = num("bundles.animal_products.eggs");
+    b.animal_products.milk_amount = static_cast<uint8_t>(num("bundles.animal_products.milk"));
+    b.animal_products.eggs_amount = static_cast<uint8_t>(num("bundles.animal_products.eggs"));
     b.animal_products.completed = flag("bundles.animal_products.completed");
 
-    b.money.gold_amount = num("bundles.money.gold");
+    b.money.gold_amount = static_cast<uint16_t>(num("bundles.money.gold"));
     b.money.completed = flag("bundles.money.completed");
 
     b.enemies.killed_four_orcs_from_same_group =
@@ -120,10 +121,10 @@ toml::array PartyStore::decorationsToArray(const std::vector<DecorationData>& de
         toml::array chest_items;
         std::ranges::for_each(d.chest_items, [&](const auto& cell) {
             toml::table it = itemToTable(cell.second);
-            it.insert("slot", int(cell.first));
+            it.insert("slot", static_cast<int>(cell.first));
             chest_items.push_back(std::move(it));
         });
-        toml::table dt{{"type", int(d.type)},
+        toml::table dt{{"type", static_cast<int>(d.type)},
                        {"origin", positionToTable(d.origin)},
                        {"chest_items", std::move(chest_items)}};
         if (d.owner) {
@@ -186,15 +187,18 @@ void forEachTable(const toml::array* array, Visit visit) {
 }  // namespace
 
 toml::table PartyStore::playerToTable(const PlayerData& p) {
-    toml::table pt{{"name", p.name},    {"gold", int(p.gold)},
-                   {"hp", int(p.hp)},   {"energy", int(p.energy)},
-                   {"map", p.map_name}, {"position", positionToTable(p.position)}};
+    toml::table pt{{"name", p.name},
+                   {"gold", static_cast<int>(p.gold)},
+                   {"hp", static_cast<int>(p.hp)},
+                   {"energy", static_cast<int>(p.energy)},
+                   {"map", p.map_name},
+                   {"position", positionToTable(p.position)}};
     toml::array hotbar;
     for (size_t i = 0; i < p.hotbar.size(); ++i) {
         const auto& item = p.hotbar[i];
         if (item.quantity && *item.quantity > 0) {
             toml::table it = itemToTable(item);
-            it.insert("slot", int(i));
+            it.insert("slot", static_cast<int>(i));
             hotbar.push_back(std::move(it));
         }
     }
@@ -205,35 +209,37 @@ toml::table PartyStore::playerToTable(const PlayerData& p) {
 PlayerData PartyStore::playerFromTable(const toml::table& t) {
     PlayerData p{};
     p.name = t["name"].value_or(std::string());
-    p.gold = t["gold"].value_or(0);
-    p.hp = t["hp"].value_or(0);
-    p.energy = t["energy"].value_or(0);
+    p.gold = static_cast<uint16_t>(t["gold"].value_or(0));
+    p.hp = static_cast<uint16_t>(t["hp"].value_or(0));
+    p.energy = static_cast<uint16_t>(t["energy"].value_or(0));
     p.position = positionFromTable(t["position"].as_table());
     p.map_name = t["map"].value_or(p.map_name);
 
     forEachTable(t["hotbar"].as_array(), [&](const toml::table& it) {
         const int slot = it["slot"].value_or(-1);
         if (slot >= 0 && slot < static_cast<int>(p.hotbar.size())) {
-            p.hotbar[slot] = itemFromTable(it);
+            p.hotbar[static_cast<size_t>(slot)] = itemFromTable(it);
         }
     });
     return p;
 }
 
 toml::table PartyStore::cropToTable(const CropData& c) {
-    return toml::table{
-            {"position", positionToTable(c.pos)},   {"seed", int(c.seed)},
-            {"days_planted", int(c.days_planted)},  {"times_watered", int(c.times_watered)},
-            {"care_factor", double(c.care_factor)}, {"time_factor", double(c.time_factor)},
-            {"luck_factor", double(c.luck_factor)}};
+    return toml::table{{"position", positionToTable(c.pos)},
+                       {"seed", static_cast<int>(c.seed)},
+                       {"days_planted", static_cast<int>(c.days_planted)},
+                       {"times_watered", static_cast<int>(c.times_watered)},
+                       {"care_factor", static_cast<double>(c.care_factor)},
+                       {"time_factor", static_cast<double>(c.time_factor)},
+                       {"luck_factor", static_cast<double>(c.luck_factor)}};
 }
 
 CropData PartyStore::cropFromTable(const toml::table& t) {
     CropData c{};
     c.pos = positionFromTable(t["position"].as_table());
     c.seed = static_cast<ItemType>(t["seed"].value_or(0));
-    c.days_planted = t["days_planted"].value_or(0);
-    c.times_watered = t["times_watered"].value_or(0);
+    c.days_planted = static_cast<uint8_t>(t["days_planted"].value_or(0));
+    c.times_watered = static_cast<uint8_t>(t["times_watered"].value_or(0));
     c.care_factor = t["care_factor"].value_or(1.0f);
     c.time_factor = t["time_factor"].value_or(1.0f);
     c.luck_factor = t["luck_factor"].value_or(1.0f);
@@ -241,18 +247,18 @@ CropData PartyStore::cropFromTable(const toml::table& t) {
 }
 
 toml::table PartyStore::animalToTable(const AnimalData& a) {
-    return toml::table{{"type", int(a.type)},
+    return toml::table{{"type", static_cast<int>(a.type)},
                        {"position", positionToTable(a.pos)},
-                       {"days_since_produced", int(a.days_since_produced)},
+                       {"days_since_produced", static_cast<int>(a.days_since_produced)},
                        {"product_ready", a.product_ready},
-                       {"id", int(a.id)}};
+                       {"id", static_cast<int>(a.id)}};
 }
 
 AnimalData PartyStore::animalFromTable(const toml::table& t) {
     AnimalData a{};
     a.type = static_cast<ItemType>(t["type"].value_or(0));
     a.pos = positionFromTable(t["position"].as_table());
-    a.days_since_produced = t["days_since_produced"].value_or(0);
+    a.days_since_produced = static_cast<uint8_t>(t["days_since_produced"].value_or(0));
     a.product_ready = t["product_ready"].value_or(false);
     a.id = static_cast<uint16_t>(t["id"].value_or(0));
     return a;
@@ -279,7 +285,8 @@ std::optional<DropData> PartyStore::dropFromTable(const toml::table& t) {
 }
 
 toml::table PartyStore::npcToTable(const NPCData& n) {
-    return toml::table{{"type", int(n.type)}, {"daily_offset", int(n.daily_offset)}};
+    return toml::table{{"type", static_cast<int>(n.type)},
+                       {"daily_offset", static_cast<int>(n.daily_offset)}};
 }
 
 NPCData PartyStore::npcFromTable(const toml::table& t) {
@@ -300,7 +307,7 @@ HouseData PartyStore::houseFromTable(const toml::table& t) {
 
 void PartyStore::save(const PartyData& data) {
     toml::table root;
-    root.insert("day", int(data.day));
+    root.insert("day", static_cast<int>(data.day));
     root.insert("market_bonus_active", data.market_bonus_active);
     root.insert("market_bonus_pending", data.market_bonus_pending);
     root.insert("bundles", bundlesToTable(data.bundles));
@@ -327,7 +334,7 @@ std::optional<PartyData> PartyStore::load() const {
     }
 
     PartyData data;
-    data.day = optionalValue<int>("day").value_or(1);
+    data.day = static_cast<uint16_t>(optionalValue<int>("day").value_or(1));
     data.market_bonus_active = optionalValue<bool>("market_bonus_active").value_or(false);
     data.market_bonus_pending = optionalValue<bool>("market_bonus_pending").value_or(false);
     data.bundles = loadBundles();

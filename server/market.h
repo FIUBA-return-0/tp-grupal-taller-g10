@@ -39,9 +39,9 @@ private:
     std::shared_ptr<IParseable> itemTransaction(const Request& request, Opcode opcode);
 
     void process(const BuyItemRequest& request) const;
-    void process(const SellItemRequest& request);
-    void sellAnimal(const SellItemRequest& request);
-    void sellInventoryItem(const SellItemRequest& request);
+    void process(const SellItemRequest& request) const;
+    void sellAnimal(const SellItemRequest& request) const;
+    void sellInventoryItem(const SellItemRequest& request) const;
 };
 
 #endif

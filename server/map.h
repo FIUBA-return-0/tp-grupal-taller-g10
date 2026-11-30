@@ -47,19 +47,18 @@ public:
     void water(const position_t& pos);
     void dry(const position_t& pos);
     void dropItem(position_t pos, const dropped_item_t& drop);
-    const std::unordered_set<position_t>& getBlocked() const;
-    std::vector<position_t> getFreePositions() const;
+    [[nodiscard]] const std::unordered_set<position_t>& getBlocked() const;
+    [[nodiscard]] std::vector<position_t> getFreePositions() const;
 
-    std::vector<position_t> fertilizedTiles() const;
-    std::vector<std::pair<position_t, TileId>> soilState() const;
+    [[nodiscard]] std::vector<position_t> fertilizedTiles() const;
+    [[nodiscard]] std::vector<std::pair<position_t, TileId>> soilState() const;
     void restoreFertilized(const std::vector<position_t>& tiles);
     void getState(FullState& full_state) const;
-    const std::string& getName() const;
-    void restoreTile(const position_t& pos, const TileId& id);
+    [[nodiscard]] const std::string& getName() const;
     void addTeleport(position_t pos, const Teleport& teleport);
-    bool hasTeleportAt(position_t pos) const;
-    const Teleport& getTeleportFor(position_t pos) const;
-    const std::unordered_map<position_t, Teleport>& getTeleports() const;
+    [[nodiscard]] bool hasTeleportAt(position_t pos) const;
+    [[nodiscard]] const Teleport& getTeleportFor(position_t pos) const;
+    [[nodiscard]] const std::unordered_map<position_t, Teleport>& getTeleports() const;
     void block(const position_t& origin, int width, int height);
     void unblock(const position_t& origin, int width, int height);
 };

@@ -11,12 +11,11 @@ std::vector<SavedPlayer> PartyParser::parseJoinedPlayers() const {
 
     const auto names = parseStringArray("joined_players.names");
     players.reserve(players.size() + names.size());
-    std::transform(names.begin(), names.end(), std::back_inserter(players),
-                   [this](const std::string& name) {
-                       return SavedPlayer{name, require<int>("player_info.pos_x." + name),
-                                          require<int>("player_info.pos_y." + name),
-                                          require<int>("player_info.bed_x." + name),
-                                          require<int>("player_info.bed_y." + name)};
-                   });
+    std::ranges::transform(names, std::back_inserter(players), [this](const std::string& name) {
+        return SavedPlayer{name, require<int>("player_info.pos_x." + name),
+                           require<int>("player_info.pos_y." + name),
+                           require<int>("player_info.bed_x." + name),
+                           require<int>("player_info.bed_y." + name)};
+    });
     return players;
 }

@@ -5,7 +5,7 @@
 #include <random>
 #include <stdexcept>
 
-Crop::Crop(ItemType type, const std::map<ItemType, CropConfig>& crops,
+Crop::Crop(const ItemType type, const std::map<ItemType, CropConfig>& crops,
            const std::array<float, 5>& multipliers):
         crop_attributes(CropAttributes::attributesOfCrop(type, crops)),
         harvest_attributes(HarvestAttributes::attributesOfHarvest(type, crops)) {

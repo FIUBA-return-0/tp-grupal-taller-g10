@@ -5,9 +5,9 @@
 #include <ranges>
 #include <stdexcept>
 
-Chest::Chest(): items{}, first_available_cell() {}
+Chest::Chest(): items{} {}
 
-bool Chest::isCellOccupied(const uint8_t index) {
+bool Chest::isCellOccupied(const uint8_t index) const {
     return index < items.size() && items[index].quantity.has_value() && *items[index].quantity > 0;
 }
 
@@ -21,7 +21,7 @@ void Chest::updateFirstAvailable() {
     }
 }
 
-bool Chest::isFull() { return first_available_cell >= items.size(); }
+bool Chest::isFull() const { return first_available_cell >= items.size(); }
 
 item_t* Chest::findStackable(const item_t& item) {
     for (uint8_t i = 0; i < items.size(); ++i) {

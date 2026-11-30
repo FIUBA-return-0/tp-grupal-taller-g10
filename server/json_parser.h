@@ -15,12 +15,12 @@ class JsonParser {
 
 public:
     explicit JsonParser(const editor::Catalog& catalog);
-    world parseWorld(const std::string& path) const;
-    map_t parseMapFile(const std::string& path, const std::string& name) const;
+    [[nodiscard]] world parseWorld(const std::string& path) const;
+    [[nodiscard]] map_t parseMapFile(const std::string& path, const std::string& name) const;
 
 private:
     static json parseFile(const std::string& path);
-    map_t parseScenario(const std::string& name, const json& dict) const;
+    [[nodiscard]] map_t parseScenario(const std::string& name, const json& dict) const;
 };
 
 #endif
