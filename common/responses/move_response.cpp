@@ -15,6 +15,4 @@ int16_t MoveResponse::posX() const { return x; }
 
 int16_t MoveResponse::posY() const { return y; }
 
-std::string MoveResponse::getUsername() const { return username; }
-
 void MoveResponse::accept(ResponseVisitor& visitor) const { visitor.visit(*this); }

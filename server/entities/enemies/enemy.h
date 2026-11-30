@@ -43,6 +43,8 @@ protected:
           const position_t& spawn, uint32_t id);
 
 public:
+    Enemy(const Enemy&) = delete;
+    Enemy& operator=(const Enemy&) = delete;
     virtual ~Enemy() = default;
 
     virtual EnemyAction update(const std::vector<position_t>& targets);

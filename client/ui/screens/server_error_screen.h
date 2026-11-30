@@ -1,5 +1,5 @@
-#ifndef SERVER_CLOSED_SCREEN_H
-#define SERVER_CLOSED_SCREEN_H
+#ifndef SERVER_ERROR_SCREEN_H
+#define SERVER_ERROR_SCREEN_H
 
 #include <functional>
 #include <memory>
@@ -15,9 +15,9 @@
 
 #include "screen.h"
 
-class ServerClosedScreen: public Screen {
+class ServerErrorScreen: public Screen {
 public:
-    explicit ServerClosedScreen(Context& ctx);
+    ServerErrorScreen(Context& ctx, const std::string& error_msg, bool connection_closed);
 };
 
 #endif

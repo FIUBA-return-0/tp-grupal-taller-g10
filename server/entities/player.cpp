@@ -9,6 +9,7 @@
 #include "../farm/harvest.h"
 #include "../map.h"
 #include "common/responses/player_status_response.h"
+#include "server/constants.h"
 #include "server/map.h"
 
 Player::Player(const std::string& username, const PlayerConfig& player_config, Map& spawn_map,
@@ -29,19 +30,29 @@ uint16_t Player::getHP() const { return current_hp; }
 
 uint16_t Player::getEnergy() const { return current_energy; }
 
-void Player::setHP(uint16_t new_hp) {
-    current_hp = new_hp;
-    if (current_hp == 0) {
-        setState(PlayerState::FAINTED);
+void Player::setValue(const uint16_t new_value, const Opcode value_name) {
+    if (value_name == SET_HP) {
+        current_hp = new_value;
+    } else {
+        current_energy = new_value;
     }
+    if (current_hp == 0 || current_energy == 0)
+        setState(PlayerState::FAINTED);
 }
 
-void Player::setEnergy(uint16_t new_energy) {
-    current_energy = new_energy;
-    if (current_energy == 0) {
-        setState(PlayerState::FAINTED);
-    }
-}
+// void Player::setHP(uint16_t new_hp) {
+//     current_hp = new_hp;
+//     if (current_hp == 0) {
+//         setState(PlayerState::FAINTED);
+//     }
+// }
+//
+// void Player::setEnergy(uint16_t new_energy) {
+//     current_energy = new_energy;
+//     if (current_energy == 0) {
+//         setState(PlayerState::FAINTED);
+//     }
+// }
 
 void Player::updateEnergy(const int diff) {
     const int updated = int(current_energy) + diff;
@@ -136,7 +147,7 @@ void Player::setGold(uint16_t new_gold) { gold = new_gold; }
 uint16_t Player::getGold() const { return gold; }
 
 void Player::changeMap(Map* destination_map, const position_t destination_pos) {
-    if (destination_map->getName().starts_with("dungeon")) {
+    if (destination_map->getName().starts_with(DUNGEON_MAP_PREFIX)) {
         took_damage = false;
     }
     this->current_map = destination_map;

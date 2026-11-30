@@ -1,9 +1,11 @@
 #include "new_tile_response.h"
 
+#include <utility>
+
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-NewTileResponse::NewTileResponse(position_t pos, TileId tile): pos(pos), tile(tile) {}
+NewTileResponse::NewTileResponse(position_t pos, TileId tile): pos(pos), tile(std::move(tile)) {}
 
 std::shared_ptr<NewTileResponse> NewTileResponse::fromProtocol(Protocol& protocol) {
     auto x = protocol.readInt16();

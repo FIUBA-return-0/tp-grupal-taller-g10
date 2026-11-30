@@ -92,7 +92,7 @@ void MapSelector::draw(SDL2pp::Renderer& renderer) {
         if (selected_index && *selected_index == scroll_offset + i) {
             renderer.SetDrawColor(55, 140, 45, 255);
 
-            for (int inset = 0; inset < 3; ++inset) {
+            for (int inset = 0; inset < 5; ++inset) {
                 renderer.DrawRect(SDL2pp::Rect(button->getX() + inset, button->getY() + inset,
                                                button->getWidth() - 2 * inset,
                                                button->getHeight() - 2 * inset));
@@ -101,6 +101,7 @@ void MapSelector::draw(SDL2pp::Renderer& renderer) {
 
         map_labels[i]->draw(renderer);
     }
+    drawScrollbar(renderer);
 }
 
 bool MapSelector::handleEvent(const SDL_Event& event) {
@@ -137,4 +138,26 @@ const MapOption* MapSelector::getSelectedMap() const {
 
     const std::size_t index = selected_index.value();
     return &maps[index];
+}
+
+void MapSelector::drawScrollbar(SDL2pp::Renderer& renderer) const {
+    const int total = static_cast<int>(maps.size());
+    const int visible = static_cast<int>(map_buttons.size());
+    // si entran todos no hay que scrollear
+    if (visible == 0 || total <= visible)
+        return;
+
+    const int track_x = x + width - PADDING - SCROLLBAR_WIDTH;
+    const int track_y = map_buttons.front()->getY();
+    const int track_height = map_buttons.back()->getY() + ROW_HEIGHT - track_y;
+
+    const int thumb_height = std::max(SCROLLBAR_MIN_THUMB, track_height * visible / total);
+    const int max_offset = total - visible;
+    const int thumb_y = track_y + (track_height - thumb_height) * scroll_offset / max_offset;
+
+    renderer.SetDrawColor(170, 120, 70, 255);
+    renderer.FillRect(SDL2pp::Rect(track_x, track_y, SCROLLBAR_WIDTH, track_height));
+
+    renderer.SetDrawColor(80, 40, 10, 255);
+    renderer.FillRect(SDL2pp::Rect(track_x, thumb_y, SCROLLBAR_WIDTH, thumb_height));
 }

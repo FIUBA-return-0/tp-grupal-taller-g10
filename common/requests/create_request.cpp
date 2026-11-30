@@ -8,7 +8,8 @@
 
 CreateRequest::CreateRequest(std::string party_name, std::string username,
                              CharacterAppearance appearance, std::string map_id):
-        PartyMessage(username, party_name, Opcode::CREATE, appearance), map_id(std::move(map_id)) {}
+        PartyMessage(std::move(username), std::move(party_name), Opcode::CREATE, appearance),
+        map_id(std::move(map_id)) {}
 
 const std::string& CreateRequest::getMapId() const { return map_id; }
 

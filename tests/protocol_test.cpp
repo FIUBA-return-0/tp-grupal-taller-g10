@@ -13,6 +13,7 @@
 #include "common/requests/join_request.h"
 #include "common/requests/send_message_request.h"
 #include "common/responses/available_maps_response.h"
+#include "common/responses/farm_update_response.h"
 #include "common/responses/status_response.h"
 #include "common/utils/buffer_constructor.h"
 #include "common/utils/request_parser.h"
@@ -348,6 +349,29 @@ TEST(ProtocolResponseTest, ReceivesMapsInOrder) {
     ASSERT_NE(received, nullptr);
     EXPECT_EQ(received->username, "Ana");
     EXPECT_EQ(received->available_maps, maps);
+}
+
+TEST(ProtocolResponseTest, ReceivesFarmUpdate) {
+    Socket listener(PORT);
+    Protocol sender(Socket(LOCALHOST, PORT), ResponseParser::fromProtocol);
+    Protocol receiver(listener.accept(), ResponseParser::fromProtocol);
+
+    FarmUpdateResponse response({{{3, -4}, "fertilized_earth"}, {{10, 20}, "watered_earth"}},
+                                {{{3, -4}, ItemType::POTATO_SEEDS, 2}});
+    sender.send(response);
+    sender.shutdown();
+
+    const auto received = std::dynamic_pointer_cast<FarmUpdateResponse>(receiver.recv());
+    ASSERT_NE(received, nullptr);
+    ASSERT_EQ(received->tiles.size(), 2u);
+    EXPECT_EQ(received->tiles[0].pos.x, 3);
+    EXPECT_EQ(received->tiles[0].pos.y, -4);
+    EXPECT_EQ(received->tiles[0].tile, "fertilized_earth");
+    EXPECT_EQ(received->tiles[1].tile, "watered_earth");
+    ASSERT_EQ(received->crops.size(), 1u);
+    EXPECT_EQ(received->crops[0].pos.x, 3);
+    EXPECT_EQ(received->crops[0].seed, ItemType::POTATO_SEEDS);
+    EXPECT_EQ(received->crops[0].stage, 2);
 }
 
 TEST(ProtocolRequestTest, RejectsUnknownOpcode) {

@@ -15,7 +15,7 @@ constexpr const char* INVALID_COMMAND = "Invalid command";
 }  // namespace
 
 ChatController::ChatController(ChatView& view, const std::string& username,
-                               std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                               std::function<void(std::shared_ptr<IParseable>)> send_request,
                                std::function<void()> on_open, std::function<void()> on_close,
                                std::function<bool(const std::string&)> on_command,
                                std::function<void(bool)> on_unread_changed):
@@ -47,8 +47,8 @@ void ChatController::toggle() {
         open();
 }
 
-bool ChatController::sendRequest(const std::string& content, const std::string& receiver) {
-    return send_request(std::make_shared<SendMessageRequest>(username, content, receiver));
+void ChatController::sendRequest(const std::string& content, const std::string& receiver) {
+    send_request(std::make_shared<SendMessageRequest>(username, content, receiver));
 }
 
 bool ChatController::sendMessage(const std::string& text) {
@@ -61,8 +61,10 @@ bool ChatController::sendMessage(const std::string& text) {
 
 
     // chat publico
-    if (text[0] != PRIVATE_PREFIX)
-        return sendRequest(text, "");
+    if (text[0] != PRIVATE_PREFIX) {
+        sendRequest(text, "");
+        return true;
+    }
 
     // chat privado
     const std::size_t space = text.find(' ');
@@ -75,7 +77,8 @@ bool ChatController::sendMessage(const std::string& text) {
 
     const std::string receiver = text.substr(1, space - 1);
     const std::string content = text.substr(space + 1);
-    return sendRequest(content, receiver);
+    sendRequest(content, receiver);
+    return true;
 }
 
 ChatEntry ChatController::toChatEntry(const std::string& sender, const std::string& receiver,

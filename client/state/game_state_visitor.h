@@ -8,6 +8,7 @@
 #include "../../common/responses/action_response.h"
 #include "../../common/responses/crop_change_response.h"
 #include "../../common/responses/empty_crop_response.h"
+#include "../../common/responses/farm_update_response.h"
 #include "../../common/responses/game_state_response.h"
 #include "../../common/responses/get_map_response.h"
 #include "../../common/responses/move_response.h"
@@ -33,6 +34,7 @@ public:
     void visit(const GameStateResponse& response) override;
     void visit(const NewTileResponse&) override;
     void visit(const CropChangeResponse&) override;
+    void visit(const FarmUpdateResponse&) override;
     void visit(const EmptyCropResponse&) override;
     void visit(const ActionResponse&) override;
     void visit(const PartyResponse&) override;

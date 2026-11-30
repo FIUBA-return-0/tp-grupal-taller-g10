@@ -7,8 +7,7 @@
 #include "common/protocol.h"
 
 CustomizeCharacterRequest::CustomizeCharacterRequest(CharacterAppearance appearance):
-        PartyMessage(std::string(), std::string(), Opcode::CUSTOMIZE_CHARACTER,
-                     std::move(appearance)) {}
+        PartyMessage(std::string(), std::string(), Opcode::CUSTOMIZE_CHARACTER, appearance) {}
 
 void CustomizeCharacterRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
 

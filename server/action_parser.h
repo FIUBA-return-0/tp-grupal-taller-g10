@@ -1,19 +1,26 @@
 #ifndef ACTION_PARSER_H
 #define ACTION_PARSER_H
 
+#include <memory>
+
 #include "common/action_type.h"
+#include "common/parseable.h"
 #include "common/requests/use_request.h"
 
 class Party;
+class GameState;
 
 class ActionParser {
 private:
     Party& party;
+    GameState& game_state;
 
 public:
-    explicit ActionParser(Party& party);
+    ActionParser(const ActionParser&) = delete;
+    ActionParser& operator=(const ActionParser&) = delete;
+    ActionParser(Party& party, GameState& game_state);
 
-    void dispatch(ActionType action, const UseRequest& request);
+    std::shared_ptr<IParseable> dispatch(ActionType action, const UseRequest& request);
 };
 
 #endif

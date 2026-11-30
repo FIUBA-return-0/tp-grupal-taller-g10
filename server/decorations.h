@@ -39,13 +39,13 @@ public:
     ItemType remove(Map& map, const position_t& pos);
 
     bool hasAt(const position_t& pos) const;
-    bool hasChestAt(const position_t& pos) const;
     bool isNextToBedOf(const std::string& username, const position_t& pos) const;
     // primera celda libre alrededor de la cama del jugador, si tiene una colocada
     std::optional<position_t> spotNextToBedOf(const std::string& username, const Map& map) const;
     ItemType typeAt(const position_t& pos) const;
     Chest& chestAt(const position_t& pos);
     void getState(FullState& full_state) const;
+    bool hasTypeAt(const position_t& pos, ItemType type) const;
 
     std::vector<DecorationData> data() const;
     // vuelve a colocar los muebles guardados con ids nuevos; los que ya no entran se descartan
