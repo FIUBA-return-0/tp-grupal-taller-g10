@@ -53,12 +53,14 @@ bool MinimapOverlay::tryCreateMinimap(const std::vector<MinimapPlayerModel>& pla
         return false;
 
     auto& farm_map = it->second.ground;
+    auto& places_of_interest_farm = it->second.places_of_interest;
 
     it = this->maps.find("town");
     if (it == this->maps.end())
         return false;
 
     auto& town_map = it->second.ground;
+    auto& places_of_interest_town = it->second.places_of_interest;
 
     float scale = std::min(
             MinimapConstants::MAX_W /
@@ -80,11 +82,11 @@ bool MinimapOverlay::tryCreateMinimap(const std::vector<MinimapPlayerModel>& pla
 
     image_container->addComponent(std::make_unique<MinimapMapImage>(
             0, 0, farm_map.GetWidth() * scale, farm_map.GetHeight() * scale, farm_map, texts,
-            "farm", player_models, scale));
+            "farm", player_models, places_of_interest_farm, scale));
 
     image_container->addComponent(std::make_unique<MinimapMapImage>(
             0, 0, town_map.GetWidth() * scale, town_map.GetHeight() * scale, town_map, texts,
-            "town", player_models, scale));
+            "town", player_models, places_of_interest_town, scale));
 
     content_container->addComponent(std::move(image_container));
 
