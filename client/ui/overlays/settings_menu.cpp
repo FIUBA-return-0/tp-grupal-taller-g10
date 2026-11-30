@@ -10,7 +10,6 @@ constexpr int CONTAINER_HEIGHT = 700;
 constexpr int BUTTONS_WIDTH = 50;
 constexpr int BUTTONS_HEIGHT = 50;
 
-constexpr int INNER_GAP = 30;
 constexpr int INNER_ROW_GAP = 10;
 }  // namespace SettingsMenuConstants
 
@@ -57,9 +56,9 @@ SettingsMenu::SettingsMenu(
                                                             SettingsMenuConstants::HEIGHT,
                                                             Axis::COLUMN, GapMode::EVENLY);
 
-    center_background->addComponent(std::move(std::make_unique<Image>(
+    center_background->addComponent(std::make_unique<Image>(
             0, 0, SettingsMenuConstants::CONTAINER_WIDTH, SettingsMenuConstants::CONTAINER_HEIGHT,
-            TextureID::CUSTOMIZATION_SCREEN_BACKGROUND, textures)));
+            TextureID::CUSTOMIZATION_SCREEN_BACKGROUND, textures));
 
     this->main_panel->addComponent(std::move(center_background));
 

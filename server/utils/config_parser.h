@@ -25,18 +25,18 @@ public:
     GameConfig parseGameConfig() const;
 
 private:
-    DayVelocity parseDayVelocity(const std::string& s) const;
+    static DayVelocity parseDayVelocity(const std::string& s);
     std::array<item_t, INVENTORY_SLOTS> parseInitialKit() const;
     item_t parseKitItem(const std::string& name) const;
     PlayerConfig parsePlayerConfig() const;
     EnemiesConfig parseEnemiesConfig() const;
-    EnemyType parseEnemy(const std::string& s) const;
+    static EnemyType parseEnemy(const std::string& s);
     std::map<NPCType, NPCConfig> parseNPCs() const;
     NPCConfig parseNPC(const std::string& id) const;
     item_t parseItem(const std::string& path) const;
-    NPCType parseNPCType(const std::string& s) const;
-    ItemType parseType(const std::string& name) const;
-    ItemCategory parseCategory(const std::string& s) const;
+    static NPCType parseNPCType(const std::string& s);
+    static ItemType parseType(const std::string& name);
+    static ItemCategory parseCategory(const std::string& s);
     std::array<float, QUALITY_LEVELS> parseQualityMultipliers() const;
     std::map<ItemType, CropConfig> parseCrops() const;
     CropConfig parseCrop(const std::string& id) const;
