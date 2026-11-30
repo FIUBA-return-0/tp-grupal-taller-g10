@@ -74,6 +74,8 @@ void AskFarmCodeScreen::handleResponse(const IResponse& response) {
             this->ctx.navigate(ScreenId::GAME_SCREEN);
         } else if (status->getStatus() == (uint8_t)JoinStatus::NOT_JOINED) {
             this->ctx.navigate(ScreenId::JOIN_CUSTOMIZATION_SCREEN);
+        } else if (status->getStatus() == (uint8_t)JoinStatus::FULL) {
+            this->ctx.navigate(ScreenId::PARTY_FULL);
         }
     }
 }
