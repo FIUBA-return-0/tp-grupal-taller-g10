@@ -424,7 +424,8 @@ const MapModel* GameState::getCurrentMap() const {
     if (!current_map.has_value())
         return nullptr;
 
-    return &this->maps.at(this->current_map.value());
+    const auto it = this->maps.find(*current_map);
+    return it != this->maps.end() ? &it->second : nullptr;
 }
 
 std::unordered_map<std::string, MapModel> GameState::getMaps() const { return this->maps; }
