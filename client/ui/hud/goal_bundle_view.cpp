@@ -17,7 +17,8 @@ std::unique_ptr<Panel> GoalBundleView::create_list_item(const BundleGoalModel& g
     const auto& style = goal.completed ? BundleViewConstants::COMPLETED_STYLE :
                                          BundleViewConstants::NOT_READY_STYLE;
 
-    const auto tickbox_tex = goal.completed ? TextureID::TICK_BOX_TRUE : TextureID::TICK_BOX_FALSE;
+    const auto tickbox_tex =
+            goal.completed ? TextureID::TICK_BOX_PENCIL_TRUE : TextureID::TICK_BOX_PENCIL_FALSE;
 
 
     auto panel = std::make_unique<Panel>(

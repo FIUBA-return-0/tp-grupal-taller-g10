@@ -43,6 +43,8 @@ constexpr int BAR_GAP = 10;
 constexpr int ENERGY_BAR_X = UIConstants::SCREEN_WIDTH - BAR_WIDTH - RIGHT_MARGIN;
 constexpr int HEALTH_BAR_X = ENERGY_BAR_X - BAR_WIDTH - BAR_GAP;
 constexpr int BARS_Y = UIConstants::SCREEN_HEIGHT - BAR_HEIGHT - BOTTOM_MARGIN;
+
+constexpr uint8_t VOLUMES_STEP = 10;
 }  // namespace
 
 GameScreen::GameScreen(Context& ctx):
@@ -74,10 +76,12 @@ GameScreen::GameScreen(Context& ctx):
                 [this](std::shared_ptr<IParseable> req) { this->ctx.send(req); }, [] {},
                 [this] {
                     this->minimap_overlay.tryCreateMinimap(this->game_state.getMinimapPlayers());
-                }),
+                },
+                this->ctx.name_tag_setting),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, ctx.texts, [this] { this->closePauseMenu(); },
-                [this] { this->openSettings(); }, [this] { this->quitParty(); }),
+                [this] { this->settings_menu_controller.openOverlay(); },
+                [this] { this->quitParty(); }),
         health_bar(HEALTH_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::HEALTH,
                    ctx.textures),
         energy_bar(ENERGY_BAR_X, BARS_Y, BAR_WIDTH, BAR_HEIGHT, StatusBarType::ENERGY,
@@ -109,7 +113,36 @@ GameScreen::GameScreen(Context& ctx):
         game_over_controller(game_state, game_over_overlay, focus_manager),
         minimap_overlay(0, 0, ctx.textures, ctx.texts, ctx.sounds, world_view.getMaps(),
                         [this] { this->minimap_controller.closeOverlay(); }),
-        minimap_controller(game_state, minimap_overlay, focus_manager) {
+        minimap_controller(game_state, minimap_overlay, focus_manager),
+        settings_menu(
+                0, 0, ctx.textures, ctx.sounds, ctx.texts,
+                [this] { this->settings_menu_controller.closeOverlay(); },
+                [this] {
+                    const int v = this->ctx.sounds.getVolumes().music_volume;
+                    return this->ctx.sounds.setMusicVolume(v - VOLUMES_STEP);
+                },
+                [this] {
+                    const int v = this->ctx.sounds.getVolumes().music_volume;
+                    return this->ctx.sounds.setMusicVolume(v + VOLUMES_STEP);
+                },
+                [this] {
+                    const int v = this->ctx.sounds.getVolumes().max_sound_effects_volume;
+                    return this->ctx.sounds.setEffectsVolume(v - VOLUMES_STEP);
+                },
+                [this] {
+                    const int v = this->ctx.sounds.getVolumes().max_sound_effects_volume;
+                    return this->ctx.sounds.setEffectsVolume(v + VOLUMES_STEP);
+                },
+                [this] { return this->ctx.toogle_fullscreen(); },
+                [this] {
+                    this->ctx.name_tag_setting = !this->ctx.name_tag_setting;
+                    return this->ctx.name_tag_setting;
+                },
+                [this] { return this->ctx.sounds.getVolumes(); },
+                [this] { return this->ctx.get_fullscreen_status(); },
+                [this] { return this->ctx.name_tag_setting; }),
+        settings_menu_controller(settings_menu, focus_manager, &pause_menu, &pause_menu,
+                                 &pause_menu) {
 
     configureControls();
     configureCheats();
@@ -305,6 +338,7 @@ void GameScreen::draw(SDL2pp::Renderer& renderer) {
     this->minimap_overlay.draw(renderer);
 
     this->pause_menu.draw(renderer);
+    this->settings_menu.draw(renderer);
     this->pass_day_overlay.draw(renderer);
     this->gift_offer.draw(renderer);
     this->game_over_overlay.draw(renderer);
@@ -448,8 +482,4 @@ void GameScreen::openPauseMenu() {
 void GameScreen::closePauseMenu() {
     this->pause_menu.setVisible(false);
     this->focus_manager.transitionFocus(&keybinder, &keybinder);
-}
-
-void GameScreen::openSettings() {
-    // TODO
 }
