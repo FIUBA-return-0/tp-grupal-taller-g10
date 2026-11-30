@@ -5,8 +5,6 @@
 
 enum class OwnPlayerEvent {
     HURT,
-    FAINTED,
-    RECOVERED,
 };
 
 enum class EnemyEventType {

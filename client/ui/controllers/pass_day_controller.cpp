@@ -1,11 +1,14 @@
 #include "pass_day_controller.h"
 
+#include <utility>
+
 PassDayController::PassDayController(const GameState& game_state, PassDayOverlay& view,
-                                     FocusManager& focus_manager):
+                                     FocusManager& focus_manager, std::function<void()> on_fainted):
         game_state(game_state),
         view(view),
         focus_manager(focus_manager),
-        previous_state(PlayerState::ALIVE) {}
+        previous_state(PlayerState::ALIVE),
+        on_fainted(on_fainted) {}
 
 void PassDayController::reconcilePassDayOverlay() {
     auto state = this->game_state.getOwnPlayerState();
@@ -18,6 +21,7 @@ void PassDayController::reconcilePassDayOverlay() {
         open();
         this->view.disableButton();
         this->view.setFaintedText();
+        this->on_fainted();
     } else if (state == PlayerState::IN_BED) {
         this->view.setSleepText();
         open();

@@ -300,14 +300,9 @@ void GameState::pushPlayerAction(const std::string& username, ActionType action,
 }
 
 void GameState::detectOwnPlayerEvents(uint16_t new_health, PlayerState new_state) {
-    const bool was_fainted = this->own_player_model.state == PlayerState::FAINTED;
     const bool is_fainted = new_state == PlayerState::FAINTED;
 
-    if (!was_fainted && is_fainted)
-        this->own_player_events.push_back(OwnPlayerEvent::FAINTED);
-    else if (was_fainted && !is_fainted)
-        this->own_player_events.push_back(OwnPlayerEvent::RECOVERED);
-    else if (!is_fainted && new_health < this->own_player_model.health)
+    if (!is_fainted && new_health < this->own_player_model.health)
         this->own_player_events.push_back(OwnPlayerEvent::HURT);
 }
 
