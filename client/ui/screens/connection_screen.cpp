@@ -5,6 +5,9 @@ constexpr int LOGO_WIDTH = 750;
 constexpr int LOGO_HEIGHT = 250;
 constexpr int ERROR_BOTTOM_MARGIN = 12;
 const SDL2pp::Color ERROR_COLOR(200, 25, 25, 255);
+
+constexpr int CLOSE_BUTTON_SIZE = 50;
+constexpr int CLOSE_BUTTON_MARGIN = 10;
 }  // namespace ConnectionLayout
 
 ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx), key_binder(ctx) {
@@ -15,6 +18,12 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx), key_binder(ctx) {
             std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT,
                                     TextureID::CONNECTION_SCREEN_BACKGROUND, ctx.textures));
 
+    panel->addComponent(std::make_unique<Button>(
+            UIConstants::SCREEN_WIDTH - ConnectionLayout::CLOSE_BUTTON_SIZE -
+                    ConnectionLayout::CLOSE_BUTTON_MARGIN,
+            ConnectionLayout::CLOSE_BUTTON_MARGIN, ConnectionLayout::CLOSE_BUTTON_SIZE,
+            ConnectionLayout::CLOSE_BUTTON_SIZE, ctx.textures, TextureID::BUTTON_CANCEL,
+            [this] { this->ctx.should_keep_running = false; }, ctx.sounds));
 
     auto centered_form = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
                                                         UIConstants::SCREEN_HEIGHT, Axis::COLUMN,
