@@ -82,7 +82,9 @@ public:
     GameState();
 
     // ---- estado que manda el servidor en cada snapshot ----
-    void reconcilePlayersModels(const std::unordered_map<std::string, position_t>& net_players);
+    void reconcilePlayersModels(
+            const std::unordered_map<std::string, std::tuple<position_t, PlayerState>>&
+                    net_players);
     void reconcileMinimapPlayers(
             const std::vector<std::tuple<std::string, std::string, position_t>>& net_players);
     void reconcileNPCModels(const std::vector<npc_t>& net_npcs);

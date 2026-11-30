@@ -15,14 +15,16 @@ GameState::GameState():
 
 
 void GameState::reconcilePlayersModels(
-        const std::unordered_map<std::string, position_t>& net_players) {
-    for (const auto& [username, position]: net_players) {
+        const std::unordered_map<std::string, std::tuple<position_t, PlayerState>>& net_players) {
+    for (const auto& [username, data]: net_players) {
+        const auto& [position, state] = data;
         const WorldPosition tile{static_cast<uint16_t>(position.x),
                                  static_cast<uint16_t>(position.y)};
 
         this->players_models.try_emplace(username, PlayerModel(username, tile));
 
         this->players_models.at(username).position = tile;
+        this->players_models.at(username).state = state;
     }
 
     std::vector<std::string> to_remove;

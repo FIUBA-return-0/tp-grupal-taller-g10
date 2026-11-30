@@ -11,6 +11,7 @@ class PlayerModel {
 public:
     std::string username;
     WorldPosition position;
+    PlayerState state = PlayerState::ALIVE;
 
     PlayerModel(const std::string& username, WorldPosition position):
             username(username), position(position) {}

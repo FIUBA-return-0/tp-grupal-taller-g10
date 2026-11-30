@@ -3,6 +3,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <sys/socket.h>
@@ -384,8 +385,12 @@ TEST(ProtocolResponseTest, ReceivesGameState) {
     state.time_of_day = {12, 18, 40};
     state.dayphase = DayPhase::EVENING;
     state.map_name = "farm";
-    state.visible_players.emplace("Ana", position_t{7, 13});
+    state.visible_players.emplace("Ana", std::make_tuple(position_t{7, 13}, PlayerState::ALIVE));
+    state.visible_players.emplace("Beto", std::make_tuple(position_t{4, 8}, PlayerState::FAINTED));
+    state.visible_players.emplace("Caro", std::make_tuple(position_t{5, 9}, PlayerState::IN_BED));
     state.players.emplace_back("Ana", "farm", position_t{7, 13});
+    state.players.emplace_back("Beto", "farm", position_t{4, 8});
+    state.players.emplace_back("Caro", "farm", position_t{5, 9});
     state.players.emplace_back("Gero", "town", position_t{21, 9});
     state.animals.push_back({AnimalType::chicken, {4, 8}, 23, true});
     state.farm_animals = {2, 3};
