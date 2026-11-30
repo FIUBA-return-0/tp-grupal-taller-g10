@@ -30,7 +30,10 @@ RenderedMap MapRenderer::renderMap(SDL2pp::Renderer& renderer, const MapModel& m
 
     renderer.SetTarget();
 
-    return RenderedMap{std::move(ground), std::move(permanent_objects_top)};
+    RenderedMap rendered_map(std::move(ground), std::move(permanent_objects_top));
+    rendered_map.places_of_interest = this->obtainPlacesOfInterest(map);
+
+    return rendered_map;
 }
 
 void MapRenderer::renderTiles(SDL2pp::Renderer& renderer, const MapModel& map) {
@@ -108,4 +111,20 @@ std::vector<PermanentObjectModel> MapRenderer::objectsInDrawOrder(const MapModel
 
 int MapRenderer::baseRow(const PermanentObjectModel& object) const {
     return object.pos.y + catalog.getObject(object.type).height;
+}
+
+std::vector<PlaceOfInterestModel> MapRenderer::obtainPlacesOfInterest(const MapModel& map) {
+    std::vector<PlaceOfInterestModel> ans;
+
+    for (const auto& object: map.objects) {
+        const auto& def = catalog.getObject(object.type);
+        if (!UIConstants::POI_IDS.count(def.id))
+            continue;
+
+        const uint16_t cx = object.pos.x + def.width / 2.0f;
+        const uint16_t cy = object.pos.y + def.height / 2.0f;
+        ans.push_back(PlaceOfInterestModel{def.name, WorldPosition{cx, cy}});
+    }
+
+    return ans;
 }
