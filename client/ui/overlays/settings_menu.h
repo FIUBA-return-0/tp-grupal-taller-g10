@@ -29,20 +29,31 @@ private:
     std::function<uint8_t()> effects_step_down;
     std::function<uint8_t()> effects_step_up;
 
+    std::function<bool()> toogle_fullscreen;
+    std::function<bool()> toogle_nametag;
+
     std::function<SettedVolumes()> get_setted_volumes;
+    std::function<bool()> get_fullscreen;
+    std::function<bool()> get_nametags;
 
     Label* effects_label_p = nullptr;
     Label* music_label_p = nullptr;
+    Button* fullscreen_button_p = nullptr;
+    Button* nametag_button_p = nullptr;
 
     void updateLabel(uint8_t new_volume_percentage, Label* label_p);
+    void updateButton(bool state, Button* button_p);
     void reconcileLabels();
+    void reconcileButtons();
 
 public:
     SettingsMenu(int x, int y, TextureManager& textures, SoundManager& sounds, TextManager& texts,
                  std::function<void()> close_menu, std::function<uint8_t()> music_step_down,
                  std::function<uint8_t()> music_step_up, std::function<uint8_t()> effects_step_down,
-                 std::function<uint8_t()> effects_step_up,
-                 std::function<SettedVolumes()> get_setted_volumes);
+                 std::function<uint8_t()> effects_step_up, std::function<bool()> toogle_fullscreen,
+                 std::function<bool()> toogle_nametag,
+                 std::function<SettedVolumes()> get_setted_volumes,
+                 std::function<bool()> get_fullscreen, std::function<bool()> get_nametags);
 
     void draw(SDL2pp::Renderer& renderer) override;
     bool handleEvent(const SDL_Event& event) override;

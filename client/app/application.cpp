@@ -6,7 +6,9 @@ Application::Application():
         ctx([this](std::shared_ptr<IParseable> r) { this->sendRequest(r); },
             [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
             [this]() { return updateConnectionStatus(); },
-            [this](ScreenId id) { screen_manager.requestTransition(id); }),
+            [this](ScreenId id) { screen_manager.requestTransition(id); },
+            [this] { return this->window.toogleFullScreen(); },
+            [this] { return this->window.isFullScreen(); }),
         screen_manager(ctx),
         global_keybindings(ctx),
         responses(nullptr),
@@ -83,11 +85,13 @@ void Application::saveSettings() {
 
     const auto& volumes = this->ctx.sounds.getVolumes();
     const bool full_screen = this->window.isFullScreen();
+    const bool nametags = this->ctx.name_tag_setting;
 
     std::ofstream f(this->settings_path);
     f << int(volumes.max_sound_effects_volume) << "\n"
       << int(volumes.music_volume) << "\n"
-      << full_screen << "\n";
+      << full_screen << "\n"
+      << nametags << "\n";
 }
 
 void Application::loadSettings() {
@@ -103,14 +107,17 @@ void Application::loadSettings() {
     int effects_volume;
     int music_volume;
     bool full_screen;
+    bool nametags;
 
     std::ifstream f(this->settings_path);
-    if (!(f >> effects_volume >> music_volume >> full_screen))
+    if (!(f >> effects_volume >> music_volume >> full_screen >> nametags))
         return;
     this->ctx.sounds.setMusicVolume(music_volume);
     this->ctx.sounds.setEffectsVolume(effects_volume);
 
     this->window.setFullScreen(full_screen);
+
+    this->ctx.setNameTagSetting(nametags);
 }
 
 void Application::loadPreloadedResources() {

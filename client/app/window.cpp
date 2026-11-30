@@ -30,13 +30,14 @@ void Window::setFullScreen(bool state) {
     this->is_full_screen = state;
 }
 
-void Window::toogleFullScreen() {
+bool Window::toogleFullScreen() {
     if (is_full_screen)
         SDL_SetWindowFullscreen(this->window.Get(), 0);
     else
         SDL_SetWindowFullscreen(this->window.Get(), SDL_WINDOW_FULLSCREEN_DESKTOP);
 
     this->is_full_screen = !this->is_full_screen;
+    return this->is_full_screen;
 }
 
 bool Window::isFullScreen() const { return this->is_full_screen; }

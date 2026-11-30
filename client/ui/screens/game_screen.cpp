@@ -76,7 +76,8 @@ GameScreen::GameScreen(Context& ctx):
                 [this](std::shared_ptr<IParseable> req) { this->ctx.send(req); }, [] {},
                 [this] {
                     this->minimap_overlay.tryCreateMinimap(this->game_state.getMinimapPlayers());
-                }),
+                },
+                this->ctx.name_tag_setting),
         pause_menu(
                 0, 0, ctx.textures, ctx.sounds, ctx.texts, [this] { this->closePauseMenu(); },
                 [this] { this->settings_menu_controller.openOverlay(); },
@@ -132,7 +133,14 @@ GameScreen::GameScreen(Context& ctx):
                     const int v = this->ctx.sounds.getVolumes().max_sound_effects_volume;
                     return this->ctx.sounds.setEffectsVolume(v + VOLUMES_STEP);
                 },
-                [this] { return this->ctx.sounds.getVolumes(); }),
+                [this] { return this->ctx.toogle_fullscreen(); },
+                [this] {
+                    this->ctx.name_tag_setting = !this->ctx.name_tag_setting;
+                    return this->ctx.name_tag_setting;
+                },
+                [this] { return this->ctx.sounds.getVolumes(); },
+                [this] { return this->ctx.get_fullscreen_status(); },
+                [this] { return this->ctx.name_tag_setting; }),
         settings_menu_controller(settings_menu, focus_manager, &pause_menu, &pause_menu,
                                  &pause_menu) {
 
