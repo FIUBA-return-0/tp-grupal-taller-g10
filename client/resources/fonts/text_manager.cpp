@@ -2,8 +2,10 @@
 
 #include <string>
 
+#include "common/paths.h"
+
 void TextManager::loadFont(FontID id, const std::string& path, int size) {
-    fonts.try_emplace(id, path, size);
+    fonts.try_emplace(id, paths::data(path), size);
 }
 
 SDL2pp::Texture& TextManager::getText(SDL2pp::Renderer& renderer, FontID id,

@@ -18,7 +18,9 @@ public:
 
     void present();
     void clear();
-    void toogleFullScreen();
+    void setFullScreen(bool state);
+    bool toogleFullScreen();
+    bool isFullScreen() const;
 
     SDL2pp::Renderer& getRenderer();
 

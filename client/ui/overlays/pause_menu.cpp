@@ -1,7 +1,5 @@
 #include "pause_menu.h"
 
-#include <string>
-
 namespace {
 constexpr int WIDTH = UIConstants::SCREEN_WIDTH;
 constexpr int HEIGHT = UIConstants::SCREEN_HEIGHT;

@@ -63,3 +63,8 @@ bool Button::handleEvent(const SDL_Event& event) {
 }
 
 void Button::setEnabled(bool enabled) { this->enabled = enabled; }
+
+
+void Button::setSprite(SpriteRef new_sprite) { this->sprite = new_sprite; }
+
+void Button::setTexture(TextureID texture_id) { this->sprite = SpriteRef::solid(texture_id); }

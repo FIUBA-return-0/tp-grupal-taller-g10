@@ -60,7 +60,6 @@ private:
     // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
     void drawTool(SDL2pp::Renderer& renderer);
-    void drawNameTag(SDL2pp::Renderer& renderer);
 
     std::optional<ItemType> currentTool() const;
 
@@ -82,6 +81,8 @@ public:
     const std::string& getUsername() const;
 
     void draw(SDL2pp::Renderer& renderer) override;
+
+    void drawNameTag(SDL2pp::Renderer& renderer);
 };
 
 #endif

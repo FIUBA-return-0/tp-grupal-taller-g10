@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/inventory_rules.h"
 #include "../../../common/requests/donate_request.h"
 #include "../../../common/requests/move_request.h"
 #include "../../../common/requests/select_slot_request.h"
@@ -27,6 +28,7 @@
 #include "../controllers/game_over_controller.h"
 #include "../controllers/minimap_controller.h"
 #include "../controllers/pass_day_controller.h"
+#include "../controllers/settings_menu_controller.h"
 #include "../controllers/shop_controller.h"
 #include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
@@ -46,6 +48,7 @@
 #include "../overlays/minimap_overlay.h"
 #include "../overlays/pass_day_overlay.h"
 #include "../overlays/pause_menu.h"
+#include "../overlays/settings_menu.h"
 #include "../world/world_view.h"
 
 #include "screen.h"
@@ -94,6 +97,9 @@ private:
     MinimapOverlay minimap_overlay;
     MinimapController minimap_controller;
 
+    SettingsMenu settings_menu;
+    SettingsMenuController settings_menu_controller;
+
     InventoryHotbar* hotbar_p;
 
     void configureControls();
@@ -128,7 +134,7 @@ private:
     void openPauseMenu();
     void closePauseMenu();
 
-    void openSettings();  // TODO
+    bool handleMouseWheel(const SDL_MouseWheelEvent& wheel);
 
 public:
     explicit GameScreen(Context& ctx);

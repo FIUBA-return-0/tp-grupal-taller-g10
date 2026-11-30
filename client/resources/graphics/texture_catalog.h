@@ -96,8 +96,10 @@ inline constexpr TextureDef TEXTURE_CATALOG[] = {
         {TextureID::COIN, "assets/ui/icons/coin.png"},
         {TextureID::ICON_ALERT, "assets/ui/icons/icon_alert.png"},
         {TextureID::ICON_CHAT, "assets/ui/icons/icon_chat.png"},
-        {TextureID::TICK_BOX_FALSE, "assets/ui/icons/tickbox_false.png"},
-        {TextureID::TICK_BOX_TRUE, "assets/ui/icons/tickbox_true.png"},
+        {TextureID::TICK_BOX_PENCIL_FALSE, "assets/ui/icons/tickbox_pencil_false.png"},
+        {TextureID::TICK_BOX_PENCIL_TRUE, "assets/ui/icons/tickbox_pencil_true.png"},
+        {TextureID::TICK_BOX_UI_FALSE, "assets/ui/icons/tickbox_ui_false.png"},
+        {TextureID::TICK_BOX_UI_TRUE, "assets/ui/icons/tickbox_ui_true.png"},
 
         {TextureID::BUTTON_CONNECT, "assets/ui/buttons/button_connect.png"},
         {TextureID::BUTTON_NEW, "assets/ui/buttons/button_new.png"},
