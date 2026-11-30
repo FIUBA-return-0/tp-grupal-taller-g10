@@ -9,6 +9,7 @@
 
 #include "common/character_appearance.h"
 #include "common/paths.h"
+#include "../messages.h"
 
 class PersistenceParser {
 public:
