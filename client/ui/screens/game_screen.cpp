@@ -179,6 +179,24 @@ void GameScreen::sendSelectSlotRequest(uint8_t selected_slot) {
     ctx.send(std::make_unique<SelectSlotRequest>(ctx.my_username, selected_slot));
 }
 
+bool GameScreen::handleMouseWheel(const SDL_MouseWheelEvent& wheel) {
+    if (!focus_manager.isDefaultFocus())
+        return false;
+
+    int dir = wheel.y;
+    if (wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
+        dir = -dir;
+    if (dir == 0)
+        return false;
+
+    const int step = dir > 0 ? -1 : 1;
+    const int current = this->game_state.getSelectedSlot();
+    const int next = (current + step + INVENTORY_SLOTS) % INVENTORY_SLOTS;
+
+    this->sendSelectSlotRequest(static_cast<uint8_t>(next));
+    return true;
+}
+
 void GameScreen::addHotbarPanel() {
     auto hotbar = std::make_unique<InventoryHotbar>(
             0, 0, ctx.textures, ctx.item_map,
@@ -354,6 +372,9 @@ bool GameScreen::handleEvent(const SDL_Event& event) {
     if (event.type == SDL_KEYUP || focus_manager.isDefaultFocus())
         if (this->movement_input_handler.handleEvent(event))
             return true;
+
+    if (event.type == SDL_MOUSEWHEEL && this->handleMouseWheel(event.wheel))
+        return true;
 
     return false;
 }
