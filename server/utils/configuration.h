@@ -19,7 +19,6 @@ public:
 
 private:
     Configuration();
-    /* TODO cambiar uso para que solo lo use la partida */
     std::string config_file;
     ConfigParser parser;
     const GameConfig game_config;

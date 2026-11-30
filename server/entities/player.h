@@ -87,8 +87,6 @@ private:
     item_t* findSlotFor(const item_t& item);
     static void decrease(item_t& slot, uint8_t amount);
 
-    // todo cuando este implementado el editor y el refactor de los mapas , este current level va a
-    // venir de ahi
     uint8_t getSelectedSlot() const;
     void selectSlot(uint8_t slot);
     // para la dungeon

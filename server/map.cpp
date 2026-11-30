@@ -185,8 +185,6 @@ void Map::restoreFertilized(const std::vector<position_t>& positions) {
     }
 }
 void Map::getState(FullState& full_state) const {
-    // TODO: blocked_positions no se incluye en FullState ni en GameStateResponse;
-    // definir su envio al cliente al integrar los datos de colision del mapa.
     for (auto& [pos, drops]: getDroppedItems()) {
         for (const auto& drop: drops) {
             full_state.drops.emplace_back(pos, drop);

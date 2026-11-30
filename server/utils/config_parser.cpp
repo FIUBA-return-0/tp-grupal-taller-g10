@@ -10,8 +10,6 @@
 
 ConfigParser::ConfigParser(const std::string& path): TOMLParser(path) {}
 
-// TODO: Eliminar los que llaman parseEnum
-
 DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     static const std::unordered_map<std::string, DayVelocity> names = {
             {"slow", DayVelocity::slow},

@@ -18,8 +18,6 @@
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
 
 
-/* TODO: Sumar los productos, son muchos */
-
 struct PlayerConfig {
     uint16_t default_energy;
     uint16_t default_hp;
