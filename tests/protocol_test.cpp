@@ -433,7 +433,6 @@ TEST(ProtocolRequestTest, RejectsTruncatedJoin) {
 
     JoinRequest request("Ana", "AB");
     auto bytes = request.parse();
-    // Quitamos el último byte del código de partida sin modificar su largo.
     bytes.pop_back();
     ASSERT_EQ(sender.sendall(bytes.data(), bytes.size()), static_cast<int>(bytes.size()));
     sender.shutdown(SHUT_WR);
