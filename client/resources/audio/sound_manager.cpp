@@ -1,4 +1,5 @@
 #include "sound_manager.h"
+#include "common/paths.h"
 
 SoundManager::SoundManager(SDL2pp::Mixer& mixer): mixer(mixer), current_setting({100, 70}) {}
 
@@ -63,7 +64,7 @@ void SoundManager::loadAllPreloaded() {
     }
 
     for (const auto& m: MUSIC_CATALOG) {
-        musics.try_emplace(m.id, m.path);
+        musics.try_emplace(m.id, paths::data(m.path));
     }
 }
 

@@ -32,6 +32,11 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 target_sources(taller_editor PRIVATE editor_window.cpp sprite_cache.cpp terrain_canvas.cpp editor_window.ui)
 target_link_libraries(taller_editor PRIVATE Qt6::Widgets)
 
+set(STARDEW_DATA_ROOT "" CACHE PATH "Carpeta de datos instalados (vacio: relativo al directorio actual)")
+if (STARDEW_DATA_ROOT)
+    target_compile_definitions(taller_editor PRIVATE EDITOR_ASSETS_DIR="${STARDEW_DATA_ROOT}/editor/assets/")
+endif ()
+
 include(CTest)
 if (BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/backend_tests.cpp")
     add_executable(editor_backend_tests tests/backend_tests.cpp ${EDITOR_BACKEND_SOURCES})

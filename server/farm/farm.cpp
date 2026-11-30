@@ -116,10 +116,12 @@ uint16_t Farm::randomMoveCooldown() {
 
 void Farm::moveAnimal(const position_t& from, const position_t& to) {
     auto animal_node = animals.extract(from);
+    auto id_node = animal_ids.extract(from);
+    if (animal_node.empty() || id_node.empty()) {
+        return;
+    }
     animal_node.key() = to;
     animals.insert(std::move(animal_node));
-
-    auto id_node = animal_ids.extract(from);
     id_node.key() = to;
     animal_ids.insert(std::move(id_node));
 }

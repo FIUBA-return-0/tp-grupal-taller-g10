@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "common/paths.h"
 #include "utils/toml_parser.h"
 
 #include "constants.h"
@@ -14,7 +15,7 @@ class PartyStore: public TOMLParser {
 public:
     PartyStore(const PartyStore&) = delete;
     PartyStore& operator=(const PartyStore&) = delete;
-    explicit PartyStore(const std::string& code, const std::string& dir = PARTIES_DIR);
+    explicit PartyStore(const std::string& code, const std::string& dir = paths::data(PARTIES_DIR));
 
     void save(const PartyData& data);
 
