@@ -141,7 +141,7 @@ PlayerConfig ConfigParser::parsePlayerConfig() const {
 }
 
 EnemiesConfig ConfigParser::parseEnemiesConfig() const {
-    constexpr std::string base = "global_config.enemies.";
+    const std::string base = "global_config.enemies.";
     static const std::unordered_map<std::string, CombatType> combat_types = {
             {"melee", CombatType::MELEE},
             {"ranged", CombatType::RANGED},
