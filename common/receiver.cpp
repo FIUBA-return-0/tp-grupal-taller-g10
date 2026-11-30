@@ -2,6 +2,7 @@
 
 #include <utility>
 
+#include "libs/liberror.h"
 #include "requests/request.h"
 #include "server/client_handler.h"
 
@@ -24,6 +25,12 @@ void Receiver::run() {
             } else if (!receiver_queue->try_push(msg)) {
                 throw std::runtime_error("Client response queue is full");
             }
+        } catch (const LibError& e) {
+            if (should_keep_running()) {
+                if (is_alive())
+                    disconnected = true;
+            }
+            break;
         } catch (const std::exception& e) {
             if (should_keep_running()) {
                 if (is_alive())

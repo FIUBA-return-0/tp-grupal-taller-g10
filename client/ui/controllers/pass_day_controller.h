@@ -11,13 +11,14 @@ private:
     PassDayOverlay& view;
     FocusManager& focus_manager;
     PlayerState previous_state;
+    std::function<void()> on_fainted;
 
     void close();
     void open();
 
 public:
     PassDayController(const GameState& game_state, PassDayOverlay& view,
-                      FocusManager& focus_manager);
+                      FocusManager& focus_manager, std::function<void()> on_fainted);
 
     void reconcilePassDayOverlay();
 };

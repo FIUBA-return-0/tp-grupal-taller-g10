@@ -25,7 +25,7 @@ constexpr int MAX_ANIMALS_PER_FARM = 100;
 
 ConfigParser::ConfigParser(const std::string& path): TOMLParser(path) {}
 
-DayVelocity ConfigParser::parseDayVelocity(const std::string& s) {
+DayVelocity ConfigParser::parseDayVelocity(const std::string& s) const {
     static const std::unordered_map<std::string, DayVelocity> names = {
             {"slow", DayVelocity::slow},
             {"medium", DayVelocity::medium},

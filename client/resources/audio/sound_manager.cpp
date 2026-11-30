@@ -1,10 +1,11 @@
 #include "sound_manager.h"
+
 #include "common/paths.h"
 
 SoundManager::SoundManager(SDL2pp::Mixer& mixer): mixer(mixer), current_setting({100, 70}) {}
 
 void SoundManager::loadSound(SoundID id, const std::string& path) {
-    auto [it, inserted] = chunks.try_emplace(id, path);
+    auto [it, inserted] = chunks.try_emplace(id, paths::data(path));
     it->second.SetVolume(current_setting.max_sound_effects_volume);
 }
 

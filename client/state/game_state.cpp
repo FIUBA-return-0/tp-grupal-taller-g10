@@ -15,14 +15,16 @@ GameState::GameState():
 
 
 void GameState::reconcilePlayersModels(
-        const std::unordered_map<std::string, position_t>& net_players) {
-    for (const auto& [username, position]: net_players) {
+        const std::unordered_map<std::string, std::tuple<position_t, PlayerState>>& net_players) {
+    for (const auto& [username, data]: net_players) {
+        const auto& [position, state] = data;
         const WorldPosition tile{static_cast<uint16_t>(position.x),
                                  static_cast<uint16_t>(position.y)};
 
         this->players_models.try_emplace(username, PlayerModel(username, tile));
 
         this->players_models.at(username).position = tile;
+        this->players_models.at(username).state = state;
     }
 
     std::vector<std::string> to_remove;
@@ -298,14 +300,9 @@ void GameState::pushPlayerAction(const std::string& username, ActionType action,
 }
 
 void GameState::detectOwnPlayerEvents(uint16_t new_health, PlayerState new_state) {
-    const bool was_fainted = this->own_player_model.state == PlayerState::FAINTED;
     const bool is_fainted = new_state == PlayerState::FAINTED;
 
-    if (!was_fainted && is_fainted)
-        this->own_player_events.push_back(OwnPlayerEvent::FAINTED);
-    else if (was_fainted && !is_fainted)
-        this->own_player_events.push_back(OwnPlayerEvent::RECOVERED);
-    else if (!is_fainted && new_health < this->own_player_model.health)
+    if (!is_fainted && new_health < this->own_player_model.health)
         this->own_player_events.push_back(OwnPlayerEvent::HURT);
 }
 
@@ -422,7 +419,8 @@ const MapModel* GameState::getCurrentMap() const {
     if (!current_map.has_value())
         return nullptr;
 
-    return &this->maps.at(this->current_map.value());
+    const auto it = this->maps.find(*current_map);
+    return it != this->maps.end() ? &it->second : nullptr;
 }
 
 std::unordered_map<std::string, MapModel> GameState::getMaps() const { return this->maps; }

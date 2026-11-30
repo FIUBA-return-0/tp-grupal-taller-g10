@@ -89,9 +89,13 @@ void MapView::updateMapIfNeeded(SDL2pp::Renderer& renderer) {
     if (this->current_map_name.has_value() && this->current_map_name.value() == server_map.value())
         return;
 
-    this->on_map_change();
-
     const auto map = this->game_state.getCurrentMap();
+    if (!map) {
+        this->current_map_name.reset();
+        return;
+    }
+
+    this->on_map_change();
     auto it = maps.find(map->name);
 
     if (it == maps.end()) {

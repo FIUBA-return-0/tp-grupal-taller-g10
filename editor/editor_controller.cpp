@@ -8,8 +8,9 @@
 #include "world_importer.h"
 EditorController::EditorController() {
     const auto& names = catalog.getAvailableScenarios();
-    std::transform(names.begin(), names.end(), std::back_inserter(scenarios),
-                   [this](const std::string& name) { return Scenario(name, 32, 32, catalog); });
+    std::ranges::transform(names, std::back_inserter(scenarios), [this](const std::string& name) {
+        return Scenario(name, 32, 32, catalog);
+    });
 }
 
 void EditorController::selectTile(const TileId& id) {
@@ -27,7 +28,7 @@ void EditorController::selectObject(const ObjectDefinitionId& id) {
 }
 void EditorController::selectEraser() { tool = EditorTool::ERASER; }
 
-void EditorController::selectScenario(size_t index) {
+void EditorController::selectScenario(const size_t index) {
     if (index >= scenarios.size()) {
         throw std::out_of_range("Invalid scenario index");
     }

@@ -97,7 +97,7 @@ install_sdl2pp() {
 
 build() {
     info "Compilando server, cliente y tests"
-    cmake -S "$SRC_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DWARNINGS_AS_ERRORS=OFF \
+    cmake -S "$SRC_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release -DWARNINGS_AS_ERRORS=ON \
         -DBUILD_TESTING=ON -DCMAKE_CXX_COMPILER="$CXX_COMPILER" \
         -DSTARDEW_DATA_ROOT="$DATA_DIR" -DSTARDEW_CONFIG_ROOT="$CONFIG_DIR"
     cmake --build "$BUILD_DIR" -j "$JOBS"
@@ -105,6 +105,7 @@ build() {
     if [[ $WITH_EDITOR -eq 1 ]]; then
         info "Compilando el editor"
         cmake -S "$SRC_DIR/editor" -B "$BUILD_DIR/editor" -DCMAKE_BUILD_TYPE=Release \
+            -DWARNINGS_AS_ERRORS=ON \
             -DCMAKE_CXX_COMPILER="$CXX_COMPILER" -DSTARDEW_DATA_ROOT="$DATA_DIR"
         cmake --build "$BUILD_DIR/editor" --target taller_editor -j "$JOBS"
     fi
