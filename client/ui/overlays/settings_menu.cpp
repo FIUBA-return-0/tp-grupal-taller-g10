@@ -42,8 +42,9 @@ SettingsMenu::SettingsMenu(
             GapMode::EVENLY);
 
     auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
-            0, 0, SettingsMenuConstants::WIDTH + 50, SettingsMenuConstants::HEIGHT + 50,
-            Axis::COLUMN, GapMode::FIXED, 0, Alignment::START, Alignment::END);
+            0, 0, SettingsMenuConstants::CONTAINER_WIDTH + 150,
+            SettingsMenuConstants::CONTAINER_HEIGHT + 150, Axis::COLUMN, GapMode::FIXED, 0,
+            Alignment::START, Alignment::END);
 
     auto_center_close_button_panel->addComponent(std::make_unique<Button>(
             0, 0, 50, 50, textures, TextureID::BUTTON_CANCEL, [this] { this->close_menu(); },
