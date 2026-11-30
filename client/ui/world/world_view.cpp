@@ -59,9 +59,14 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
 
     this->objects_layer.draw(renderer);
 
+    const auto own_player = player_views.find(this->my_username);
     for (auto& [id, view]: player_views) {
+        if (own_player != player_views.end() && id == own_player->first)
+            continue;
         view->draw(renderer);
     }
+    if (own_player != player_views.end())
+        own_player->second->draw(renderer);
 
     this->map_view.drawPermanentObjects(renderer);
 
