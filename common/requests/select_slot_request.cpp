@@ -5,7 +5,7 @@
 
 
 SelectSlotRequest::SelectSlotRequest(std::string username, uint8_t slot):
-        username(username), slot_index(slot) {}
+        username(std::move(username)), slot_index(slot) {}
 
 const std::string& SelectSlotRequest::getUsername() const { return username; }
 
@@ -16,7 +16,6 @@ void SelectSlotRequest::accept(RequestVisitor& visitor) const { visitor.visit(*t
 std::vector<char> SelectSlotRequest::parse() {
     auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::SELECT_SLOT);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(slot_index);
 

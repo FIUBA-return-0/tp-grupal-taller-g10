@@ -11,7 +11,6 @@ void SetEnergyRequest::accept(RequestVisitor& visitor) const { visitor.visit(*th
 std::vector<char> SetEnergyRequest::parse() {
     auto buff = BufferConstructor(3);
     buff.writeByte(Opcode::SET_ENERGY);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeInt16(new_energy);
     return buff.getBuffer();

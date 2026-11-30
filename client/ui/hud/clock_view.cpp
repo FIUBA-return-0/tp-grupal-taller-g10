@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <format>
 
-#include "../../render/texture_id.h"
+#include "../../resources/graphics/texture_id.h"
 
 namespace {
 constexpr int S = ClockView::SCALE;

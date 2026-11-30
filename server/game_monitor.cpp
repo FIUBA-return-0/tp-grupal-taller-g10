@@ -15,6 +15,7 @@
 #include "utils/configuration.h"
 #include "utils/persistence_parser.h"
 
+#include "constants.h"
 #include "party_store.h"
 
 namespace {
@@ -22,21 +23,22 @@ namespace {
 const char DEFAULT_MAP_ID[] = "demo";
 }  // namespace
 
-GameMonitor::GameMonitor(): persistence(), existing_codes(persistence.parseExistingParties()) {
+GameMonitor::GameMonitor(): existing_codes(persistence.parseExistingParties()) {
     for (const auto& code: existing_codes | std::views::keys) {
         parties.try_emplace(code, nullptr);
     }
 }
 
-std::shared_ptr<RecvQueue> GameMonitor::create_party(
-        const std::string& username, const std::string& party_name,
-        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance,
-        const std::string& map_id) {
+PartyMembership GameMonitor::create_party(const std::string& username,
+                                          const std::string& party_name,
+                                          const std::shared_ptr<SenderQueue>& player_queue,
+                                          const CharacterAppearance& appearance,
+                                          const std::string& map_id) {
     const auto available_maps = getAvailableMaps();
     if (std::ranges::find(available_maps, map_id) == available_maps.end()) {
         throw std::invalid_argument("Unknown map: " + map_id);
     }
-    auto recv_queue = std::make_shared<RecvQueue>();
+    auto recv_queue = std::make_shared<RecvQueue>(RECEIVER_BOUND);
     std::lock_guard<std::mutex> guard(lock);
 
     std::string new_code;
@@ -61,38 +63,39 @@ std::shared_ptr<RecvQueue> GameMonitor::create_party(
     parties.try_emplace(new_code, new_party);
     existing_codes.try_emplace(new_code, party_name);
     new_party->start();
-    return recv_queue;
+    return {recv_queue, new_party};
 }
 
 JoinStatus GameMonitor::join(const std::string& username, const std::string& code,
                              const std::shared_ptr<SenderQueue>& player_queue,
-                             std::shared_ptr<RecvQueue>& recv_queue) {
+                             PartyMembership& membership) {
     std::lock_guard<std::mutex> guard(lock);
     if (!existing_codes.contains(code)) {
         player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 0, "party not found"));
         return JoinStatus::NOT_FOUND;
     }
 
+    if (isFull(code, username)) {
+        player_queue->push(std::make_shared<StatusResponse>(
+                Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), "the party is full"));
+        return JoinStatus::FULL;
+    }
+
     const auto players = persistence.parsePlayers(code);
     const auto player = players.find(username);
     if (player == players.end()) {
-        if (players.size() >= Configuration::getInstance()->getGameConfig().max_players) {
-            player_queue->push(std::make_shared<StatusResponse>(
-                    Opcode::JOIN, static_cast<uint8_t>(JoinStatus::FULL), "the party is full"));
-            return JoinStatus::FULL;
-        }
         player_queue->push(
                 std::make_shared<StatusResponse>(Opcode::JOIN, 2, "customize character"));
         return JoinStatus::NOT_JOINED;
     }
     player_queue->push(std::make_shared<StatusResponse>(Opcode::JOIN, 1, "joined"));
-    recv_queue = enter_party(username, code, player_queue, player->second);
+    membership = enter_party(username, code, player_queue, player->second);
     return JoinStatus::ALREADY_JOINED;
 }
 
-std::shared_ptr<RecvQueue> GameMonitor::customize_player(
-        const std::string& username, const std::string& code,
-        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
+PartyMembership GameMonitor::customize_player(const std::string& username, const std::string& code,
+                                              const std::shared_ptr<SenderQueue>& player_queue,
+                                              const CharacterAppearance& appearance) {
     std::lock_guard<std::mutex> guard(lock);
     if (!existing_codes.contains(code)) {
         throw std::invalid_argument("party not found");
@@ -101,7 +104,8 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
     if (players.contains(username)) {
         throw std::invalid_argument("you already joined this party");
     }
-    if (players.size() >= Configuration::getInstance()->getGameConfig().max_players) {
+    // se vuelve a chequear: entre el JOIN y la personalizacion pudo haber entrado otro
+    if (isFull(code, username)) {
         throw std::invalid_argument("the party is full");
     }
 
@@ -111,8 +115,14 @@ std::shared_ptr<RecvQueue> GameMonitor::customize_player(
     return enter_party(username, code, player_queue, appearance);
 }
 
+bool GameMonitor::isFull(const std::string& code, const std::string& username) {
+    const auto& party = parties.at(code);
+    return party && party->connectedPlayersExcept(username) >=
+                            Configuration::getInstance()->getGameConfig().max_players;
+}
+
 std::vector<std::string> GameMonitor::getAvailableMaps() {
-    const std::filesystem::path base = "./maps/available";
+    const std::filesystem::path base = AVAILABLE_MAPS_DIR;
     std::vector<std::string> res;
     for (const auto& entry: std::filesystem::directory_iterator(base)) {
         if (entry.is_regular_file() && entry.path().extension() == ".json")
@@ -121,9 +131,9 @@ std::vector<std::string> GameMonitor::getAvailableMaps() {
     return res;
 }
 
-std::shared_ptr<RecvQueue> GameMonitor::enter_party(
-        const std::string& username, const std::string& code,
-        const std::shared_ptr<SenderQueue>& player_queue, const CharacterAppearance& appearance) {
+PartyMembership GameMonitor::enter_party(const std::string& username, const std::string& code,
+                                         const std::shared_ptr<SenderQueue>& player_queue,
+                                         const CharacterAppearance& appearance) {
     player_queue->push(std::make_shared<PartyResponse>(username, existing_codes.at(code),
                                                        Opcode::NEW_PLAYER, appearance, code));
 
@@ -139,13 +149,13 @@ std::shared_ptr<RecvQueue> GameMonitor::enter_party(
         }
     }
     if (!party) {
-        recv_queue = std::make_shared<RecvQueue>();
+        recv_queue = std::make_shared<RecvQueue>(RECEIVER_BOUND);
         const auto map_id = persistence.parseMapId(code).value_or(DEFAULT_MAP_ID);
         party = std::make_shared<Party>(recv_queue, player_queue, username, code,
                                         existing_codes.at(code), appearances, map_id);
         party->start();
     }
-    return recv_queue;
+    return {recv_queue, party};
 }
 
 void GameMonitor::shutdown() {

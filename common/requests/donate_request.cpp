@@ -14,7 +14,6 @@ void DonateRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this)
 std::vector<char> DonateRequest::parse() {
     auto buff = BufferConstructor(4 + username.size());
     buff.writeByte(Opcode::DONATE);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(bundle));
     return buff.getBuffer();

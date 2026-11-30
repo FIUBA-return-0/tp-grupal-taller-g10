@@ -12,28 +12,29 @@
 #include "../../../common/parseable.h"
 #include "../../../common/requests/use_request.h"
 #include "../../../common/utils/response_parser.h"
-#include "../../audio/sound_manager.h"
-#include "../../core/game_state.h"
-#include "../../core/models/patch_model.h"
-#include "../../core/positions.h"
-#include "../../render/item_map.h"
-#include "../../render/npcs_map.h"
-#include "../../render/texture_manager.h"
+#include "../../render/sprite_maps/item_map.h"
+#include "../../render/sprite_maps/npcs_map.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../resources/graphics/texture_manager.h"
+#include "../../state/game_state.h"
+#include "../../state/models/patch_model.h"
+#include "../../state/positions.h"
 #include "../components/ui_component.h"
-#include "../i_updatable.h"
+#include "../interfaces/i_updatable.h"
+#include "entities/animal_view.h"
+#include "entities/npc_view.h"
+#include "entities/player_view.h"
+#include "layers/combat_layer.h"
+#include "layers/crops_layer.h"
+#include "layers/day_cycle_layer.h"
+#include "layers/drops_layer.h"
+#include "layers/map_view.h"
+#include "layers/minerals_layer.h"
+#include "layers/objects_layer.h"
+#include "layers/patch_layer.h"
 
-#include "animal_view.h"
 #include "camera.h"
-#include "combat_layer.h"
-#include "crops_layer.h"
-#include "day_cycle_layer.h"
-#include "drops_layer.h"
-#include "map_view.h"
-#include "minerals_layer.h"
-#include "npc_view.h"
-#include "objects_layer.h"
-#include "patch_layer.h"
-#include "player_view.h"
+#include "world_sounds.h"
 
 class WorldView: public UIComponent, public IUpdatable {
 private:
@@ -41,28 +42,29 @@ private:
     static constexpr int PLAYER_HEIGHT = 128;
     static constexpr float TOOL_COOLDOWN = 0.5f;
 
-    // TODO needed?
     const std::string& my_username;
     GameState& game_state;
+
     TextureManager& textures;
     TextManager& texts;
     SoundManager& sounds;
-    [[maybe_unused]] const editor::Catalog& catalog;
+
     const ItemMap& item_map;
+
     std::function<void(NPCType)> on_npc_interact;
-    std::function<bool(std::shared_ptr<IParseable>)> send_map_interact;
+    std::function<void(std::shared_ptr<IParseable>)> send_map_interact;
 
     Camera camera;
     float tool_cooldown = 0.0f;
+
+    WorldSounds world_sounds;
 
     std::unordered_map<std::string, std::unique_ptr<PlayerView>> player_views;
     std::unordered_map<NPCType, std::unique_ptr<NPCView>> npc_views;
     std::unordered_map<uint32_t, std::unique_ptr<AnimalView>> animal_views;
 
     CombatLayer combat_layer;
-
     MapView map_view;
-
     PatchLayer patch_layer;
     CropsLayer crops_layer;
     ObjectsLayer objects_layer;
@@ -86,7 +88,7 @@ public:
               TextureManager& texture_manager, TextManager& text_manager,
               SoundManager& sound_manager, const editor::Catalog& catalog, const ItemMap& item_map,
               std::function<void(NPCType)> on_npc_interact,
-              std::function<bool(std::shared_ptr<IParseable>)> send_map_interact,
+              std::function<void(std::shared_ptr<IParseable>)> send_map_interact,
               std::function<void()> on_map_change, std::function<void()> on_town_and_farm_rendered);
 
     void draw(SDL2pp::Renderer& renderer) override;

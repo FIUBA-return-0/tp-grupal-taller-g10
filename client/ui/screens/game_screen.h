@@ -10,13 +10,13 @@
 #include "../../../common/requests/sleep_request.h"
 #include "../../../common/world/catalog.h"
 #include "../../../server/entities/npc/npc_attributes.h"
-#include "../../core/context.h"
-#include "../../core/game_state.h"
-#include "../../core/game_state_visitor.h"
-#include "../../core/models/items_bundle_model.h"
+#include "../../app/context.h"
 #include "../../input/cheats/cheat_binder.h"
 #include "../../input/key_binder.h"
 #include "../../input/movement_input_handler.h"
+#include "../../state/game_state.h"
+#include "../../state/game_state_visitor.h"
+#include "../../state/models/items_bundle_model.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/label.h"
@@ -39,8 +39,8 @@
 #include "../hud/item_bundle_view.h"
 #include "../hud/shop_view.h"
 #include "../hud/status_bar_view.h"
-#include "../i_response_handler.h"
-#include "../i_updatable.h"
+#include "../interfaces/i_response_handler.h"
+#include "../interfaces/i_updatable.h"
 #include "../overlays/game_over_overlay.h"
 #include "../overlays/gift_offer_overlay.h"
 #include "../overlays/minimap_overlay.h"
@@ -49,6 +49,7 @@
 #include "../world/world_view.h"
 
 #include "screen.h"
+#include "screen_id.h"
 
 class GameScreen: public Screen, public IResponseHandler, public IUpdatable {
 private:
@@ -128,8 +129,6 @@ private:
     void closePauseMenu();
 
     void openSettings();  // TODO
-
-    void changeMusic();
 
 public:
     explicit GameScreen(Context& ctx);

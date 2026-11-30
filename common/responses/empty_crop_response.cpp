@@ -1,9 +1,12 @@
 #include "empty_crop_response.h"
 
+#include <utility>
+
 #include "common/opcodes.h"
 #include "common/utils/buffer_constructor.h"
 
-EmptyCropResponse::EmptyCropResponse(position_t pos, TileId tile): pos(pos), tile(tile) {}
+EmptyCropResponse::EmptyCropResponse(position_t pos, TileId tile):
+        pos(pos), tile(std::move(tile)) {}
 
 std::shared_ptr<EmptyCropResponse> EmptyCropResponse::fromProtocol(Protocol& protocol) {
     const int16_t x = protocol.readInt16();
@@ -17,7 +20,6 @@ std::vector<char> EmptyCropResponse::parse() {
     buff.writeByte(Opcode::EMPTY_CROP);
     buff.writeInt16(pos.x);
     buff.writeInt16(pos.y);
-    buff.writeInt16(tile.size());
     buff.writeString(tile);
     return buff.getBuffer();
 }

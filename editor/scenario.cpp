@@ -20,7 +20,7 @@ bool Scenario::isDoorCell(const PlacedObject& object, const ObjectDefinition& de
 
 Scenario::Scenario(const std::string& name, int width, int height, const Catalog& catalog,
                    const TileId& initial_terrain):
-        name(name), width(width), height(height), catalog(catalog) {
+        name(name), width(width), height(height), catalog(catalog), default_tile(initial_terrain) {
     if (name.empty()) {
         throw std::invalid_argument("Scenario name must not be empty");
     }
@@ -53,7 +53,7 @@ bool Scenario::resize(int new_width, int new_height) {
         }
     }
 
-    std::vector<TileId> resized_terrain(new_width * new_height, "grass_1");
+    std::vector<TileId> resized_terrain(new_width * new_height, default_tile);
     const int preserved_width = std::min(width, new_width);
     const int preserved_height = std::min(height, new_height);
     for (int y = 0; y < preserved_height; ++y) {
@@ -86,7 +86,6 @@ bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
     if (terrain[idx] == new_terrain) {
         return false;
     }
-    // Mantener transitables el terreno bajo los objetos y sus accesos.
     if (!catalog.getTile(new_terrain).walkable) {
         // cppcheck-suppress useStlAlgorithm
         for (const auto& object: objects) {
@@ -181,7 +180,7 @@ bool Scenario::removeObject(const int x, const int y) {
         }
     }
 
-    return false;
+    return setTerrain(x, y, default_tile);
 }
 
 bool Scenario::is_cell_valid(int x, int y) const {

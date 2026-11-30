@@ -17,24 +17,25 @@
 
 using SenderQueue = Queue<std::shared_ptr<IParseable>>;
 
+struct PartyMembership {
+    std::shared_ptr<RecvQueue> recv_queue;
+    std::weak_ptr<Party> party;
+};
+
 class GameMonitor {
 public:
     GameMonitor();
 
-    std::shared_ptr<RecvQueue> create_party(const std::string& username,
-                                            const std::string& party_name,
-                                            const std::shared_ptr<SenderQueue>& player_queue,
-                                            const CharacterAppearance& appearance,
-                                            const std::string& map_id);
+    PartyMembership create_party(const std::string& username, const std::string& party_name,
+                                 const std::shared_ptr<SenderQueue>& player_queue,
+                                 const CharacterAppearance& appearance, const std::string& map_id);
 
     JoinStatus join(const std::string& username, const std::string& code,
-                    const std::shared_ptr<SenderQueue>& player_queue,
-                    std::shared_ptr<RecvQueue>& recv_queue);
+                    const std::shared_ptr<SenderQueue>& player_queue, PartyMembership& membership);
 
-    std::shared_ptr<RecvQueue> customize_player(const std::string& username,
-                                                const std::string& code,
-                                                const std::shared_ptr<SenderQueue>& player_queue,
-                                                const CharacterAppearance& appearance);
+    PartyMembership customize_player(const std::string& username, const std::string& code,
+                                     const std::shared_ptr<SenderQueue>& player_queue,
+                                     const CharacterAppearance& appearance);
 
     static std::vector<std::string> getAvailableMaps();
 
@@ -44,9 +45,11 @@ public:
 
 private:
     void shutdown();
-    std::shared_ptr<RecvQueue> enter_party(const std::string& username, const std::string& code,
-                                           const std::shared_ptr<SenderQueue>& player_queue,
-                                           const CharacterAppearance& appearance);
+    // si la partida ya tiene max_players conectados, sin contar a username (llamar con lock tomado)
+    bool isFull(const std::string& code, const std::string& username);
+    PartyMembership enter_party(const std::string& username, const std::string& code,
+                                const std::shared_ptr<SenderQueue>& player_queue,
+                                const CharacterAppearance& appearance);
 
     std::mutex lock;
     std::unordered_map<std::string, std::shared_ptr<Party>> parties;

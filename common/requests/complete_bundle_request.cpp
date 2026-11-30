@@ -11,7 +11,6 @@ void CompleteBundleRequest::accept(RequestVisitor& visitor) const { visitor.visi
 std::vector<char> CompleteBundleRequest::parse() {
     auto buff = BufferConstructor(2);
     buff.writeByte(Opcode::COMPLETE_BUNDLE);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeByte(static_cast<uint8_t>(bundle_type));
     return buff.getBuffer();

@@ -16,7 +16,6 @@ std::shared_ptr<LeaveBundleRoomResponse> LeaveBundleRoomResponse::fromProtocol(P
 std::vector<char> LeaveBundleRoomResponse::parse() {
     auto buff = BufferConstructor(3 + map_name.size());
     buff.writeByte(Opcode::LEAVE_BUNDLE_ROOM);
-    buff.writeInt16(static_cast<int16_t>(map_name.size()));
     buff.writeString(map_name);
     return buff.getBuffer();
 }

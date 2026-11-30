@@ -10,7 +10,7 @@
 
 ShopController::ShopController(ShopView& view, const GameState& game_state, const ItemMap& item_map,
                                const std::string& username,
-                               std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                               std::function<void(std::shared_ptr<IParseable>)> send_request,
                                std::function<void()> on_open, std::function<void()> on_close):
         view(view),
         game_state(game_state),
@@ -69,21 +69,16 @@ std::optional<uint8_t> ShopController::findSlotWith(ItemType item) const {
     return std::nullopt;
 }
 
-bool ShopController::sendRequest(std::shared_ptr<IParseable> request) {
-    try {
-        //! call_back que coloca la request en la cola Sender
-        return send_request(std::move(request));
-    } catch (const ClosedQueue&) {
-        return false;
-    }
+void ShopController::sendRequest(std::shared_ptr<IParseable> request) {
+    send_request(std::move(request));
 }
 
 void ShopController::requestInteraction(NPCType npc) {
     requested_npc.reset();
 
     auto request = std::make_shared<NPCInteractRequest>(username, npc);
-    if (sendRequest(std::move(request)))
-        requested_npc = npc;
+    sendRequest(std::move(request));
+    requested_npc = npc;
 }
 
 void ShopController::handleInteraction(const NPCInteractResponse& response) {
@@ -106,8 +101,7 @@ void ShopController::open(NPCType npc) {
     on_open();
 
     auto request = std::make_shared<GetCatalogRequest>(username, npc);
-    if (!sendRequest(std::move(request)))
-        view.showMessage("Unable to request catalog");
+    sendRequest(std::move(request));
 }
 
 void ShopController::handleCatalog(const GetCatalogResponse& response) {
@@ -143,8 +137,7 @@ void ShopController::buy(ItemType item) {
         return;
 
     auto request = std::make_shared<BuyItemRequest>(username, *active_npc, item, 1);
-    if (!sendRequest(std::move(request)))
-        view.showMessage("Unable to buy item");
+    sendRequest(std::move(request));
 }
 
 void ShopController::sell(ItemType item) {
@@ -173,8 +166,7 @@ void ShopController::sell(ItemType item) {
         slot = *inventory_slot;
     }
 
-    if (!sendRequest(std::make_shared<SellItemRequest>(username, *active_npc, slot, item, 1)))
-        view.showMessage("Unable to sell item");
+    sendRequest(std::make_shared<SellItemRequest>(username, *active_npc, slot, item, 1));
 }
 
 void ShopController::update() {

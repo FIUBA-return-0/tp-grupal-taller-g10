@@ -12,6 +12,7 @@
 #include "../../common/inventory_rules.h"
 #include "../../common/types_temp.h"
 #include "../persistence_structs.h"
+#include "common/opcodes.h"
 
 class PlayerStatusResponse;
 class Harvest;
@@ -29,6 +30,7 @@ public:
     uint8_t selected_slot = 0;
     uint16_t getHP() const;
     uint16_t getEnergy() const;
+    void setValue(uint16_t new_value, Opcode value_name);
     void setHP(uint16_t new_hp);
     void setEnergy(uint16_t new_energy);
     void updateEnergy(int diff);

@@ -9,18 +9,18 @@
 #include <utility>
 #include <vector>
 
-#include "../../audio/sound_manager.h"
-#include "../../core/models/player_model.h"
 #include "../../render/rendered_map.h"
-#include "../../render/text_manager.h"
-#include "../../render/texture_manager.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../resources/graphics/texture_manager.h"
+#include "../../state/models/player_model.h"
 #include "../components/button.h"
 #include "../components/image.h"
 #include "../components/linear_layout.h"
 #include "../components/minimap_map_image.h"
 #include "../components/ui_component.h"
 #include "../constants.h"
-#include "../i_focusable.h"
+#include "../interfaces/i_focusable.h"
 
 class MinimapOverlay: public UIComponent, public IFocusable {
 private:

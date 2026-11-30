@@ -7,6 +7,8 @@
 #include "common/queues_types.h"
 #include "common/requests/join_request.h"
 // #include "game_monitor.h"
+#include "server/game_monitor.h"
+
 #include "request_visitor.h"
 
 
@@ -15,15 +17,17 @@ class LobbyVisitor: public RequestVisitor {
 private:
     GameMonitor& game_monitor;
     std::shared_ptr<SenderQueue> sender_queue;
-    std::shared_ptr<RecvQueue> party_queue;
+    PartyMembership party_membership;
     std::string pending_username;  // quien consultó un join y todavía no se unió
     std::string pending_code;
     std::string username;
 
 public:
+    LobbyVisitor(const LobbyVisitor&) = delete;
+    LobbyVisitor& operator=(const LobbyVisitor&) = delete;
     LobbyVisitor(GameMonitor& game_monitor, std::shared_ptr<SenderQueue> sender_queue);
     void visit(const AvailableMapRequest& request) override;
-    std::shared_ptr<RecvQueue> getParty();
+    PartyMembership getPartyMembership();
     const std::string& getUsername() const { return username; }
     void visit(const CreateRequest& request) override;
     void visit(const JoinRequest& request) override;

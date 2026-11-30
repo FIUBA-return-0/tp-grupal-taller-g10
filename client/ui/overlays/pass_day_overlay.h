@@ -5,15 +5,15 @@
 #include <string>
 #include <utility>
 
-#include "../../audio/sound_manager.h"
-#include "../../render/text_manager.h"
-#include "../../render/texture_manager.h"
+#include "../../resources/audio/sound_manager.h"
+#include "../../resources/fonts/text_manager.h"
+#include "../../resources/graphics/texture_manager.h"
 #include "../components/button.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
 #include "../components/ui_component.h"
 #include "../constants.h"
-#include "../i_focusable.h"
+#include "../interfaces/i_focusable.h"
 
 class PassDayOverlay: public UIComponent, public IFocusable {
 private:

@@ -21,12 +21,11 @@ void Receiver::run() {
 
             if (handler) {
                 handler(std::move(msg));
-            } else {
-                receiver_queue->try_push(std::move(msg));
+            } else if (!receiver_queue->try_push(msg)) {
+                throw std::runtime_error("Client response queue is full");
             }
         } catch (const std::exception& e) {
             if (should_keep_running()) {
-                std::cerr << "Receiver terminó: " << e.what() << std::endl;
                 if (is_alive())
                     disconnected = true;
             }

@@ -33,10 +33,11 @@ void BufferConstructor::writeUInt32(const uint32_t value) {
 }
 
 void BufferConstructor::writeString(const std::string& value) {
+    writeInt16(value.size());
     buffer.insert(buffer.end(), value.begin(), value.end());
 }
 void BufferConstructor::writeVector(const std::vector<char>& value) {
-    writeString(std::string(value.begin(), value.end()));
+    buffer.insert(buffer.end(), value.begin(), value.end());
 }
 
 std::vector<char> BufferConstructor::getBuffer() { return std::move(buffer); }

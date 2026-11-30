@@ -6,7 +6,7 @@
 #include <string>
 
 #include "../../../common/character_appearance.h"
-#include "../../render/texture_id.h"
+#include "../../resources/graphics/texture_id.h"
 #include "../components/form_field.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"

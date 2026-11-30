@@ -59,6 +59,14 @@ struct DoorOffset {
     int y;
 };
 
+enum class EditorObjectCategory {
+    BUILDINGS,
+    TELEPORTS_AND_ENTRANCES,
+    SPAWN_POINTS,
+    BUNDLES,
+    DECORATIONS
+};
+
 struct ObjectDefinition {
     ObjectDefinitionId id;
     std::string name;
@@ -67,6 +75,7 @@ struct ObjectDefinition {
     int height;
     bool solid;
     ObjectRole role;
+    EditorObjectCategory editor_category;
     // Desplazamiento en celdas desde el origen del objeto hasta el acceso.
     std::optional<DoorOffset> door_offset = std::nullopt;
 };

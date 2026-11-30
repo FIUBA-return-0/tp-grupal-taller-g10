@@ -11,7 +11,6 @@ void ModifyGoldRequest::accept(RequestVisitor& visitor) const { visitor.visit(*t
 std::vector<char> ModifyGoldRequest::parse() {
     auto buff = BufferConstructor(3);
     buff.writeByte(Opcode::MODIFY_GOLD);
-    buff.writeInt16(username.size());
     buff.writeString(username);
     buff.writeInt16(additional_gold);
     return buff.getBuffer();

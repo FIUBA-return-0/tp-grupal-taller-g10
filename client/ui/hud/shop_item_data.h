@@ -4,7 +4,7 @@
 #include <string>
 
 #include "../../../common/item_type.h"
-#include "../../render/sprite_ref.h"
+#include "../../resources/graphics/sprite_ref.h"
 
 struct ShopItemData {
     ItemType type;

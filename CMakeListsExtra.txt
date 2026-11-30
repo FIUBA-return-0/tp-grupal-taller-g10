@@ -190,7 +190,7 @@ if(TALLER_TESTS)
 
     # Add the source files to the taller_tests target
     # HEY!! TODO XXX: add more subfolders here
-    add_subdirectory(tests/)
+    target_sources(taller_tests PRIVATE tests/protocol_test.cpp)
 
     # Set the compiler warnings to the tests target (but be a little lesser strict)
     set_project_warnings(taller_tests ${TALLER_MAKE_WARNINGS_AS_ERRORS} TRUE)

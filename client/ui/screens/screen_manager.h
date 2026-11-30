@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "../../core/context.h"
+#include "../../app/context.h"
 
 #include "ask_farm_code_screen.h"
 #include "connection_screen.h"
@@ -13,7 +13,7 @@
 #include "main_menu.h"
 #include "screen.h"
 #include "screen_id.h"
-#include "server_closed_screen.h"
+#include "server_error_screen.h"
 
 class ScreenManager {
 private:

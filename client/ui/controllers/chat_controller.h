@@ -17,7 +17,7 @@ private:
     const std::string& username;
     std::vector<ChatEntry> history;
 
-    std::function<bool(std::shared_ptr<IParseable>)> send_request;
+    std::function<void(std::shared_ptr<IParseable>)> send_request;
     std::function<void()> on_open;
     std::function<void()> on_close;
     std::function<bool(const std::string&)> on_command;
@@ -28,13 +28,13 @@ private:
 
     void addChatEntry(ChatEntry entry);
 
-    bool sendRequest(const std::string& content, const std::string& receiver);
+    void sendRequest(const std::string& content, const std::string& receiver);
 
     bool sendCommand(const std::string& text);
 
 public:
     ChatController(ChatView& view, const std::string& username,
-                   std::function<bool(std::shared_ptr<IParseable>)> send_request,
+                   std::function<void(std::shared_ptr<IParseable>)> send_request,
                    std::function<void()> on_open, std::function<void()> on_close,
                    std::function<bool(const std::string&)> on_command,
                    std::function<void(bool)> on_unread_changed);

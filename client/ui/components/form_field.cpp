@@ -4,7 +4,7 @@
 #include <memory>
 #include <utility>
 
-#include "../../render/text_style.h"
+#include "../../resources/fonts/text_style.h"
 
 #include "label.h"
 

@@ -24,8 +24,10 @@ struct DungeonLevel {
     std::vector<Projectile> projectiles;
     Mine mine;
     uint32_t ticks_since_spawn = 0;
+    uint8_t number;
 
-    DungeonLevel(const map_t& map_ref, const editor::Catalog& catalog): map(map_ref, catalog) {}
+    DungeonLevel(const map_t& map_ref, const editor::Catalog& catalog, uint8_t number):
+            map(map_ref, catalog), number(number) {}
 };
 
 struct HitResult {
@@ -37,6 +39,8 @@ struct HitResult {
 
 class Dungeon {
 public:
+    Dungeon(const Dungeon&) = delete;
+    Dungeon& operator=(const Dungeon&) = delete;
     static constexpr std::size_t LEVEL_COUNT = 10;
     Dungeon(uint32_t interval, size_t max_enemies, uint32_t seed, const std::vector<map_t>& maps,
             const editor::Catalog& catalog);
@@ -80,13 +84,16 @@ private:
     static std::vector<position_t> getWalkablePositions(const DungeonLevel& level);
     static void updateEnemies(DungeonLevel& level, const std::vector<Player*>& players,
                               IdGenerator& global_ids);
+    static bool canEnemyMoveTo(const DungeonLevel& level, const Enemy& enemy, const position_t& pos,
+                               const std::vector<Player*>& players);
     static void damagePlayer(const DungeonLevel& level, Player& player, uint16_t amount);
+    static void executeEnemyAttack(DungeonLevel& level, IdGenerator& global_ids,
+                                   std::shared_ptr<Enemy>& enemy, Player& target);
     static void updateProjectiles(DungeonLevel& level, const std::vector<Player*>& players);
     static std::vector<position_t> getFreePositions(const DungeonLevel& level,
                                                     const std::vector<Player*>& players,
                                                     const Map& map,
                                                     const std::vector<position_t>& spawn_positions);
-    static int getLevelIndex(const Map& map);
 };
 
 #endif

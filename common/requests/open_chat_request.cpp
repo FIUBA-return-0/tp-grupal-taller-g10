@@ -13,7 +13,6 @@ std::vector<char> OpenChatRequest::parse() {
     auto buff = BufferConstructor(2);
 
     buff.writeByte(Opcode::OPEN_CHAT);
-    buff.writeInt16(requester_username.size());
     buff.writeString(requester_username);
 
     return buff.getBuffer();

@@ -1,9 +1,9 @@
 #ifndef MINIMAP_CONTROLLER_H
 #define MINIMAP_CONTROLLER_H
 
-#include "../../core/game_state.h"
+#include "../../state/game_state.h"
 #include "../focus_manager.h"
-#include "../i_updatable.h"
+#include "../interfaces/i_updatable.h"
 #include "../overlays/minimap_overlay.h"
 
 class MinimapController: public IUpdatable {

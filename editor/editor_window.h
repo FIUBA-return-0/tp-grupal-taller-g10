@@ -36,7 +36,6 @@ private:
     void showCell(QPoint cell);
     void updateScenarioLabel();
     void importWorld();
-    void saveWorld();
     void resizeScenario();
     void exportWorld();
     QString scenarioName(const std::string& name) const;

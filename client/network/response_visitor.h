@@ -15,6 +15,7 @@ class NPCInteractResponse;
 class PartyResponse;
 class NewTileResponse;
 class CropChangeResponse;
+class FarmUpdateResponse;
 class ActionResponse;
 class EmptyCropResponse;
 class ChestContentResponse;
@@ -22,6 +23,7 @@ class GiftOfferResponse;
 class BundleInfoResponse;
 class LeaveBundleRoomResponse;
 class FinishGameResponse;
+class KickResponse;
 
 class ResponseVisitor {
 public:
@@ -37,6 +39,7 @@ public:
     virtual void visit(const PartyResponse&) {}
     virtual void visit(const NewTileResponse&) {}
     virtual void visit(const CropChangeResponse&) {}
+    virtual void visit(const FarmUpdateResponse&) {}
     virtual void visit(const ActionResponse&) {}
     virtual void visit(const EmptyCropResponse&) {}
     virtual void visit(const ChestContentResponse&) {}
@@ -45,6 +48,7 @@ public:
     virtual void visit(const LeaveBundleRoomResponse&) {}
     virtual void visit(const AvailableMapResponse&) {}
     virtual void visit(const FinishGameResponse&) {}
+    virtual void visit(const KickResponse&) {}
     virtual ~ResponseVisitor() = default;
 };
 

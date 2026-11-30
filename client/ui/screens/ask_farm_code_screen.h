@@ -9,14 +9,14 @@
 #include "../../../common/join_status.h"
 #include "../../../common/requests/join_request.h"
 #include "../../../common/responses/status_response.h"
-#include "../../core/context.h"
-#include "../../ui/constants.h"
+#include "../../app/context.h"
 #include "../components/button.h"
 #include "../components/form_field.h"
 #include "../components/image.h"
 #include "../components/label.h"
 #include "../components/linear_layout.h"
-#include "../i_response_handler.h"
+#include "../constants.h"
+#include "../interfaces/i_response_handler.h"
 
 #include "screen.h"
 
