@@ -27,6 +27,7 @@ private:
 
     static constexpr int SCROLLBAR_WIDTH = 8;
     static constexpr int SCROLLBAR_MIN_THUMB = 20;
+    static constexpr int SELECTED_BORDER = 5;  // grosor del borde verde del mapa elegido
 
     TextureManager& textures;
     TextManager& texts;

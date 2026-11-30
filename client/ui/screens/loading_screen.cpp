@@ -27,8 +27,7 @@ void LoadingScreen::update(float delta_time) {
         auto status = ctx.updateConnectionStatus();
         if (status == ConnectionStatus::CONNECTED) {
             is_connected = true;
-        } else if (status == ConnectionStatus::FAILED ||
-                   status == ConnectionStatus::IDLE) {  // nunca debería ser idle igual
+        } else if (status == ConnectionStatus::FAILED || status == ConnectionStatus::IDLE) {
             ctx.navigate(ScreenId::CONNECTION_SCREEN);
             return;
         }

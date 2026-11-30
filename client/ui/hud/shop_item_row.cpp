@@ -1,23 +1,38 @@
 #include "shop_item_row.h"
 
+#include <array>
 #include <utility>
 
-namespace {
+namespace ShopItemRowLayout {
 constexpr int PADDING = 16;
 constexpr int ICON_SIZE = 52;
 constexpr int COIN_SIZE = 48;
 constexpr int PRICE_GAP = 8;
-}  // namespace
+}  // namespace ShopItemRowLayout
+
+namespace ShopRowColors {
+// el marco tiene 4 capas, de afuera hacia adentro
+const SDL2pp::Color OUTER(103, 53, 23, 255);
+const SDL2pp::Color OUTER_HOVER(165, 65, 20, 255);
+const SDL2pp::Color MIDDLE(203, 137, 54, 255);
+const SDL2pp::Color INNER(255, 239, 181, 255);
+const SDL2pp::Color FILL(255, 213, 144, 255);
+const SDL2pp::Color FILL_HOVER(255, 183, 88, 255);
+}  // namespace ShopRowColors
+
+const SDL2pp::Color ShopItemRow::TEXT_COLOR(65, 35, 20, 255);
 
 ShopItemRow::ShopItemRow(int x, int y, int width, int height, const ShopItemData& product,
                          TextureManager& textures, TextManager& texts,
                          std::function<void(ItemType)> on_buy):
         UIComponent(x, y, width, height),
         item(product.type),
-        name_label(0, 0, product.name, TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
-        price_label(0, 0, product.price, TextStyle{FontID::BODY, {65, 35, 20, 255}}, texts),
-        icon(0, 0, ICON_SIZE, ICON_SIZE, product.sprite, textures),
-        coin(0, 0, COIN_SIZE, COIN_SIZE, TextureID::COIN, textures),
+        name_label(0, 0, product.name, TextStyle{FontID::BODY, TEXT_COLOR}, texts),
+        price_label(0, 0, product.price, TextStyle{FontID::BODY, TEXT_COLOR}, texts),
+        icon(0, 0, ShopItemRowLayout::ICON_SIZE, ShopItemRowLayout::ICON_SIZE, product.sprite,
+             textures),
+        coin(0, 0, ShopItemRowLayout::COIN_SIZE, ShopItemRowLayout::COIN_SIZE, TextureID::COIN,
+             textures),
         on_buy(std::move(on_buy)) {
     updateLayout();
 }
@@ -28,13 +43,16 @@ void ShopItemRow::setPosition(int new_x, int new_y) {
 }
 
 void ShopItemRow::updateLayout() {
-    icon.setPosition(x + PADDING, y + (height - ICON_SIZE) / 2);
+    icon.setPosition(x + ShopItemRowLayout::PADDING,
+                     y + (height - ShopItemRowLayout::ICON_SIZE) / 2);
 
-    name_label.setPosition(x + PADDING * 2 + ICON_SIZE, y + (height - name_label.getHeight()) / 2);
+    name_label.setPosition(x + ShopItemRowLayout::PADDING * 2 + ShopItemRowLayout::ICON_SIZE,
+                           y + (height - name_label.getHeight()) / 2);
 
-    coin.setPosition(x + width - PADDING - COIN_SIZE, y + (height - COIN_SIZE) / 2);
+    coin.setPosition(x + width - ShopItemRowLayout::PADDING - ShopItemRowLayout::COIN_SIZE,
+                     y + (height - ShopItemRowLayout::COIN_SIZE) / 2);
 
-    price_label.setPosition(coin.getX() - PRICE_GAP - price_label.getWidth(),
+    price_label.setPosition(coin.getX() - ShopItemRowLayout::PRICE_GAP - price_label.getWidth(),
                             y + (height - price_label.getHeight()) / 2);
 }
 
@@ -42,27 +60,28 @@ void ShopItemRow::draw(SDL2pp::Renderer& renderer) {
     if (!isVisible())
         return;
 
-    drawFrame(renderer);
+    drawFrame(renderer, SDL2pp::Rect(x, y, width, height), hovered);
     icon.draw(renderer);
     name_label.draw(renderer);
     price_label.draw(renderer);
     coin.draw(renderer);
 }
 
-void ShopItemRow::drawFrame(SDL2pp::Renderer& renderer) {
-    renderer.SetDrawColor(hovered ? SDL2pp::Color(165, 65, 20, 255) :
-                                    SDL2pp::Color(103, 53, 23, 255));
-    renderer.FillRect(SDL2pp::Rect(x, y, width, height));
+void ShopItemRow::drawFrame(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, bool hovered) {
+    // de afuera hacia adentro: cada capa entra FRAME_BORDER pixeles mas que la anterior
+    const std::array<SDL2pp::Color, 4> layers = {
+            hovered ? ShopRowColors::OUTER_HOVER : ShopRowColors::OUTER, ShopRowColors::MIDDLE,
+            ShopRowColors::INNER, hovered ? ShopRowColors::FILL_HOVER : ShopRowColors::FILL};
+    for (std::size_t i = 0; i < layers.size(); ++i) {
+        fillInset(renderer, area, static_cast<int>(i) * FRAME_BORDER, layers[i]);
+    }
+}
 
-    renderer.SetDrawColor(203, 137, 54, 255);
-    renderer.FillRect(SDL2pp::Rect(x + 2, y + 2, width - 4, height - 4));
-
-    renderer.SetDrawColor(255, 239, 181, 255);
-    renderer.FillRect(SDL2pp::Rect(x + 4, y + 4, width - 8, height - 8));
-
-    renderer.SetDrawColor(hovered ? SDL2pp::Color(255, 183, 88, 255) :
-                                    SDL2pp::Color(255, 213, 144, 255));
-    renderer.FillRect(SDL2pp::Rect(x + 6, y + 6, width - 12, height - 12));
+void ShopItemRow::fillInset(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int inset,
+                            const SDL2pp::Color& color) {
+    renderer.SetDrawColor(color);
+    renderer.FillRect(
+            SDL2pp::Rect(area.x + inset, area.y + inset, area.w - 2 * inset, area.h - 2 * inset));
 }
 
 bool ShopItemRow::handleEvent(const SDL_Event& event) {

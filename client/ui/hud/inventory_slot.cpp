@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace {
+namespace SlotLayout {
 constexpr int WIDTH = 64;
 constexpr int HEIGHT = 52;
 
@@ -14,10 +14,12 @@ constexpr int QUANTITY_PADDING = 2;
 constexpr int FRAME_THICKNESS = 4;
 const SDL2pp::Color FRAME_COLOR(170, 0, 35, 255);
 const SDL2pp::Color SELECTION_FILL_COLOR(170, 0, 35, 96);
-}  // namespace
+}  // namespace SlotLayout
 
 InventorySlot::InventorySlot(int x, int y, TextureManager& textures, const ItemMap& item_map):
-        UIComponent(x, y, WIDTH, HEIGHT), textures(textures), item_map(item_map) {}
+        UIComponent(x, y, SlotLayout::WIDTH, SlotLayout::HEIGHT),
+        textures(textures),
+        item_map(item_map) {}
 
 void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
     selected = is_selected;
@@ -36,22 +38,24 @@ void InventorySlot::updateData(const SlotDTO& new_slot, bool is_selected) {
         item_image->setSprite(sprite.value());
 
     } else {
-        item_image.emplace(x + (WIDTH - ITEM_SIZE) / 2, y + (HEIGHT - ITEM_SIZE) / 2, ITEM_SIZE,
-                           ITEM_SIZE, sprite.value(), textures);
+        item_image.emplace(x + (SlotLayout::WIDTH - SlotLayout::ITEM_SIZE) / 2,
+                           y + (SlotLayout::HEIGHT - SlotLayout::ITEM_SIZE) / 2,
+                           SlotLayout::ITEM_SIZE, SlotLayout::ITEM_SIZE, sprite.value(), textures);
     }
 }
 
 void InventorySlot::drawSelectionFrame(SDL2pp::Renderer& renderer) {
     const SDL_BlendMode previous_blend_mode = renderer.GetDrawBlendMode();
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    renderer.SetDrawColor(SELECTION_FILL_COLOR);
+    renderer.SetDrawColor(SlotLayout::SELECTION_FILL_COLOR);
     renderer.FillRect(SDL2pp::Rect(x, y, width, height));
     renderer.SetDrawBlendMode(previous_blend_mode);
 
-    renderer.SetDrawColor(FRAME_COLOR.r, FRAME_COLOR.g, FRAME_COLOR.b, FRAME_COLOR.a);
+    renderer.SetDrawColor(SlotLayout::FRAME_COLOR.r, SlotLayout::FRAME_COLOR.g,
+                          SlotLayout::FRAME_COLOR.b, SlotLayout::FRAME_COLOR.a);
 
-    for (int i = 0; i < FRAME_THICKNESS; ++i) {
-        const int offset = FRAME_THICKNESS - i;
+    for (int i = 0; i < SlotLayout::FRAME_THICKNESS; ++i) {
+        const int offset = SlotLayout::FRAME_THICKNESS - i;
         renderer.DrawRect(
                 SDL2pp::Rect(x - offset, y - offset, width + offset * 2, height + offset * 2));
     }
@@ -63,12 +67,12 @@ void InventorySlot::drawQuantity(SDL2pp::Renderer& renderer) {
 
     const int png_w = digits.getFrameW();
     const int png_h = digits.getFrameH();
-    const int digit_w = png_w * DIGIT_SCALE;
-    const int digit_h = png_h * DIGIT_SCALE;
+    const int digit_w = png_w * SlotLayout::DIGIT_SCALE;
+    const int digit_h = png_h * SlotLayout::DIGIT_SCALE;
 
     const int digit_count = static_cast<int>(quantity.size());
-    int digit_x = x + WIDTH - digit_count * digit_w - QUANTITY_PADDING;
-    const int digit_y = y + HEIGHT - digit_h - QUANTITY_PADDING;
+    int digit_x = x + SlotLayout::WIDTH - digit_count * digit_w - SlotLayout::QUANTITY_PADDING;
+    const int digit_y = y + SlotLayout::HEIGHT - digit_h - SlotLayout::QUANTITY_PADDING;
 
     for (const char c: quantity) {
         const int digit = c - '0';

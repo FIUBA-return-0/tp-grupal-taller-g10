@@ -13,7 +13,7 @@ Window::Window(const std::string& title, int width, int height):
 }
 
 void Window::clear() {
-    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.SetDrawColor(UIColors::BLACK);
     renderer.Clear();
 }
 

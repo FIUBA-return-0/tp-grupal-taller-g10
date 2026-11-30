@@ -22,9 +22,17 @@ private:
 
     void updateLayout();
 
-    void drawFrame(SDL2pp::Renderer& renderer);
-
 public:
+    // cada capa del marco entra este ancho por lado respecto de la anterior
+    static constexpr int FRAME_BORDER = 2;
+    static const SDL2pp::Color TEXT_COLOR;
+
+    // marco de una fila de la tienda (lo usan las filas de comprar y de vender)
+    static void drawFrame(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, bool hovered);
+    // pinta 'area' achicada 'inset' pixeles por lado
+    static void fillInset(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int inset,
+                          const SDL2pp::Color& color);
+
     ShopItemRow(int x, int y, int width, int height, const ShopItemData& product,
                 TextureManager& textures, TextManager& texts, std::function<void(ItemType)> on_buy);
 

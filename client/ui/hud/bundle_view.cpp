@@ -24,11 +24,13 @@ BundleView::BundleView(TextureManager& texture_manager, SoundManager& sound_mana
             GapMode::EVENLY);
 
     auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
-            0, 0, BundleViewConstants::WIDTH + 25, BundleViewConstants::HEIGHT + 25, Axis::COLUMN,
+            0, 0, BundleViewConstants::WIDTH + BundleViewConstants::CLOSE_BUTTON_MARGIN,
+            BundleViewConstants::HEIGHT + BundleViewConstants::CLOSE_BUTTON_MARGIN, Axis::COLUMN,
             GapMode::FIXED, 0, Alignment::START, Alignment::END);
 
     auto_center_close_button_panel->addComponent(std::make_unique<Button>(
-            0, 0, 50, 50, texture_manager, TextureID::BUTTON_CANCEL, [this] { this->on_close(); },
+            0, 0, BundleViewConstants::CLOSE_BUTTON_SIZE, BundleViewConstants::CLOSE_BUTTON_SIZE,
+            texture_manager, TextureID::BUTTON_CANCEL, [this] { this->on_close(); },
             sound_manager));
     close_button_container_panel->addComponent(std::move(auto_center_close_button_panel));
     main_panel->addComponent(std::move(close_button_container_panel));
@@ -68,4 +70,20 @@ bool BundleView::handleEvent(const SDL_Event& event) {
         return true;
 
     return false;
+}
+
+std::unique_ptr<Panel> BundleView::makeRowWithTickbox(TextureManager& texture_manager,
+                                                      bool completed) {
+    auto row = std::make_unique<Panel>(0, 0, BundleViewConstants::ROW_WIDTH,
+                                       BundleViewConstants::ROW_HEIGHT);
+
+    const TextureID tickbox =
+            completed ? TextureID::TICK_BOX_PENCIL_TRUE : TextureID::TICK_BOX_PENCIL_FALSE;
+    const int tickbox_x = BundleViewConstants::ROW_WIDTH - BundleViewConstants::ICON_SIZE -
+                          BundleViewConstants::TICKBOX_MARGIN;
+
+    row->addComponent(std::make_unique<Image>(tickbox_x, 0, BundleViewConstants::ICON_SIZE,
+                                              BundleViewConstants::ICON_SIZE, tickbox,
+                                              texture_manager));
+    return row;
 }

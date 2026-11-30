@@ -36,6 +36,11 @@
 #include "positions.h"
 
 class GameState {
+public:
+    using TileKey = std::pair<uint16_t, uint16_t>;
+    template <typename T>
+    using TileMap = std::map<TileKey, T>;
+
 private:
     // ---- jugador propio ----
     OwnPlayerModel own_player_model;
@@ -45,7 +50,7 @@ private:
     // ---- otros jugadores ----
     std::unordered_map<std::string, PlayerModel> players_models;
     std::vector<MinimapPlayerModel> minimap_players;
-    std::unordered_map<std::string, CharacterAppearance> players_appearence;
+    std::unordered_map<std::string, CharacterAppearance> players_appearance;
 
     // ---- entidades ----
     std::unordered_map<NPCType, NPCModel> npcs;
@@ -58,10 +63,10 @@ private:
     // ---- mapa ----
     std::unordered_map<std::string, MapModel> maps;
     std::optional<std::string> current_map;
-    std::map<std::pair<uint16_t, uint16_t>, ObjectModel> objects;
+    TileMap<ObjectModel> objects;
     std::vector<mineral_t> minerals;
-    std::map<std::pair<uint16_t, uint16_t>, PatchModel> map_patches;
-    std::map<std::pair<uint16_t, uint16_t>, CropModel> crops;
+    TileMap<PatchModel> map_patches;
+    TileMap<CropModel> crops;
 
     // ---- tiempo ----
     daytime_t game_time;
@@ -77,6 +82,15 @@ private:
     // comparan el estado nuevo con el que habia y encolan lo que paso
     void detectOwnPlayerEvents(uint16_t new_health, PlayerState new_state);
     void detectEnemyEvents(const EnemyModel& before, const enemy_t& now, bool is_new);
+
+    static WorldPosition toTile(const position_t& position);
+    static TileKey toKey(const position_t& position);
+
+    template <typename Models, typename Incoming>
+    static void eraseMissing(Models& models, const Incoming& incoming) {
+        std::erase_if(models,
+                      [&incoming](const auto& entry) { return !incoming.contains(entry.first); });
+    }
 
 public:
     GameState();
@@ -142,11 +156,11 @@ public:
     // ---- getters mapa ----
     const std::optional<std::string>& getCurrentMapName() const;
     const MapModel* getCurrentMap() const;
-    std::unordered_map<std::string, MapModel> getMaps() const;
-    const std::map<std::pair<uint16_t, uint16_t>, ObjectModel>& getObjects() const;
+    const std::unordered_map<std::string, MapModel>& getMaps() const;
+    const TileMap<ObjectModel>& getObjects() const;
     const std::vector<mineral_t>& getMinerals() const;
-    const std::map<std::pair<uint16_t, uint16_t>, PatchModel>& getMapPatches() const;
-    const std::map<std::pair<uint16_t, uint16_t>, CropModel>& getCrops() const;
+    const TileMap<PatchModel>& getMapPatches() const;
+    const TileMap<CropModel>& getCrops() const;
 
     // ---- getters tiempo ----
     const daytime_t& getTime() const;

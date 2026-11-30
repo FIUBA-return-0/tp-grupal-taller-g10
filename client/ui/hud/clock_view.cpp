@@ -5,7 +5,7 @@
 
 #include "../../resources/graphics/texture_id.h"
 
-namespace {
+namespace ClockLayout {
 constexpr int S = ClockView::SCALE;
 
 const SDL2pp::Rect DAY_AREA{27 * S, 5 * S, 39 * S, 9 * S};
@@ -30,7 +30,7 @@ constexpr double HAND_ROTATION = 180.0;
 
 const SDL2pp::Color TEXT_COLOR{91, 43, 42, 255};
 constexpr int SPACE_WIDTH = 8;
-}  // namespace
+}  // namespace ClockLayout
 
 ClockView::ClockView(int x, int y, TextureManager& textures, TextManager& texts):
         UIComponent(x, y, WIDTH, HEIGHT),
@@ -55,20 +55,21 @@ void ClockView::setPosition(int x, int y) {
 void ClockView::draw(SDL2pp::Renderer& renderer) {
     frame.draw(renderer);
 
-    drawCenteredText(renderer, day_text, DAY_AREA, TEXT_COLOR);
-    drawCenteredText(renderer, time_text, TIME_AREA, TEXT_COLOR);
+    drawCenteredText(renderer, day_text, ClockLayout::DAY_AREA, ClockLayout::TEXT_COLOR);
+    drawCenteredText(renderer, time_text, ClockLayout::TIME_AREA, ClockLayout::TEXT_COLOR);
     drawGold(renderer);
     drawHand(renderer);
 }
 
 void ClockView::drawHand(SDL2pp::Renderer& renderer) {
-    const double angle = START_ANGLE + HAND_ROTATION * day_progress;
+    const double angle = ClockLayout::START_ANGLE + ClockLayout::HAND_ROTATION * day_progress;
 
-    const SDL2pp::Rect destination(x + CLOCK_CENTER_X - HAND_CENTER_X,
-                                   y + CLOCK_CENTER_Y - HAND_CENTER_Y, HAND_W, HAND_H);
+    const SDL2pp::Rect destination(x + ClockLayout::CLOCK_CENTER_X - ClockLayout::HAND_CENTER_X,
+                                   y + ClockLayout::CLOCK_CENTER_Y - ClockLayout::HAND_CENTER_Y,
+                                   ClockLayout::HAND_W, ClockLayout::HAND_H);
 
     //! alrededor del punto de donde gira la aguja
-    const SDL2pp::Point pivot(HAND_CENTER_X, HAND_CENTER_Y);
+    const SDL2pp::Point pivot(ClockLayout::HAND_CENTER_X, ClockLayout::HAND_CENTER_Y);
 
     renderer.Copy(textures.get(TextureID::CLOCK_HAND).getTexture(), SDL2pp::NullOpt, destination,
                   angle, pivot);
@@ -83,7 +84,7 @@ void ClockView::drawCenteredText(SDL2pp::Renderer& renderer, const std::string& 
 
     for (const char character: text) {
         if (character == ' ')
-            text_width += SPACE_WIDTH;  //! pixeles que ocupa un espacio
+            text_width += ClockLayout::SPACE_WIDTH;  //! pixeles que ocupa un espacio
         else
             text_width += texts.getTextSize(FontID::HUD, std::string{character}).width;
     }
@@ -94,7 +95,7 @@ void ClockView::drawCenteredText(SDL2pp::Renderer& renderer, const std::string& 
     //! dibujamos cada caracter
     for (const char character: text) {
         if (character == ' ') {
-            text_x += SPACE_WIDTH;
+            text_x += ClockLayout::SPACE_WIDTH;
             continue;
         }
 
@@ -116,14 +117,15 @@ void ClockView::drawGold(SDL2pp::Renderer& renderer) {
     const int frame_h = digits.getFrameH();
 
     const int digit_count = static_cast<int>(gold_text.size());
-    const int first_cell = GOLD_SLOTS - digit_count;
+    const int first_cell = ClockLayout::GOLD_SLOTS - digit_count;
 
     for (int i = 0; i < digit_count; ++i) {
         const int digit = gold_text[i] - '0';
-        const int cell_x = x + GOLD_X + (first_cell + i) * GOLD_STEP;
+        const int cell_x = x + ClockLayout::GOLD_X + (first_cell + i) * ClockLayout::GOLD_STEP;
 
         SDL2pp::Rect from_png(digit * frame_w, 0, frame_w, frame_h);
-        SDL2pp::Rect on_screen(cell_x, y + GOLD_Y + GOLD_DIGIT_TOP, frame_w * S, frame_h * S);
+        SDL2pp::Rect on_screen(cell_x, y + ClockLayout::GOLD_Y + ClockLayout::GOLD_DIGIT_TOP,
+                               frame_w * ClockLayout::S, frame_h * ClockLayout::S);
         renderer.Copy(digits.getTexture(), from_png, on_screen);
     }
 }

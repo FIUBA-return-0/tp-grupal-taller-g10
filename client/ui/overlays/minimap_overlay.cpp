@@ -1,11 +1,14 @@
 #include "minimap_overlay.h"
 
+#include "../constants.h"
+
 namespace MinimapConstants {
 constexpr float MAX_W = 1280;
 constexpr float MAX_H = 720;
 constexpr float GAP = 30;
 constexpr int PADDING_X = 80;
 constexpr int PADDING_Y = 80;
+constexpr int CLOSE_BUTTON_SIZE = 50;
 }  // namespace MinimapConstants
 
 MinimapOverlay::MinimapOverlay(int x, int y, TextureManager& textures, TextManager& texts,
@@ -36,13 +39,16 @@ MinimapOverlay::MinimapOverlay(int x, int y, TextureManager& textures, TextManag
             GapMode::EVENLY);
 
     auto auto_center_close_button_panel = std::make_unique<LinearLayout>(
-            0, 0, MinimapConstants::MAX_W + MinimapConstants::PADDING_X * 2 + 50,
-            MinimapConstants::MAX_H + MinimapConstants::PADDING_X * 2 + 50, Axis::COLUMN,
-            GapMode::FIXED, 0, Alignment::START, Alignment::END);
+            0, 0,
+            MinimapConstants::MAX_W + MinimapConstants::PADDING_X * 2 +
+                    MinimapConstants::CLOSE_BUTTON_SIZE,
+            MinimapConstants::MAX_H + MinimapConstants::PADDING_X * 2 +
+                    MinimapConstants::CLOSE_BUTTON_SIZE,
+            Axis::COLUMN, GapMode::FIXED, 0, Alignment::START, Alignment::END);
 
     auto_center_close_button_panel->addComponent(std::make_unique<Button>(
-            0, 0, 50, 50, textures, TextureID::BUTTON_CANCEL, [this] { this->close_overlay(); },
-            sounds));
+            0, 0, MinimapConstants::CLOSE_BUTTON_SIZE, MinimapConstants::CLOSE_BUTTON_SIZE,
+            textures, TextureID::BUTTON_CANCEL, [this] { this->close_overlay(); }, sounds));
     close_button_container_panel->addComponent(std::move(auto_center_close_button_panel));
     main_panel->addComponent(std::move(close_button_container_panel));
 }
@@ -65,7 +71,8 @@ bool MinimapOverlay::tryCreateMinimap(const std::vector<MinimapPlayerModel>& pla
     float scale = std::min(
             MinimapConstants::MAX_W /
                     float(town_map.GetWidth() + MinimapConstants::GAP +
-                          MinimapConstants::PADDING_X * 2 + 50 + farm_map.GetWidth()),
+                          MinimapConstants::PADDING_X * 2 + MinimapConstants::CLOSE_BUTTON_SIZE +
+                          farm_map.GetWidth()),
             MinimapConstants::MAX_H / float(std::max(town_map.GetHeight(), farm_map.GetHeight())));
 
     int panel_width = town_map.GetWidth() * scale + farm_map.GetWidth() * scale +
@@ -77,8 +84,8 @@ bool MinimapOverlay::tryCreateMinimap(const std::vector<MinimapPlayerModel>& pla
     auto content_container = std::make_unique<LinearLayout>(0, 0, this->width, this->height,
                                                             Axis::ROW, GapMode::EVENLY);
 
-    auto image_container = std::make_unique<LinearLayout>(0, 0, panel_width, panel_height,
-                                                          Axis::ROW, GapMode::FIXED, 30);
+    auto image_container = std::make_unique<LinearLayout>(
+            0, 0, panel_width, panel_height, Axis::ROW, GapMode::FIXED, MinimapConstants::GAP);
 
     image_container->addComponent(std::make_unique<MinimapMapImage>(
             0, 0, farm_map.GetWidth() * scale, farm_map.GetHeight() * scale, farm_map, texts,
@@ -98,7 +105,7 @@ bool MinimapOverlay::tryCreateMinimap(const std::vector<MinimapPlayerModel>& pla
 
 void MinimapOverlay::draw(SDL2pp::Renderer& renderer) {
     if (this->isVisible()) {
-        renderer.SetDrawColor(26, 13, 5, 200);
+        renderer.SetDrawColor(UIColors::MENU_BACKDROP_DARK);
         renderer.FillRect(SDL2pp::Rect(0, 0, this->width, this->height));
         this->main_panel->draw(renderer);
     }

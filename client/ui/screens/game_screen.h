@@ -10,7 +10,6 @@
 #include "../../../common/requests/select_slot_request.h"
 #include "../../../common/requests/sleep_request.h"
 #include "../../../common/world/catalog.h"
-#include "../../../server/entities/npc/npc_attributes.h"
 #include "../../app/context.h"
 #include "../../input/cheats/cheat_binder.h"
 #include "../../input/key_binder.h"
@@ -72,6 +71,7 @@ private:
     MovementInputHandler movement_input_handler;
     CheatBinder cheat_binder;
     FocusManager focus_manager;
+    const editor::Catalog catalog;
     WorldView world_view;
     PauseMenu pause_menu;
 
@@ -89,8 +89,6 @@ private:
     Button view_bundle_button;
     BundleViewController bundle_view_controller;
 
-    const editor::Catalog catalog;
-
     GameOverOverlay game_over_overlay;
     GameOverController game_over_controller;
 
@@ -106,6 +104,18 @@ private:
     void configureCheats();
     void createPanels();
 
+    // pedidos al servidor (los usan los callbacks de las vistas)
+    void sendChatMessage(const std::string& text);
+    void sendMove(int8_t diff_x, int8_t diff_y);
+    void sendGiftAnswer(bool accepted);
+    void goToSleep();
+    void leaveBed();
+
+    // opciones del menu de configuracion
+    uint8_t changeMusicVolume(int delta);
+    uint8_t changeEffectsVolume(int delta);
+    bool toggleNameTags();
+
     void addHotbarPanel();
     void addChatPanel();
     void addShopPanel();
@@ -113,20 +123,21 @@ private:
 
     void interactWithNPC(NPCType npc);
     void onShopOpened();
-    void onShopClosed();
     void closeShop();
 
     void onChestOpened();
-    void onChestClosed();
     void closeChest();
 
     void quitParty();
     void returnToMainMenu();
 
     void onChatOpened();
-    void onChatClosed();
     void closeChat();
+    void closeChatIfOpen();
     void toggleChat();
+
+    // cuando se cierra cualquier ventana, el teclado vuelve a controlar al personaje
+    void returnFocusToGame();
 
     void updateHotbar();
     void sendSelectSlotRequest(uint8_t selected_slot);

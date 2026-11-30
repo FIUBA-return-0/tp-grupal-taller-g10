@@ -37,6 +37,9 @@ public:
     std::function<bool()> toogle_fullscreen;
     std::function<bool()> get_fullscreen_status;
 
+    static constexpr int AUDIO_CHANNELS = 2;       // estereo
+    static constexpr int AUDIO_CHUNK_SIZE = 4096;  // bytes por bloque de audio
+
     bool name_tag_setting = true;
 
     Context(std::function<void(std::shared_ptr<IParseable>)> send,
@@ -44,7 +47,7 @@ public:
             std::function<ConnectionStatus()> updateConnectionStatus,
             std::function<void(ScreenId)> navigate, std::function<bool()> toogle_fullscreen,
             std::function<bool()> get_fullscreen_status):
-            mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, 2, 4096),
+            mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, AUDIO_CHANNELS, AUDIO_CHUNK_SIZE),
             sounds(mixer),
             connection_status(ConnectionStatus::IDLE),
             send(send),

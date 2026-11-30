@@ -1,26 +1,34 @@
 #include "day_cycle_layer.h"
 
-namespace {
+#include <cmath>
+
+namespace DayCycleFade {
 constexpr float FADE_SPEED = 0.1f;
-}
+
+// color que tine la pantalla en cada momento del dia (la ultima componente es la opacidad)
+constexpr InterpolableColor DAY_TINT{255.0f, 140.0f, 60.0f, 0.0f};  // transparente
+constexpr InterpolableColor EVENING_TINT{255.0f, 140.0f, 60.0f, 70.0f};
+constexpr InterpolableColor NIGHT_TINT{10.0f, 15.0f, 60.0f, 140.0f};
+constexpr InterpolableColor NO_TINT{0.0f, 0.0f, 0.0f, 0.0f};
+}  // namespace DayCycleFade
 
 DayCycleLayer::DayCycleLayer():
-        current_color({0.0f, 0.0f, 0.0f, 0.0f}), target_color({0.0f, 0.0f, 0.0f, 0.0f}) {}
+        current_color(DayCycleFade::NO_TINT), target_color(DayCycleFade::NO_TINT) {}
 
 InterpolableColor DayCycleLayer::colorFor(DayPhase phase) {
     switch (phase) {
         case DayPhase::DAY:
-            return {255.0f, 140.0f, 60.0f, 0.0f};
+            return DayCycleFade::DAY_TINT;
         case DayPhase::EVENING:
-            return {255.0f, 140.0f, 60.0f, 70.0f};
+            return DayCycleFade::EVENING_TINT;
         case DayPhase::NIGHT:
-            return {10.0f, 15.0f, 60.0f, 140.0f};
+            return DayCycleFade::NIGHT_TINT;
     }
-    return {0.0f, 0.0f, 0.0f, 0.0f};
+    return DayCycleFade::NO_TINT;
 }
 
 void DayCycleLayer::update(float delta_time) {
-    const float t = 1.0f - std::exp(-FADE_SPEED * delta_time);
+    const float t = 1.0f - std::exp(-DayCycleFade::FADE_SPEED * delta_time);
 
     this->current_color.r += (this->target_color.r - this->current_color.r) * t;
     this->current_color.g += (this->target_color.g - this->current_color.g) * t;

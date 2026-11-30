@@ -2,7 +2,7 @@
 
 #include <cmath>
 
-namespace {
+namespace DropStyle {
 // de 10px para que sea mas chico que la tile de 16px
 constexpr int DROP_SIZE_PX = 10;
 
@@ -14,8 +14,7 @@ constexpr float FLOATING_SPEED = 4.0f;
 constexpr int SHADOW_W_PX = 8;
 constexpr int SHADOW_H_PX = 2;
 constexpr uint8_t SHADOW_ALPHA = 90;
-}  // namespace
-
+}  // namespace DropStyle
 
 DropsLayer::DropsLayer(GameState& game_state, TextureManager& textures, Camera& camera,
                        const ItemMap& item_map, WorldSounds& sounds):
@@ -41,7 +40,7 @@ void DropsLayer::playPickupSounds() {
 
 void DropsLayer::draw(SDL2pp::Renderer& renderer) {
     const int zoom = this->camera.getZoom();
-    const int size = DROP_SIZE_PX * zoom;
+    const int size = DropStyle::DROP_SIZE_PX * zoom;
     const int tile_w = UIConstants::TILE_WIDTH * zoom;
     const int tile_h = UIConstants::TILE_HEIGHT * zoom;
 
@@ -61,10 +60,11 @@ void DropsLayer::draw(SDL2pp::Renderer& renderer) {
             continue;  // no es visible en la camara
 
         // sombra abajo del item
-        renderer.SetDrawColor(0, 0, 0, SHADOW_ALPHA);
-        renderer.FillRect(SDL2pp::Rect(tile_pos.x + (tile_w - SHADOW_W_PX * zoom) / 2,
-                                       y + size - (SHADOW_H_PX * zoom) / 2, SHADOW_W_PX * zoom,
-                                       SHADOW_H_PX * zoom));
+        renderer.SetDrawColor(0, 0, 0, DropStyle::SHADOW_ALPHA);
+        renderer.FillRect(SDL2pp::Rect(tile_pos.x + (tile_w - DropStyle::SHADOW_W_PX * zoom) / 2,
+                                       y + size - (DropStyle::SHADOW_H_PX * zoom) / 2,
+                                       DropStyle::SHADOW_W_PX * zoom,
+                                       DropStyle::SHADOW_H_PX * zoom));
 
         // el item sube y baja verticalmente por la animacion
         Sprite& sprite = this->textures.get(sprite_ref->getTextureID());
@@ -76,8 +76,9 @@ void DropsLayer::draw(SDL2pp::Renderer& renderer) {
 int DropsLayer::floatHeight(uint32_t drop_id) const {
     // cada item dropeado arranca en una fase distinta (segun id) para que no floten sincronizados
     const float phase = static_cast<float>(drop_id % 7);
-    const float wave = std::sin(this->past_time * FLOATING_SPEED + phase);  // fx seno entre -1 y 1
-    const float offset_px = wave * FLOATING_AMPLITUDE_PX;
+    const float wave =
+            std::sin(this->past_time * DropStyle::FLOATING_SPEED + phase);  // fx seno entre -1 y 1
+    const float offset_px = wave * DropStyle::FLOATING_AMPLITUDE_PX;
 
     return static_cast<int>(std::lround(offset_px * this->camera.getZoom()));
 }

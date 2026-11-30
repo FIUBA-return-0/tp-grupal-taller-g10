@@ -4,11 +4,19 @@
 #include "app/application.h"
 #include "common/libs/socket.h"
 
+namespace Args {
+// ./client <usuario> <host> <puerto> para no tener que ingresar a la pantalla de conexion
+constexpr int DIRECT_CONNECT_COUNT = 4;
+constexpr int USERNAME = 1;
+constexpr int HOST = 2;
+constexpr int PORT = 3;
+}  // namespace Args
+
 int main(int argc, const char* argv[]) {
     Application application;
 
-    if (argc == 4) {
-        application.connect(argv[1], argv[2], argv[3]);
+    if (argc == Args::DIRECT_CONNECT_COUNT) {
+        application.connect(argv[Args::USERNAME], argv[Args::HOST], argv[Args::PORT]);
     } else {
         application.setStartScreen(ScreenId::CONNECTION_SCREEN);
     }

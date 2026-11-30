@@ -1,5 +1,9 @@
 #include "server_error_screen.h"
 
+namespace ServerErrorLayout {
+constexpr int GAP = 30;
+}
+
 ServerErrorScreen::ServerErrorScreen(Context& ctx, const std::string& error_msg,
                                      bool connection_closed):
         Screen(ctx) {
@@ -12,10 +16,9 @@ ServerErrorScreen::ServerErrorScreen(Context& ctx, const std::string& error_msg,
 
     auto centered_form = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
                                                         UIConstants::SCREEN_HEIGHT, Axis::COLUMN,
-                                                        GapMode::FIXED, 30);
+                                                        GapMode::FIXED, ServerErrorLayout::GAP);
 
-
-    const TextStyle style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
+    const TextStyle style = {FontID::BODY, UIColors::BLACK};
 
     centered_form->addComponent(std::make_unique<Label>(0, 0, error_msg, style, ctx.texts));
 

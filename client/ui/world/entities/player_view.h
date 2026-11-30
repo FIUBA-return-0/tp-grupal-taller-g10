@@ -51,6 +51,8 @@ private:
 
     void animate(float delta_time, WorldAssetPosition offset) override;
     void updateWalkAnimation(float delta_time, WorldAssetPosition offset);
+    static constexpr uint8_t LEFT_STEP_FRAME = 1;
+    static constexpr uint8_t RIGHT_STEP_FRAME = 3;
     static bool isFootstepFrame(uint8_t frame);
     void updateActionAnimation(float delta_time);
 
