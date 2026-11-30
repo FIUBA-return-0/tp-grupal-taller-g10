@@ -7,6 +7,7 @@
 #include <unordered_map>
 #include <utility>
 
+#include "common/paths.h"
 #include "common/requests/request.h"
 #include "common/requests/sleep_request.h"
 #include "common/requests/use_request.h"
@@ -51,7 +52,7 @@ Party::Party(std::shared_ptr<RecvQueue> recv_queue,
         gifts(game_state),
         movement(game_state),
         cheats(game_state),
-        party_store(party_code, PARTIES_DIR),
+        party_store(party_code, paths::data(PARTIES_DIR)),
         code(party_code) {
 
     if (const auto saved = party_store.load()) {
@@ -122,7 +123,7 @@ void Party::sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::stri
 
 std::vector<map_t> Party::loadMaps(const editor::Catalog& catalog, const std::string& map_id) {
     return JsonParser(catalog)
-            .parseWorld(std::string(AVAILABLE_MAPS_DIR) + "/" + map_id + MAP_FILE_EXTENSION)
+            .parseWorld(paths::data(AVAILABLE_MAPS_DIR) + "/" + map_id + MAP_FILE_EXTENSION)
             .scenarios;
 }
 

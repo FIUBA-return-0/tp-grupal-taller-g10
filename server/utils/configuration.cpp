@@ -1,9 +1,11 @@
 #include "configuration.h"
 
-#include "server/constants.h"
+#include "common/paths.h"
 
 Configuration::Configuration():
-        config_file(CONFIG_FILE), parser(config_file), game_config(parser.parseGameConfig()) {}
+        config_file(paths::config(CONFIG_FILE)),
+        parser(config_file),
+        game_config(parser.parseGameConfig()) {}
 
 Configuration* Configuration::getInstance() {
     static Configuration instance;

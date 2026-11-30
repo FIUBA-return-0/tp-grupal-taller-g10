@@ -217,8 +217,6 @@ void PlayerView::draw(SDL2pp::Renderer& renderer) {
 
     if (!tool_behind)
         drawTool(renderer);
-
-    drawNameTag(renderer);
 }
 
 const std::string& PlayerView::getUsername() const { return this->username; }

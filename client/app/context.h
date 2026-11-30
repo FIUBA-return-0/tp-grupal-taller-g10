@@ -34,20 +34,29 @@ public:
     std::function<void(const std::string&, const std::string&, const std::string&)> connect;
     std::function<ConnectionStatus()> updateConnectionStatus;
     std::function<void(ScreenId)> navigate;
+    std::function<bool()> toogle_fullscreen;
+    std::function<bool()> get_fullscreen_status;
+
+    bool name_tag_setting = true;
 
     Context(std::function<void(std::shared_ptr<IParseable>)> send,
             std::function<void(const std::string&, const std::string&, const std::string&)> connect,
             std::function<ConnectionStatus()> updateConnectionStatus,
-            std::function<void(ScreenId)> navigate):
+            std::function<void(ScreenId)> navigate, std::function<bool()> toogle_fullscreen,
+            std::function<bool()> get_fullscreen_status):
             mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, 2, 4096),
             sounds(mixer),
             connection_status(ConnectionStatus::IDLE),
             send(send),
             connect(connect),
             updateConnectionStatus(updateConnectionStatus),
-            navigate(navigate) {
+            navigate(navigate),
+            toogle_fullscreen(toogle_fullscreen),
+            get_fullscreen_status(get_fullscreen_status) {
         should_keep_running = true;
     }
+
+    void setNameTagSetting(bool state) { this->name_tag_setting = state; }
 };
 
 #endif

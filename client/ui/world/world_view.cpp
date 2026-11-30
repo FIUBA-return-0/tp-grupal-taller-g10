@@ -10,7 +10,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
                      std::function<void(NPCType)> on_npc_interact,
                      std::function<void(std::shared_ptr<IParseable>)> send_map_interact,
                      std::function<void()> on_map_change,
-                     std::function<void()> on_town_and_farm_rendered):
+                     std::function<void()> on_town_and_farm_rendered, bool& nametag_setting):
         UIComponent(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         my_username(my_username),
         game_state(game_state),
@@ -33,7 +33,8 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         crops_layer(texture_manager, camera, game_state.getCrops()),
         objects_layer(texture_manager, camera, game_state.getObjects()),
         minerals_layer(texture_manager, camera, game_state.getMinerals()),
-        drops_layer(game_state, texture_manager, camera, this->item_map, world_sounds) {
+        drops_layer(game_state, texture_manager, camera, this->item_map, world_sounds),
+        nametag_setting(nametag_setting) {
     this->game_state.setPlayerAppearance(my_username, my_appearance);
 }
 
@@ -59,8 +60,20 @@ void WorldView::draw(SDL2pp::Renderer& renderer) {
 
     this->objects_layer.draw(renderer);
 
+    const auto own_player = player_views.find(this->my_username);
     for (auto& [id, view]: player_views) {
+        if (own_player != player_views.end() && id == own_player->first)
+            continue;
         view->draw(renderer);
+
+        if (this->nametag_setting)
+            view->drawNameTag(renderer);
+    }
+
+    if (own_player != player_views.end()) {
+        own_player->second->draw(renderer);
+        if (this->nametag_setting)
+            own_player->second->drawNameTag(renderer);
     }
 
     this->map_view.drawPermanentObjects(renderer);
@@ -164,8 +177,19 @@ void WorldView::playPlayerActions() {
 }
 
 void WorldView::reconcileDayCyclePhase() {
-    // TODO snap al primero
-    this->day_cycle_layer.setPhase(game_state.getDayPhase());
+    const auto phase = game_state.getDayPhase();
+
+    if (!phase_initialized) {
+        day_cycle_layer.snapTo(phase);
+        phase_initialized = true;
+        return;
+    }
+
+    day_cycle_layer.setPhase(phase);
+
+    if (game_state.getDayProgress() < 0.005) {
+        day_cycle_layer.snapTo(DayPhase::NIGHT);
+    }
 }
 
 bool WorldView::handleUseEvent(const SDL_Event& event) {

@@ -136,7 +136,6 @@ void GameState::removePlayer(const std::string& username) {
     decoration_manager.closeChest(username);
 
     players.erase(it);
-    public_player_info.erase(username);
 }
 
 std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& username) {
@@ -148,18 +147,16 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     const Map* current_map = recipient.getMap();
 
     for (const auto& [name, player]: players) {
+        const auto state = player.getState();
         const auto* m = player.getMap();
         // para el mapa general: siempre farm o town, los de adentro en la puerta del lugar
         auto [overworld_map, overworld_pos] = overworldLocationOf(player);
         full_state.players.emplace_back(name, std::move(overworld_map), overworld_pos);
 
         if (m == current_map) {
-            full_state.visible_players.emplace(name, player.position);
+            full_state.visible_players.emplace(name, std::make_tuple(player.position, state));
         }
     }
-
-    // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
-    // clase Mapped o algo asi
     const auto& map_name = current_map->getName();
     full_state.map_name = map_name;
     if (map_name.starts_with(DUNGEON_MAP_PREFIX)) {
@@ -167,7 +164,6 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     } else if (map_name == FARM_MAP_NAME) {
         farm.getState(full_state);
     } else if (const auto house = houses.find(map_name); house != houses.end()) {
-        // el mapa (drops) mas los muebles de la casa
         house->second.getState(full_state);
     } else {
         current_map->getState(full_state);
@@ -204,11 +200,9 @@ bool GameState::addPlayer(const std::string& username) {
         it->second.restoreState(saved->second);
         saved_players.erase(saved);
 
-        public_player_info[username] = it->second.position;
         return true;
     }
 
-    public_player_info[username] = it->second.position;
     return false;
 }
 
@@ -259,7 +253,6 @@ position_t GameState::move(const MoveRequest& movereq) {
             return destination_pos;
         }
     }
-    public_player_info[movereq.getUsername()] = new_pos;
     return new_pos;
 }
 

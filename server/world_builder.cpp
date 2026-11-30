@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+#include "common/paths.h"
 #include "common/types_temp.h"
 #include "dungeon/dungeon.h"
 #include "entities/player.h"
@@ -156,7 +157,8 @@ void WorldBuilder::linkHouse(Map& exterior, const position_t door, const map_t& 
 
 void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community_center_map) const {
     const JsonParser parser(catalog);
-    const auto cabin_template = parser.parseMapFile(CABIN_TEMPLATE_PATH, CABIN_TEMPLATE_NAME);
+    const auto cabin_template =
+            parser.parseMapFile(paths::data(CABIN_TEMPLATE_PATH), CABIN_TEMPLATE_NAME);
 
     // casas
     int house_counter = 0;
@@ -179,7 +181,8 @@ void WorldBuilder::initializeHouses(Map& farm_map, Map& town_map, Map& community
 
             const auto& offset = *definition.door_offset;
             const auto interior = parser.parseMapFile(
-                    LOCAL_MAP_PATH_PREFIX + definition.id + MAP_FILE_EXTENSION, definition.id);
+                    paths::data(LOCAL_MAP_PATH_PREFIX + definition.id + MAP_FILE_EXTENSION),
+                    definition.id);
 
             linkHouse(town_map, {object.x + offset.x, object.y + offset.y}, interior,
                       ObjectRole::TO_TOWN, false);

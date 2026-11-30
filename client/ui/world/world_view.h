@@ -74,6 +74,10 @@ private:
 
     NPCsMap npcs_map;
 
+    bool& nametag_setting;
+
+    bool phase_initialized = false;
+
     void reconcilePlayerViews();
     void playPlayerActions();
     void updatePlayerViewsScreenPosition();
@@ -89,7 +93,8 @@ public:
               SoundManager& sound_manager, const editor::Catalog& catalog, const ItemMap& item_map,
               std::function<void(NPCType)> on_npc_interact,
               std::function<void(std::shared_ptr<IParseable>)> send_map_interact,
-              std::function<void()> on_map_change, std::function<void()> on_town_and_farm_rendered);
+              std::function<void()> on_map_change, std::function<void()> on_town_and_farm_rendered,
+              bool& nametag_setting);
 
     void draw(SDL2pp::Renderer& renderer) override;
     void update(float delta_time) override;

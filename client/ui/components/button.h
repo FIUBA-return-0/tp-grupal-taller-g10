@@ -36,6 +36,9 @@ public:
     bool handleEvent(const SDL_Event& event) override;
 
     void setEnabled(bool enabled);
+
+    void setSprite(SpriteRef new_sprite);
+    void setTexture(TextureID texture_id);
 };
 
 #endif

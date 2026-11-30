@@ -8,11 +8,11 @@
 #include <toml++/toml.hpp>
 
 #include "common/character_appearance.h"
-#include "server/constants.h"
+#include "common/paths.h"
 
 class PersistenceParser {
 public:
-    explicit PersistenceParser(std::string path = PERSISTENCE_FILE);
+    explicit PersistenceParser(std::string path = paths::data(PERSISTENCE_FILE));
 
     std::unordered_map<std::string, std::string> parseExistingParties() const;
 

@@ -27,19 +27,21 @@ bool Catalog::buys(const ItemType& name) const {
 }
 
 int Catalog::sellPriceOf(const ItemType& name) const {
-    if (!sells(name)) {
+    const item_t* item = find(name);
+    if (!item || !item->sell_price || *item->sell_price <= 0) {
         throw std::runtime_error(NPC_DOES_NOT_SELL_ITEM);
     }
 
-    return *find(name)->sell_price;
+    return *item->sell_price;
 }
 
 int Catalog::buyPriceOf(const ItemType& name) const {
-    if (!buys(name)) {
+    const item_t* item = find(name);
+    if (!item || !item->buy_price || *item->buy_price <= 0) {
         throw std::runtime_error(NPC_DOES_NOT_BUY_FROM_CATALOG);
     }
 
-    return *find(name)->buy_price;
+    return *item->buy_price;
 }
 
 const std::unordered_map<ItemType, item_t>& Catalog::getItems() const { return items; }

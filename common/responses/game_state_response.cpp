@@ -28,8 +28,9 @@ std::shared_ptr<GameStateResponse> GameStateResponse::fromProtocol(Protocol& pro
         auto username = protocol.readString();
         const auto x = protocol.readInt16();
         const auto y = protocol.readInt16();
+        const auto state = protocol.readByte();
 
-        full_state.visible_players[username] = position_t{x, y};
+        full_state.visible_players[username] = {position_t{x, y}, static_cast<PlayerState>(state)};
     }
 
     const uint16_t player_count = protocol.readInt16();

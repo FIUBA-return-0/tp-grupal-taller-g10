@@ -35,8 +35,8 @@ std::unique_ptr<Panel> ItemBundleView::create_list_item(const BundleItemModel& i
     const auto& style = item.current == item.required ? BundleViewConstants::COMPLETED_STYLE :
                                                         BundleViewConstants::NOT_READY_STYLE;
 
-    const auto tickbox_tex =
-            item.current == item.required ? TextureID::TICK_BOX_TRUE : TextureID::TICK_BOX_FALSE;
+    const auto tickbox_tex = item.current == item.required ? TextureID::TICK_BOX_PENCIL_TRUE :
+                                                             TextureID::TICK_BOX_PENCIL_FALSE;
 
 
     auto panel = std::make_unique<Panel>(

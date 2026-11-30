@@ -9,6 +9,7 @@
 #include <string>
 
 #include "common/opcodes.h"
+#include "common/paths.h"
 #include "common/queues_types.h"
 #include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
@@ -126,7 +127,7 @@ bool GameMonitor::isFull(const std::string& code, const std::string& username) {
 }
 
 std::vector<std::string> GameMonitor::getAvailableMaps() {
-    const std::filesystem::path base = AVAILABLE_MAPS_DIR;
+    const std::filesystem::path base = paths::data(AVAILABLE_MAPS_DIR);
     std::vector<std::string> res;
     for (const auto& entry: std::filesystem::directory_iterator(base)) {
         if (entry.is_regular_file() && entry.path().extension() == MAP_FILE_EXTENSION)

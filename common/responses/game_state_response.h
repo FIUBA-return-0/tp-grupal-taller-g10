@@ -20,7 +20,7 @@
 
 class GameStateResponse: public IResponse, public IParseable {
 public:
-    std::unordered_map<std::string, position_t> visible_players;
+    std::unordered_map<std::string, std::tuple<position_t, PlayerState>> visible_players;
     const std::vector<std::tuple<std::string, std::string, position_t>> players;
     const daytime_t time;
     const std::vector<std::shared_ptr<enemy_t>> enemies;
