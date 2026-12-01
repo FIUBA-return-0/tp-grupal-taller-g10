@@ -18,6 +18,9 @@
 
 class Context {
 public:
+    Context(const Context&) = delete;
+    Context& operator=(const Context&) = delete;
+
     TextureManager textures;
     TextManager texts;
     SDL2pp::Mixer mixer;

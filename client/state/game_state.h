@@ -94,6 +94,8 @@ private:
 
 public:
     GameState();
+    GameState(const GameState&) = delete;
+    GameState& operator=(const GameState&) = delete;
 
     // ---- estado que manda el servidor en cada snapshot ----
     void reconcilePlayersModels(

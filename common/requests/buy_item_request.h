@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "../../server/visitors/request_visitor.h"
+#include "../item_type.h"
 #include "../parseable.h"
 #include "common/npc_type.h"
 #include "common/protocol.h"

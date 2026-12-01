@@ -15,6 +15,9 @@ private:
     Context& ctx;
 
 public:
+    CheatBinder(const CheatBinder&) = delete;
+    CheatBinder& operator=(const CheatBinder&) = delete;
+
     explicit CheatBinder(Context& ctx);
 
     void registerCheat(const std::string& name, std::unique_ptr<CheatCommand> cheat);

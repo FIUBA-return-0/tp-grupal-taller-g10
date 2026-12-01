@@ -38,6 +38,9 @@ private:
     static SoundID soundForAnimal(AnimalType type);
 
 public:
+    WorldSounds(const WorldSounds&) = delete;
+    WorldSounds& operator=(const WorldSounds&) = delete;
+
     WorldSounds(SoundManager& sound_manager, const GameState& game_state);
 
     void setListener(WorldAssetPosition pos);

@@ -38,6 +38,9 @@ private:
     int toMixerVolume(int percent);
 
 public:
+    SoundManager(const SoundManager&) = delete;
+    SoundManager& operator=(const SoundManager&) = delete;
+
     explicit SoundManager(SDL2pp::Mixer& mixer);
 
     void loadSound(SoundID id, const std::string& path);
