@@ -40,6 +40,7 @@ public:
     void hideButtonAndShowBundle();
     void hideBundleAndShowButton();
     void hideAllAndReset();
+    void hideWithFocusLost();
 };
 
 #endif

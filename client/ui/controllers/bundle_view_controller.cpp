@@ -30,7 +30,7 @@ void BundleViewController::updateViewAndShowButton(const BundleInfo& net_bundle)
     if (was_opened) {
         this->hideButtonAndShowBundle();
     } else {
-        this->hideBundleAndShowButton();
+        this->hideWithFocusLost();
     }
 }
 
@@ -92,4 +92,10 @@ void BundleViewController::hideAllAndReset() {
     }
 
     this->view_bundle_button.setVisible(false);
+}
+
+void BundleViewController::hideWithFocusLost() {
+    this->view_bundle_button.setVisible(true);
+    if (this->bundle_view)
+        this->bundle_view->setVisible(false);
 }
