@@ -88,6 +88,9 @@ private:
     void reconcileDayCyclePhase();
 
 public:
+    WorldView(const WorldView&) = delete;
+    WorldView& operator=(const WorldView&) = delete;
+
     WorldView(const std::string& my_username, CharacterAppearance appearance, GameState& game_state,
               TextureManager& texture_manager, TextManager& text_manager,
               SoundManager& sound_manager, const editor::Catalog& catalog, const ItemMap& item_map,

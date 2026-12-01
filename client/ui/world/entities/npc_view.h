@@ -6,7 +6,7 @@
 #include <SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../../../server/entities/npc/npc_attributes.h"
+#include "../../../../common/npc_type.h"
 #include "../../../resources/graphics/sprite_ref.h"
 #include "../../../resources/graphics/texture_manager.h"
 #include "../../../state/positions.h"

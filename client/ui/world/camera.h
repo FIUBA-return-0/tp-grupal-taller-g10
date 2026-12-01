@@ -20,6 +20,9 @@ private:
     float centerOrigin(float player, float visible, float map);
 
 public:
+    Camera(const Camera&) = delete;
+    Camera& operator=(const Camera&) = delete;
+
     Camera();
 
     void follow(WorldAssetPosition player_pos_interp);

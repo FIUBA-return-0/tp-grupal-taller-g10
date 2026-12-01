@@ -15,6 +15,10 @@ private:
     std::unordered_map<TextureID, Sprite> sprites;
 
 public:
+    TextureManager() = default;
+    TextureManager(const TextureManager&) = delete;
+    TextureManager& operator=(const TextureManager&) = delete;
+
     void loadTexture(SDL2pp::Renderer& renderer, TextureID texture_id, const std::string& path,
                      uint16_t frame_w, uint16_t frame_h, uint16_t frame_count);
 

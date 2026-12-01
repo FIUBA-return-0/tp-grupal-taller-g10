@@ -11,6 +11,9 @@ protected:
     bool visible = true;
 
 public:
+    UIComponent(const UIComponent&) = delete;
+    UIComponent& operator=(const UIComponent&) = delete;
+
     int getX() const;
 
     int getY() const;

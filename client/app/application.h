@@ -65,6 +65,9 @@ private:
     void saveSettings();
 
 public:
+    Application(const Application&) = delete;
+    Application& operator=(const Application&) = delete;
+
     Application();
 
     void connect(const std::string& username, const std::string& hostname,

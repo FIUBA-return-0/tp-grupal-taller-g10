@@ -15,6 +15,9 @@ private:
     const uint8_t* keyboard_state;
 
 public:
+    EventPumper(const EventPumper&) = delete;
+    EventPumper& operator=(const EventPumper&) = delete;
+
     EventPumper();
 
     void pumpEvents(Context& ctx, Screen& actual_screen, KeyBinder& global_keybindings);

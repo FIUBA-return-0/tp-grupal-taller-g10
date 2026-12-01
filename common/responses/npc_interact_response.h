@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "../../server/entities/npc/npc_attributes.h"
+#include "../npc_type.h"
 #include "../parseable.h"
 #include "../protocol.h"
 #include "client/network/response_visitor.h"

@@ -24,6 +24,9 @@ private:
     Context& ctx;
 
 public:
+    KeyBinder(const KeyBinder&) = delete;
+    KeyBinder& operator=(const KeyBinder&) = delete;
+
     explicit KeyBinder(Context& ctx);
     void registerCommand(SDL_Scancode scancode, KeyAction key_action,
                          std::unique_ptr<Command> command);

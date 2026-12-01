@@ -25,6 +25,9 @@ private:
     std::unique_ptr<Screen> create(ScreenId id);
 
 public:
+    ScreenManager(const ScreenManager&) = delete;
+    ScreenManager& operator=(const ScreenManager&) = delete;
+
     void update();
     void requestTransition(ScreenId target_screen);
     bool hasPendingTransition() const;
