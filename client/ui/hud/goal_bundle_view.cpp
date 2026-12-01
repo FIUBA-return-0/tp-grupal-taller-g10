@@ -33,7 +33,7 @@ std::string GoalBundleView::get_explanation(BundleGoalType type) {
         case BundleGoalType::ORC_GROUP:
             return "Kill a group of 4 orcs";
         case BundleGoalType::SKULL_NO_DAMAGE:
-            return "Kill a skull without taking damage";
+            return "Survive skull level without taking damage";
 
         default:
             return "error";

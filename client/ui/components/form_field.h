@@ -28,6 +28,7 @@ public:
     const std::string& getText() const;
 
     void setFocus(bool new_focus);
+    void addText(const std::string& text);
 };
 
 #endif

@@ -19,6 +19,8 @@ constexpr int BUTTON_HEIGHT = 135;
 inline const std::unordered_set<std::string> POI_IDS = {"community_center", "house_pierre",
                                                         "house_marnie",     "house_robin",
                                                         "house_clint",      "dungeon_entrance"};
+
+const char default_port[] = "25565";
 }  // namespace UIConstants
 
 namespace UIColors {

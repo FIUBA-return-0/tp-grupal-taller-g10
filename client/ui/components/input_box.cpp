@@ -74,6 +74,8 @@ void InputBox::insertText(const std::string& text) {
     }
 }
 
+void InputBox::addText(const std::string& text) { this->insertText(text); }
+
 void InputBox::handleTextInput(const SDL_Event& event) { this->insertText(event.text.text); }
 
 bool InputBox::handleKeyDown(const SDL_Event& event) {

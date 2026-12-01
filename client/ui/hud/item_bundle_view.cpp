@@ -20,6 +20,11 @@ void ItemBundleView::updateFromModel(const ItemsBundleModel& model) {
     this->auto_center_content_panel_p->addComponent(
             std::make_unique<Panel>(0, 0, 0, BundleViewConstants::PADDING_Y));
 
+    if (model.type == BundleType::CROPS)
+        this->auto_center_content_panel_p->addComponent(
+                std::make_unique<Label>(0, 0, "All these items must be Amazing or Perfect rarity.",
+                                        BundleViewConstants::NOT_READY_STYLE, text_manager));
+
     for (const auto& item: model.items) {
         this->auto_center_content_panel_p->addComponent(this->create_list_item(item));
     }

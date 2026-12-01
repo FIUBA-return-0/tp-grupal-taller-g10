@@ -87,6 +87,8 @@ ConnectionScreen::ConnectionScreen(Context& ctx): Screen(ctx), key_binder(ctx) {
                                std::make_unique<CallbackCommand>([this] { this->try_connect(); }));
     key_binder.registerCommand(SDL_SCANCODE_RETURN, KeyAction::DOWN,
                                std::make_unique<CallbackCommand>([this] { this->try_connect(); }));
+
+    this->port_field->addText(UIConstants::default_port);
 }
 
 void ConnectionScreen::next_tab() {

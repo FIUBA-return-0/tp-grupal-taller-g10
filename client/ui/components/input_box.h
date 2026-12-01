@@ -55,6 +55,8 @@ public:
 
     void setFocus(bool value);
 
+    void addText(const std::string& text);
+
     bool handleEvent(const SDL_Event& event) override;
 
     void draw(SDL2pp::Renderer& renderer) override;

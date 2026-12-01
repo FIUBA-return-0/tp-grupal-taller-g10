@@ -21,7 +21,7 @@ namespace BundleViewConstants {
 constexpr uint16_t WIDTH = 900;
 constexpr uint16_t HEIGHT = 600;
 constexpr uint16_t PADDING_X = 175;
-constexpr uint16_t PADDING_Y = 175;
+constexpr uint16_t PADDING_Y = 160;
 constexpr uint16_t CLOSE_BUTTON_MARGIN = 25;  // el boton de cerrar asoma un poco del cartel
 constexpr uint16_t CLOSE_BUTTON_SIZE = 50;
 
