@@ -15,8 +15,7 @@ void WorldSounds::playMapMusic() {
 
     sound_manager.playPlaylist(
             in_dungeon ? std::vector{MusicID::DUNGEON, MusicID::DUNGEON_2, MusicID::DUNGEON_3} :
-                         std::vector{MusicID::FARM, MusicID::FARM_2, MusicID::FARM_3},
-            MUSIC_VOLUME);
+                         std::vector{MusicID::FARM, MusicID::FARM_2, MusicID::FARM_3});
 }
 
 void WorldSounds::keepMusicPlaying() {

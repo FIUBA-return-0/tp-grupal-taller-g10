@@ -2,6 +2,11 @@
 
 #include <cmath>
 
+namespace EnemyHealthBarColors {
+const SDL2pp::Color EMPTY(40, 40, 40, 255);
+const SDL2pp::Color FILLED(200, 40, 40, 255);
+}  // namespace EnemyHealthBarColors
+
 EnemyView::EnemyView(TextureManager& textures, WorldSounds& sounds, const EnemyModel& enemy,
                      Camera& camera):
         EntityView(camera.fromWorldtoWorldAssetSpritePossition(enemy.position),
@@ -144,9 +149,9 @@ void EnemyView::drawHealthBar(SDL2pp::Renderer& renderer) {
     const int bar_y = y - HEAD_HEIGHT * zoom - HP_BAR_HEIGHT - HP_BAR_MARGIN;
     const int filled = HP_BAR_WIDTH * hp / max_hp;
 
-    renderer.SetDrawColor(40, 40, 40, 255);
+    renderer.SetDrawColor(EnemyHealthBarColors::EMPTY);
     renderer.FillRect(SDL2pp::Rect(bar_x, bar_y, HP_BAR_WIDTH, HP_BAR_HEIGHT));
 
-    renderer.SetDrawColor(200, 40, 40, 255);
+    renderer.SetDrawColor(EnemyHealthBarColors::FILLED);
     renderer.FillRect(SDL2pp::Rect(bar_x, bar_y, filled, HP_BAR_HEIGHT));
 }

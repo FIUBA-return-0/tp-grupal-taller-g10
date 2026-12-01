@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "common/paths.h"
 #include "utils/toml_parser.h"
 
 #include "constants.h"
@@ -14,7 +15,7 @@ class PartyStore: public TOMLParser {
 public:
     PartyStore(const PartyStore&) = delete;
     PartyStore& operator=(const PartyStore&) = delete;
-    explicit PartyStore(const std::string& code, const std::string& dir = PARTIES_DIR);
+    explicit PartyStore(const std::string& code, const std::string& dir = paths::data(PARTIES_DIR));
 
     void save(const PartyData& data);
 
@@ -30,7 +31,7 @@ private:
     static toml::table bundlesToTable(const BundlesData& b);
     static toml::array decorationsToArray(const std::vector<DecorationData>& decorations);
     static std::vector<DecorationData> decorationsFromArray(const toml::array* array);
-    BundlesData loadBundles() const;
+    [[nodiscard]] BundlesData loadBundles() const;
 
     // ida y vuelta de cada struct del snapshot; save() y load() solo los juntan por seccion
     static toml::table playerToTable(const PlayerData& p);

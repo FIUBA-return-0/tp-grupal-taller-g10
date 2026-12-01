@@ -22,7 +22,7 @@ private:
 
 public:
     Crop(ItemType type, const std::map<ItemType, CropConfig>& crops,
-         const std::array<float, 5>& multipliers);
+         const std::array<float, QUALITY_LEVELS>& multipliers);
     void water();
     void update();
     bool isReady() const;

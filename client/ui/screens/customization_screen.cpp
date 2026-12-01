@@ -16,106 +16,179 @@
 #include "common/responses/party_response.h"
 #include "common/responses/status_response.h"
 
-namespace {
+namespace CustomizationLayout {
+// cartel de fondo y el recuadro de la vista previa
+constexpr int PANEL_X = 240;
+constexpr int PANEL_Y = 40;
+constexpr int PANEL_WIDTH = 1440;
+constexpr int PANEL_HEIGHT = 1000;
+constexpr int PREVIEW_BACKGROUND_X = 499;
+constexpr int PREVIEW_BACKGROUND_Y = 131;
+constexpr int PREVIEW_BACKGROUND_WIDTH = 252;
+constexpr int PREVIEW_BACKGROUND_HEIGHT = 378;
+
+// vista previa del personaje
+constexpr int PREVIEW_X = 552;
+constexpr int PREVIEW_Y = 180;
+constexpr int PREVIEW_WIDTH = 144;
+constexpr int PREVIEW_HEIGHT = 288;
+
+// flechas para girar la vista previa
+constexpr int ARROW_SIZE = 64;
+constexpr int ROTATE_ARROWS_Y = 288;
+constexpr int ROTATE_LEFT_X = 428;
+constexpr int ROTATE_RIGHT_X = 758;
+
+// selectores de pelo, remera, pantalon y extra
+constexpr int SELECTOR_X = 340;
+constexpr int SELECTOR_WIDTH = 570;
+constexpr int SELECTOR_HEIGHT = 90;
+constexpr int SELECTOR_GAP = 25;
+constexpr int SELECTOR_TEXT_WIDTH = 352;
+constexpr int SELECTOR_TEXT_GAP = 5;
+constexpr int FIRST_SELECTOR_Y = 560;
+constexpr int SELECTOR_SPACING = 100;
+
+// columna derecha: nombre de la granja, mapas y errores
+constexpr int RIGHT_COLUMN_X = 1000;
+constexpr int RIGHT_COLUMN_WIDTH = 590;
+constexpr int FARM_NAME_Y = 140;
+constexpr int FARM_NAME_HEIGHT = 160;
+constexpr int FARM_NAME_GAP = 15;
+constexpr int MAP_SELECTOR_Y = 440;
+constexpr int MAP_SELECTOR_HEIGHT = 300;
+constexpr int MAP_TITLE_GAP = 12;
+constexpr int ERROR_Y = 790;
+
+// botones de confirmar y volver
+constexpr int OK_BUTTON_X = 1314;
+constexpr int OK_BUTTON_Y = 860;
+constexpr int OK_BUTTON_SIZE = 96;
 constexpr int BACK_BUTTON_WIDTH = 198;
 constexpr int BACK_BUTTON_HEIGHT = 81;
 constexpr int BACK_BUTTON_MARGIN = 20;
-
 constexpr int BACK_BUTTON_X = UIConstants::SCREEN_WIDTH - BACK_BUTTON_WIDTH - BACK_BUTTON_MARGIN;
 constexpr int BACK_BUTTON_Y = UIConstants::SCREEN_HEIGHT - BACK_BUTTON_HEIGHT - BACK_BUTTON_MARGIN;
+}  // namespace CustomizationLayout
 
-constexpr int MAP_SELECTOR_X = 1000;
-constexpr int MAP_SELECTOR_Y = 440;
-constexpr int MAP_SELECTOR_WIDTH = 590;
-constexpr int MAP_SELECTOR_HEIGHT = 300;
-constexpr int MAP_TITLE_GAP = 12;
-}  // namespace
+namespace Layout = CustomizationLayout;
+
+namespace CustomizationColors {
+const SDL2pp::Color ERROR(180, 40, 30, 255);
+}  // namespace CustomizationColors
+
+namespace Step {
+constexpr int PREVIOUS = -1;
+constexpr int NEXT = 1;
+}  // namespace Step
 
 CustomizationScreen::CustomizationScreen(Context& ctx, bool is_creating_game):
         Screen(ctx), is_creating_game(is_creating_game) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
 
-    // Fondos.
+    // Fondos
     panel->addComponent(std::make_unique<Image>(0, 0, UIConstants::SCREEN_WIDTH,
                                                 UIConstants::SCREEN_HEIGHT,
                                                 TextureID::CLOUD_SCREEN_BACKGROUND, ctx.textures));
 
     panel->addComponent(std::make_unique<Image>(
-            240, 40, 1440, 1000, TextureID::CUSTOMIZATION_SCREEN_BACKGROUND, ctx.textures));
+            Layout::PANEL_X, Layout::PANEL_Y, Layout::PANEL_WIDTH, Layout::PANEL_HEIGHT,
+            TextureID::CUSTOMIZATION_SCREEN_BACKGROUND, ctx.textures));
 
     panel->addComponent(std::make_unique<Image>(
-            499, 131, 252, 378, TextureID::PLAYER_CUSTOMIZATION_BACKGROUND, ctx.textures));
+            Layout::PREVIEW_BACKGROUND_X, Layout::PREVIEW_BACKGROUND_Y,
+            Layout::PREVIEW_BACKGROUND_WIDTH, Layout::PREVIEW_BACKGROUND_HEIGHT,
+            TextureID::PLAYER_CUSTOMIZATION_BACKGROUND, ctx.textures));
 
     // Direccion de la vista previa
     panel->addComponent(std::make_unique<Button>(
-            428, 288, 64, 64, ctx.textures, TextureID::BUTTON_LEFT,
-            [this]() { changeDirection(-1); }, ctx.sounds));
+            Layout::ROTATE_LEFT_X, Layout::ROTATE_ARROWS_Y, Layout::ARROW_SIZE, Layout::ARROW_SIZE,
+            ctx.textures, TextureID::BUTTON_LEFT, [this]() { changeDirection(Step::PREVIOUS); },
+            ctx.sounds));
 
     panel->addComponent(std::make_unique<Button>(
-            758, 288, 64, 64, ctx.textures, TextureID::BUTTON_RIGHT,
-            [this]() { changeDirection(1); }, ctx.sounds));
+            Layout::ROTATE_RIGHT_X, Layout::ROTATE_ARROWS_Y, Layout::ARROW_SIZE, Layout::ARROW_SIZE,
+            ctx.textures, TextureID::BUTTON_RIGHT, [this]() { changeDirection(Step::NEXT); },
+            ctx.sounds));
 
-    // Personalizacion del personaje
+    // Personalizacion del personaje: un selector abajo del otro
     panel->addComponent(makeSelector(
-            560, "Hair", HAIR_COUNT, hair_counter,
-            [this]() { changeOption(selected_hair, HAIR_COUNT, hair_counter, -1, true); },
-            [this]() { changeOption(selected_hair, HAIR_COUNT, hair_counter, 1, true); }, true));
-
-    panel->addComponent(makeSelector(
-            660, "Shirt", SHIRT_COUNT, shirt_counter,
-            [this]() { changeOption(selected_shirt, SHIRT_COUNT, shirt_counter, -1); },
-            [this]() { changeOption(selected_shirt, SHIRT_COUNT, shirt_counter, 1); }));
-
-    panel->addComponent(makeSelector(
-            760, "Pants", PANTS_COUNT, pants_counter,
-            [this]() { changeOption(selected_pants, PANTS_COUNT, pants_counter, -1); },
-            [this]() { changeOption(selected_pants, PANTS_COUNT, pants_counter, 1); }));
+            Layout::FIRST_SELECTOR_Y, "Hair", HAIR_COUNT, hair_counter,
+            [this]() {
+                changeOption(selected_hair, HAIR_COUNT, hair_counter, Step::PREVIOUS, true);
+            },
+            [this]() { changeOption(selected_hair, HAIR_COUNT, hair_counter, Step::NEXT, true); },
+            true));
 
     panel->addComponent(makeSelector(
-            860, "Extra", EXTRA_COUNT, extra_counter,
-            [this]() { changeOption(selected_extra, EXTRA_COUNT, extra_counter, -1, true); },
-            [this]() { changeOption(selected_extra, EXTRA_COUNT, extra_counter, 1, true); }, true));
+            Layout::FIRST_SELECTOR_Y + Layout::SELECTOR_SPACING, "Shirt", SHIRT_COUNT,
+            shirt_counter,
+            [this]() { changeOption(selected_shirt, SHIRT_COUNT, shirt_counter, Step::PREVIOUS); },
+            [this]() { changeOption(selected_shirt, SHIRT_COUNT, shirt_counter, Step::NEXT); }));
+
+    panel->addComponent(makeSelector(
+            Layout::FIRST_SELECTOR_Y + 2 * Layout::SELECTOR_SPACING, "Pants", PANTS_COUNT,
+            pants_counter,
+            [this]() { changeOption(selected_pants, PANTS_COUNT, pants_counter, Step::PREVIOUS); },
+            [this]() { changeOption(selected_pants, PANTS_COUNT, pants_counter, Step::NEXT); }));
+
+    panel->addComponent(makeSelector(
+            Layout::FIRST_SELECTOR_Y + 3 * Layout::SELECTOR_SPACING, "Extra", EXTRA_COUNT,
+            extra_counter,
+            [this]() {
+                changeOption(selected_extra, EXTRA_COUNT, extra_counter, Step::PREVIOUS, true);
+            },
+            [this]() {
+                changeOption(selected_extra, EXTRA_COUNT, extra_counter, Step::NEXT, true);
+            },
+            true));
 
     // Nombre de la granja y mapas -> solamente al crear partida
     if (is_creating_game) {
-        const TextStyle title_style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+        const TextStyle title_style{FontID::BODY, UIColors::BROWN_TEXT};
 
-        auto farm_name =
-                std::make_unique<FormField>(1000, 140, 590, 160, "Farm name", ctx.textures,
-                                            ctx.texts, nullptr, GapMode::FIXED, 15, title_style);
+        auto farm_name = std::make_unique<FormField>(
+                Layout::RIGHT_COLUMN_X, Layout::FARM_NAME_Y, Layout::RIGHT_COLUMN_WIDTH,
+                Layout::FARM_NAME_HEIGHT, "Farm name", ctx.textures, ctx.texts, nullptr,
+                GapMode::FIXED, Layout::FARM_NAME_GAP, title_style);
 
         farm_name_field = farm_name.get();
         panel->addComponent(std::move(farm_name));
 
         auto map_title = std::make_unique<Label>(0, 0, "Select map", title_style, ctx.texts);
-        map_title->setPosition(MAP_SELECTOR_X + (MAP_SELECTOR_WIDTH - map_title->getWidth()) / 2,
-                               MAP_SELECTOR_Y - MAP_TITLE_GAP - map_title->getHeight());
+        map_title->setPosition(
+                Layout::RIGHT_COLUMN_X + (Layout::RIGHT_COLUMN_WIDTH - map_title->getWidth()) / 2,
+                Layout::MAP_SELECTOR_Y - Layout::MAP_TITLE_GAP - map_title->getHeight());
         panel->addComponent(std::move(map_title));
 
         auto selector = std::make_unique<MapSelector>(
-                MAP_SELECTOR_X, MAP_SELECTOR_Y, MAP_SELECTOR_WIDTH, MAP_SELECTOR_HEIGHT,
-                std::vector<MapOption>{}, ctx.textures, ctx.texts, ctx.sounds);
+                Layout::RIGHT_COLUMN_X, Layout::MAP_SELECTOR_Y, Layout::RIGHT_COLUMN_WIDTH,
+                Layout::MAP_SELECTOR_HEIGHT, std::vector<MapOption>{}, ctx.textures, ctx.texts,
+                ctx.sounds);
 
         map_selector = selector.get();
         panel->addComponent(std::move(selector));
     }
 
     // Mensajes de error
-    const TextStyle error_style{FontID::BODY, SDL2pp::Color(180, 40, 30, 255)};
+    const TextStyle error_style{FontID::BODY, CustomizationColors::ERROR};
 
-    auto error = std::make_unique<Label>(1000, 790, "", error_style, ctx.texts);
+    auto error = std::make_unique<Label>(Layout::RIGHT_COLUMN_X, Layout::ERROR_Y, "", error_style,
+                                         ctx.texts);
 
     error_label = error.get();
     panel->addComponent(std::move(error));
     // cancel button
     panel->addComponent(std::make_unique<Button>(
-            BACK_BUTTON_X, BACK_BUTTON_Y, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT, ctx.textures,
-            TextureID::BUTTON_BACK, [this]() { returnToMainMenu(); }, ctx.sounds));
+            Layout::BACK_BUTTON_X, Layout::BACK_BUTTON_Y, Layout::BACK_BUTTON_WIDTH,
+            Layout::BACK_BUTTON_HEIGHT, ctx.textures, TextureID::BUTTON_BACK,
+            [this]() { returnToMainMenu(); }, ctx.sounds));
 
     // confirm button
     panel->addComponent(std::make_unique<Button>(
-            1314, 860, 96, 96, ctx.textures, TextureID::BUTTON_OK,
+            Layout::OK_BUTTON_X, Layout::OK_BUTTON_Y, Layout::OK_BUTTON_SIZE,
+            Layout::OK_BUTTON_SIZE, ctx.textures, TextureID::BUTTON_OK,
             [this]() { acceptCustomization(); }, ctx.sounds));
 
     addPanel(std::move(panel));
@@ -131,15 +204,19 @@ std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std
                                                                 std::function<void()> on_previous,
                                                                 std::function<void()> on_next,
                                                                 bool can_be_none) {
-    auto row = std::make_unique<LinearLayout>(340, y, 570, 90, Axis::ROW, GapMode::FIXED, 25);
+    auto row = std::make_unique<LinearLayout>(Layout::SELECTOR_X, y, Layout::SELECTOR_WIDTH,
+                                              Layout::SELECTOR_HEIGHT, Axis::ROW, GapMode::FIXED,
+                                              Layout::SELECTOR_GAP);
 
-    row->addComponent(std::make_unique<Button>(0, 0, 64, 64, ctx.textures, TextureID::BUTTON_LEFT,
+    row->addComponent(std::make_unique<Button>(0, 0, Layout::ARROW_SIZE, Layout::ARROW_SIZE,
+                                               ctx.textures, TextureID::BUTTON_LEFT,
                                                std::move(on_previous), ctx.sounds));
 
-    auto description =
-            std::make_unique<LinearLayout>(0, 0, 352, 90, Axis::COLUMN, GapMode::FIXED, 5);
+    auto description = std::make_unique<LinearLayout>(0, 0, Layout::SELECTOR_TEXT_WIDTH,
+                                                      Layout::SELECTOR_HEIGHT, Axis::COLUMN,
+                                                      GapMode::FIXED, Layout::SELECTOR_TEXT_GAP);
 
-    const TextStyle style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+    const TextStyle style{FontID::BODY, UIColors::BROWN_TEXT};
 
     description->addComponent(std::make_unique<Label>(0, 0, title, style, ctx.texts));
 
@@ -150,7 +227,8 @@ std::unique_ptr<LinearLayout> CustomizationScreen::makeSelector(int y, const std
     description->addComponent(std::move(label));
     row->addComponent(std::move(description));
 
-    row->addComponent(std::make_unique<Button>(0, 0, 64, 64, ctx.textures, TextureID::BUTTON_RIGHT,
+    row->addComponent(std::make_unique<Button>(0, 0, Layout::ARROW_SIZE, Layout::ARROW_SIZE,
+                                               ctx.textures, TextureID::BUTTON_RIGHT,
                                                std::move(on_next), ctx.sounds));
 
     return row;
@@ -181,16 +259,6 @@ void CustomizationScreen::changeDirection(int step) {
     selected_direction = (selected_direction + step + DIRECTION_COUNT) % DIRECTION_COUNT;
 }
 
-void CustomizationScreen::drawBody(SDL2pp::Renderer& renderer) {
-    auto& sprite = ctx.textures.get(TextureID::PLAYER_ACTIONS);
-    const int column = selected_direction * FRAMES_PER_DIRECTION;
-
-    SDL2pp::Rect source(column * sprite.getFrameW(), 0, sprite.getFrameW(), sprite.getFrameH());
-
-    SDL2pp::Rect destination(552, 180, 144, 288);
-    renderer.Copy(sprite.getTexture(), source, destination);
-}
-
 void CustomizationScreen::drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, int variant) {
     if (variant == NONE)
         return;
@@ -201,14 +269,15 @@ void CustomizationScreen::drawLayer(SDL2pp::Renderer& renderer, TextureID textur
     SDL2pp::Rect source(column * sprite.getFrameW(), variant * sprite.getFrameH(),
                         sprite.getFrameW(), sprite.getFrameH());
 
-    SDL2pp::Rect destination(552, 180, 144, 288);
+    const SDL2pp::Rect destination(Layout::PREVIEW_X, Layout::PREVIEW_Y, Layout::PREVIEW_WIDTH,
+                                   Layout::PREVIEW_HEIGHT);
     renderer.Copy(sprite.getTexture(), source, destination);
 }
 
 void CustomizationScreen::draw(SDL2pp::Renderer& renderer) {
     Screen::draw(renderer);
 
-    drawBody(renderer);
+    drawLayer(renderer, TextureID::PLAYER_ACTIONS, 0);  // el cuerpo tiene una sola variante
     drawLayer(renderer, TextureID::PANTS, selected_pants);
     drawLayer(renderer, TextureID::SHIRTS, selected_shirt);
     drawLayer(renderer, TextureID::HAIRS, selected_hair);

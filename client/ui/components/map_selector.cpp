@@ -3,6 +3,13 @@
 #include <algorithm>
 #include <utility>
 
+#include "../constants.h"
+
+namespace MapSelectorColors {
+const SDL2pp::Color SELECTED_BORDER(55, 140, 45, 255);
+const SDL2pp::Color SCROLLBAR_TRACK(170, 120, 70, 255);
+}  // namespace MapSelectorColors
+
 MapSelector::MapSelector(int x, int y, int width, int height, std::vector<MapOption> options,
                          TextureManager& textures, TextManager& texts, SoundManager& sounds):
         UIComponent(x, y, width, height),
@@ -22,7 +29,7 @@ void MapSelector::setMaps(std::vector<MapOption> options) {
 
     maps = std::move(options);
 
-    const TextStyle style{FontID::BODY, SDL2pp::Color(80, 40, 10, 255)};
+    const TextStyle style{FontID::BODY, UIColors::BROWN_TEXT};
 
     const int inner_height = height - 2 * PADDING;
     const int button_width = std::min(ROW_WIDTH, width - 2 * PADDING);
@@ -90,9 +97,9 @@ void MapSelector::draw(SDL2pp::Renderer& renderer) {
         button->draw(renderer);
 
         if (selected_index && *selected_index == scroll_offset + i) {
-            renderer.SetDrawColor(55, 140, 45, 255);
+            renderer.SetDrawColor(MapSelectorColors::SELECTED_BORDER);
 
-            for (int inset = 0; inset < 5; ++inset) {
+            for (int inset = 0; inset < SELECTED_BORDER; ++inset) {
                 renderer.DrawRect(SDL2pp::Rect(button->getX() + inset, button->getY() + inset,
                                                button->getWidth() - 2 * inset,
                                                button->getHeight() - 2 * inset));
@@ -155,9 +162,9 @@ void MapSelector::drawScrollbar(SDL2pp::Renderer& renderer) const {
     const int max_offset = total - visible;
     const int thumb_y = track_y + (track_height - thumb_height) * scroll_offset / max_offset;
 
-    renderer.SetDrawColor(170, 120, 70, 255);
+    renderer.SetDrawColor(MapSelectorColors::SCROLLBAR_TRACK);
     renderer.FillRect(SDL2pp::Rect(track_x, track_y, SCROLLBAR_WIDTH, track_height));
 
-    renderer.SetDrawColor(80, 40, 10, 255);
+    renderer.SetDrawColor(UIColors::BROWN_TEXT);
     renderer.FillRect(SDL2pp::Rect(track_x, thumb_y, SCROLLBAR_WIDTH, thumb_height));
 }

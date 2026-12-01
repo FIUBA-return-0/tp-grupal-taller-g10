@@ -3,6 +3,8 @@
 
 #include <stdexcept>
 
+#include "server/messages.h"
+
 void Catalog::add(const item_t& item) { items.insert_or_assign(item.type, item); }
 
 void Catalog::clear() { items.clear(); }
@@ -25,19 +27,21 @@ bool Catalog::buys(const ItemType& name) const {
 }
 
 int Catalog::sellPriceOf(const ItemType& name) const {
-    if (!sells(name)) {
-        throw std::runtime_error("This NPC does not sell this item");
+    const item_t* item = find(name);
+    if (!item || !item->sell_price || *item->sell_price <= 0) {
+        throw std::runtime_error(NPC_DOES_NOT_SELL_ITEM);
     }
 
-    return *find(name)->sell_price;
+    return *item->sell_price;
 }
 
 int Catalog::buyPriceOf(const ItemType& name) const {
-    if (!buys(name)) {
-        throw std::runtime_error("This NPC does not buy this item");
+    const item_t* item = find(name);
+    if (!item || !item->buy_price || *item->buy_price <= 0) {
+        throw std::runtime_error(NPC_DOES_NOT_BUY_FROM_CATALOG);
     }
 
-    return *find(name)->buy_price;
+    return *item->buy_price;
 }
 
 const std::unordered_map<ItemType, item_t>& Catalog::getItems() const { return items; }

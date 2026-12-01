@@ -15,10 +15,10 @@
 #include "item_type.h"
 #include "types_temp.h"
 
+inline constexpr std::size_t QUALITY_LEVELS = 5;
+
 enum class DayVelocity { slow = 0, medium = 1, fast = 2 };
 
-
-/* TODO: Sumar los productos, son muchos */
 
 struct PlayerConfig {
     uint16_t default_energy;
@@ -109,7 +109,7 @@ struct GameConfig {
     EnemiesConfig enemies_config;
     std::map<NPCType, NPCConfig> npcs;
     std::array<item_t, INVENTORY_SLOTS> initial_kit;
-    std::array<float, 5> quality_multipliers;
+    std::array<float, QUALITY_LEVELS> quality_multipliers;
     std::map<ItemType, CropConfig> crops;
     std::map<ItemType, AnimalConfig> animals;
     std::map<ItemType, MineralConfig> minerals;

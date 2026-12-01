@@ -1,8 +1,14 @@
 #include "game_over_overlay.h"
 
+#include "../constants.h"
+
 namespace GameOverOverlayConstants {
 constexpr int BUTTONS_START_Y = 700;
-}
+constexpr int BUTTONS_PANEL_HEIGHT = 230;
+constexpr int BUTTONS_GAP = 30;
+constexpr int BUTTON_WIDTH = 1000;
+constexpr int BUTTON_HEIGHT = 100;
+}  // namespace GameOverOverlayConstants
 
 GameOverOverlay::GameOverOverlay(int x, int y, TextureManager& textures, SoundManager& sounds,
                                  std::function<void()> on_keep_playing,
@@ -18,24 +24,26 @@ GameOverOverlay::GameOverOverlay(int x, int y, TextureManager& textures, SoundMa
     this->main_panel->addComponent(std::make_unique<Image>(
             0, 0, this->width, this->height, TextureID::GAME_OVER_BACKGROUND, textures));
 
-    auto buttons_panel =
-            std::make_unique<LinearLayout>(0, GameOverOverlayConstants::BUTTONS_START_Y,
-                                           this->width, 230, Axis::COLUMN, GapMode::FIXED, 30);
+    auto buttons_panel = std::make_unique<LinearLayout>(
+            0, GameOverOverlayConstants::BUTTONS_START_Y, this->width,
+            GameOverOverlayConstants::BUTTONS_PANEL_HEIGHT, Axis::COLUMN, GapMode::FIXED,
+            GameOverOverlayConstants::BUTTONS_GAP);
 
     buttons_panel->addComponent(std::make_unique<Button>(
-            0, 0, 1000, 100, textures, TextureID::BUTTON_RETURN_MAIN_MENU,
+            0, 0, GameOverOverlayConstants::BUTTON_WIDTH, GameOverOverlayConstants::BUTTON_HEIGHT,
+            textures, TextureID::BUTTON_RETURN_MAIN_MENU,
             [this] { this->on_return_to_main_menu(); }, sounds));
 
     buttons_panel->addComponent(std::make_unique<Button>(
-            0, 0, 1000, 100, textures, TextureID::BUTTON_KEEP_PLAYING,
-            [this] { this->on_keep_playing(); }, sounds));
+            0, 0, GameOverOverlayConstants::BUTTON_WIDTH, GameOverOverlayConstants::BUTTON_HEIGHT,
+            textures, TextureID::BUTTON_KEEP_PLAYING, [this] { this->on_keep_playing(); }, sounds));
 
     this->main_panel->addComponent(std::move(buttons_panel));
 }
 
 void GameOverOverlay::draw(SDL2pp::Renderer& renderer) {
     if (this->isVisible()) {
-        renderer.SetDrawColor(26, 13, 5, 200);
+        renderer.SetDrawColor(UIColors::MENU_BACKDROP_DARK);
         renderer.FillRect(SDL2pp::Rect(0, 0, this->width, this->height));
         this->main_panel->draw(renderer);
     }

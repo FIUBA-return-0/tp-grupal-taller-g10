@@ -20,10 +20,10 @@ protected:
     Decorations decorations;
 
     virtual Map& decoratedMap() = 0;
-    virtual const Map& decoratedMap() const = 0;
+    [[nodiscard]] virtual const Map& decoratedMap() const = 0;
     // celdas que ademas de los jugadores no se pueden tapar con un mueble (en la granja, los
     // cultivos y los animales)
-    virtual std::vector<position_t> occupiedByOthers() const { return {}; }
+    [[nodiscard]] virtual std::vector<position_t> occupiedByOthers() const { return {}; }
 
 public:
     Decoratable() = default;
@@ -31,16 +31,14 @@ public:
     Decoratable& operator=(const Decoratable&) = delete;
     void placeDecoration(const DecorationConfig& config, const position_t& pos, uint32_t id,
                          std::vector<position_t> occupied, const std::string& owner);
-    // tira si no hay mueble en pos o si es la cama de otro jugador
     void ensureRemovable(const position_t& pos, const std::string& username) const;
     ItemType removeDecoration(const position_t& pos);
-    bool hasDecoration(const position_t& pos) const;
-    ItemType decorationAt(const position_t& pos) const;
-    bool hasTypeAt(const position_t& pos, ItemType type) const;
+    [[nodiscard]] bool hasDecoration(const position_t& pos) const;
+    [[nodiscard]] ItemType decorationAt(const position_t& pos) const;
+    [[nodiscard]] bool hasTypeAt(const position_t& pos, ItemType type) const;
     Chest& chestAt(const position_t& pos);
-    bool isNextToBedOf(const std::string& username, const position_t& pos) const;
-    // primera celda libre al lado de la cama de username en este lugar, si tiene una
-    std::optional<position_t> spotNextToBedOf(const std::string& username) const;
+    [[nodiscard]] bool isNextToBedOf(const std::string& username, const position_t& pos) const;
+    [[nodiscard]] std::optional<position_t> spotNextToBedOf(const std::string& username) const;
 
     virtual ~Decoratable() = default;
 };

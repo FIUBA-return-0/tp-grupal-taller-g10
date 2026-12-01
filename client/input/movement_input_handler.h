@@ -17,6 +17,9 @@ private:
     void sendIfChanged();
 
 public:
+    MovementInputHandler(const MovementInputHandler&) = delete;
+    MovementInputHandler& operator=(const MovementInputHandler&) = delete;
+
     explicit MovementInputHandler(std::function<void(int8_t, int8_t)> send);
     bool handleEvent(const SDL_Event& event) override;
     void stop();

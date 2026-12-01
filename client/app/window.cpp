@@ -13,7 +13,7 @@ Window::Window(const std::string& title, int width, int height):
 }
 
 void Window::clear() {
-    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.SetDrawColor(UIColors::BLACK);
     renderer.Clear();
 }
 
@@ -21,11 +21,23 @@ void Window::present() { renderer.Present(); }
 
 SDL2pp::Renderer& Window::getRenderer() { return renderer; }
 
-void Window::toogleFullScreen() {
+void Window::setFullScreen(bool state) {
+    if (state)
+        SDL_SetWindowFullscreen(this->window.Get(), SDL_WINDOW_FULLSCREEN_DESKTOP);
+    else
+        SDL_SetWindowFullscreen(this->window.Get(), 0);
+
+    this->is_full_screen = state;
+}
+
+bool Window::toogleFullScreen() {
     if (is_full_screen)
         SDL_SetWindowFullscreen(this->window.Get(), 0);
     else
         SDL_SetWindowFullscreen(this->window.Get(), SDL_WINDOW_FULLSCREEN_DESKTOP);
 
     this->is_full_screen = !this->is_full_screen;
+    return this->is_full_screen;
 }
+
+bool Window::isFullScreen() const { return this->is_full_screen; }

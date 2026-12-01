@@ -18,24 +18,24 @@ class NonPlayableCharacter {
 public:
     explicit NonPlayableCharacter(NPCType type, const std::map<NPCType, NPCConfig>& npcs);
 
-    NPCType getType() const;
+    [[nodiscard]] NPCType getType() const;
 
-    const std::string& getName() const;
+    [[nodiscard]] const std::string& getName() const;
 
-    const std::unordered_map<ItemType, item_t>& getCatalog() const;
+    [[nodiscard]] const std::unordered_map<ItemType, item_t>& getCatalog() const;
 
-    int sellProduct(const ItemType& product, uint16_t balance, uint8_t amount,
-                    uint8_t price_percent) const;
+    [[nodiscard]] int sellProduct(const ItemType& product, uint16_t balance, uint8_t amount,
+                                  uint8_t price_percent) const;
 
-    bool buyProduct(const ItemType& product) const;
+    [[nodiscard]] bool buyProduct(const ItemType& product) const;
 
-    item_t itemFor(const ItemType type, const uint16_t amount) const;
+    [[nodiscard]] item_t itemFor(ItemType type, uint16_t amount) const;
 
-    const std::set<std::string>& onClick() const;
+    [[nodiscard]] const std::set<std::string>& onClick() const;
 
     void advanceDay();
 
-    std::size_t getDailyOffset() const;
+    [[nodiscard]] size_t getDailyOffset() const;
 
     void restoreDailyOffset(std::size_t offset);
 
@@ -45,7 +45,7 @@ private:
     Catalog active_catalog;
     std::size_t daily_offset;
 
-    bool hasCommand(const std::string& command) const;
+    [[nodiscard]] bool hasCommand(const std::string& command) const;
 
     void updateCatalog();
 };

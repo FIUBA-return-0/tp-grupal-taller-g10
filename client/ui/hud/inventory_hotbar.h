@@ -19,6 +19,9 @@ private:
     std::function<void(uint8_t)> on_right_click;
 
 public:
+    static constexpr int WIDTH = 676;
+    static constexpr int HEIGHT = 88;
+
     InventoryHotbar(int x, int y, TextureManager& textures, const ItemMap& item_map,
                     std::function<void(uint8_t)> on_right_click = {});
 

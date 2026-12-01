@@ -73,16 +73,8 @@ void CombatLayer::dispatchOwnPlayerEvents(PlayerView* own_player) {
         return;
 
     for (const OwnPlayerEvent event: events) {
-        switch (event) {
-            case OwnPlayerEvent::HURT:
-                own_player->playHurt();
-                break;
-            case OwnPlayerEvent::FAINTED:
-                own_player->faint();
-                break;
-            case OwnPlayerEvent::RECOVERED:
-                own_player->getUp();
-                break;
+        if (event == OwnPlayerEvent::HURT) {
+            own_player->playHurt();
         }
     }
 }

@@ -51,6 +51,8 @@ private:
 
     void animate(float delta_time, WorldAssetPosition offset) override;
     void updateWalkAnimation(float delta_time, WorldAssetPosition offset);
+    static constexpr uint8_t LEFT_STEP_FRAME = 1;
+    static constexpr uint8_t RIGHT_STEP_FRAME = 3;
     static bool isFootstepFrame(uint8_t frame);
     void updateActionAnimation(float delta_time);
 
@@ -60,7 +62,6 @@ private:
     // Dibujo
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, uint8_t variant);
     void drawTool(SDL2pp::Renderer& renderer);
-    void drawNameTag(SDL2pp::Renderer& renderer);
 
     std::optional<ItemType> currentTool() const;
 
@@ -82,6 +83,8 @@ public:
     const std::string& getUsername() const;
 
     void draw(SDL2pp::Renderer& renderer) override;
+
+    void drawNameTag(SDL2pp::Renderer& renderer);
 };
 
 #endif

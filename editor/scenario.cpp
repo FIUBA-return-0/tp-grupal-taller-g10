@@ -6,20 +6,20 @@
 
 using namespace editor;  // NOLINT(build/namespaces)
 
-bool Scenario::coversCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
-                          int y) {
+bool Scenario::coversCell(const PlacedObject& object, const ObjectDefinition& definition,
+                          const int x, const int y) {
     return x >= object.x && x < object.x + definition.width && y >= object.y &&
            y < object.y + definition.height;
 }
 
-bool Scenario::isDoorCell(const PlacedObject& object, const ObjectDefinition& definition, int x,
-                          int y) {
+bool Scenario::isDoorCell(const PlacedObject& object, const ObjectDefinition& definition,
+                          const int x, const int y) {
     return definition.door_offset && x == object.x + definition.door_offset->x &&
            y == object.y + definition.door_offset->y;
 }
 
-Scenario::Scenario(const std::string& name, int width, int height, const Catalog& catalog,
-                   const TileId& initial_terrain):
+Scenario::Scenario(const std::string& name, const int width, const int height,
+                   const Catalog& catalog, const TileId& initial_terrain):
         name(name), width(width), height(height), catalog(catalog), default_tile(initial_terrain) {
     if (name.empty()) {
         throw std::invalid_argument("Scenario name must not be empty");
@@ -36,7 +36,7 @@ int Scenario::getHeight() const { return height; }
 
 int Scenario::getWidth() const { return width; }
 
-bool Scenario::resize(int new_width, int new_height) {
+bool Scenario::resize(const int new_width, const int new_height) {
     if (new_width < MinSize || new_width > MaxSize || new_height < MinSize ||
         new_height > MaxSize) {
         throw std::invalid_argument("Invalid dimensions");
@@ -68,21 +68,21 @@ bool Scenario::resize(int new_width, int new_height) {
 }
 
 
-const TileId& Scenario::getTerrain(int x, int y) const {
+const TileId& Scenario::getTerrain(const int x, const int y) const {
     if (!is_cell_valid(x, y)) {
         throw std::out_of_range("Coordinates not valid");
     }
-    int idx = y * width + x;
+    const int idx = y * width + x;
 
     return terrain[idx];
 }
 const std::vector<PlacedObject>& Scenario::getObjects() const { return objects; }
 
-bool Scenario::setTerrain(int x, int y, const TileId& new_terrain) {
+bool Scenario::setTerrain(const int x, const int y, const TileId& new_terrain) {
     if (!is_cell_valid(x, y)) {
         throw std::out_of_range("Coordinates not valid");
     }
-    auto idx = y * width + x;
+    const auto idx = y * width + x;
     if (terrain[idx] == new_terrain) {
         return false;
     }
@@ -109,7 +109,7 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
     const PlacedObject candidate{"", new_object, x, y};
 
     const auto& door = definition.door_offset;
-    // si el obj nuevo tinee una puerta y esta es intransitable
+    // si el obj nuevo tinee una puerta y esta es transitable
     if (door && (!is_cell_valid(x + door->x, y + door->y) ||
                  !catalog.getTile(getTerrain(x + door->x, y + door->y)).walkable)) {
         return false;
@@ -117,8 +117,9 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
     // cppcheck-suppress useStlAlgorithm
     for (const auto& object: objects) {
         const auto& placed_definition = catalog.getObject(object.definition_id);
-        bool overlaps_x = x < object.x + placed_definition.width && object.x < x + definition.width;
-        bool overlaps_y =
+        const bool overlaps_x =
+                x < object.x + placed_definition.width && object.x < x + definition.width;
+        const bool overlaps_y =
                 y < object.y + placed_definition.height && object.y < y + definition.height;
 
         if (overlaps_x && overlaps_y) {
@@ -156,10 +157,6 @@ bool Scenario::placeObject(const int x, const int y, const ObjectDefinitionId& n
     }
 
     objects.push_back(candidate);
-    if (door) {
-        std::clog << "[Editor] " << name << '/' << new_object << " door at (" << x + door->x << ", "
-                  << y + door->y << ')' << std::endl;
-    }
     return true;
 }
 
@@ -183,9 +180,9 @@ bool Scenario::removeObject(const int x, const int y) {
     return setTerrain(x, y, default_tile);
 }
 
-bool Scenario::is_cell_valid(int x, int y) const {
-    bool is_x_valid = x >= 0 && x < width;
-    bool is_y_valid = y >= 0 && y < height;
+bool Scenario::is_cell_valid(const int x, const int y) const {
+    const bool is_x_valid = x >= 0 && x < width;
+    const bool is_y_valid = y >= 0 && y < height;
 
     return is_x_valid && is_y_valid;
 }

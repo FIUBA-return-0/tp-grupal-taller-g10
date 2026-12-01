@@ -48,10 +48,8 @@ private:
     std::unordered_map<std::string, House> houses;
     const GameConfig& config;
 
-    // interior de la casa de cada NPC -> el NPC que vive ahi y donde esta parado
     std::unordered_map<std::string, npc_t> npcs_by_map;
-    // donde aparecen los jugadores nuevos y despiertan los que no tienen cama: el player_spawn que
-    // se pone en la granja desde el editor
+
     position_t farm_spawn{};
     // para el mapa general: cada lugar que no es farm ni town se muestra en la puerta por la que se
     // entra a el desde farm o town (lugar -> {farm|town, celda del teleport})
@@ -91,6 +89,7 @@ public:
     void removePlayer(const std::string& username);
     std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
     bool addPlayer(const std::string& username);
+
     Map& getMapByName(const std::string& name);
     position_t move(const MoveRequest& movereq);
 

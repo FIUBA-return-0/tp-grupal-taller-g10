@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -51,6 +52,8 @@ private:
     uint32_t last_ticks;
     bool shutting_down = false;
 
+    std::string settings_path = "";
+
     void loadPreloadedResources();
     void setGlobalKeyBindings();
     void startNetworkThreads();
@@ -58,7 +61,13 @@ private:
     void handleDisconnection();
     void sendRequest(std::shared_ptr<IParseable> r);
 
+    void loadSettings();
+    void saveSettings();
+
 public:
+    Application(const Application&) = delete;
+    Application& operator=(const Application&) = delete;
+
     Application();
 
     void connect(const std::string& username, const std::string& hostname,

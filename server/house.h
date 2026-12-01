@@ -10,8 +10,6 @@
 #include "decoratable.h"
 #include "map.h"
 
-// interior de un edificio. Las casas de la granja son de todos: cualquiera puede decorarlas, y lo
-// que tiene dueno es cada mueble (por ejemplo la cama). Los interiores de los NPCs no se decoran
 class House: public Decoratable {
 private:
     Map map;
@@ -31,7 +29,7 @@ public:
     Map* getMap();
     const Map* getMap() const;
     const map_t& getMapInfo() const;
-    void getState(FullState& state);
+    void getState(FullState& state) const;
 
     position_t move(Player& player, int16_t dx, int16_t dy);
     void dropItem(const position_t& pos, const dropped_item_t& item);

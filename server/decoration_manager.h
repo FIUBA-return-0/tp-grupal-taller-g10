@@ -20,10 +20,11 @@ public:
     DecorationManager(Farm& farm, std::unordered_map<std::string, House>& houses,
                       IdGenerator& global_ids);
 
-    bool canDecorate(const std::string& map_name) const;
-    bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
-    bool hasTypeAt(const std::string& map_name, const position_t& pos, ItemType type) const;
-    bool isNextToOwnBed(const Player& player) const;
+    [[nodiscard]] bool canDecorate(const std::string& map_name) const;
+    [[nodiscard]] bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
+    [[nodiscard]] bool hasTypeAt(const std::string& map_name, const position_t& pos,
+                                 ItemType type) const;
+    [[nodiscard]] bool isNextToOwnBed(const Player& player) const;
 
     void placeDecoration(Player& player, const position_t& pos,
                          const std::vector<position_t>& occupied_positions);
@@ -36,7 +37,7 @@ public:
 private:
     Chest& getChest(const Player& player, const position_t& pos);
     Decoratable* decoratableIn(const std::string& map_name);
-    const Decoratable* decoratableIn(const std::string& map_name) const;
+    [[nodiscard]] const Decoratable* decoratableIn(const std::string& map_name) const;
     Decoratable& requireDecoratable(const std::string& map_name);
 
     Farm& farm;

@@ -13,6 +13,8 @@ Facing EntityView::facingFrom(float dx, float dy) {
 
 void EntityView::setTarget(WorldAssetPosition pos) { position.setTarget(pos); }
 
+void EntityView::snapToTarget() { position.snapToTarget(); }
+
 void EntityView::projectOntoScreen(const Camera& camera) {
     const ScreenPosition screen_pos = position.onScreen(camera);
     setPosition(screen_pos.x, screen_pos.y);

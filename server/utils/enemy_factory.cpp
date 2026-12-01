@@ -7,6 +7,10 @@
 #include "../entities/enemies/skull.h"
 #include "../entities/enemies/vampire.h"
 
+namespace {
+constexpr double VAMPIRE_PAIR_BONUS = 1.25;
+}  // namespace
+
 std::shared_ptr<Enemy> EnemyFactory::createSkeleton(const GameConfig& config,
                                                     const position_t& spawn, uint32_t id) {
     EnemyStats stats = getStats(config, EnemyType::skeleton);
@@ -31,9 +35,9 @@ std::vector<std::shared_ptr<Enemy>> EnemyFactory::createVampirePair(const GameCo
     auto female_stats = male_stats;
     auto female_behavior = male_behavior;
 
-    male_stats.damage *= 1.25;
-    female_behavior.ticks_per_move =
-            std::max<uint16_t>(1, static_cast<uint16_t>(female_behavior.ticks_per_move / 1.25));
+    male_stats.damage *= VAMPIRE_PAIR_BONUS;
+    female_behavior.ticks_per_move = std::max<uint16_t>(
+            1, static_cast<uint16_t>(female_behavior.ticks_per_move / VAMPIRE_PAIR_BONUS));
 
     const auto revive_radius = config.enemies_config.vampire_revive_radius;
     auto v_male = std::make_shared<Vampire>(male_stats, male_behavior, spawn, false, revive_radius,

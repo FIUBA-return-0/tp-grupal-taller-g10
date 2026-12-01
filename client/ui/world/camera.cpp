@@ -1,13 +1,13 @@
 #include "camera.h"
 
-namespace {
+namespace CameraSettings {
 constexpr int16_t ZOOM = 4;
-}  // namespace
+}  // namespace CameraSettings
 
 Camera::Camera():
         world_asset_render_origin({0, 0}),
         world_asset_render_end({0, 0}),
-        zoom(ZOOM),
+        zoom(CameraSettings::ZOOM),
         map_width(0),
         map_height(0) {}
 

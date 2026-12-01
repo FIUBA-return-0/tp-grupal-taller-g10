@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "common/libs/liberror.h"
+#include "server/messages.h"
 #include "utils/server_printer.h"
 
 #include "constants.h"
@@ -34,20 +35,20 @@ void Acceptor::run() {
 
 
 void Acceptor::reap() {
-    const auto iterator = std::remove_if(clients.begin(), clients.end(), [](const auto& client) {
-        const bool is_alive = client->is_alive();
+    const auto iterator = std::ranges::remove_if(clients, [](const auto& client) {
+                              const bool is_alive = client->is_alive();
 
-        if (!is_alive) {
-            client->join();
-        }
-        return !is_alive;
-    });
+                              if (!is_alive) {
+                                  client->join();
+                              }
+                              return !is_alive;
+                          }).begin();
     clients.erase(iterator, clients.end());
 }
 
 
 void Acceptor::clear() {
-    for (auto& client: clients) {
+    for (const auto& client: clients) {
         try {
             client->hardKill();
 

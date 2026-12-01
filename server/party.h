@@ -70,8 +70,8 @@ private:
     void saveState();
 
     Chatlog chat_history;
-    void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
-    int64_t now();
+    static void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
+    static int64_t now();
     std::mutex mtx;
     bool closed = false;
 
@@ -85,7 +85,7 @@ private:
     // echa a los jugadores a los que no se les pudo mandar algo y les avisa con un KickResponse
     void kickFailedConnections();
     void processPendingKicks();
-    void processRequests();
+    void processRequests() const;
     void sendStateToAll();
     void endOfTick();
     void sendGiftNotices(const std::vector<GiftNotice>& notices);

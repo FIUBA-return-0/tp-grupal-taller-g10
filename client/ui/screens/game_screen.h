@@ -4,12 +4,12 @@
 #include <memory>
 #include <string>
 
+#include "../../../common/inventory_rules.h"
 #include "../../../common/requests/donate_request.h"
 #include "../../../common/requests/move_request.h"
 #include "../../../common/requests/select_slot_request.h"
 #include "../../../common/requests/sleep_request.h"
 #include "../../../common/world/catalog.h"
-#include "../../../server/entities/npc/npc_attributes.h"
 #include "../../app/context.h"
 #include "../../input/cheats/cheat_binder.h"
 #include "../../input/key_binder.h"
@@ -27,6 +27,7 @@
 #include "../controllers/game_over_controller.h"
 #include "../controllers/minimap_controller.h"
 #include "../controllers/pass_day_controller.h"
+#include "../controllers/settings_menu_controller.h"
 #include "../controllers/shop_controller.h"
 #include "../controllers/status_bar_controller.h"
 #include "../focus_manager.h"
@@ -46,6 +47,7 @@
 #include "../overlays/minimap_overlay.h"
 #include "../overlays/pass_day_overlay.h"
 #include "../overlays/pause_menu.h"
+#include "../overlays/settings_menu.h"
 #include "../world/world_view.h"
 
 #include "screen.h"
@@ -69,6 +71,7 @@ private:
     MovementInputHandler movement_input_handler;
     CheatBinder cheat_binder;
     FocusManager focus_manager;
+    const editor::Catalog catalog;
     WorldView world_view;
     PauseMenu pause_menu;
 
@@ -86,19 +89,32 @@ private:
     Button view_bundle_button;
     BundleViewController bundle_view_controller;
 
-    const editor::Catalog catalog;
-
     GameOverOverlay game_over_overlay;
     GameOverController game_over_controller;
 
     MinimapOverlay minimap_overlay;
     MinimapController minimap_controller;
 
+    SettingsMenu settings_menu;
+    SettingsMenuController settings_menu_controller;
+
     InventoryHotbar* hotbar_p;
 
     void configureControls();
     void configureCheats();
     void createPanels();
+
+    // pedidos al servidor (los usan los callbacks de las vistas)
+    void sendChatMessage(const std::string& text);
+    void sendMove(int8_t diff_x, int8_t diff_y);
+    void sendGiftAnswer(bool accepted);
+    void goToSleep();
+    void leaveBed();
+
+    // opciones del menu de configuracion
+    uint8_t changeMusicVolume(int delta);
+    uint8_t changeEffectsVolume(int delta);
+    bool toggleNameTags();
 
     void addHotbarPanel();
     void addChatPanel();
@@ -107,20 +123,21 @@ private:
 
     void interactWithNPC(NPCType npc);
     void onShopOpened();
-    void onShopClosed();
     void closeShop();
 
     void onChestOpened();
-    void onChestClosed();
     void closeChest();
 
     void quitParty();
     void returnToMainMenu();
 
     void onChatOpened();
-    void onChatClosed();
     void closeChat();
+    void closeChatIfOpen();
     void toggleChat();
+
+    // cuando se cierra cualquier ventana, el teclado vuelve a controlar al personaje
+    void returnFocusToGame();
 
     void updateHotbar();
     void sendSelectSlotRequest(uint8_t selected_slot);
@@ -128,7 +145,7 @@ private:
     void openPauseMenu();
     void closePauseMenu();
 
-    void openSettings();  // TODO
+    bool handleMouseWheel(const SDL_MouseWheelEvent& wheel);
 
 public:
     explicit GameScreen(Context& ctx);

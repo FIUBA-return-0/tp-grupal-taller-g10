@@ -22,7 +22,9 @@ private:
     static constexpr int EXTRA_COUNT = CharacterAppearance::EXTRA_COUNT;
     static constexpr int DIRECTION_COUNT = 4;
     static constexpr int NONE = -1;
-    static constexpr int FRAMES_PER_DIRECTION = 4;
+
+    // orden de las direcciones en el spritesheet son arriba, izquierda, derecha, abajo
+    static constexpr int FACING_DOWN = 3;
 
     const bool is_creating_game;
 
@@ -34,7 +36,7 @@ private:
     int selected_extra = NONE;
     int selected_shirt = 0;
     int selected_pants = 0;
-    int selected_direction = 3;
+    int selected_direction = FACING_DOWN;
 
     Label* hair_counter = nullptr;
     Label* shirt_counter = nullptr;
@@ -54,7 +56,6 @@ private:
 
     void changeDirection(int step);
 
-    void drawBody(SDL2pp::Renderer& renderer);
     void drawLayer(SDL2pp::Renderer& renderer, TextureID texture_id, int variant);
 
     void requestAvailableMaps();

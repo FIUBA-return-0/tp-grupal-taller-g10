@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace {
+namespace ChatViewStyle {
 constexpr std::size_t MAX_MESSAGE_LENGTH = 150;
 
 const SDL2pp::Color INPUT_TEXT_COLOR(255, 255, 255, 255);
@@ -10,16 +10,17 @@ const SDL2pp::Color PUBLIC_COLOR(240, 240, 240, 255);
 const SDL2pp::Color PRIVATE_COLOR(110, 190, 255, 255);
 const SDL2pp::Color SYSTEM_COLOR(255, 188, 33, 255);
 const SDL2pp::Color NAME_COLOR(50, 100, 220, 255);
-}  // namespace
+}  // namespace ChatViewStyle
 
 ChatView::ChatView(int x, int y, TextureManager& textures, TextManager& texts,
                    std::function<bool(const std::string&)> on_send,
                    std::function<void()> close_chat):
         UIComponent(x, y, WIDTH, HEIGHT),
         history_background(x, y, WIDTH, HISTORY_HEIGHT, TextureID::CHAT_BACKGROUND, textures),
-        chat_log(x, y, WIDTH, HISTORY_HEIGHT, FontID::CHAT, NAME_COLOR, texts),
-        input(x, y + HISTORY_HEIGHT + GAP, WIDTH, INPUT_HEIGHT, MAX_MESSAGE_LENGTH, textures,
-              TextureID::CHAT_IB_BACKGROUND, texts, TextStyle{FontID::CHAT, INPUT_TEXT_COLOR},
+        chat_log(x, y, WIDTH, HISTORY_HEIGHT, FontID::CHAT, ChatViewStyle::NAME_COLOR, texts),
+        input(x, y + HISTORY_HEIGHT + GAP, WIDTH, INPUT_HEIGHT, ChatViewStyle::MAX_MESSAGE_LENGTH,
+              textures, TextureID::CHAT_IB_BACKGROUND, texts,
+              TextStyle{FontID::CHAT, ChatViewStyle::INPUT_TEXT_COLOR},
               [this](const std::string& text) { submit(text); }),
         on_send(std::move(on_send)),
         close_chat(std::move(close_chat)) {}
@@ -71,12 +72,12 @@ void ChatView::looseFocus() {
 SDL2pp::Color ChatView::getColorKind(ChatMessageKind kind) {
     switch (kind) {
         case ChatMessageKind::PRIVATE:
-            return PRIVATE_COLOR;
+            return ChatViewStyle::PRIVATE_COLOR;
         case ChatMessageKind::SYSTEM:
-            return SYSTEM_COLOR;
+            return ChatViewStyle::SYSTEM_COLOR;
         case ChatMessageKind::PUBLIC:
         default:
-            return PUBLIC_COLOR;
+            return ChatViewStyle::PUBLIC_COLOR;
     }
 }
 

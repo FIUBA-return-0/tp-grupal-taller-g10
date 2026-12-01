@@ -40,6 +40,9 @@ public:
     void hideButtonAndShowBundle();
     void hideBundleAndShowButton();
     void hideAllAndReset();
+    void hideWithFocusLost();
+
+    bool isVisible() const;
 };
 
 #endif

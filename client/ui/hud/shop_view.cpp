@@ -6,7 +6,7 @@
 
 #include "../../render/sprite_maps/npcs_map.h"
 
-namespace {
+namespace ShopLayout {
 constexpr int WIDTH = 1616;
 constexpr int HEIGHT = 596;
 constexpr int PORTRAIT_FRAME_X = 56;
@@ -40,25 +40,32 @@ constexpr const char* EMPTY_CATALOG_TEXT = "I don't sell anything, but I buy!";
 
 const TextStyle BODY_STYLE{FontID::BODY, {65, 35, 20, 255}};
 const TextStyle SMALL_STYLE{FontID::SLOT, {65, 35, 20, 255}};
-}  // namespace
+
+// posiciones relativas a la esquina de la tienda
+constexpr int MESSAGE_Y = 452;
+constexpr int EMPTY_CATALOG_Y = 200;
+constexpr int CANCEL_OFFSET_X = 8;
+constexpr int CANCEL_OFFSET_Y = -16;
+}  // namespace ShopLayout
 
 ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts, SoundManager& sounds,
                    std::function<void(ItemType)> on_buy, std::function<void(ItemType)> on_sell,
                    std::function<void()> on_close):
-        UIComponent(x, y, WIDTH, HEIGHT),
+        UIComponent(x, y, ShopLayout::WIDTH, ShopLayout::HEIGHT),
         textures(textures),
         texts(texts),
         on_buy(std::move(on_buy)),
         on_sell(std::move(on_sell)),
         on_close(std::move(on_close)),
-        background(0, 0, WIDTH, HEIGHT, TextureID::SHOP_BACKGROUND, textures),
-        seller_image(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE, NPCsMap().getPortrait(NPCType::Pierre),
-                     textures),
-        message_label(0, 0, LOADING_TEXT, SMALL_STYLE, texts),
-        empty_catalog_label(0, 0, EMPTY_CATALOG_TEXT, BODY_STYLE, texts),
+        background(0, 0, ShopLayout::WIDTH, ShopLayout::HEIGHT, TextureID::SHOP_BACKGROUND,
+                   textures),
+        seller_image(0, 0, ShopLayout::PORTRAIT_SIZE, ShopLayout::PORTRAIT_SIZE,
+                     NPCsMap().getPortrait(NPCType::Pierre), textures),
+        message_label(0, 0, ShopLayout::LOADING_TEXT, ShopLayout::SMALL_STYLE, texts),
+        empty_catalog_label(0, 0, ShopLayout::EMPTY_CATALOG_TEXT, ShopLayout::BODY_STYLE, texts),
         cancel_button(
-                0, 0, CANCEL_SIZE, CANCEL_SIZE, textures, TextureID::BUTTON_CANCEL,
-                [this] { this->on_close(); }, sounds) {
+                0, 0, ShopLayout::CANCEL_SIZE, ShopLayout::CANCEL_SIZE, textures,
+                TextureID::BUTTON_CANCEL, [this] { this->on_close(); }, sounds) {
     setVisible(false);
     empty_catalog_label.setVisible(false);
     updateLayout();
@@ -66,31 +73,39 @@ ShopView::ShopView(int x, int y, TextureManager& textures, TextManager& texts, S
 
 void ShopView::updateLayout() {
     background.setPosition(x, y);
-    seller_image.setPosition(x + PORTRAIT_FRAME_X + (PORTRAIT_FRAME_SIZE - PORTRAIT_SIZE) / 2,
-                             y + PORTRAIT_FRAME_Y + PORTRAIT_FRAME_SIZE - PORTRAIT_SIZE);
+    seller_image.setPosition(
+            x + ShopLayout::PORTRAIT_FRAME_X +
+                    (ShopLayout::PORTRAIT_FRAME_SIZE - ShopLayout::PORTRAIT_SIZE) / 2,
+            y + ShopLayout::PORTRAIT_FRAME_Y + ShopLayout::PORTRAIT_FRAME_SIZE -
+                    ShopLayout::PORTRAIT_SIZE);
 
-    message_label.setPosition(x + CATALOG_X, y + 452);
+    message_label.setPosition(x + ShopLayout::CATALOG_X, y + ShopLayout::MESSAGE_Y);
     empty_catalog_label.setPosition(
-            x + CATALOG_X + (CATALOG_WIDTH - empty_catalog_label.getWidth()) / 2, y + 200);
+            x + ShopLayout::CATALOG_X +
+                    (ShopLayout::CATALOG_WIDTH - empty_catalog_label.getWidth()) / 2,
+            y + ShopLayout::EMPTY_CATALOG_Y);
 
-    cancel_button.setPosition(x + width + 8, y - 16);
+    cancel_button.setPosition(x + width + ShopLayout::CANCEL_OFFSET_X,
+                              y + ShopLayout::CANCEL_OFFSET_Y);
 
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
         const int visible_index = i - scroll_offset;
-        const bool visible = visible_index >= 0 && visible_index < MAX_ROWS;
+        const bool visible = visible_index >= 0 && visible_index < ShopLayout::MAX_ROWS;
 
         rows[i]->setVisible(visible);
         if (visible)
-            rows[i]->setPosition(x + CATALOG_X,
-                                 y + CATALOG_Y + visible_index * (ROW_HEIGHT + ROW_GAP));
+            rows[i]->setPosition(
+                    x + ShopLayout::CATALOG_X,
+                    y + ShopLayout::CATALOG_Y +
+                            visible_index * (ShopLayout::ROW_HEIGHT + ShopLayout::ROW_GAP));
     }
 
     if (sell_grid)
-        sell_grid->setPosition(x + SELL_BOX_X, y + SELL_BOX_Y);
+        sell_grid->setPosition(x + ShopLayout::SELL_BOX_X, y + ShopLayout::SELL_BOX_Y);
 }
 
 void ShopView::scroll(int delta) {
-    const int max_offset = std::max(0, static_cast<int>(rows.size()) - MAX_ROWS);
+    const int max_offset = std::max(0, static_cast<int>(rows.size()) - ShopLayout::MAX_ROWS);
     scroll_offset = std::clamp(scroll_offset + delta, 0, max_offset);
     updateLayout();
 }
@@ -108,7 +123,7 @@ void ShopView::showLoading(SpriteRef portrait) {
     sell_grid.reset();
     scroll_offset = 0;
     empty_catalog_label.setVisible(false);
-    message_label.setText(LOADING_TEXT);
+    message_label.setText(ShopLayout::LOADING_TEXT);
 }
 
 void ShopView::setCatalog(const std::vector<ShopItemData>& items) {
@@ -117,8 +132,9 @@ void ShopView::setCatalog(const std::vector<ShopItemData>& items) {
 
     for (const auto& product: items) {
         // cppcheck-suppress useStlAlgorithm
-        rows.push_back(std::make_unique<ShopItemRow>(0, 0, CATALOG_WIDTH, ROW_HEIGHT, product,
-                                                     textures, texts, on_buy));
+        rows.push_back(std::make_unique<ShopItemRow>(0, 0, ShopLayout::CATALOG_WIDTH,
+                                                     ShopLayout::ROW_HEIGHT, product, textures,
+                                                     texts, on_buy));
     }
 
     empty_catalog_label.setVisible(rows.empty());
@@ -129,25 +145,28 @@ void ShopView::setCatalog(const std::vector<ShopItemData>& items) {
 void ShopView::setSellCatalog(const std::vector<ShopItemData>& items) {
     sell_rows.clear();
 
-    sell_grid = std::make_unique<LinearLayout>(x + SELL_BOX_X, y + SELL_BOX_Y, SELL_BOX_W,
-                                               SELL_BOX_H, Axis::COLUMN, GapMode::FIXED, SELL_GAP_Y,
-                                               Alignment::START, Alignment::CENTER);
+    sell_grid = std::make_unique<LinearLayout>(
+            x + ShopLayout::SELL_BOX_X, y + ShopLayout::SELL_BOX_Y, ShopLayout::SELL_BOX_W,
+            ShopLayout::SELL_BOX_H, Axis::COLUMN, GapMode::FIXED, ShopLayout::SELL_GAP_Y,
+            Alignment::START, Alignment::CENTER);
 
     std::unique_ptr<LinearLayout> row;
     for (const auto& product: items) {
-        if (static_cast<int>(sell_rows.size()) == SELL_MAX_ITEMS)
+        if (static_cast<int>(sell_rows.size()) == ShopLayout::SELL_MAX_ITEMS)
             break;
 
         if (!row)
-            row = std::make_unique<LinearLayout>(0, 0, SELL_ROW_W, SELL_CELL_H, Axis::ROW,
-                                                 GapMode::FIXED, SELL_GAP_X, Alignment::CENTER);
+            row = std::make_unique<LinearLayout>(0, 0, ShopLayout::SELL_ROW_W,
+                                                 ShopLayout::SELL_CELL_H, Axis::ROW, GapMode::FIXED,
+                                                 ShopLayout::SELL_GAP_X, Alignment::CENTER);
 
-        auto button = std::make_unique<ShopSellRow>(0, 0, SELL_CELL_W, SELL_CELL_H, product,
-                                                    textures, texts, on_sell);
+        auto button = std::make_unique<ShopSellRow>(0, 0, ShopLayout::SELL_CELL_W,
+                                                    ShopLayout::SELL_CELL_H, product, textures,
+                                                    texts, on_sell);
         sell_rows.push_back(button.get());
         row->addComponent(std::move(button));
 
-        if (sell_rows.size() % SELL_COLS == 0)
+        if (sell_rows.size() % ShopLayout::SELL_COLS == 0)
             sell_grid->addComponent(std::move(row));
     }
 

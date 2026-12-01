@@ -4,7 +4,11 @@
 #include <algorithm>
 #include <stdexcept>
 
-NonPlayableCharacter::NonPlayableCharacter(NPCType type, const std::map<NPCType, NPCConfig>& npcs):
+#include "server/constants.h"
+#include "server/messages.h"
+
+NonPlayableCharacter::NonPlayableCharacter(const NPCType type,
+                                           const std::map<NPCType, NPCConfig>& npcs):
         type(type), attributes(NPCAttributes::attributesOf(type, npcs)), daily_offset(0) {
 
     updateCatalog();
@@ -18,25 +22,25 @@ const std::unordered_map<ItemType, item_t>& NonPlayableCharacter::getCatalog() c
     return active_catalog.getItems();
 }
 
-int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance, uint8_t amount,
-                                      uint8_t price_percent) const {
+int NonPlayableCharacter::sellProduct(const ItemType& product, const uint16_t balance,
+                                      const uint8_t amount, const uint8_t price_percent) const {
 
-    if (!hasCommand("comprar")) {
-        throw std::runtime_error(attributes.name + " does not sell items");
+    if (!hasCommand(NPC_SELL_COMMAND)) {
+        throw std::runtime_error(attributes.name + DOES_NOT_SELL_ITEMS);
     }
 
     if (amount == 0) {
-        throw std::invalid_argument("Quantity must be greater than zero");
+        throw std::invalid_argument(QUANTITY_MUST_BE_POSITIVE);
     }
 
     if (!active_catalog.sells(product)) {
-        throw std::runtime_error(attributes.name + " does not sell this item");
+        throw std::runtime_error(attributes.name + DOES_NOT_SELL_THIS_ITEM);
     }
 
-    int price = attributes.catalog.sellPriceOf(product) * amount * price_percent / 100;
+    int price = attributes.catalog.sellPriceOf(product) * amount * price_percent / PERCENT_SCALE;
 
     if (balance < price) {
-        throw std::runtime_error("Not enough money to buy this item");
+        throw std::runtime_error(NOT_ENOUGH_MONEY);
     }
 
     return balance - price;
@@ -44,7 +48,7 @@ int NonPlayableCharacter::sellProduct(const ItemType& product, uint16_t balance,
 
 bool NonPlayableCharacter::buyProduct(const ItemType& product) const {
 
-    if (!hasCommand("vender")) {
+    if (!hasCommand(NPC_BUY_COMMAND)) {
         return false;
     }
 
@@ -54,11 +58,11 @@ bool NonPlayableCharacter::buyProduct(const ItemType& product) const {
 item_t NonPlayableCharacter::itemFor(const ItemType type, const uint16_t amount) const {
 
     if (amount == 0) {
-        throw std::invalid_argument("Quantity must be greater than zero");
+        throw std::invalid_argument(QUANTITY_MUST_BE_POSITIVE);
     }
 
     if (!active_catalog.sells(type)) {
-        throw std::invalid_argument(attributes.name + " does not sell this item");
+        throw std::invalid_argument(attributes.name + DOES_NOT_SELL_THIS_ITEM);
     }
 
     const auto& items = getCatalog();

@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include "../../constants.h"
+
 PlayerView::PlayerView(TextureManager& textures, TextManager& texts, WorldSounds& sounds,
                        const ItemMap& item_map, WorldAssetPosition pos, int width, int height,
                        std::string username, CharacterAppearance appearance):
@@ -64,8 +66,10 @@ void PlayerView::updateWalkAnimation(float delta_time, WorldAssetPosition offset
         sounds.playerStepped(getCurrentPos());
 }
 
-// en los frames 1 y 3 de la caminata es cuando el pie toca el piso
-bool PlayerView::isFootstepFrame(uint8_t frame) { return frame == 1 || frame == 3; }
+// en esos frames de la caminata es cuando el pie toca el piso
+bool PlayerView::isFootstepFrame(uint8_t frame) {
+    return frame == LEFT_STEP_FRAME || frame == RIGHT_STEP_FRAME;
+}
 
 void PlayerView::updateActionAnimation(float delta_time) {
     const bool finished = animator.advanceOnce(delta_time, ACTION_FRAME_TIME, FRAMES_PER_DIRECTION);
@@ -184,8 +188,7 @@ void PlayerView::drawTool(SDL2pp::Renderer& renderer) {
 }
 
 void PlayerView::drawNameTag(SDL2pp::Renderer& renderer) {
-    SDL2pp::Texture& text = text_manager.getText(renderer, FontID::SLOT,
-                                                 SDL2pp::Color(255, 255, 255, 255), username);
+    SDL2pp::Texture& text = text_manager.getText(renderer, FontID::SLOT, UIColors::WHITE, username);
 
     const int text_w = text.GetWidth();
     const int text_h = text.GetHeight();
@@ -217,8 +220,6 @@ void PlayerView::draw(SDL2pp::Renderer& renderer) {
 
     if (!tool_behind)
         drawTool(renderer);
-
-    drawNameTag(renderer);
 }
 
 const std::string& PlayerView::getUsername() const { return this->username; }

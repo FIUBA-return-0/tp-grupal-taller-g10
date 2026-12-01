@@ -36,7 +36,8 @@ private:
     GameState& game_state;
     std::unordered_map<std::string, Movement> movements;
 
-    std::optional<MapChange> step(const std::string& username, Movement& movement, int64_t now);
+    std::optional<MapChange> step(const std::string& username, Movement& movement,
+                                  int64_t now) const;
 };
 
 #endif

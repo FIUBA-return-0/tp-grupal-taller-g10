@@ -1,12 +1,34 @@
 #include "application.h"
 
+namespace FrameTiming {
+constexpr uint32_t TARGET_FPS = 60;
+constexpr uint32_t MS_PER_SECOND = 1000;
+constexpr float MS_PER_SECOND_F = 1000.0f;
+constexpr uint32_t FRAME_TARGET_TIME = MS_PER_SECOND / TARGET_FPS;  // ms que dura un frame
+}  // namespace FrameTiming
+
+namespace Fonts {
+constexpr const char* PATH = "assets/fonts/stardew_valley.otf";
+constexpr int TITLE_SIZE = 50;
+constexpr int BODY_SIZE = 46;
+constexpr int SLOT_SIZE = 26;
+constexpr int HUD_SIZE = 40;
+constexpr int CHAT_SIZE = 30;
+}  // namespace Fonts
+
+namespace Network {
+constexpr std::size_t QUEUE_CAPACITY = 256;  // pedidos/respuestas que pueden esperar en la cola
+}  // namespace Network
+
 Application::Application():
         sdl(SDL_INIT_VIDEO),
         window("Stardew Valley", UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT),
         ctx([this](std::shared_ptr<IParseable> r) { this->sendRequest(r); },
             [this](auto& u, auto& h, auto& s) { connect(u, h, s); },
             [this]() { return updateConnectionStatus(); },
-            [this](ScreenId id) { screen_manager.requestTransition(id); }),
+            [this](ScreenId id) { screen_manager.requestTransition(id); },
+            [this] { return this->window.toogleFullScreen(); },
+            [this] { return this->window.isFullScreen(); }),
         screen_manager(ctx),
         global_keybindings(ctx),
         responses(nullptr),
@@ -15,8 +37,9 @@ Application::Application():
         server_connector(nullptr) {
     ctx.should_keep_running = true;
 
-    loadPreloadedResources();
-    setGlobalKeyBindings();
+    this->loadPreloadedResources();
+    this->loadSettings();
+    this->setGlobalKeyBindings();
 
     last_ticks = SDL_GetTicks();
 }
@@ -26,9 +49,6 @@ void Application::setStartScreen(ScreenId screen_id) {
 }
 
 void Application::run() {
-    const uint8_t TARGET_FPS = 60;
-    const uint32_t FRAME_TARGET_TIME = 1000 / TARGET_FPS;
-
     while (ctx.should_keep_running) {
         const uint32_t frame_start = SDL_GetTicks();
 
@@ -41,7 +61,7 @@ void Application::run() {
         event_pumper.pumpEvents(ctx, screen_manager.getActualScreen(), global_keybindings);
 
         // tiempo que paso desde el ultimo frame, en segundos
-        float delta_time = (frame_start - last_ticks) / 1000.0f;
+        const float delta_time = (frame_start - last_ticks) / FrameTiming::MS_PER_SECOND_F;
         last_ticks = frame_start;
 
         window.clear();
@@ -52,7 +72,9 @@ void Application::run() {
             while (!screen_manager.hasPendingTransition() && responses &&
                    responses->try_pop(response)) {
                 const auto parsed_response = dynamic_pointer_cast<const IResponse>(response);
-                asResponseHandler->handleResponse(*parsed_response);
+                // si llego algo que no es una respuesta, lo ignoramos en vez de desreferenciar null
+                if (parsed_response)
+                    asResponseHandler->handleResponse(*parsed_response);
             }
         }
 
@@ -67,12 +89,54 @@ void Application::run() {
 
         // el frame termino antes de lo esperado, delay para la diferencia
         const uint32_t frame_time = SDL_GetTicks() - frame_start;
-        if (frame_time < FRAME_TARGET_TIME) {
-            SDL_Delay(FRAME_TARGET_TIME - frame_time);
+        if (frame_time < FrameTiming::FRAME_TARGET_TIME) {
+            SDL_Delay(FrameTiming::FRAME_TARGET_TIME - frame_time);
         }
     }
 
+    this->saveSettings();
     this->shutdownNetworkThreads();
+}
+
+void Application::saveSettings() {
+    if (this->settings_path == "")
+        return;
+
+    const auto& volumes = this->ctx.sounds.getVolumes();
+    const bool full_screen = this->window.isFullScreen();
+    const bool nametags = this->ctx.name_tag_setting;
+
+    std::ofstream f(this->settings_path);
+    f << int(volumes.max_sound_effects_volume) << "\n"
+      << int(volumes.music_volume) << "\n"
+      << full_screen << "\n"
+      << nametags << "\n";
+}
+
+void Application::loadSettings() {
+    char* p = SDL_GetPrefPath("grupo_10", "stardew_valley");
+
+    if (!p) {
+        this->settings_path = "client_settings_persistance";
+    } else {
+        this->settings_path = std::string(p) + "client_settings_persistance";
+    }
+    SDL_free(p);
+
+    int effects_volume;
+    int music_volume;
+    bool full_screen;
+    bool nametags;
+
+    std::ifstream f(this->settings_path);
+    if (!(f >> effects_volume >> music_volume >> full_screen >> nametags))
+        return;
+    this->ctx.sounds.setMusicVolume(music_volume);
+    this->ctx.sounds.setEffectsVolume(effects_volume);
+
+    this->window.setFullScreen(full_screen);
+
+    this->ctx.setNameTagSetting(nametags);
 }
 
 void Application::loadPreloadedResources() {
@@ -85,10 +149,11 @@ void Application::loadPreloadedResources() {
         throw std::runtime_error("TTF_Init: " + std::string(TTF_GetError()));
     }
 
-    ctx.texts.loadFont(FontID::BODY, "assets/fonts/stardew_valley.otf", 46);
-    ctx.texts.loadFont(FontID::SLOT, "assets/fonts/stardew_valley.otf", 26);
-    ctx.texts.loadFont(FontID::HUD, "assets/fonts/stardew_valley.otf", 40);
-    ctx.texts.loadFont(FontID::CHAT, "assets/fonts/stardew_valley.otf", 30);
+    ctx.texts.loadFont(FontID::TITLE, Fonts::PATH, Fonts::TITLE_SIZE);
+    ctx.texts.loadFont(FontID::BODY, Fonts::PATH, Fonts::BODY_SIZE);
+    ctx.texts.loadFont(FontID::SLOT, Fonts::PATH, Fonts::SLOT_SIZE);
+    ctx.texts.loadFont(FontID::HUD, Fonts::PATH, Fonts::HUD_SIZE);
+    ctx.texts.loadFont(FontID::CHAT, Fonts::PATH, Fonts::CHAT_SIZE);
 }
 
 void Application::setGlobalKeyBindings() {
@@ -103,8 +168,8 @@ void Application::connect(const std::string& username, const std::string& hostna
         ctx.connection_status == ConnectionStatus::CONNECTING)
         return;
 
-    this->responses = std::make_shared<Queue<std::shared_ptr<IParseable>>>(256);
-    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>(256);
+    this->responses = std::make_shared<Queue<std::shared_ptr<IParseable>>>(Network::QUEUE_CAPACITY);
+    this->requests = std::make_shared<Queue<std::shared_ptr<IParseable>>>(Network::QUEUE_CAPACITY);
 
     server_connector = make_unique<ServerConnector>(hostname, servname);
     server_connector->start();
@@ -133,8 +198,9 @@ ConnectionStatus Application::updateConnectionStatus() {
         return ConnectionStatus::CONNECTED;
     } else if (server_connector->getStatus() == ConnectionStatus::FAILED) {
         ctx.connection_status = ConnectionStatus::FAILED;
-        throw std::runtime_error("Error al intentar conectar con el servidor: " +
-                                 server_connector->getError());
+        ctx.connection_fail = server_connector->getError();
+        server_connector.reset();
+        // handleado en loading_screen
     }
 
     return ConnectionStatus::FAILED;

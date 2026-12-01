@@ -1,5 +1,10 @@
 #include "ask_farm_code_screen.h"
 
+namespace AskCodeLayout {
+constexpr int FORM_GAP = 30;
+constexpr int BACK_BUTTON_MARGIN = 10;  // arriba a la izquierda
+}  // namespace AskCodeLayout
+
 AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
@@ -10,10 +15,12 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
 
     auto centered_form = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
                                                         UIConstants::SCREEN_HEIGHT, Axis::COLUMN,
-                                                        GapMode::FIXED, 30);
+                                                        GapMode::FIXED, AskCodeLayout::FORM_GAP);
 
-    auto code = std::make_unique<FormField>(0, 0, 500, 32 + 80, "Enter party code", ctx.textures,
-                                            ctx.texts, [this](const std::string&) { tryJoin(); });
+    auto code = std::make_unique<FormField>(
+            0, 0, FormField::DEFAULT_WIDTH, FormField::DEFAULT_HEIGHT, "Enter party code",
+            ctx.textures, ctx.texts, [this](const std::string&) { tryJoin(); });
+    code->setFocus(true);
     this->code_field_p = code.get();
     centered_form->addComponent(std::move(code));
 
@@ -22,7 +29,7 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
             0, 0, connect_sprite.getFrameW(), connect_sprite.getFrameH(), ctx.textures,
             TextureID::BUTTON_CONNECT, [this]() { tryJoin(); }, ctx.sounds));
 
-    const TextStyle style = {FontID::BODY, SDL2pp::Color(0, 0, 0, 255)};
+    const TextStyle style = {FontID::BODY, UIColors::BLACK};
 
     auto centered_info_label = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
                                                               UIConstants::SCREEN_HEIGHT,
@@ -42,8 +49,11 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
 
     const auto& back_sprite = ctx.textures.get(TextureID::BUTTON_BACK);
     auto back_button = std::make_unique<Button>(
-            10, 10, back_sprite.getFrameW(), back_sprite.getFrameH(), ctx.textures,
-            TextureID::BUTTON_BACK, [this] { returnBack(); }, ctx.sounds);
+            UIConstants::SCREEN_WIDTH - back_sprite.getFrameW() - AskCodeLayout::BACK_BUTTON_MARGIN,
+            UIConstants::SCREEN_HEIGHT - back_sprite.getFrameH() -
+                    AskCodeLayout::BACK_BUTTON_MARGIN,
+            back_sprite.getFrameW(), back_sprite.getFrameH(), ctx.textures, TextureID::BUTTON_BACK,
+            [this] { returnBack(); }, ctx.sounds);
     this->back_button_p = back_button.get();
     panel->addComponent(std::move(back_button));
 
@@ -74,6 +84,23 @@ void AskFarmCodeScreen::handleResponse(const IResponse& response) {
             this->ctx.navigate(ScreenId::GAME_SCREEN);
         } else if (status->getStatus() == (uint8_t)JoinStatus::NOT_JOINED) {
             this->ctx.navigate(ScreenId::JOIN_CUSTOMIZATION_SCREEN);
+        } else if (status->getStatus() == (uint8_t)JoinStatus::FULL) {
+            this->ctx.navigate(ScreenId::PARTY_FULL);
         }
     }
+}
+
+bool AskFarmCodeScreen::handleEvent(const SDL_Event& event) {
+    if (event.key.type == SDL_KEYDOWN &&
+        (event.key.keysym.scancode == SDL_SCANCODE_KP_ENTER ||
+         event.key.keysym.scancode == SDL_SCANCODE_RETURN) &&
+        event.key.repeat == false) {
+        this->tryJoin();
+        return true;
+    }
+
+    if (Screen::handleEvent(event))
+        return true;
+
+    return false;
 }

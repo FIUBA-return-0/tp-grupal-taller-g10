@@ -10,6 +10,17 @@ endif ()
 
 option(WARNINGS_AS_ERRORS "Warnings como errores" ON)
 option(WITH_SDL "Compilar con soporte para SDL (cliente gráfico)" ON)
+set(STARDEW_DATA_ROOT "" CACHE PATH "Carpeta de datos instalados (vacio: relativo al directorio actual)")
+set(STARDEW_CONFIG_ROOT "" CACHE PATH "Carpeta de configuracion instalada (vacio: relativo al directorio actual)")
+
+# rutas que usa common/paths.h en cada programa cuando se compila para instalar
+function(stardew_install_paths target program)
+    if (STARDEW_DATA_ROOT)
+        target_compile_definitions(${target} PRIVATE
+                STARDEW_DATA_DIR="${STARDEW_DATA_ROOT}/${program}/"
+                STARDEW_CONFIG_DIR="${STARDEW_CONFIG_ROOT}/")
+    endif ()
+endfunction()
 
 set(WARNINGS
         -Wall
@@ -84,6 +95,7 @@ add_executable(server ${SERVER_FILES})
 target_link_libraries(server PRIVATE tp_common)
 target_link_libraries(server PRIVATE nlohmann_json::nlohmann_json)
 target_compile_options(server PRIVATE ${WARNINGS})
+stardew_install_paths(server server)
 
 add_custom_command(TARGET server POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
@@ -130,6 +142,7 @@ if (WITH_SDL)
             client/state/events/combat_events.h)
     target_link_libraries(client PRIVATE tp_common SDL2pp::SDL2pp)
     target_compile_options(client PRIVATE ${WARNINGS})
+    stardew_install_paths(client client)
 
     # copia los assets al lado del binario despues de cada build
     add_custom_command(TARGET client POST_BUILD

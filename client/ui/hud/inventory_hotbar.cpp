@@ -4,13 +4,11 @@
 #include <memory>
 #include <utility>
 
-namespace {
-constexpr int WIDTH = 676;
-constexpr int HEIGHT = 88;
+namespace HotbarLayout {
 constexpr int TOP_GAP = 18;
 constexpr int LEFT_GAP = 18;
 constexpr int INNER_GAP = 8;
-}  // namespace
+}  // namespace HotbarLayout
 
 InventoryHotbar::InventoryHotbar(int x, int y, TextureManager& textures, const ItemMap& item_map,
                                  std::function<void(uint8_t)> on_right_click):
@@ -28,7 +26,9 @@ void InventoryHotbar::updateChildrenPositions(int x, int y) {
     background_image.setPosition(x, y);
 
     for (std::size_t i = 0; i < INVENTORY_SLOTS; i++) {
-        slots[i]->setPosition(x + ((slots[i]->getWidth() + INNER_GAP) * i) + LEFT_GAP, y + TOP_GAP);
+        slots[i]->setPosition(
+                x + ((slots[i]->getWidth() + HotbarLayout::INNER_GAP) * i) + HotbarLayout::LEFT_GAP,
+                y + HotbarLayout::TOP_GAP);
     }
 }
 

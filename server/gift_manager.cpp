@@ -2,6 +2,9 @@
 
 #include <stdexcept>
 
+#include "server/constants.h"
+#include "server/messages.h"
+
 #include "game_state.h"
 
 GiftManager::GiftManager(GameState& game_state): game_state(game_state) {}
@@ -16,10 +19,10 @@ std::pair<std::string, item_t> GiftManager::offer(const std::string& username,
     Player& giver = game_state.getPlayer(username);
     const item_t* held = giver.getSelected();
     if (!receiver || !held || !isGiftable(*held)) {
-        throw std::invalid_argument("Nothing to gift");
+        throw std::invalid_argument(NOTHING_TO_GIFT);
     }
     if (pending.contains(*receiver)) {
-        throw std::invalid_argument(*receiver + " already has a pending gift");
+        throw std::invalid_argument(*receiver + ALREADY_HAS_PENDING_GIFT);
     }
     pending.insert_or_assign(*receiver, Offer{username, giver.selected_slot, *held});
     return {*receiver, *held};
@@ -28,35 +31,37 @@ std::pair<std::string, item_t> GiftManager::offer(const std::string& username,
 std::vector<GiftNotice> GiftManager::answer(const std::string& receiver, const bool accepted) {
     const auto offer_it = pending.find(receiver);
     if (offer_it == pending.end()) {
-        return {{receiver, 1, "You have no pending gift"}};
+        return {{receiver, STATUS_ERROR, NO_PENDING_GIFT}};
     }
     const Offer offer = offer_it->second;
     pending.erase(offer_it);
 
     if (!accepted) {
-        return {{receiver, 0, "Gift rejected"}, {offer.from, 0, receiver + " rejected your gift"}};
+        return {{receiver, STATUS_OK, GIFT_REJECTED},
+                {offer.from, STATUS_OK, receiver + REJECTED_YOUR_GIFT}};
     }
     try {
         transfer(offer, receiver);
     } catch (const std::invalid_argument& e) {
-        return {{receiver, 1, e.what()}, {offer.from, 1, e.what()}};
+        return {{receiver, STATUS_ERROR, e.what()}, {offer.from, STATUS_ERROR, e.what()}};
     }
-    return {{receiver, 0, "Gift accepted"}, {offer.from, 0, receiver + " accepted your gift"}};
+    return {{receiver, STATUS_OK, GIFT_ACCEPTED},
+            {offer.from, STATUS_OK, receiver + ACCEPTED_YOUR_GIFT}};
 }
 
 void GiftManager::transfer(const Offer& offer, const std::string& to) {
     if (!game_state.hasPlayer(offer.from)) {
-        throw std::invalid_argument(offer.from + " is no longer in the game");
+        throw std::invalid_argument(offer.from + NO_LONGER_IN_GAME);
     }
     Player& giver = game_state.getPlayer(offer.from);
     Player& receiver = game_state.getPlayer(to);
     if (!giver.hasInSlot(offer.slot, offer.item)) {
-        throw std::invalid_argument("The gift is no longer available");
+        throw std::invalid_argument(GIFT_NO_LONGER_AVAILABLE);
     }
     try {
         receiver.give(offer.item);
     } catch (const std::invalid_argument&) {
-        throw std::invalid_argument(to + " has no room for the gift");
+        throw std::invalid_argument(to + NO_ROOM_FOR_GIFT);
     }
     giver.removeFrom(offer.slot, *offer.item.quantity);
 }
@@ -64,7 +69,7 @@ void GiftManager::transfer(const Offer& offer, const std::string& to) {
 std::vector<GiftNotice> GiftManager::cancelAllOf(const std::string& username) {
     std::vector<GiftNotice> notices;
     if (const auto received = pending.find(username); received != pending.end()) {
-        notices.push_back({received->second.from, 1, username + " left, the gift was cancelled"});
+        notices.push_back({received->second.from, STATUS_ERROR, username + LEFT_GIFT_CANCELLED});
         pending.erase(received);
     }
     std::erase_if(pending, [&](const auto& entry) {
@@ -72,7 +77,7 @@ std::vector<GiftNotice> GiftManager::cancelAllOf(const std::string& username) {
         if (offer.from != username) {
             return false;
         }
-        notices.push_back({receiver, 1, username + "'s gift was cancelled"});
+        notices.push_back({receiver, STATUS_ERROR, username + GIFT_CANCELLED});
         return true;
     });
     return notices;

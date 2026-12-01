@@ -16,6 +16,9 @@ class FocusManager: public IEventHandler {
     std::function<void()> on_leave_default;
 
 public:
+    FocusManager(const FocusManager&) = delete;
+    FocusManager& operator=(const FocusManager&) = delete;
+
     FocusManager(IFocusable* default_f, IEventHandler* default_eh,
                  std::function<void()> on_leave_default);
 

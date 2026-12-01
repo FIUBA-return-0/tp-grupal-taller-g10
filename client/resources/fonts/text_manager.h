@@ -20,6 +20,9 @@ private:
     static std::string toKey(FontID id, const SDL2pp::Color& color, const std::string& text);
 
 public:
+    TextManager(const TextManager&) = delete;
+    TextManager& operator=(const TextManager&) = delete;
+
     TextManager() = default;
 
     void loadFont(FontID id, const std::string& path, int size);

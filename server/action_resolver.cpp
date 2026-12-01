@@ -10,7 +10,7 @@
 #include "gift_manager.h"
 
 ActionType ActionResolver::resolve(const std::string& username, const position_t& pos,
-                                   ClickButton button) {
+                                   ClickButton button) const {
     Player& player = game_state.getPlayer(username);
 
     const int distance =
@@ -22,7 +22,6 @@ ActionType ActionResolver::resolve(const std::string& username, const position_t
     const auto& map_name = player.getMap()->getName();
     const item_t* held = player.getSelected();
 
-    // click derecho sobre otro jugador con algo regalable en la mano: se le ofrece de regalo
     if (button == ClickButton::RIGHT && held && GiftManager::isGiftable(*held) &&
         game_state.otherPlayerAt(username, pos)) {
         return ActionType::GIFT;
@@ -75,7 +74,7 @@ ActionType ActionResolver::resolveRightClick(const std::string& map_name, const 
         }
         const bool holds_decoration = held && held->category == ItemCategory::Decoration &&
                                       Furniture::isFurniture(held->type);
-        // en la granja, si hay cultivo o animal, el click derecho es para eso
+
         const bool farm_cell_free = !in_farm || (!farm.hasCrop(pos) && !farm.hasAnimal(pos));
         if (holds_decoration && farm_cell_free) {
             return ActionType::PLACE_DECORATION;

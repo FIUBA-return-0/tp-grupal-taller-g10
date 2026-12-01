@@ -1,5 +1,11 @@
 #include "main_menu.h"
 
+namespace MainMenuLayout {
+constexpr int LOGO_WIDTH = 1200;
+constexpr int LOGO_HEIGHT = 400;
+constexpr int BUTTONS_GAP = 130;
+}  // namespace MainMenuLayout
+
 MainMenu::MainMenu(Context& ctx): Screen(ctx) {
     auto panel =
             std::make_unique<Panel>(0, 0, UIConstants::SCREEN_WIDTH, UIConstants::SCREEN_HEIGHT);
@@ -12,12 +18,13 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
                                                               UIConstants::SCREEN_HEIGHT,
                                                               Axis::COLUMN, GapMode::EVENLY);
 
-    centered_components->addComponent(
-            std::make_unique<Image>(0, 0, 1200, 400, TextureID::LOGO_BIG, ctx.textures));
+    centered_components->addComponent(std::make_unique<Image>(0, 0, MainMenuLayout::LOGO_WIDTH,
+                                                              MainMenuLayout::LOGO_HEIGHT,
+                                                              TextureID::LOGO_BIG, ctx.textures));
 
-    auto bottom_buttons = std::make_unique<LinearLayout>(0, 0, UIConstants::SCREEN_WIDTH,
-                                                         UIConstants::BUTTON_HEIGHT, Axis::ROW,
-                                                         GapMode::FIXED, 130);
+    auto bottom_buttons = std::make_unique<LinearLayout>(
+            0, 0, UIConstants::SCREEN_WIDTH, UIConstants::BUTTON_HEIGHT, Axis::ROW, GapMode::FIXED,
+            MainMenuLayout::BUTTONS_GAP);
 
     bottom_buttons->addComponent(makeButton(TextureID::BUTTON_NEW, [this]() { this->newGame(); }));
     bottom_buttons->addComponent(
@@ -31,7 +38,7 @@ MainMenu::MainMenu(Context& ctx): Screen(ctx) {
 
     this->addPanel(std::move(panel));
 
-    this->ctx.sounds.playPlaylist({MusicID::MAIN_MENU}, 100);
+    this->ctx.sounds.playPlaylist({MusicID::MAIN_MENU});
 }
 
 void MainMenu::exitGame() { ctx.should_keep_running = false; }

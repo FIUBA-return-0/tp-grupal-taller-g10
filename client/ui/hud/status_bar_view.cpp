@@ -4,12 +4,12 @@
 
 #include "../../resources/graphics/texture_id.h"
 
-namespace {
+namespace StatusBarStyle {
 const SDL2pp::Color HEALTH_COLOR{204, 55, 55, 255};
 const SDL2pp::Color ENERGY_COLOR{57, 255, 20, 255};
 const SDL2pp::Rect HEALTH_FILL_AREA{12, 44, 24, 176};
 const SDL2pp::Rect ENERGY_FILL_AREA{12, 52, 24, 168};
-}  // namespace
+}  // namespace StatusBarStyle
 
 StatusBar::StatusBar(int x, int y, int width, int height, StatusBarType type,
                      TextureManager& textures):
@@ -17,8 +17,10 @@ StatusBar::StatusBar(int x, int y, int width, int height, StatusBarType type,
         image_frame(x, y, width, height,
                     type == StatusBarType::HEALTH ? TextureID::HEALTH_BAR : TextureID::ENERGY_BAR,
                     textures),
-        fill_color(type == StatusBarType::HEALTH ? HEALTH_COLOR : ENERGY_COLOR),
-        fill_area(type == StatusBarType::HEALTH ? HEALTH_FILL_AREA : ENERGY_FILL_AREA) {}
+        fill_color(type == StatusBarType::HEALTH ? StatusBarStyle::HEALTH_COLOR :
+                                                   StatusBarStyle::ENERGY_COLOR),
+        fill_area(type == StatusBarType::HEALTH ? StatusBarStyle::HEALTH_FILL_AREA :
+                                                  StatusBarStyle::ENERGY_FILL_AREA) {}
 
 void StatusBar::setValue(std::uint16_t current, std::uint16_t maximum) {
     fill_ratio = maximum > 0 ? std::clamp(static_cast<float>(current) / maximum, 0.0f, 1.0f) : 0.0f;

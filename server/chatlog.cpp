@@ -2,10 +2,6 @@
 
 #include <algorithm>
 
-/* otra alternativa a considerar:
- * me guardo un diccionario con los mensajes visibles para cada jugador, entonces despues solo
- * devuelvo esa entrada del dict. Si un mensaje es global, se lo guardo a todos los del diccionario.
- * */
 
 std::vector<message_t> Chatlog::getHistoryFor(const std::string& username) const {
     std::vector<message_t> res;

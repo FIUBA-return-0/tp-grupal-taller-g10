@@ -1,10 +1,11 @@
 #include "crop_attributes.h"
 
-CropAttributes::CropAttributes(ItemType type, float care_factor, float time_factor,
-                               float luck_factor, uint8_t needed_water_per_day,
-                               uint8_t times_watered, uint8_t days_to_harvest, uint8_t days_planted,
-                               float care_rate, float time_rate, float extra_units_per_day,
-                               uint16_t seed_price):
+CropAttributes::CropAttributes(const ItemType type, const float care_factor,
+                               const float time_factor, const float luck_factor,
+                               const uint8_t needed_water_per_day, const uint8_t times_watered,
+                               const uint8_t days_to_harvest, uint8_t days_planted,
+                               const float care_rate, const float time_rate,
+                               const float extra_units_per_day, const uint16_t seed_price):
         type(type),
         care_factor(care_factor),
         time_factor(time_factor),

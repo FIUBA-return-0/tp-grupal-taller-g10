@@ -36,6 +36,8 @@ public:
     void handleResponse(const IResponse& response) override;
 
     explicit AskFarmCodeScreen(Context& ctx);
+
+    bool handleEvent(const SDL_Event& event) override;
 };
 
 #endif

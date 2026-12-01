@@ -46,7 +46,7 @@ public:
 private:
     void shutdown();
     // si la partida ya tiene max_players conectados, sin contar a username (llamar con lock tomado)
-    bool isFull(const std::string& code, const std::string& username);
+    bool isFull(const std::string& code, const std::string& username) const;
     PartyMembership enter_party(const std::string& username, const std::string& code,
                                 const std::shared_ptr<SenderQueue>& player_queue,
                                 const CharacterAppearance& appearance);

@@ -18,6 +18,7 @@
 #include "common/responses/game_state_response.h"
 #include "common/types_temp.h"
 #include "entities/animals/cow.h"
+#include "server/messages.h"
 #include "utils/configuration.h"
 
 #include "action_resolver.h"
@@ -41,7 +42,7 @@ GameState::GameState(const uint8_t game_speed, const GameConfig& config,
     Map& farm_map = *farm.getMap();
     Map& town_map = *town.getMap();
     Map& com_center = *community_center.getMap();
-    WorldBuilder builder(houses, npcs_by_map, maps, catalog);
+    const WorldBuilder builder(houses, npcs_by_map, maps, catalog);
     builder.linkOverworldPortals(farm_map, town_map, dungeon);
     farm_spawn = builder.findFarmSpawn(farm_map);
     builder.initializeHouses(farm_map, town_map, com_center);
@@ -94,7 +95,7 @@ bool GameState::hasPlayer(const std::string& username) const { return players.co
 Player& GameState::getPlayer(const std::string& username) {
     const auto it = players.find(username);
     if (it == players.end()) {
-        throw std::invalid_argument("player not found");
+        throw std::invalid_argument(PLAYER_NOT_FOUND);
     }
     return it->second;
 }
@@ -105,11 +106,11 @@ std::vector<map_t> GameState::getAllMaps() const {
     res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
                std::make_move_iterator(dungeon_levels.end()));
 
-    for (const auto& [name, house]: houses) {
+    for (const auto& house: houses | std::views::values) {
         res.push_back(house.getMapInfo());
     }
 
-    for (const auto& [name, bundle]: bundle_rooms) {
+    for (const auto& bundle: bundle_rooms | std::views::values) {
         res.push_back(bundle.getMapInfo());
     }
 
@@ -135,7 +136,6 @@ void GameState::removePlayer(const std::string& username) {
     decoration_manager.closeChest(username);
 
     players.erase(it);
-    public_player_info.erase(username);
 }
 
 std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& username) {
@@ -147,18 +147,16 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     const Map* current_map = recipient.getMap();
 
     for (const auto& [name, player]: players) {
+        const auto state = player.getState();
         const auto* m = player.getMap();
-        // para el mapa general: siempre farm o town, los de adentro en la puerta del lugar
         auto [overworld_map, overworld_pos] = overworldLocationOf(player);
         full_state.players.emplace_back(name, std::move(overworld_map), overworld_pos);
 
         if (m == current_map) {
-            full_state.visible_players.emplace(name, player.position);
+            full_state.visible_players.emplace(name, std::make_tuple(player.position, state));
         }
     }
 
-    // todo: esto se tiene que cambiar para que farm,dungeon y todos hereden de una
-    // clase Mapped o algo asi
     const auto& map_name = current_map->getName();
     full_state.map_name = map_name;
     if (map_name.starts_with(DUNGEON_MAP_PREFIX)) {
@@ -166,7 +164,6 @@ std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& us
     } else if (map_name == FARM_MAP_NAME) {
         farm.getState(full_state);
     } else if (const auto house = houses.find(map_name); house != houses.end()) {
-        // el mapa (drops) mas los muebles de la casa
         house->second.getState(full_state);
     } else {
         current_map->getState(full_state);
@@ -191,7 +188,6 @@ bool GameState::addPlayer(const std::string& username) {
 
     Map& spawn_map = getMapByName(restoring ? saved->second.map_name : FARM_MAP_NAME);
 
-    // si se restaura, la posicion guardada la pone restoreState
     auto [it, inserted] =
             players.try_emplace(username, username, config.player_config, spawn_map, farm_spawn);
 
@@ -203,11 +199,9 @@ bool GameState::addPlayer(const std::string& username) {
         it->second.restoreState(saved->second);
         saved_players.erase(saved);
 
-        public_player_info[username] = it->second.position;
         return true;
     }
 
-    public_player_info[username] = it->second.position;
     return false;
 }
 
@@ -230,7 +224,7 @@ Map& GameState::getMapByName(const std::string& name) {
     if (const auto it = bundle_rooms.find(name); it != bundle_rooms.end()) {
         return it->second;
     }
-    throw std::invalid_argument("Unknown map: " + name);
+    throw std::invalid_argument(UNKNOWN_MAP + name);
 }
 
 position_t GameState::move(const MoveRequest& movereq) {
@@ -258,7 +252,6 @@ position_t GameState::move(const MoveRequest& movereq) {
             return destination_pos;
         }
     }
-    public_player_info[movereq.getUsername()] = new_pos;
     return new_pos;
 }
 
@@ -277,11 +270,11 @@ ItemType GameState::plant(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const item_t* selected = player.getSelected();
     if (!selected || selected->category != ItemCategory::Seed) {
-        throw std::invalid_argument("selected slot does not hold a seed");
+        throw std::invalid_argument(SLOT_NOT_SEED);
     }
     const ItemType seed = selected->type;
     if (!config.crops.contains(seed)) {
-        throw std::invalid_argument("not a seed");
+        throw std::invalid_argument(NOT_A_SEED);
     }
 
     farm.plant(pos, Crop(seed, config.crops, config.quality_multipliers));
@@ -299,20 +292,24 @@ void GameState::water(const std::string& username, const position_t& pos) {
 void GameState::harvest(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const Harvest harvested = farm.harvestAt(pos);
-    player.pickUp(harvested);  // lanza antes de tocar el mapa si no entra
+    player.pickUp(harvested);
     farm.finishHarvest(pos);
     spendEnergy(player, config.player_config.harvest_energy_cost);
 }
 
 void GameState::milkCow(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
-    player.give(farm.getMilk(pos));  // lanza si no entra, sin ordeñar
+    player.give(farm.getMilk(pos));
     farm.collectMilk(pos);
 }
 
-void GameState::addAnimals(ItemType type, uint8_t amount) { farm.addAnimals(type, amount); }
+void GameState::addAnimals(const ItemType type, const uint8_t amount) {
+    farm.addAnimals(type, amount);
+}
 
-void GameState::removeAnimals(ItemType type, uint8_t amount) { farm.removeAnimals(type, amount); }
+void GameState::removeAnimals(const ItemType type, const uint8_t amount) {
+    farm.removeAnimals(type, amount);
+}
 
 std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
     return farm.getAnimal(position);
@@ -355,18 +352,20 @@ void GameState::attack(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const auto& map_name = player.getMap()->getName();
     const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
-    const uint16_t dmg = player.isBadlyHurt() ? std::max<uint16_t>(1, weapon_dmg / 2) : weapon_dmg;
+    const uint16_t dmg = player.isBadlyHurt() ?
+                                 std::max<uint16_t>(1, weapon_dmg / Player::HURT_DAMAGE_DIVISOR) :
+                                 weapon_dmg;
     const auto& level = dungeon.getLevelFromName(map_name);
     HitResult hit_result = Dungeon::damageEnemy(level, pos, dmg);
     if (!hit_result.hit) {
-        throw std::invalid_argument("no enemy at that tile");
+        throw std::invalid_argument(NO_ENEMY_THERE);
     }
     const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
-    // mate un orco
+
     if (hit_result.group_id_hit) {
         community_center.logOrcKill(hit_result.group_id_hit.value());
     }
-    // mate una pareja de vampiros
+
     if (hit_result.killed_vampire_pair) {
         community_center.killedVampirePair();
     }
@@ -382,11 +381,11 @@ void GameState::mine(const std::string& username, const position_t& pos) {
     Player& player = getPlayer(username);
     const item_t* held = player.getSelected();
     if (!held || held->type != ItemType::PICKAXE) {
-        throw std::invalid_argument("selected slot does not hold a pickaxe");
+        throw std::invalid_argument(SLOT_NOT_PICKAXE);
     }
     const auto& current_map_name = player.getMap()->getName();
     if (!current_map_name.starts_with(DUNGEON_MAP_PREFIX)) {
-        throw std::invalid_argument("can only mine in the dungeon");
+        throw std::invalid_argument(CAN_ONLY_MINE_IN_DUNGEON);
     }
     auto& level = dungeon.getLevelFromName(current_map_name);
     std::vector<Player*> level_players;
@@ -395,7 +394,6 @@ void GameState::mine(const std::string& username, const position_t& pos) {
             level_players.push_back(&other_player);
     }
     dungeon.hitMineral(level, player, pos, level_players, config, global_ids);
-    // cada golpe de pico cansa, se termine de picar o no
     spendEnergy(player, config.player_config.mine_energy_cost);
 }
 
@@ -437,7 +435,7 @@ Chest& GameState::openChest(const std::string& username, const position_t& pos) 
 Chest& GameState::getOpenChest(const std::string& username) {
     const auto player = players.find(username);
     if (player == players.end()) {
-        throw std::invalid_argument("no open chest");
+        throw std::invalid_argument(NO_OPEN_CHEST);
     }
     return decoration_manager.getOpenChest(player->second);
 }

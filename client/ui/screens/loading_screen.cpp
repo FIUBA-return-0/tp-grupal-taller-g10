@@ -27,9 +27,11 @@ void LoadingScreen::update(float delta_time) {
         auto status = ctx.updateConnectionStatus();
         if (status == ConnectionStatus::CONNECTED) {
             is_connected = true;
-        } else if (status == ConnectionStatus::FAILED ||
-                   status == ConnectionStatus::IDLE) {  // nunca debería ser idle igual
+        } else if (status == ConnectionStatus::IDLE) {
             ctx.navigate(ScreenId::CONNECTION_SCREEN);
+            return;
+        } else if (status == ConnectionStatus::FAILED) {
+            ctx.navigate(this->screenForFailure(ctx.connection_fail));
             return;
         }
     }
@@ -45,4 +47,18 @@ void LoadingScreen::update(float delta_time) {
     if (is_connected && min_time_passed) {
         ctx.navigate(ScreenId::MAIN_MENU);
     }
+}
+
+ScreenId LoadingScreen::screenForFailure(ConnectionFailsCatalog fail) {
+    switch (fail) {
+        case ConnectionFailsCatalog::HOSTNAME_ERROR:
+            return ScreenId::CONNECTION_ERROR_HOSTNAME;
+        case ConnectionFailsCatalog::SERVNAME_ERROR:
+            return ScreenId::CONNECTION_ERROR_SERVNAME;
+        case ConnectionFailsCatalog::REFUSE:
+            return ScreenId::CONNECTION_ERROR_REFUSED;
+        case ConnectionFailsCatalog::DEFAULT:
+            break;
+    }
+    return ScreenId::CONNECTION_ERROR_DEFAULT;
 }

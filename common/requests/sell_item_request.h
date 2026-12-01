@@ -8,6 +8,7 @@
 
 #include "../../server/visitors/request_visitor.h"
 #include "../parseable.h"
+#include "common/item_type.h"
 #include "common/npc_type.h"
 #include "common/protocol.h"
 
@@ -18,11 +19,11 @@ public:
     std::string username;
     NPCType npc;
     uint8_t slot;
-    ItemType item;
+    ItemType item{};
     uint8_t amount;
 
     SellItemRequest(const std::string& username, const NPCType& npc, uint8_t slot,
-                    const ItemType& item, const uint8_t amount);
+                    const ItemType& item, uint8_t amount);
 
     void accept(RequestVisitor& visitor) const override;
 

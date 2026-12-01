@@ -24,6 +24,8 @@ protected:
 public:
     void setTarget(WorldAssetPosition pos);
 
+    void snapToTarget();
+
     void projectOntoScreen(const Camera& camera);
 
     WorldAssetPosition getCurrentPos() const;
