@@ -1,0 +1,22 @@
+{
+  "width": 9,
+  "height": 8,
+  "terrain": [
+    ["wall_2", "wall_2", "wall_2", "wall_2", "wall_2", "wall_2", "wall_2", "wall_2", "wall_2"],
+    ["wall_2", "floor_2", "floor_2", "floor_2", "floor_2", "floor_2", "floor_2", "floor_2", "wall_2"],
+    ["wall_2", "floor_2", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "floor_2", "wall_2"],
+    ["wall_2", "floor_2", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "floor_2", "wall_2"],
+    ["wall_2", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "wall_2"],
+    ["wall_2", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "floor_1", "wall_2"],
+    ["wall_2", "floor_2", "floor_2", "floor_2", "floor_2", "floor_2", "floor_2", "floor_2", "wall_2"],
+    ["wall_2", "wall_2", "wall_2", "wall_2", "floor_2", "wall_2", "wall_2", "wall_2", "wall_2"]
+  ],
+  "objects": [
+    {"definition_id": "furnace", "x": 4, "y": 2},
+    {"definition_id": "stone_big", "x": 2, "y": 2},
+    {"definition_id": "stone_small", "x": 6, "y": 3},
+    {"definition_id": "barrel", "x": 7, "y": 5},
+    {"definition_id": "pot_clay", "x": 1, "y": 5},
+    {"definition_id": "to_town", "x": 4, "y": 7}
+  ]
+}

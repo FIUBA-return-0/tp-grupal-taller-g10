@@ -1,0 +1,31 @@
+#ifndef SCREENS_MAIN_MENU_H
+#define SCREENS_MAIN_MENU_H
+
+#include <functional>
+#include <memory>
+#include <utility>
+#include <vector>
+
+#include "../../../common/requests/join_request.h"
+#include "../../app/context.h"
+#include "../components/button.h"
+#include "../components/image.h"
+#include "../components/linear_layout.h"
+#include "../components/panel.h"
+#include "../constants.h"
+
+#include "screen.h"
+
+class MainMenu: public Screen {
+private:
+    void newGame();
+    void joinGame();
+    void exitGame();
+
+    std::unique_ptr<Button> makeButton(TextureID texture, std::function<void()> on_click);
+
+public:
+    explicit MainMenu(Context& ctx);
+};
+
+#endif

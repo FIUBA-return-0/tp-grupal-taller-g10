@@ -1,0 +1,6 @@
+#ifndef CONNECTION_FAILS_CATALOG_H
+#define CONNECTION_FAILS_CATALOG_H
+
+enum class ConnectionFailsCatalog { SERVNAME_ERROR, HOSTNAME_ERROR, REFUSE, DEFAULT };
+
+#endif

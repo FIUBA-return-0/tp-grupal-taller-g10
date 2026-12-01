@@ -1,0 +1,153 @@
+#ifndef PARTY_H
+#define PARTY_H
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include "../common/character_appearance.h"
+#include "../common/libs/queue.h"
+#include "../common/libs/thread.h"
+#include "common/configuration_structs.h"
+#include "common/queues_types.h"
+#include "common/requests/buy_item_request.h"
+#include "common/requests/chest_close_request.h"
+#include "common/requests/chest_put_request.h"
+#include "common/requests/chest_take_request.h"
+#include "common/requests/complete_all_bundles_request.h"
+#include "common/requests/complete_bundle_request.h"
+#include "common/requests/donate_request.h"
+#include "common/requests/get_catalog_request.h"
+#include "common/requests/gift_answer_request.h"
+#include "common/requests/leave_bed_request.h"
+#include "common/requests/modify_gold_request.h"
+#include "common/requests/move_request.h"
+#include "common/requests/npc_interact_request.h"
+#include "common/requests/quit_party_request.h"
+#include "common/requests/request.h"
+#include "common/requests/select_slot_request.h"
+#include "common/requests/sell_item_request.h"
+#include "common/requests/send_message_request.h"
+#include "common/requests/set_energy_request.h"
+#include "common/requests/set_hp_request.h"
+#include "common/responses/action_response.h"
+#include "common/responses/farm_update_response.h"
+#include "common/types_temp.h"
+#include "farm/crop.h"
+
+#include "action_parser.h"
+#include "chatlog.h"
+#include "cheat_handler.h"
+#include "game_state.h"
+#include "gift_manager.h"
+#include "map.h"
+#include "market.h"
+#include "movement_system.h"
+#include "party_store.h"
+#include "player_connections.h"
+
+class PartyVisitor;
+class ActionParser;
+
+class Party: public Thread {
+private:
+    std::unique_ptr<PartyVisitor> party_visitor;
+    std::unique_ptr<ActionParser> action_parser;
+    PlayerConnections connections;
+    std::shared_ptr<RecvQueue> recv_queue;
+    std::vector<std::shared_ptr<SenderQueue>> pending_kick_notices;
+    GameConfig configuration;
+    editor::Catalog catalog;
+    GameState game_state;
+    Market market;
+    GiftManager gifts;
+    MovementSystem movement;
+    CheatHandler cheats;
+    void onMapChanged(const MapChange& change);
+    PartyStore party_store;
+    std::string code;
+    void saveState();
+
+    Chatlog chat_history;
+    static void sleep_and_calc_next_it(int64_t& t1, int64_t& tick);
+    static int64_t now();
+    std::mutex mtx;
+    bool closed = false;
+
+    void broadcastDayChanges(const DayChanges& changes);
+    static std::vector<CropState> toCropStates(const std::vector<CropGrowth>& crops);
+    void announceIfFinished();
+    bool finish_announced = false;
+
+    void sendToPlayer(const std::shared_ptr<IParseable>& msg, const std::string& username);
+    std::shared_ptr<SenderQueue> disconnect(const std::string& username);
+    // echa a los jugadores a los que no se les pudo mandar algo y les avisa con un KickResponse
+    void kickFailedConnections();
+    void processPendingKicks();
+    void processRequests() const;
+    void sendStateToAll();
+    void endOfTick();
+    void sendGiftNotices(const std::vector<GiftNotice>& notices);
+    static std::vector<map_t> loadMaps(const editor::Catalog& catalog, const std::string& map_id);
+
+public:
+    Party(std::shared_ptr<RecvQueue> recv_queue, std::shared_ptr<SenderQueue> starter_player_queue,
+          const std::string& player_name, const std::string& party_code,
+          const std::string& party_name,
+          const std::unordered_map<std::string, CharacterAppearance>& appearances,
+          const std::string& map_id);
+
+    std::shared_ptr<RecvQueue> connect(
+            const std::string& username, const std::shared_ptr<SenderQueue>& user_queue,
+            const std::string& party_name,
+            const std::unordered_map<std::string, CharacterAppearance>& appearances);
+    // cuantos jugadores estan conectados ahora, sin contar a username (por si se reconecta)
+    size_t connectedPlayersExcept(const std::string& username);
+    void sendMaps(const std::string& player);
+    // si el jugador esta en una habitacion del community center le manda el progreso de su bundle
+    void sendBundleInfo(const std::string& username);
+    // reenvia el progreso a todos los que esten en una habitacion (despues de donar o de un cheat)
+    void refreshBundleInfo();
+    void move(const MoveRequest& move_req);
+    void selectSlot(const SelectSlotRequest& request);
+    bool hasConnection(const std::string& username, const std::shared_ptr<SenderQueue>& queue);
+    void quitParty(const QuitPartyRequest& request);
+    void sendFarmSnapshot(const std::string& username);
+    void sendMessage(const SendMessageRequest& message);
+    void getChatHistory(const std::string& username);
+    void interactWithNPC(const NPCInteractRequest& request);
+    void getNPCCatalog(const GetCatalogRequest& request);
+    void sellItem(const SellItemRequest& request);
+    void buyItem(const BuyItemRequest& request);
+    void useItem(const UseRequest& request);
+    void modifyGold(const ModifyGoldRequest& request);
+    void setHP(const SetHPRequest& request);
+    void setEnergy(const SetEnergyRequest& request);
+    void donate(const DonateRequest& request);
+    void fillBundle(const CompleteBundleRequest& request);
+    void fillBundles();
+    void openChest(const std::string& username, const position_t& pos);
+    void putInChest(const ChestPutRequest& request);
+    void takeFromChest(const ChestTakeRequest& request);
+    void closeChest(const ChestCloseRequest& request);
+
+    bool canAct(const std::string& username);
+
+    void stop() override;
+    ~Party() override;
+    void run() override;
+    void goToBed(const std::string& username);
+    void offerGift(const std::string& username, const position_t& pos);
+    void answerGift(const GiftAnswerRequest& request);
+    void sleepPlayer(const SleepRequest& req);
+    void leaveBed(const LeaveBedRequest& req);
+
+    Party(const Party&) = delete;
+    Party& operator=(const Party&) = delete;
+
+    Party(Party&& other) = delete;
+    Party& operator=(Party&& other) = delete;
+};
+
+#endif

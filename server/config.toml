@@ -1,0 +1,235 @@
+[global_config]
+day_velocity = "slow"
+initial_kit = ["pickaxe", "watering pot", "shovel", "sword", "bed"]
+initial_kit_states = { "pickaxe" = 4, "watering pot" = 0, "shovel" = 4, "sword" = 4, "bed" = 0 }
+initial_kit_categories = { "pickaxe" = "Tool", "watering pot" = "Tool", "shovel" = "Tool", "sword" = "Tool", "bed" = "Decoration" }
+
+[global_config.player]
+default_energy = 300
+default_hp = 300
+weapon_damage = 10
+damage_energy_cost = 2
+fertilize_energy_cost = 1
+plant_energy_cost = 1
+water_energy_cost = 1
+harvest_energy_cost = 1
+mine_energy_cost = 1
+
+[global_config.enemies]
+spawn_interval_ticks = 480          # 8 s entre spawns
+skeleton_revive_ticks = 480         # 8 s para que revivan los esqueletos
+vampire_revive_radius = 3
+max_enemies_per_level = 8
+enemies = ["skeleton", "orc", "vampire", "skull"]
+enemies_hp = { skeleton = 40, orc = 60, vampire = 120, skull = 40 }
+enemies_damage = { skeleton = 6, orc = 6, vampire = 7, skull = 15 }
+gold_drop_max = 2
+skull_flame_ticks_per_step = 9
+skull_flame_range = 8
+
+[global_config.enemies.behavior.skeleton]   # dificultad baja
+combat = "melee"
+detection_range = 6
+attack_range = 1
+ticks_per_move = 30
+ticks_per_attack = 72
+
+[global_config.enemies.behavior.orc]
+combat = "melee"
+detection_range = 7
+attack_range = 1
+ticks_per_move = 24
+ticks_per_attack = 90
+
+[global_config.enemies.behavior.vampire]    # dificultad alta
+combat = "melee"
+detection_range = 9
+attack_range = 1
+ticks_per_move = 20
+ticks_per_attack = 75
+
+[global_config.enemies.behavior.skull]
+combat = "ranged"
+detection_range = 10
+attack_range = 6
+ticks_per_move = 30
+ticks_per_attack = 120
+
+[global_config.quality_multipliers]
+base = 1.0
+good = 1.25
+excellent = 2.0
+incredible = 4.0
+perfect = 8.0
+
+[global_config.crops]
+crops = ["strawberry", "spring_onion", "potato", "pumpkin"]
+
+[global_config.crops.strawberry]
+type = "strawberry"
+seed_type = "strawberry seeds"
+seed_price = 10
+base_price = 25
+waterings_per_day = 2
+days_to_harvest = 4
+care_rate = 0.10
+time_rate = 0.10
+extra_units_per_day = 0.5
+
+[global_config.crops.spring_onion]
+type = "spring onion"
+seed_type = "spring onion seeds"
+seed_price = 40
+base_price = 12
+waterings_per_day = 3
+days_to_harvest = 2
+care_rate = 0.05
+time_rate = 0.20
+extra_units_per_day = 0.0
+
+[global_config.crops.potato]
+type = "potato"
+seed_type = "potato seeds"
+seed_price = 25
+base_price = 18
+waterings_per_day = 2
+days_to_harvest = 3
+care_rate = 0.03
+time_rate = 0.15
+extra_units_per_day = 0.0
+
+[global_config.crops.pumpkin]
+type = "pumpkin"
+seed_type = "pumpkin seeds"
+seed_price = 40
+base_price = 50
+waterings_per_day = 1
+days_to_harvest = 7
+care_rate = 0.15
+time_rate = 0.05
+extra_units_per_day = 0.0
+
+[global_config.animals]
+animals = ["cow", "chicken"]
+
+[global_config.animals.cow]
+type = "cow"
+product = "milk"
+price = 80
+buyback_price = 40
+product_price = 30
+days_per_product = 2
+max_per_farm = 5
+
+[global_config.animals.chicken]
+type = "chicken"
+product = "egg"
+price = 20
+buyback_price = 10
+product_price = 3
+days_per_product = 1
+max_per_farm = 10
+
+[global_config.minerals]
+minerals = ["coal", "lapis_lazuli", "silver", "gold"]
+
+[global_config.minerals.coal]
+type = "coal"
+price = 10
+spawn_weight = 50        # alta, muy común
+hits_to_break = 2         # pocos golpes
+
+[global_config.minerals.lapis_lazuli]
+type = "lapis lazuli"
+price = 40
+spawn_weight = 30        # media
+hits_to_break = 4         # medio
+break_chance = 15        # 15% de que se rompa
+
+[global_config.minerals.silver]
+type = "silver"
+price = 50
+spawn_weight = 15        # baja
+hits_to_break = 6         # muchos
+orc_horde_chance = 10    # 10% de manada de orcos
+
+[global_config.minerals.gold]
+type = "gold"
+price = 80
+spawn_weight = 5         # muy baja, extremadamente raro
+hits_to_break = 8         # muchisimos
+min_room = 5             # solo desde la 5ta sala
+
+[global_config.npcs]
+npcs = ["marnie", "pierre", "clint", "robin"]
+
+# ---------------- Marnie: compra y vende animales ----------------
+[global_config.npcs.marnie]
+name = "Marnie"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
+products = ["chicken", "cow"]
+
+[global_config.npcs.marnie.catalog]
+chicken = { category = "Animal", animal = "chicken" }
+cow = { category = "Animal", animal = "cow" }
+
+# ---------------- Pierre: vende semillas, compra productos de la granja ----------------
+[global_config.npcs.pierre]
+name = "Pierre"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
+products = [
+    "milk", "egg",
+    "strawberry_seeds", "spring_onion_seeds", "potato_seeds", "pumpkin_seeds",
+    "strawberry", "spring_onion", "potato", "pumpkin"
+]
+
+[global_config.npcs.pierre.catalog]
+milk = { category = "AnimalProducts", animal = "cow" }
+egg = { category = "AnimalProducts", animal = "chicken" }
+strawberry_seeds = { category = "Seed", crop = "strawberry" }
+spring_onion_seeds = { category = "Seed", crop = "spring_onion" }
+potato_seeds = { category = "Seed", crop = "potato" }
+pumpkin_seeds = { category = "Seed", crop = "pumpkin" }
+strawberry = { category = "Crop", crop = "strawberry" }
+spring_onion = { category = "Crop", crop = "spring_onion" }
+potato = { category = "Crop", crop = "potato" }
+pumpkin = { category = "Crop", crop = "pumpkin" }
+
+# ---------------- Clint: solo compra minerales (precios placeholder) ----------------
+[global_config.npcs.clint]
+name = "Clint"
+commands = ["consultar-catalogo", "vender <producto> <cantidad>"]
+products = ["coal", "lapis_lazuli", "silver", "gold"]
+
+[global_config.npcs.clint.catalog]
+coal = { category = "Mineral", mineral = "coal" }
+lapis_lazuli = { category = "Mineral", mineral = "lapis_lazuli" }
+silver = { category = "Mineral", mineral = "silver" }
+gold = { category = "Mineral", mineral = "gold" }
+
+# ---------------- Robin: vende muebles ----------------
+[global_config.npcs.robin]
+name = "Robin"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>"]
+daily_items = 7
+products = [
+    "chest", "bed", "chair", "table", "rug", "plant",
+    "tv", "bookshelf", "pool_table", "statue", "teddy_bear", "telescope"
+]
+
+[global_config.npcs.robin.catalog]
+chest = { category = "Decoration", type = "chest", buy_price = 0, sell_price = 80 }
+bed = { category = "Decoration", type = "bed", buy_price = 0, sell_price = 600 }
+chair = { category = "Decoration", type = "chair", buy_price = 0, sell_price = 170 }
+table = { category = "Decoration", type = "table", buy_price = 0, sell_price = 500 }
+rug = { category = "Decoration", type = "rug", buy_price = 0, sell_price = 120 }
+plant = { category = "Decoration", type = "plant", buy_price = 0, sell_price = 60 }
+tv = { category = "Decoration", type = "tv", buy_price = 0, sell_price = 450 }
+bookshelf = { category = "Decoration", type = "bookshelf", buy_price = 0, sell_price = 300 }
+pool_table = { category = "Decoration", type = "pool table", buy_price = 0, sell_price = 1500 }
+statue = { category = "Decoration", type = "statue", buy_price = 0, sell_price = 800 }
+teddy_bear = { category = "Decoration", type = "teddy bear", buy_price = 0, sell_price = 250 }
+telescope = { category = "Decoration", type = "telescope", buy_price = 0, sell_price = 700 }
+
+[party_config]
+max_players = 4

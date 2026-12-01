@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - run: pip install pre-commit
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - run: pre-commit run --all-files --show-diff-on-failure
+
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SDL2PP_COMMIT: cc198c9a5657048bee67ece82de620b2d5661084
+      SDL2PP_PREFIX: ${{ github.workspace }}/.deps/sdl2pp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++-14 libtomlplusplus-dev \
+            nlohmann-json3-dev \
+            libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev
+
+      - name: Cache de libSDL2pp
+        id: cache-sdl2pp
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.SDL2PP_PREFIX }}
+          key: sdl2pp-${{ runner.os }}-${{ env.SDL2PP_COMMIT }}
+
+      - name: Compilar e instalar libSDL2pp
+        if: steps.cache-sdl2pp.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o sdl2pp.zip https://github.com/libSDL2pp/libSDL2pp/archive/${SDL2PP_COMMIT}.zip
+          unzip -q sdl2pp.zip
+          cmake -S libSDL2pp-${SDL2PP_COMMIT} -B sdl2pp-build \
+            -DCMAKE_INSTALL_PREFIX="${SDL2PP_PREFIX}" \
+            -DSDL2PP_WITH_EXAMPLES=OFF -DSDL2PP_WITH_TESTS=OFF
+          cmake --build sdl2pp-build -j"$(nproc)"
+          cmake --install sdl2pp-build
+
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ runner.os }}-debug
+          max-size: 500M
+
+      - name: Compilar el proyecto
+        run: >
+          make EXTRA_GENERATE="-DCMAKE_PREFIX_PATH=${SDL2PP_PREFIX}
+          -DCMAKE_CXX_COMPILER=g++-14
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"        

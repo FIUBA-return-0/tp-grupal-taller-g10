@@ -1,0 +1,216 @@
+{
+  "width": 12,
+  "height": 12,
+  "terrain": [
+    [
+      "house_trim_corner_tl",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_tee_top",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_top",
+      "house_trim_corner_tr"
+    ],
+    [
+      "house_trim_left",
+      "house_wall_top",
+      "house_wall_top",
+      "house_wall_top",
+      "house_wall_top",
+      "house_wall_top",
+      "house_wall_top",
+      "house_trim_vertical",
+      "house_wall_top",
+      "house_wall_top",
+      "house_wall_top",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_wainscot",
+      "house_wainscot",
+      "house_wainscot",
+      "house_wainscot",
+      "house_wainscot",
+      "house_wainscot",
+      "house_trim_vertical",
+      "house_wainscot",
+      "house_wainscot",
+      "house_wainscot",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_floor_2",
+      "house_floor_4",
+      "house_floor_2",
+      "house_floor_4",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_trim_vertical",
+      "house_wood_floor_1",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_floor_3",
+      "house_floor_1",
+      "house_floor_3",
+      "house_floor_1",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_trim_vertical",
+      "house_wood_floor_2",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_floor_2",
+      "house_floor_4",
+      "house_floor_2",
+      "house_floor_4",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_trim_vertical",
+      "house_wood_floor_3",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_trim_end_bottom",
+      "house_wood_floor_4",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_left",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_wood_floor_4",
+      "house_wood_floor_2",
+      "house_wood_floor_1",
+      "house_wood_floor_3",
+      "house_wood_floor_2",
+      "house_wood_floor_4",
+      "house_wood_floor_3",
+      "house_wood_floor_1",
+      "house_trim_right"
+    ],
+    [
+      "house_trim_corner_bl",
+      "house_trim_bottom",
+      "house_wood_floor_1",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_bottom",
+      "house_trim_corner_br"
+    ]
+  ],
+  "objects": [
+    {
+      "definition_id": "furnace",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "definition_id": "keg",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "definition_id": "pot_clay",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "definition_id": "potted_palm",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "definition_id": "potted_plant",
+      "x": 10,
+      "y": 3
+    },
+    {
+      "definition_id": "planter",
+      "x": 1,
+      "y": 10
+    },
+    {
+      "definition_id": "potted_plant",
+      "x": 10,
+      "y": 10
+    },
+    {
+      "definition_id": "to_farm",
+      "x": 2,
+      "y": 11
+    }
+  ]
+}

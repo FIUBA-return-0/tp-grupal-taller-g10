@@ -1,0 +1,24 @@
+{
+  "width": 12,
+  "height": 8,
+  "terrain": [
+    ["wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1"],
+    ["wall_1", "floor_4", "floor_4", "floor_4", "floor_3", "floor_3", "floor_3", "floor_3", "floor_4", "floor_4", "floor_4", "wall_1"],
+    ["wall_1", "dirt_3", "dirt_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "dirt_3", "dirt_3", "wall_1"],
+    ["wall_1", "dirt_3", "dirt_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "dirt_3", "dirt_3", "wall_1"],
+    ["wall_1", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "wall_1"],
+    ["wall_1", "dirt_3", "dirt_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "floor_3", "dirt_3", "dirt_3", "wall_1"],
+    ["wall_1", "floor_4", "floor_4", "floor_4", "floor_3", "floor_3", "floor_3", "floor_3", "floor_4", "floor_4", "floor_4", "wall_1"],
+    ["wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1", "floor_3", "wall_1", "wall_1", "wall_1", "wall_1", "wall_1"]
+  ],
+  "objects": [
+    {"definition_id": "barrel", "x": 1, "y": 2},
+    {"definition_id": "fence_wood_1", "x": 2, "y": 3},
+    {"definition_id": "fence_wood_2", "x": 3, "y": 3},
+    {"definition_id": "fence_wood_3", "x": 4, "y": 3},
+    {"definition_id": "bee_house", "x": 10, "y": 2},
+    {"definition_id": "flowers", "x": 10, "y": 5},
+    {"definition_id": "potted_palm", "x": 1, "y": 6},
+    {"definition_id": "to_town", "x": 6, "y": 7}
+  ]
+}

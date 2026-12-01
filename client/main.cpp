@@ -1,39 +1,26 @@
-#include "common/foo.h"
-
 #include <iostream>
-#include <exception>
+#include <string>
 
-#include <SDL2pp/SDL2pp.hh>
-#include <SDL2/SDL.h>
+#include "app/application.h"
+#include "common/libs/socket.h"
 
-using namespace SDL2pp;
+namespace Args {
+// ./client <usuario> <host> <puerto> para no tener que ingresar a la pantalla de conexion
+constexpr int DIRECT_CONNECT_COUNT = 4;
+constexpr int USERNAME = 1;
+constexpr int HOST = 2;
+constexpr int PORT = 3;
+}  // namespace Args
 
-int main() try {
-	// Initialize SDL library
-	SDL sdl(SDL_INIT_VIDEO);
+int main(int argc, const char* argv[]) {
+    Application application;
 
-	// Create main window: 640x480 dimensions, resizable, "SDL2pp demo" title
-	Window window("SDL2pp demo",
-			SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
-			640, 480,
-			SDL_WINDOW_RESIZABLE);
+    if (argc == Args::DIRECT_CONNECT_COUNT) {
+        application.connect(argv[Args::USERNAME], argv[Args::HOST], argv[Args::PORT]);
+    } else {
+        application.setStartScreen(ScreenId::CONNECTION_SCREEN);
+    }
 
-	// Create accelerated video renderer with default driver
-	Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
-
-	// Clear screen
-	renderer.Clear();
-
-	// Show rendered frame
-	renderer.Present();
-
-	// 5 second delay
-	SDL_Delay(5000);
-
-	// Here all resources are automatically released and library deinitialized
-	return 0;
-} catch (std::exception& e) {
-	// If case of error, print it and exit with error
-	std::cerr << e.what() << std::endl;
-	return 1;
+    application.run();
+    return 0;
 }

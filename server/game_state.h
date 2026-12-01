@@ -1,0 +1,134 @@
+#ifndef GAME_STATE_H
+#define GAME_STATE_H
+
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include "../common/action_type.h"
+#include "../common/bundles.h"
+#include "../common/configuration_structs.h"
+#include "../common/types_temp.h"
+#include "dungeon/dungeon.h"
+#include "entities/player.h"
+#include "farm/farm.h"
+#include "utils/id_generator.h"
+#include "utils/state_utils.h"
+
+#include "community_center.h"
+#include "day_manager.h"
+#include "decoration_manager.h"
+#include "house.h"
+#include "map.h"
+#include "persistence_structs.h"
+#include "reward_system.h"
+#include "time_of_day.h"
+#include "town.h"
+class GameStateResponse;
+class MoveRequest;
+
+class GameState {
+    friend class ActionResolver;
+    friend class DayManager;
+    friend class GameStateSerializer;
+
+private:
+    std::unordered_map<std::string, Player> players;
+    std::unordered_map<std::string, position_t> public_player_info;
+    DayManager day_manager;
+    Dungeon dungeon;
+    Farm farm;
+    CommunityCenter community_center;
+    Town town;
+    std::unordered_map<std::string, Map> bundle_rooms;
+    std::unordered_map<std::string, House> houses;
+    const GameConfig& config;
+
+    std::unordered_map<std::string, npc_t> npcs_by_map;
+
+    position_t farm_spawn{};
+    // para el mapa general: cada lugar que no es farm ni town se muestra en la puerta por la que se
+    // entra a el desde farm o town (lugar -> {farm|town, celda del teleport})
+    std::unordered_map<std::string, std::pair<std::string, position_t>> overworld_anchors;
+    [[nodiscard]] std::pair<std::string, position_t> overworldLocationOf(
+            const Player& player) const;
+
+
+    static void spendEnergy(Player& player, uint8_t cost);
+    void updateDungeon();
+    IdGenerator global_ids;
+    RewardSystem reward_system;
+    DecorationManager decoration_manager;
+    std::unordered_map<std::string, PlayerData> saved_players;
+    uint16_t current_day = 1;
+    bool market_bonus_active = false;
+    [[nodiscard]] std::vector<const Map*> allMaps() const;
+
+    [[nodiscard]] std::vector<position_t> playerPositionsIn(const std::string& map_name) const;
+    [[nodiscard]] bool canDecorate(const std::string& map_name) const;
+    [[nodiscard]] bool hasDecorationAt(const std::string& map_name, const position_t& pos) const;
+    [[nodiscard]] bool hasTypeAt(const std::string& map_name, const position_t& pos,
+                                 ItemType type) const;
+
+
+public:
+    GameState(const GameState&) = delete;
+    GameState& operator=(const GameState&) = delete;
+    std::vector<Map> map;
+    [[nodiscard]] std::vector<CropGrowth> getCropsInfo() const;
+    GameState(uint8_t game_speed, const GameConfig& config, const editor::Catalog& catalog,
+              const std::vector<map_t>& maps);
+    Player& getPlayer(const std::string& username);
+    [[nodiscard]] bool hasPlayer(const std::string& username) const;
+    [[nodiscard]] std::vector<map_t> getAllMaps() const;
+    DayChanges update();
+    void removePlayer(const std::string& username);
+    std::shared_ptr<GameStateResponse> getGameState(const std::string& username);
+    bool addPlayer(const std::string& username);
+
+    Map& getMapByName(const std::string& name);
+    position_t move(const MoveRequest& movereq);
+
+    ActionType resolveAction(const std::string& username, const position_t& pos,
+                             ClickButton button);
+
+    void fertilize(const std::string& username, const position_t& pos);
+    // planta la semilla que username tiene en la mano y devuelve cual era
+    ItemType plant(const std::string& username, const position_t& pos);
+    void water(const std::string& username, const position_t& pos);
+    void harvest(const std::string& username, const position_t& pos);
+    void milkCow(const std::string& username, const position_t& pos);
+    void addAnimals(ItemType type, uint8_t amount);
+    void removeAnimals(ItemType type, uint8_t amount);
+    [[nodiscard]] std::shared_ptr<Animal> getAnimal(const position_t& position) const;
+    [[nodiscard]] PartyData data() const;
+    void restoreState(const PartyData& data);
+    [[nodiscard]] std::vector<std::pair<position_t, TileId>> getSoilState() const;
+    void donateBundle(const std::string& username, BundleType bundle);
+    // progreso del bundle de la habitacion map_name; nullopt si ese mapa no es una habitacion
+    [[nodiscard]] std::optional<BundleInfo> bundleInfoFor(const std::string& map_name) const;
+    DayManager& days();
+    [[nodiscard]] const DayManager& days() const;
+    void fillBundles() const;
+    [[nodiscard]] bool isGameFinished() const;
+    // true si cambio el progreso de algun bundle desde la ultima llamada
+    bool consumeBundleChanges();
+    void fillBundle(BundleType bundle) const;
+    void attack(const std::string& username, const position_t& pos);
+    void mine(const std::string& username, const position_t& pos);
+    void placeDecoration(const std::string& username, const position_t& pos);
+    void removeDecoration(const std::string& username, const position_t& pos);
+    [[nodiscard]] bool isNextToOwnBed(const std::string& username) const;
+    Chest& openChest(const std::string& username, const position_t& pos);
+    Chest& getOpenChest(const std::string& username);
+    void closeChest(const std::string& username);
+    // otro jugador parado en pos, en el mismo mapa que username (para regalarle algo)
+    [[nodiscard]] std::optional<std::string> otherPlayerAt(const std::string& username,
+                                                           const position_t& pos) const;
+};
+
+#endif

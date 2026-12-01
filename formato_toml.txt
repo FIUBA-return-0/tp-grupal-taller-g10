@@ -1,0 +1,42 @@
+[global_config]
+day_velocity = slow|medium|fast
+
+[global_config.player]
+default_energy = 0 < energy < 1000
+default_hp = 0 < hp < 1000
+weapon_damage = 0 < damage < 200
+
+[global_config.enemies]
+enemies = [...]
+enemies_hp = {enemy : 0 < hp < 700 ...}
+enemies_damage = {enemy : 0 < damage < 150 ...}
+
+[global_config.npcs]
+npcs = ["marnie", "clint"]
+
+[global_config.npcs.marnie]
+name = "Marnie"
+commands = ["consultar-catalogo", "comprar <producto> <cantidad>", "vender <producto> <cantidad>"]
+products = ["chicken", "cow"]
+
+  [global_config.npcs.marnie.catalog.chicken]
+  category = "Animal"
+  name = "chicken"
+  buy_price = 800
+  sell_price = 400
+
+  [global_config.npcs.marnie.catalog.cow]
+  category = "Animal"
+  name = "cow"
+  buy_price = 1500
+  sell_price = 750
+
+
+[party_config]
+max_players = 0 < int
+
+¿Qué utilidad tiene el `.toml`?
+El archivo `.toml` guarda la configuración por defecto del juego tal que si se quisiera cambiar,
+se debe interferir en ese archivo. Al instanciarse la clase config, se parsea el contenido y se 
+guarda en table.
+

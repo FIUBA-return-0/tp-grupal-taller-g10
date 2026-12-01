@@ -1,0 +1,460 @@
+#include "game_state.h"
+
+#include <algorithm>
+#include <iostream>
+#include <iterator>
+#include <memory>
+#include <optional>
+#include <random>
+#include <ranges>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+#include "common/furniture.h"
+#include "common/requests/move_request.h"
+#include "common/responses/game_state_response.h"
+#include "common/types_temp.h"
+#include "entities/animals/cow.h"
+#include "server/messages.h"
+#include "utils/configuration.h"
+
+#include "action_resolver.h"
+#include "constants.h"
+#include "game_state_serializer.h"
+#include "world_builder.h"
+
+GameState::GameState(const uint8_t game_speed, const GameConfig& config,
+                     const editor::Catalog& catalog, const std::vector<map_t>& maps):
+        day_manager(*this, game_speed),
+        dungeon(config.enemies_config.spawn_interval_ticks,
+                config.enemies_config.max_enemies_per_level, std::random_device{}(),
+                WorldBuilder::findDungeonMaps(maps), catalog),
+        farm(config.animals, WorldBuilder::findMap(FARM_MAP_NAME, maps), catalog),
+        community_center(config.crops, WorldBuilder::findMap(COMMUNITY_CENTER_MAP_NAME, maps),
+                         catalog),
+        town(WorldBuilder::findMap(TOWN_MAP_NAME, maps), catalog),
+        config(config),
+        reward_system(community_center, farm, players, global_ids, config, day_manager),
+        decoration_manager(farm, houses, global_ids) {
+    Map& farm_map = *farm.getMap();
+    Map& town_map = *town.getMap();
+    Map& com_center = *community_center.getMap();
+    const WorldBuilder builder(houses, npcs_by_map, maps, catalog);
+    builder.linkOverworldPortals(farm_map, town_map, dungeon);
+    farm_spawn = builder.findFarmSpawn(farm_map);
+    builder.initializeHouses(farm_map, town_map, com_center);
+    builder.initializeBundleRooms(com_center, bundle_rooms);
+    dungeon.generateMinerals(this->config);
+    overworld_anchors = WorldBuilder::buildOverworldAnchors(farm_map, town_map, allMaps());
+}
+
+std::pair<std::string, position_t> GameState::overworldLocationOf(const Player& player) const {
+    const auto& map_name = player.getMap()->getName();
+    if (map_name == FARM_MAP_NAME || map_name == TOWN_MAP_NAME) {
+        return {map_name, player.position};
+    }
+    if (const auto anchor = overworld_anchors.find(map_name); anchor != overworld_anchors.end()) {
+        return anchor->second;
+    }
+    return {FARM_MAP_NAME, farm_spawn};
+}
+
+
+void GameState::spendEnergy(Player& player, const uint8_t cost) { player.updateEnergy(-cost); }
+
+void GameState::updateDungeon() {
+    std::vector<Player*> aux_players;
+    aux_players.reserve(players.size());
+
+    std::ranges::transform(players | std::views::values, std::back_inserter(aux_players),
+                           [](auto& player) { return &player; });
+
+    dungeon.update(aux_players, config, global_ids);
+}
+
+bool GameState::consumeBundleChanges() { return community_center.consumeChanges(); }
+
+std::vector<const Map*> GameState::allMaps() const {
+    std::vector<const Map*> result{farm.getMap(), town.getMap(), community_center.getMap()};
+    const auto out = std::back_inserter(result);
+    std::ranges::transform(dungeon.getLevels(), out, [](const auto& level) { return &level.map; });
+    std::ranges::transform(houses | std::views::values, out,
+                           [](const House& house) { return house.getMap(); });
+    std::ranges::transform(bundle_rooms | std::views::values, out,
+                           [](const Map& room) { return &room; });
+    return result;
+}
+
+std::vector<CropGrowth> GameState::getCropsInfo() const { return farm.getCropsInfo(); }
+
+bool GameState::hasPlayer(const std::string& username) const { return players.contains(username); }
+
+Player& GameState::getPlayer(const std::string& username) {
+    const auto it = players.find(username);
+    if (it == players.end()) {
+        throw std::invalid_argument(PLAYER_NOT_FOUND);
+    }
+    return it->second;
+}
+std::vector<map_t> GameState::getAllMaps() const {
+    std::vector<map_t> res;
+    auto dungeon_levels = dungeon.getMaps();
+    res.push_back(farm.getMapInfo());
+    res.insert(res.end(), std::make_move_iterator(dungeon_levels.begin()),
+               std::make_move_iterator(dungeon_levels.end()));
+
+    for (const auto& house: houses | std::views::values) {
+        res.push_back(house.getMapInfo());
+    }
+
+    for (const auto& bundle: bundle_rooms | std::views::values) {
+        res.push_back(bundle.getMapInfo());
+    }
+
+    res.push_back(community_center.getMapInfo());
+    res.push_back(town.getMapInfo());
+    return res;
+}
+
+DayChanges GameState::update() {
+    updateDungeon();
+    farm.updateAnimals();
+    return day_manager.update();
+}
+
+void GameState::removePlayer(const std::string& username) {
+    const auto it = players.find(username);
+
+    if (it == players.end()) {
+        return;
+    }
+
+    saved_players.insert_or_assign(username, it->second.data());
+    decoration_manager.closeChest(username);
+
+    players.erase(it);
+}
+
+std::shared_ptr<GameStateResponse> GameState::getGameState(const std::string& username) {
+    const Player& recipient = getPlayer(username);
+
+    FullState full_state;
+    full_state.farm_animals = farm.getAnimalCounts();
+
+    const Map* current_map = recipient.getMap();
+
+    for (const auto& [name, player]: players) {
+        const auto state = player.getState();
+        const auto* m = player.getMap();
+        auto [overworld_map, overworld_pos] = overworldLocationOf(player);
+        full_state.players.emplace_back(name, std::move(overworld_map), overworld_pos);
+
+        if (m == current_map) {
+            full_state.visible_players.emplace(name, std::make_tuple(player.position, state));
+        }
+    }
+
+    const auto& map_name = current_map->getName();
+    full_state.map_name = map_name;
+    if (map_name.starts_with(DUNGEON_MAP_PREFIX)) {
+        dungeon.getState(full_state, recipient);
+    } else if (map_name == FARM_MAP_NAME) {
+        farm.getState(full_state);
+    } else if (const auto house = houses.find(map_name); house != houses.end()) {
+        house->second.getState(full_state);
+    } else {
+        current_map->getState(full_state);
+    }
+    if (const auto npc = npcs_by_map.find(map_name); npc != npcs_by_map.end()) {
+        full_state.npcs.push_back(npc->second);
+    }
+
+
+    full_state.time_of_day = day_manager.currentTime();
+    full_state.dayphase = day_manager.dayPhase();
+    return std::make_shared<GameStateResponse>(full_state);
+}
+
+bool GameState::addPlayer(const std::string& username) {
+    if (players.contains(username)) {
+        return true;
+    }
+
+    const auto saved = saved_players.find(username);
+    const bool restoring = saved != saved_players.end();
+
+    Map& spawn_map = getMapByName(restoring ? saved->second.map_name : FARM_MAP_NAME);
+
+    auto [it, inserted] =
+            players.try_emplace(username, username, config.player_config, spawn_map, farm_spawn);
+
+    if (community_center.isCompleted(BundleType::ENEMY)) {
+        it->second.boostMaxStats(community_center.collect(BundleType::ENEMY).stats_bonus_percent,
+                                 !restoring);
+    }
+    if (restoring) {
+        it->second.restoreState(saved->second);
+        saved_players.erase(saved);
+
+        return true;
+    }
+
+    return false;
+}
+
+Map& GameState::getMapByName(const std::string& name) {
+    if (name == FARM_MAP_NAME) {
+        return *farm.getMap();
+    }
+    if (name == TOWN_MAP_NAME) {
+        return *town.getMap();
+    }
+    if (name == COMMUNITY_CENTER_MAP_NAME) {
+        return *community_center.getMap();
+    }
+    if (name.starts_with(DUNGEON_MAP_PREFIX)) {
+        return dungeon.getLevelFromName(name).map;
+    }
+    if (const auto it = houses.find(name); it != houses.end()) {
+        return *it->second.getMap();
+    }
+    if (const auto it = bundle_rooms.find(name); it != bundle_rooms.end()) {
+        return it->second;
+    }
+    throw std::invalid_argument(UNKNOWN_MAP + name);
+}
+
+position_t GameState::move(const MoveRequest& movereq) {
+    Player& p = getPlayer(movereq.getUsername());
+    if (!p.canStep()) {
+        return p.position;  // cansado: se ignora uno de cada dos pasos
+    }
+    const auto previous = p.position;
+    auto* current_map = p.getMap();
+    position_t new_pos = current_map->move_player(p, movereq.offsetX(), movereq.offsetY());
+    if (new_pos.x != previous.x || new_pos.y != previous.y) {
+        if (current_map->hasTeleportAt(new_pos)) {
+            auto [destination_map_name, destination_pos] = current_map->getTeleportFor(new_pos);
+            auto& destination_map = getMapByName(destination_map_name);
+            const auto& last_floor = dungeon.getLevels().back();
+
+            if (&last_floor.map == current_map && dungeon.hasSkullAt(last_floor.map.getName()) &&
+                !p.hasTakenDamage()) {
+                const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
+                community_center.completeSkull();
+                reward_system.rewardEnemyBundleIfCompleted(was_completed);
+            }
+            p.changeMap(&destination_map, destination_pos);
+            public_player_info[movereq.getUsername()] = destination_pos;
+            return destination_pos;
+        }
+    }
+    return new_pos;
+}
+
+ActionType GameState::resolveAction(const std::string& username, const position_t& pos,
+                                    const ClickButton button) {
+    return ActionResolver(*this).resolve(username, pos, button);
+}
+
+void GameState::fertilize(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    farm.fertilize(pos);
+    spendEnergy(player, config.player_config.fertilize_energy_cost);
+}
+
+ItemType GameState::plant(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const item_t* selected = player.getSelected();
+    if (!selected || selected->category != ItemCategory::Seed) {
+        throw std::invalid_argument(SLOT_NOT_SEED);
+    }
+    const ItemType seed = selected->type;
+    if (!config.crops.contains(seed)) {
+        throw std::invalid_argument(NOT_A_SEED);
+    }
+
+    farm.plant(pos, Crop(seed, config.crops, config.quality_multipliers));
+    player.consumeItem(player.selected_slot);
+    spendEnergy(player, config.player_config.plant_energy_cost);
+    return seed;
+}
+
+void GameState::water(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    farm.water(pos);
+    spendEnergy(player, config.player_config.water_energy_cost);
+}
+
+void GameState::harvest(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const Harvest harvested = farm.harvestAt(pos);
+    player.pickUp(harvested);
+    farm.finishHarvest(pos);
+    spendEnergy(player, config.player_config.harvest_energy_cost);
+}
+
+void GameState::milkCow(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    player.give(farm.getMilk(pos));
+    farm.collectMilk(pos);
+}
+
+void GameState::addAnimals(const ItemType type, const uint8_t amount) {
+    farm.addAnimals(type, amount);
+}
+
+void GameState::removeAnimals(const ItemType type, const uint8_t amount) {
+    farm.removeAnimals(type, amount);
+}
+
+std::shared_ptr<Animal> GameState::getAnimal(const position_t& position) const {
+    return farm.getAnimal(position);
+}
+
+
+PartyData GameState::data() const { return GameStateSerializer::save(*this); }
+
+void GameState::restoreState(const PartyData& saved_data) {
+    GameStateSerializer::restore(*this, saved_data);
+}
+
+std::vector<std::pair<position_t, TileId>> GameState::getSoilState() const {
+    return farm.soilState();
+}
+
+void GameState::donateBundle(const std::string& username, const BundleType bundle) {
+    reward_system.donateBundle(getPlayer(username), bundle);
+}
+
+
+DayManager& GameState::days() { return day_manager; }
+
+const DayManager& GameState::days() const { return day_manager; }
+std::optional<BundleInfo> GameState::bundleInfoFor(const std::string& map_name) const {
+    const auto bundle = CommunityCenter::bundleForRoom(map_name);
+    if (!bundle) {
+        return std::nullopt;
+    }
+    return community_center.info(*bundle);
+}
+
+bool GameState::isGameFinished() const { return community_center.allCompleted(); }
+
+void GameState::fillBundles() const { reward_system.fillBundles(); }
+
+void GameState::fillBundle(const BundleType bundle) const { reward_system.fillBundle(bundle); }
+
+void GameState::attack(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const auto& map_name = player.getMap()->getName();
+    const uint16_t weapon_dmg = config.player_config.default_weapon_dmg;
+    const uint16_t dmg = player.isBadlyHurt() ?
+                                 std::max<uint16_t>(1, weapon_dmg / Player::HURT_DAMAGE_DIVISOR) :
+                                 weapon_dmg;
+    const auto& level = dungeon.getLevelFromName(map_name);
+    HitResult hit_result = Dungeon::damageEnemy(level, pos, dmg);
+    if (!hit_result.hit) {
+        throw std::invalid_argument(NO_ENEMY_THERE);
+    }
+    const bool was_completed = community_center.isCompleted(BundleType::ENEMY);
+
+    if (hit_result.group_id_hit) {
+        community_center.logOrcKill(hit_result.group_id_hit.value());
+    }
+
+    if (hit_result.killed_vampire_pair) {
+        community_center.killedVampirePair();
+    }
+    if (hit_result.killed_skeleton) {
+        community_center.logSkeletonKill(level.number);
+    }
+    reward_system.rewardEnemyBundleIfCompleted(was_completed);
+
+    spendEnergy(player, config.player_config.damage_energy_cost);
+}
+
+void GameState::mine(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    const item_t* held = player.getSelected();
+    if (!held || held->type != ItemType::PICKAXE) {
+        throw std::invalid_argument(SLOT_NOT_PICKAXE);
+    }
+    const auto& current_map_name = player.getMap()->getName();
+    if (!current_map_name.starts_with(DUNGEON_MAP_PREFIX)) {
+        throw std::invalid_argument(CAN_ONLY_MINE_IN_DUNGEON);
+    }
+    auto& level = dungeon.getLevelFromName(current_map_name);
+    std::vector<Player*> level_players;
+    for (auto& other_player: players | std::views::values) {
+        if (other_player.getMap() == &level.map)
+            level_players.push_back(&other_player);
+    }
+    dungeon.hitMineral(level, player, pos, level_players, config, global_ids);
+    spendEnergy(player, config.player_config.mine_energy_cost);
+}
+
+std::vector<position_t> GameState::playerPositionsIn(const std::string& map_name) const {
+    std::vector<position_t> positions;
+    for (const auto& player: players | std::views::values) {
+        if (player.getMap()->getName() == map_name)
+            positions.push_back(player.position);
+    }
+    return positions;
+}
+
+bool GameState::canDecorate(const std::string& map_name) const {
+    return decoration_manager.canDecorate(map_name);
+}
+
+bool GameState::hasDecorationAt(const std::string& map_name, const position_t& pos) const {
+    return decoration_manager.hasDecorationAt(map_name, pos);
+}
+
+void GameState::placeDecoration(const std::string& username, const position_t& pos) {
+    Player& player = getPlayer(username);
+    decoration_manager.placeDecoration(player, pos, playerPositionsIn(player.getMap()->getName()));
+}
+
+void GameState::removeDecoration(const std::string& username, const position_t& pos) {
+    decoration_manager.removeDecoration(getPlayer(username), pos);
+}
+
+bool GameState::hasTypeAt(const std::string& map_name, const position_t& pos, ItemType type) const {
+    return decoration_manager.hasTypeAt(map_name, pos, type);
+}
+
+
+Chest& GameState::openChest(const std::string& username, const position_t& pos) {
+    return decoration_manager.openChest(getPlayer(username), pos);
+}
+
+Chest& GameState::getOpenChest(const std::string& username) {
+    const auto player = players.find(username);
+    if (player == players.end()) {
+        throw std::invalid_argument(NO_OPEN_CHEST);
+    }
+    return decoration_manager.getOpenChest(player->second);
+}
+
+void GameState::closeChest(const std::string& username) { decoration_manager.closeChest(username); }
+
+bool GameState::isNextToOwnBed(const std::string& username) const {
+    return decoration_manager.isNextToOwnBed(players.at(username));
+}
+
+std::optional<std::string> GameState::otherPlayerAt(const std::string& username,
+                                                    const position_t& pos) const {
+    const Map* current_map = players.at(username).getMap();
+    const auto other = std::ranges::find_if(players, [&](const auto& entry) {
+        const auto& [name, player] = entry;
+        return name != username && player.getMap() == current_map && player.position == pos;
+    });
+    if (other == players.end()) {
+        return std::nullopt;
+    }
+    return other->first;
+}

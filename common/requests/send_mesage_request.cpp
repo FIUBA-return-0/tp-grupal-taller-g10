@@ -1,0 +1,34 @@
+#include "../opcodes.h"
+#include "common/utils/buffer_constructor.h"
+
+#include "send_message_request.h"
+
+SendMessageRequest::SendMessageRequest(const std::string& sender, const std::string& content,
+                                       const std::string& receiver):
+        sender(sender), content(content), receiver(receiver) {}
+
+std::shared_ptr<SendMessageRequest> SendMessageRequest::fromProtocol(Protocol& proto) {
+    auto sender = proto.readString();
+    auto content = proto.readString();
+    const auto has_receiver = proto.readByte();
+    std::string receiver = "";
+    if (has_receiver) {
+        receiver = proto.readString();
+    }
+    return std::make_shared<SendMessageRequest>(sender, content, receiver);
+}
+
+std::vector<char> SendMessageRequest::parse() {
+    auto buff = BufferConstructor(5);
+    buff.writeByte(Opcode::SEND_MESSAGE);
+    buff.writeString(sender);
+    buff.writeString(content);
+    buff.writeByte(!receiver.empty());
+    if (receiver.empty()) {
+        return buff.getBuffer();
+    }
+    buff.writeString(receiver);
+    return buff.getBuffer();
+}
+
+void SendMessageRequest::accept(RequestVisitor& visitor) const { visitor.visit(*this); }
