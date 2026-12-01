@@ -4,6 +4,7 @@
 #include <memory>
 #include <utility>
 
+#include "../../network/connection_fails_catalog.h"
 #include "../../network/connection_status.h"
 #include "../components/image.h"
 #include "../components/label.h"
@@ -19,6 +20,8 @@ private:
     bool min_time_passed;
 
     float min_time_rest;
+
+    ScreenId screenForFailure(ConnectionFailsCatalog fail);
 
 public:
     explicit LoadingScreen(Context& ctx);

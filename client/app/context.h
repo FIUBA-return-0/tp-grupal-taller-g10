@@ -8,6 +8,7 @@
 #include "../../common/libs/queue.h"
 #include "../../common/parseable.h"
 #include "../../common/utils/response_parser.h"
+#include "../network/connection_fails_catalog.h"
 #include "../network/connection_status.h"
 #include "../render/sprite_maps/item_map.h"
 #include "../resources/audio/sound_id.h"
@@ -41,6 +42,8 @@ public:
     static constexpr int AUDIO_CHUNK_SIZE = 4096;  // bytes por bloque de audio
 
     bool name_tag_setting = true;
+
+    ConnectionFailsCatalog connection_fail = ConnectionFailsCatalog::DEFAULT;
 
     Context(std::function<void(std::shared_ptr<IParseable>)> send,
             std::function<void(const std::string&, const std::string&, const std::string&)> connect,

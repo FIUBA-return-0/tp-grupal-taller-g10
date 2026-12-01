@@ -198,8 +198,9 @@ ConnectionStatus Application::updateConnectionStatus() {
         return ConnectionStatus::CONNECTED;
     } else if (server_connector->getStatus() == ConnectionStatus::FAILED) {
         ctx.connection_status = ConnectionStatus::FAILED;
-        throw std::runtime_error("Error al intentar conectar con el servidor: " +
-                                 server_connector->getError());
+        ctx.connection_fail = server_connector->getError();
+        server_connector.reset();
+        // handleado en loading_screen
     }
 
     return ConnectionStatus::FAILED;
