@@ -20,6 +20,8 @@ public:
 
     void setTarget(WorldAssetPosition new_target);
 
+    void snapToTarget();
+
     WorldAssetPosition offsetToTarget() const;
 
     void approach(float delta_time);

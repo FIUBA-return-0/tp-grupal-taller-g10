@@ -9,6 +9,8 @@ InterpolatedPosition::InterpolatedPosition(WorldAssetPosition start, bool snaps_
 
 void InterpolatedPosition::setTarget(WorldAssetPosition new_target) { target = new_target; }
 
+void InterpolatedPosition::snapToTarget() { current = target; }
+
 WorldAssetPosition InterpolatedPosition::offsetToTarget() const {
     return {target.x - current.x, target.y - current.y};
 }

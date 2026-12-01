@@ -86,6 +86,8 @@ private:
     void updateAnimalViewsScreenPosition();
     bool handleUseEvent(const SDL_Event& event);
     void reconcileDayCyclePhase();
+    void followOwnPlayerAndProject();
+    void snapEntitiesToTarget();
 
 public:
     WorldView(const WorldView&) = delete;

@@ -30,6 +30,7 @@ WorldView::WorldView(const std::string& my_username, CharacterAppearance my_appe
         map_view(
                 game_state, camera, texture_manager,
                 [this, on_map_change] {
+                    this->snapEntitiesToTarget();
                     this->world_sounds.playMapMusic();
                     on_map_change();
                 },
@@ -313,4 +314,9 @@ void WorldView::updateAnimalViewsScreenPosition() {
 
 std::unordered_map<std::string, RenderedMap>& WorldView::getMaps() {
     return this->map_view.getMaps();
+}
+
+void WorldView::snapEntitiesToTarget() {
+    for (auto& [username, view]: player_views) view->snapToTarget();
+    for (auto& [id, view]: animal_views) view->snapToTarget();
 }
