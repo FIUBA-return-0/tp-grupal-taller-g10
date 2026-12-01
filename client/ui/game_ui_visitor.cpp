@@ -101,7 +101,7 @@ void GameUIVisitor::visit(const LeaveBundleRoomResponse&) {
 void GameUIVisitor::visit(const KickResponse&) { this->on_kicked_from_party(); }
 
 void GameUIVisitor::visit(const FinishGameResponse&) {
-    if (this->bundle_view_controller)
+    if (this->bundle_view_controller && this->bundle_view_controller->isVisible())
         this->bundle_view_controller->hideBundleAndShowButton();
 
     if (this->game_over_controller)

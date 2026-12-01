@@ -91,9 +91,10 @@ void AskFarmCodeScreen::handleResponse(const IResponse& response) {
 }
 
 bool AskFarmCodeScreen::handleEvent(const SDL_Event& event) {
-    if ((event.key.keysym.scancode == SDL_SCANCODE_KP_ENTER ||
+    if (event.key.type == SDL_KEYDOWN &&
+        (event.key.keysym.scancode == SDL_SCANCODE_KP_ENTER ||
          event.key.keysym.scancode == SDL_SCANCODE_RETURN) &&
-        event.key.type == SDL_KEYDOWN && event.key.repeat == false) {
+        event.key.repeat == false) {
         this->tryJoin();
         return true;
     }

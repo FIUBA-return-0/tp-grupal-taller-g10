@@ -99,3 +99,10 @@ void BundleViewController::hideWithFocusLost() {
     if (this->bundle_view)
         this->bundle_view->setVisible(false);
 }
+
+bool BundleViewController::isVisible() const {
+    if (this->bundle_view)
+        return this->bundle_view->isVisible();
+    else
+        return false;
+}
