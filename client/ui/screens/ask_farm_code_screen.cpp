@@ -48,7 +48,9 @@ AskFarmCodeScreen::AskFarmCodeScreen(Context& ctx): Screen(ctx) {
 
     const auto& back_sprite = ctx.textures.get(TextureID::BUTTON_BACK);
     auto back_button = std::make_unique<Button>(
-            AskCodeLayout::BACK_BUTTON_MARGIN, AskCodeLayout::BACK_BUTTON_MARGIN,
+            UIConstants::SCREEN_WIDTH - back_sprite.getFrameW() - AskCodeLayout::BACK_BUTTON_MARGIN,
+            UIConstants::SCREEN_HEIGHT - back_sprite.getFrameH() -
+                    AskCodeLayout::BACK_BUTTON_MARGIN,
             back_sprite.getFrameW(), back_sprite.getFrameH(), ctx.textures, TextureID::BUTTON_BACK,
             [this] { returnBack(); }, ctx.sounds);
     this->back_button_p = back_button.get();
