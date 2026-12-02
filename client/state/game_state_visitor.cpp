@@ -28,10 +28,6 @@ void GameStateVisitor::visit(const GameStateResponse& response) {
     game_state.reconcileMinimapPlayers(response.players);
 }
 
-void GameStateVisitor::visit(const StatusResponse&) {
-    // TODO como manejar el estado de la op
-}
-
 void GameStateVisitor::visit(const NewTileResponse& response) {
     this->game_state.patchTile(response.pos, response.tile);
 }
