@@ -133,7 +133,7 @@ Cuando llegues entra a su casa caminando hacia la puerta y, una vez adentro, toc
 La ventana de los npcs es bastante intuitiva, verás que tenés a la derecha una lista de items, esos son los que le podes comprar, hay varios NPCs en el juego, luego puedes ir a verlos y ver qué compran y qué venden, en este caso tenemos a Pierre que se encarga de las cosas de la granja, podemos comprarle semillas o venderle los frutos de nuestra cosecha.
 
 
-Para comprarle algo a un NPC solo debes clickear en algún item en la lista de la derecha y si tienes dinero y espacio en tu inventario, te lo otorgará. Mientras que para venderle algo, puedes tocarlo en tu inventario o en la lista más pequeña a la izquierda.
+Para comprarle algo a un NPC solo debes clickear en algún item en la lista de la derecha y si tienes dinero y espacio en tu inventario, te lo otorgará. Mientras que para venderle algo, en la lista más pequeña a la izquierda.
 
 ## Tipos de cultivos
 Te explico brevemente los tipos de cultivos que tiene el juego para que puedas elegir (considerá también el dinero que tenés disponible mirando arriba a la izquierda).
