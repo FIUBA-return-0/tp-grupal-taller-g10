@@ -1,4 +1,4 @@
-# Instalación de Stardew G10
+# Instalación de Stardew Valley G10
 
 El instalador está pensado para **Ubuntu 24.04**. Instala las dependencias, compila el proyecto, corre
 los tests unitarios.
