@@ -1,54 +1,88 @@
-## Managers de recursos
+# Imagenes, fuentes y sonidos (patron Flyweight)
 
-Los managers guardan en memoria los recursos del juego (imagenes, fuentes, y sonidos) para cargarlos **una sola vez** y que cualquier componente los pida por **ID**, sin leer archivos ni crear texturas propias.
+Los managers guardan en memoria todo lo que usa el juego (imagenes, fuentes y sonidos) para cargarlo una sola vez y consultarlo cuando otros necesiten estos recursos.
 
-Cada manager funciona como una **cache**, es decir, si el recurso ya esta en memoria lo devuelve, y si no, lo carga o lo crea y lo guarda para la proxima vez.
+Existen tres que viven en `Context` y que se comparten con todas las pantallas:
+- TextureManager: guarda imagenes y spritesheets
+- TextManager: guarda fuentes y textos ya dibujados
+- SoundManager: guarda sonidos y musica
 
-Todos siguen el mismo patron:
-1. Cada recurso se identifica con un enum (`TextureID`, `FontID`).
-2. Se cargan al iniciar, en `Application::loadPreloadedResources()`.
-3. Viven dentro de `Context`, que se comparte con todas las pantallas.
-4. Los componentes los reciben por referencia y piden el recurso por su ID.
+## Como usamos el patron Flyweight
+
+> [Patron Flyweight](https://refactoring.guru/es/design-patterns/flyweight)
+
+La idea es no tener la misma imagen cargada muchas veces. En vez de que cada componente cargue su propia textura, todos comparten la misma. Por ejemplo, las filas de la tienda (para comprar y para vender) muestran la moneda, y hay una sola textura de la moneda en memoria.
+
+Esto funciona como una cache, si lo que pedis ya esta cargado te lo devuelve. En caso contrario, lo carga, lo guarda y te lo devuelve.
 
 ```mermaid
 flowchart LR
-    APP["Application<br/>loadPreloadedResources()"]
-
-    subgraph CTX["Context"]
-        TEX["TextureManager"]
-        TXT["TextManager"]
-        AUD["AudioManager"]
-    end
-
-    APP -->|"loadTexture()"| TEX
-    APP -->|"loadFont()"| TXT
-    APP -->|"loadAudio()"| AUD
+    B1["ShopItemRow"] -- "get(COIN)" --> TEX
+    B2["ShopSellRow"] -- "get(COIN)" --> TEX
+    TEX["TextureManager"] --> T(["una sola textura<br/>de la moneda"])
 ```
+## TextureManager
 
-## Patrón Flyweight
+Por cada imagen guarda un `Sprite`: la textura, cuanto mide cada dibujito y cuantos hay (frames). Esto sirve para imagenes sueltas y para spritesheets.
 
-Los managers aplican el patron **Flyweight**, en donde en lugar de que cada componente tenga su propia copia de la textura, **muchos componentes comparten un único objeto**. Por ejemplo, todos los botones, e iconos que usan `TextureID::COIN` apuntan a la misma textura en memoria.
+Los componentes no guardan el `Sprite`, guardan un `SpriteRef`, que dice que imagen usar y que pedazo dibujar:
 
-> [**Patron Flyweight**](https://refactoring.guru/es/design-patterns/flyweight)
+| Como se crea                     | Para que                                                   |
+|----------------------------------|------------------------------------------------------------|
+| `SpriteRef::solid(id)`           | La imagen entera           |
+| `SpriteRef::sheet(id, col, row)` | Un cuadro del spritesheet (todos miden lo mismo)          |
+| `SpriteRef::region(id, rect)`    | Un recorte, para cuando los dibujos miden distinto        |
 
-### TextureManager
+## TextManager
 
-Carga cada imagen del disco una vez y la guarda asociada a un `TextureID`. Lo que guarda es un `Sprite`: la textura mas el tamaño de cada frame y la cantidad de frames, lo que permite usar tanto imagenes *sueltas* como *spritesheets de animacion*.
+Carga las fuentes y convierte texto en texturas para poder dibujarlo. Pasar un texto a textura es un proceso lento, entonces la primera vez que se pide uno lo dibuja y lo guarda (fuente-color-texto). En los frames siguientes devuelve el que ya tenia.
 
-#### Metodos:
+Ademas tenemos `renderLine`, que no guarda nada y lo usan el chat y las input boxes. Esos textos cambian todo el tiempo (cada mensaje, cada tecla), y si los guardaramos se llenaria la memoria de textos que no se vuelven a usar.
 
-- `loadTexture(renderer, id, path, frame_w, frame_h, frame_count)`: carga un **spritesheet**, indicando el tamaño y la cantidad de frames.
-- `loadTexture(renderer, id, path)`: carga una **imagen entera**, el frame es toda la imagen (1 frame).
-- `get(id)`: devuelve el `Sprite&` compartido asociado al ID.
+## SoundManager
 
+Maneja dos tipos de audio:
 
-### TextManager
+- Efectos (`SoundID`): sonidos cortos, como botones, herramientas o pasos. Pueden sonar varios a la vez.
+- Musica (`MusicID`): suena una sola cancion a la vez.
 
-Controla las fuentes y convierte texto en texturas listas para dibujar. Como renderizar un texto es costoso, funciona como una cache que se **llena a demanda**: la primera vez que se pide un texto lo *renderiza*, lo guarda con la clave **fuente + color + texto**, y en los frames siguientes devuelve la misma textura.
+## UML
 
-#### Metodos:
-
-- `loadFont(id, path, size)`: carga una fuente TTF con un tamaño y la asocia a un `FontID`
-- `getText(renderer, font, color, text)`: devuelve la textura del texto. La crea la primera vez y despues la toma de la cache.
-- `getTextSize(font, text)`: mide el texto en píxeles sin crear ninguna textura.
-- `renderLine(font, color, text)`: devuelve una `Surface` **sin cachear**. La usa `MultilineLabel`, que arma sus propias texturas linea a linea.
+```mermaid
+classDiagram
+    direction LR
+    class Context {
+        +textures : TextureManager
+        +texts : TextManager
+        +sounds : SoundManager
+    }
+    class TextureManager {
+        -sprites : unordered_map~TextureID, Sprite~
+        +loadAllPreloaded(renderer)
+        +get(id) Sprite&
+    }
+    class TextManager {
+        -fonts : unordered_map~FontID, Font~
+        -cache : unordered_map~string, Texture~
+        +getText(renderer, font, color, text)
+        +renderLine(font, color, text)
+    }
+    class SoundManager {
+        -chunks : unordered_map~SoundID, Chunk~
+        -musics : unordered_map~MusicID, Music~
+        +play(id)
+        +playAtVolume(id, volume)
+        +playPlaylist(tracks, volume)
+    }
+    class SpriteRef {
+        +solid(id)$
+        +sheet(id, col, row)$
+        +region(id, rect)$
+        +source(sprite) Rect
+    }
+    Context *-- TextureManager
+    Context *-- TextManager
+    Context *-- SoundManager
+    TextureManager *-- "*" Sprite
+    SpriteRef ..> Sprite : elige que pedazo
+```

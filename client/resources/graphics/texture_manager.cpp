@@ -26,11 +26,13 @@ void TextureManager::loadTexture(SDL2pp::Renderer& renderer, TextureID texture_i
 }
 
 Sprite& TextureManager::get(TextureID texture_id) {
-    if (this->sprites.count(texture_id))
-        return this->sprites.at(texture_id);
+    auto it = sprites.find(texture_id);
 
-    else
-        return this->sprites.at(TextureID::MISSING_TEXTURE);
+    if (it != sprites.end()) {
+        return it->second;
+    }
+
+    return sprites.at(TextureID::MISSING_TEXTURE);
 }
 
 void TextureManager::loadAllPreloaded(SDL2pp::Renderer& renderer) {
