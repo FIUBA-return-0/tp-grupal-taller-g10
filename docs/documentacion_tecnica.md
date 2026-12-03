@@ -107,19 +107,17 @@ la request recibida pero este delega a su **estado actual**, definido por un atr
 caso contamos con dos estados que heredan de [State](../server/states/state.h) que fuerza a sus subclases a implementar
 `virtual std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req)`.
 
-- [LobbyState](../server/states/lobby_state.h): cuenta con su propio visitor (ver más adelante), una referencia a
-  GameMonitor, quien gestiona todos los métodos referidos a unirse o crear una partida, y una sender queue.Su único
-  método
-  llama al accept que todas las requests implementan pasandole el visitor que tiene que usar . El LobbyVisitor tiene
-  además un campo que se inicializa como nullptr que es el _party_queue_. Luego de cada request se evalúa si este valor
-  cambió en cuyo caso se cambia de estado.
-- [PartyState](../server/states/party_state.h): Almacena tanto la cola de partida (cliente->servidor) como la de sender
-  (servidor->cliente). Con la misma filosofía, si se ejecuta alguna request que requiera volver al lobby, este estado
-  devuelve el proximo estado al que debería cambiarse. En este caso, si se sale de la partida, hay que volver a un
-  estado
-  de lobby.
+- [LobbyState](../server/states/lobby_state.h) llama a `request.accept(visitor)` con su `LobbyVisitor`. Después
+  obtiene el `PartyMembership` del visitor y, si contiene una cola de recepción de la partida, devuelve un
+  `PartyState` a `ClientHandler`.
+- [PartyState](../server/states/party_state.h) guarda el `PartyMembership` y la cola de salida del cliente.
+  Encola las solicitudes de juego en la cola de recepción de la partida. Para `QuitPartyRequest`, también devuelve
+  un `LobbyState`.
 
-Asi, un flujo de conectar a una partida y enviar un mensaje se verían de la siguiente manera
+El siguiente flujo muestra la creación exitosa de una partida con `CREATE` y el envío de un mensaje con una
+conexión activa a esa partida. Al entrar a una partida existente con `JOIN`, el mismo cambio de estado ocurre
+al completar el ingreso. Si el jugador necesita personalizar su personaje, el cambio ocurre tras un
+`CUSTOMIZE_CHARACTER` exitoso.
 
 ```mermaid
 sequenceDiagram
@@ -144,27 +142,34 @@ sequenceDiagram
     CR->>LV: visit(CreateRequest)
     LV->>GM: create_party(...)
     GM->>P: Crear y arrancar la partida
-    GM-->>LV: Devolver la cola de la partida
-    L->>LV: getParty()
-    LV-->>L: Devolver la cola de la partida
-    L->>PS: Construir con la cola de la partida
+    GM-->>LV: PartyMembership
+    L->>LV: getPartyMembership()
+    LV-->>L: PartyMembership
+    L->>LV: getUsername()
+    LV-->>L: Nombre de usuario
+    L->>PS: Construir con PartyMembership, GameMonitor, cola de salida y usuario
     L-->>H: Devolver PartyState
     Note over H,PS: ClientHandler reemplaza LobbyState por PartyState
 
     C->>R: SEND_MESSAGE por TCP
     Note over R: Protocol decodifica SendMessageRequest
     R->>H: handle(SendMessageRequest)
+    H->>PS: isStillInParty()
+    PS->>P: hasConnection(username, sender_queue)
+    P-->>PS: true
+    PS-->>H: true
     H->>PS: handleRequest(SendMessageRequest)
     PS->>Q: push(SendMessageRequest)
     PS-->>H: nullptr
     Note over H,PS: ClientHandler conserva PartyState
 
+    Note over P: Party::processRequests() se ejecuta en el hilo de la partida
     P->>Q: try_pop()
     Q-->>P: SendMessageRequest
-    P->>MR: accept(PartyVisitor)
+    P->>MR: accept(*party_visitor)
     MR->>PV: visit(SendMessageRequest)
     PV->>P: sendMessage(request)
-    Note over P: Encola ReceiveMessageResponse para cada jugador conectado
+    Note over P: Mensaje público a todos los conectados.<br/>Mensaje privado al destinatario y al remitente conectado.<br/>Si el destinatario está desconectado, se avisa al remitente.
 ```
 
 Cada request/response se envía como un solo mensaje como
@@ -178,10 +183,10 @@ una tira de bytes. Para la lectura y parseo de datos se utilizaron las siguiente
   con signo de 8, 16 y 32 bits. Estos enteros serán convertidos a big endian para su envio por red con la
   clase [Serializer](../common/utils/serializer.h).
 
-Una vez establecida la conexion con una partida, las requests se manejan con el **patrón visitor**. Cada request delega
-su manejo al visitor que le corresponda. Los unicos mensajes que son handleados por el LobbyVisitor son aquellos
-referidos a crear y unirse a una partida, solicitar los mapas y modificar la apariencia de nuestro personaje. El resto
-son handleadas por PartyState.
+En el lobby, `LobbyState` pasa las solicitudes a su `LobbyVisitor`, que procesa acciones como crear una partida,
+unirse, consultar los mapas y personalizar el personaje. En la partida, `PartyState` encola las solicitudes.
+`Party::processRequests()` las desencola y llama a `accept` con el `PartyVisitor` de la partida. Para
+`SendMessageRequest`, el visitor llama a `Party::sendMessage()`.
 
 ## Formato de mensajes
 
