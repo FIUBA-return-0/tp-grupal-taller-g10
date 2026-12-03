@@ -1,45 +1,64 @@
-# Ejemplo de CMAKE para el TP Final
+# Stardew Valley G10
 
-**Importante:** el primer commit de este repositorio tiene el setup
-básico para el TP Final que incluye la instalación de la lib de Google
-Tests, `SDL2` y `SDL2pp` (el wrapper de C++).
+Recreación multijugador de **Stardew Valley** desarrollada como Trabajo Práctico Final para la materia **Taller de Programación (TA045)** - Catedra Veiga - Facultad de Ingeniería, Universidad de Buenos Aires.
 
-El resto de los commits son a modo de ejemplo de como se pueden
-agregar mas código fuente al proyecto.
+El proyecto consta de tres aplicaciones: un **servidor**, un **cliente gráfico** y un **editor de mapas**.
 
-Este ejemplo **no** incluye instalarse otras libs que son dependencias
-tanto de `SDL2` como de `SDL2pp` (pero si estan documentadas en el
-`CMakeFile` para Xubuntu 24.04).
+---
 
-Este repo **no** incluye tampoco un instalador.
+## El juego
 
-**Se deben agregar las librerias necesarias y el instalador.**
+Cada partida es una granja compartida: un jugador la crea y los demás se unen con el código de la partida.
 
-También el ejemplo usa una estructura de carpetas muy simple:
+- **Granja:** arar, regar y cosechar cultivos; criar vacas y gallinas.
+- **Pueblo:** comprar y vender en las tiendas de los NPCs.
+- **Mina:** picar menas y pelear contra enemigos, bajando de piso en piso.
+- **Centro comunitario:** completar los bundles donando items y oro. Al completarlos todos se gana la partida.
+- **Multijugador:** chat entre jugadores, regalos de items y minimapa con la ubicación de todos.
+- **Partidas guardadas:** el servidor guarda el progreso y se puede volver a entrar más tarde.
 
-```
-client/
-server/
-editor/
-common/
-```
+---
 
-Bien se puede mejorar (cambiando el cmakefile) agregando mas
-sub-carpetas.
+## Instalación
 
-Asi tambien **deben** ser cambiados los *targets* del cmake (`taller_client`,
-`taller_server`, ...) por nombres mas acordes al TP que se este
-haciendo.
+El instalador está pensado para **Ubuntu 24.04**. Instala las dependencias, compila el proyecto, corre los tests e instala los ejecutables:
 
-Tambien, por default solo se compila una version *debug* sin
-optimizar. Si se quiere compilar binarios optimizados
-(lo que cmake llama *release*) se puede, solo hay modificar
-cmake.
+El detalle de qué se instala, dónde y cómo desinstalar está en [INSTALL.md](docs/INSTALL.md).
 
-Aprender del ejemplo para saber como extenderlo!
+### Dependencias
 
-**Importante:** este repositorio **no** incluye pre-commits hooks,
-ni scripts adicionales (como correr valgrind).
+Las instala `install.sh`: `g++-14`, `cmake`, SDL2 (`image`, `mixer`, `ttf`), SDL2pp 0.18.1, `toml++`, `nlohmann-json` y GoogleTest. El editor necesita además Qt6.
 
-**Eso esta a cargo de los estudiantes,** tal como fue mostrado
-en los tps individuales, recaps y hands-on.
+---
+
+## Documentación
+
+- [Documentacion tecnica del cliente](/docs/client/documentacion_tecnica.md)
+- [Documentacion tecnica del servidor](/docs/client)
+- [Documentacion tecnica del protocolo](/docs/protocol/documentacion_tecnica.md)
+- [Manual del proyecto](/docs/MANUAL_PROYECTO.md)
+- [Manual de usuario](/docs/manual_de_usuario/manual_de_usuario.md)
+
+---
+
+## Créditos
+
+### Sockets
+
+La implementación de las clases `Socket` y `Resolver` está basada en el código provisto por la cátedra:
+
+- https://github.com/eldipa/sockets-en-cpp
+- Licencia: GPL v2
+
+### Threads y Queue
+
+La implementación de las clases `Thread` y `Queue` está basada en el código provisto por la cátedra:
+
+- https://github.com/eldipa/hands-on-threads
+- Licencia: GPL v2
+
+---
+
+## Referencias
+
+- Stardew Valley: https://www.stardewvalley.net/
