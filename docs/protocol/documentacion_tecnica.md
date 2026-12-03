@@ -8,11 +8,11 @@ solicitudes y cómo se codifican los mensajes en ambos sentidos.
 
 En primer lugar mencionaremos las clases que fueron provistas por la cátedra:
 
-- [Queue](../../common/libs/queue.h) Implementacion de una cola con métodos bloqueantes y no bloqueantes para manejo de
+- [Queue](../common/libs/queue.h) Implementacion de una cola con métodos bloqueantes y no bloqueantes para manejo de
   mensajes.
-- [Socket](../../common/libs/socket.h) Implementación de un socket para comunicación bloqueante entre procesos.
-- [Resolver](../../common/libs/resolver.h) Helper para la resolucion de hostnames y servnames.
-- [Thread](../../common/libs/thread.h) Clase base que ejecuta el método `run()` de cada subclase en un hilo propio.
+- [Socket](../common/libs/socket.h) Implementación de un socket para comunicación bloqueante entre procesos.
+- [Resolver](../common/libs/resolver.h) Helper para la resolucion de hostnames y servnames.
+- [Thread](../common/libs/thread.h) Clase base que ejecuta el método `run()` de cada subclase en un hilo propio.
   Permite consultar si el hilo sigue activo, solicitar su detención y esperar a que termine con `join()`.
 
 > Las librerías se pueden encontrar en los siguientes
@@ -20,17 +20,17 @@ En primer lugar mencionaremos las clases que fueron provistas por la cátedra:
 
 El resto de clases fueron implementadas por los integrantes del equipo para su utilización en el trabajo practico:
 
-- [Protocol](../../common/protocol.h) funciona como abstracción del socket ofreciendo una interfaz para el envío y
+- [Protocol](../common/protocol.h) funciona como abstracción del socket ofreciendo una interfaz para el envío y
   recepción de información directa, como la lectura de enteros y strings, como tambien de mensajes a través del `Parser`
   que almacena como atributo privado.
-- [Receiver](../../common/receiver.h) recibe mensajes de la conexión en un hilo dedicado a través de
+- [Receiver](../common/receiver.h) recibe mensajes de la conexión en un hilo dedicado a través de
   Protocol. Entrega cada mensaje a un manejador si está configurado o intenta colocarlo en la cola de recepción
-- [Sender](../../common/sender.h) envía mensajes por la conexión en un hilo dedicado. Extrae los mensajes de la cola de
+- [Sender](../common/sender.h) envía mensajes por la conexión en un hilo dedicado. Extrae los mensajes de la cola de
   envío y los transmite a través de Protocol.
-- [Acceptor](../../server/acceptor.cpp) acepta conexiones y crea un [ClientHandler](../../server/client_handler.cpp) para cada
+- [Acceptor](../server/acceptor.cpp) acepta conexiones y crea un [ClientHandler](../server/client_handler.cpp) para cada
   socket. Cada handler inicia un hilo receptor y un hilo emisor. Tiene
-  un [AcceptorProtocol](../../server/acceptor_protocol.h) para abstraer el socket y la aceptación de clientes.
-- [GameMonitor](../../server/game_monitor.cpp) coordina la creación y el ingreso a partidas, aplica el límite de jugadores
+  un [AcceptorProtocol](../server/acceptor_protocol.h) para abstraer el socket y la aceptación de clientes.
+- [GameMonitor](../server/game_monitor.cpp) coordina la creación y el ingreso a partidas, aplica el límite de jugadores
   y consulta el registro persistente. Serializa estas operaciones con un mutex. Al ingresar, reutiliza el hilo de la
   partida activa o construye y arranca una instancia de `Party` si hace falta.
 
@@ -104,22 +104,20 @@ limpia los clientes que ya terminaron y joinea sus hilos. por ultimo antes de vo
 El ClientHandler se maneja con una _máquina de estados_ mejor llamado, **Patron State** donde expone un método que
 handlea
 la request recibida pero este delega a su **estado actual**, definido por un atributo privado llamado state. En este
-caso contamos con dos estados que heredan de [State](../../server/states/state.h) que fuerza a sus subclases a implementar
+caso contamos con dos estados que heredan de [State](../server/states/state.h) que fuerza a sus subclases a implementar
 `virtual std::unique_ptr<State> handleRequest(std::shared_ptr<IRequest> req)`.
 
-- [LobbyState](../../server/states/lobby_state.h): cuenta con su propio visitor (ver más adelante), una referencia a
-  GameMonitor, quien gestiona todos los métodos referidos a unirse o crear una partida, y una sender queue.Su único
-  método
-  llama al accept que todas las requests implementan pasandole el visitor que tiene que usar . El LobbyVisitor tiene
-  además un campo que se inicializa como nullptr que es el _party_queue_. Luego de cada request se evalúa si este valor
-  cambió en cuyo caso se cambia de estado.
-- [PartyState](../../server/states/party_state.h): Almacena tanto la cola de partida (cliente->servidor) como la de sender
-  (servidor->cliente). Con la misma filosofía, si se ejecuta alguna request que requiera volver al lobby, este estado
-  devuelve el proximo estado al que debería cambiarse. En este caso, si se sale de la partida, hay que volver a un
-  estado
-  de lobby.
+- [LobbyState](../server/states/lobby_state.h) llama a `request.accept(visitor)` con su `LobbyVisitor`. Después
+  obtiene el `PartyMembership` del visitor y, si contiene una cola de recepción de la partida, devuelve un
+  `PartyState` a `ClientHandler`.
+- [PartyState](../server/states/party_state.h) guarda el `PartyMembership` y la cola de salida del cliente.
+  Encola las solicitudes de juego en la cola de recepción de la partida. Para `QuitPartyRequest`, también devuelve
+  un `LobbyState`.
 
-Asi, un flujo de conectar a una partida y enviar un mensaje se verían de la siguiente manera
+El siguiente flujo muestra la creación exitosa de una partida con `CREATE` y el envío de un mensaje con una
+conexión activa a esa partida. Al entrar a una partida existente con `JOIN`, el mismo cambio de estado ocurre
+al completar el ingreso. Si el jugador necesita personalizar su personaje, el cambio ocurre tras un
+`CUSTOMIZE_CHARACTER` exitoso.
 
 ```mermaid
 sequenceDiagram
@@ -144,50 +142,57 @@ sequenceDiagram
     CR->>LV: visit(CreateRequest)
     LV->>GM: create_party(...)
     GM->>P: Crear y arrancar la partida
-    GM-->>LV: Devolver la cola de la partida
-    L->>LV: getParty()
-    LV-->>L: Devolver la cola de la partida
-    L->>PS: Construir con la cola de la partida
+    GM-->>LV: PartyMembership
+    L->>LV: getPartyMembership()
+    LV-->>L: PartyMembership
+    L->>LV: getUsername()
+    LV-->>L: Nombre de usuario
+    L->>PS: Construir con PartyMembership, GameMonitor, cola de salida y usuario
     L-->>H: Devolver PartyState
     Note over H,PS: ClientHandler reemplaza LobbyState por PartyState
 
     C->>R: SEND_MESSAGE por TCP
     Note over R: Protocol decodifica SendMessageRequest
     R->>H: handle(SendMessageRequest)
+    H->>PS: isStillInParty()
+    PS->>P: hasConnection(username, sender_queue)
+    P-->>PS: true
+    PS-->>H: true
     H->>PS: handleRequest(SendMessageRequest)
     PS->>Q: push(SendMessageRequest)
     PS-->>H: nullptr
     Note over H,PS: ClientHandler conserva PartyState
 
+    Note over P: Party::processRequests() se ejecuta en el hilo de la partida
     P->>Q: try_pop()
     Q-->>P: SendMessageRequest
-    P->>MR: accept(PartyVisitor)
+    P->>MR: accept(*party_visitor)
     MR->>PV: visit(SendMessageRequest)
     PV->>P: sendMessage(request)
-    Note over P: Encola ReceiveMessageResponse para cada jugador conectado
+    Note over P: Mensaje público a todos los conectados.<br/>Mensaje privado al destinatario y al remitente conectado.<br/>Si el destinatario está desconectado, se avisa al remitente.
 ```
 
 Cada request/response se envía como un solo mensaje como
 una tira de bytes. Para la lectura y parseo de datos se utilizaron las siguientes clases e interfaces:
 
-- [Parseable](../../common/parseable.h): interfaz de la que heredan los mensajes que seran enviados por socket ( y en
+- [Parseable](../common/parseable.h): interfaz de la que heredan los mensajes que seran enviados por socket ( y en
   consecuencia, por las colas). Obliga a sus subclases a implementar el metodo `std::vector<char> parse() ` que
   convierte cualquier clase en un mensaje enviable por socket.
-- [BufferConstructor](../../common/utils/buffer_constructor.h) permite abstraer la logica de convertir determinados tipos
+- [BufferConstructor](../common/utils/buffer_constructor.h) permite abstraer la logica de convertir determinados tipos
   de datos a su represetnacion válida para ser enviada por socket. ofrece una interfaz para escribir strings, enteros
   con signo de 8, 16 y 32 bits. Estos enteros serán convertidos a big endian para su envio por red con la
-  clase [Serializer](../../common/utils/serializer.h).
+  clase [Serializer](../common/utils/serializer.h).
 
-Una vez establecida la conexion con una partida, las requests se manejan con el **patrón visitor**. Cada request delega
-su manejo al visitor que le corresponda. Los unicos mensajes que son handleados por el LobbyVisitor son aquellos
-referidos a crear y unirse a una partida, solicitar los mapas y modificar la apariencia de nuestro personaje. El resto
-son handleadas por PartyState.
+En el lobby, `LobbyState` pasa las solicitudes a su `LobbyVisitor`, que procesa acciones como crear una partida,
+unirse, consultar los mapas y personalizar el personaje. En la partida, `PartyState` encola las solicitudes.
+`Party::processRequests()` las desencola y llama a `accept` con el `PartyVisitor` de la partida. Para
+`SendMessageRequest`, el visitor llama a `Party::sendMessage()`.
 
 ## Formato de mensajes
 
 algunas referencias:
 
-- el primer campo siemprees un `uint8` que indica el [OPCODE](../../common/opcodes.h) de la operacion
+- el primer campo siemprees un `uint8` que indica el [OPCODE](../common/opcodes.h) de la operacion
 - `ui8/i8` : indican un entero de 8 bits sin signo y con signo respectivamente. Tambien se encuentran `ui16/i16' y '
   ui32/i32'
 - `str`: representa un string que ocupará un espacio determinado según su largo. **siempre** se encuentra a continuacion
@@ -288,4 +293,4 @@ tabla. Cada lista lleva su contador inmediatamente antes de sus registros, inclu
 
 Al final se envían `dayphase:u8, mapa:str, cows:u8, chickens:u8`. El total es **27 + {mapa} + ∑(bytes por registro)**.
 Los 27 bytes incluyen el opcode, la fecha y hora, los nueve contadores, la fase del día, el prefijo de longitud del mapa
-actual y los dos contadores de animales de granja. [GameStateResponse](../../common/responses/game_state_response.cpp)
+actual y los dos contadores de animales de granja. [GameStateResponse](../common/responses/game_state_response.cpp)
