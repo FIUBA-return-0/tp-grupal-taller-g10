@@ -1,4 +1,4 @@
-# Stardew Valley G10
+# Stardew Valley G10 🏡🐄
 
 Recreación multijugador de **Stardew Valley** desarrollada como Trabajo Práctico Final para la materia **Taller de Programación (TA045)** - Catedra Veiga - Facultad de Ingeniería, Universidad de Buenos Aires.
 
@@ -6,7 +6,7 @@ El proyecto consta de tres aplicaciones: un **servidor**, un **cliente gráfico*
 
 ---
 
-## El juego
+## El juego 🎮
 
 Cada partida es una granja compartida: un jugador la crea y los demás se unen con el código de la partida.
 
@@ -19,7 +19,7 @@ Cada partida es una granja compartida: un jugador la crea y los demás se unen c
 
 ---
 
-## Instalación
+## Instalación 🔩
 
 El instalador está pensado para **Ubuntu 24.04**. Instala las dependencias, compila el proyecto, corre los tests e instala los ejecutables:
 
@@ -31,7 +31,7 @@ Las instala `install.sh`: `g++-14`, `cmake`, SDL2 (`image`, `mixer`, `ttf`), SDL
 
 ---
 
-## Documentación
+## Documentación 📖
 
 - [Documentacion tecnica del cliente](/docs/client/documentacion_tecnica.md)
 - [Documentacion tecnica del servidor](/docs/client)
@@ -41,7 +41,7 @@ Las instala `install.sh`: `g++-14`, `cmake`, SDL2 (`image`, `mixer`, `ttf`), SDL
 
 ---
 
-## Créditos
+## Créditos 🎖️
 
 ### Sockets
 
@@ -59,6 +59,6 @@ La implementación de las clases `Thread` y `Queue` está basada en el código p
 
 ---
 
-## Referencias
+## Referencias 🔎
 
 - Stardew Valley: https://www.stardewvalley.net/
