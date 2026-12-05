@@ -38,6 +38,7 @@ Las instala `install.sh`: `g++-14`, `cmake`, SDL2 (`image`, `mixer`, `ttf`), SDL
 - [Documentacion tecnica del protocolo](/docs/protocol/documentacion_tecnica.md)
 - [Manual del proyecto](/docs/MANUAL_PROYECTO.md)
 - [Manual de usuario](/docs/manual_de_usuario/manual_de_usuario.md)
+- [Video promocional del juego (Extended look)](https://youtu.be/FDqIHvO-GOA)
 
 ---
 
