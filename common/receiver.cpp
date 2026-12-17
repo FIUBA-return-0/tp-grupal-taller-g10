@@ -25,16 +25,9 @@ void Receiver::run() {
             } else if (!receiver_queue->try_push(msg)) {
                 throw std::runtime_error("Client response queue is full");
             }
-        } catch (const LibError& e) {
-            if (should_keep_running()) {
-                if (is_alive())
-                    disconnected = true;
-            }
-            break;
         } catch (const std::exception& e) {
             if (should_keep_running()) {
-                if (is_alive())
-                    disconnected = true;
+                disconnected = true;
             }
             break;
         }

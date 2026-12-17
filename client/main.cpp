@@ -20,7 +20,11 @@ int main(int argc, const char* argv[]) {
     } else {
         application.setStartScreen(ScreenId::CONNECTION_SCREEN);
     }
-
-    application.run();
+    try {
+        application.run();
+    } catch (const std::exception& e) {
+        std::cerr << e.what() << std::endl;
+        return 1;
+    }
     return 0;
 }
