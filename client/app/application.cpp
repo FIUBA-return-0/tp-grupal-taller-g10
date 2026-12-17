@@ -245,8 +245,13 @@ void Application::shutdownNetworkThreads() {
     if (sender)
         sender->stop();
 
-    if (protocol)
-        protocol->shutdown();
+    if (protocol) {
+        try {
+            protocol->shutdown();
+        } catch (...) {
+            // ya se cerro, no hay nada que hacer
+        }
+    }
 
     if (receiver)
         receiver->join();

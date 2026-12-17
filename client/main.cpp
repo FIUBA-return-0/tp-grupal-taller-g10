@@ -23,7 +23,7 @@ int main(int argc, const char* argv[]) {
     try {
         application.run();
     } catch (const std::exception& e) {
-        std::cerr << e.what();
+        std::cerr << e.what() << std::endl;
         return 1;
     }
     return 0;
